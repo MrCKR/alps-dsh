@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Run timeline">
+  <rect x="4" y="6" width="56" height="52" rx="10" fill="#EEF3FB" stroke="#2F6FBE" stroke-width="2"/>
+  <path d="M18 14v36" stroke="#9CB6D8" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="18" cy="20" r="3.5" fill="#2F6FBE"/>
+  <circle cx="18" cy="32" r="3.5" fill="#4E8F4A"/>
+  <circle cx="18" cy="44" r="3.5" fill="#C08A24"/>
+  <rect x="27" y="16" width="24" height="4" rx="2" fill="#2F6FBE"/>
+  <rect x="27" y="24" width="16" height="4" rx="2" fill="#9CB6D8"/>
+  <rect x="27" y="28" width="22" height="4" rx="2" fill="#9CB6D8"/>
+  <rect x="27" y="40" width="20" height="4" rx="2" fill="#C4D4E8"/>
+  <rect x="27" y="48" width="13" height="4" rx="2" fill="#C4D4E8"/>
+</svg>

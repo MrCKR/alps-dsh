@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "My DSH",
+    "description": "Personal DSH modules: run timeline, cross-session messages, and conversation rewind. Shared settings, in-place rewind, draft refill, supported file recovery, and undo.",
+    "detail": "docs/DETAIL.md"
+  }
+}

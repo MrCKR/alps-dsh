@@ -1,0 +1,5 @@
+# Build tooling only; runtime peers come from the installed DSH host.
+autoInstallPeers: false
+verifyDepsBeforeRun: false
+ignoredBuiltDependencies:
+  - esbuild

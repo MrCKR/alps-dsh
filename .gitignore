@@ -1,0 +1,17 @@
+# Local research and disposable test fixtures
+/.tmp/
+/vendor/
+/tools/
+
+# Dependencies and local outputs
+node_modules/
+.build/
+coverage/
+*.log
+*.tgz
+
+# Local secrets and generated settings
+.env
+.env.*
+!.env.example
+cordis.patch.local.yml
