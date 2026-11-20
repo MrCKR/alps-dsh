@@ -1,0 +1,52 @@
+.my-dsh-rewind-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--dsw-alias-border-default, currentColor);
+  border-radius: 6px;
+  color: var(--dsw-alias-text-primary, inherit);
+  background: var(--dsw-alias-background-surface, Canvas);
+  font: inherit;
+  cursor: pointer;
+}
+.my-dsh-rewind-button--sm { min-height: 26px; padding: 3px 8px; font-size: 12px; }
+.my-dsh-rewind-button--ghost { background: transparent; border-color: transparent; }
+.my-dsh-rewind-button--primary { font-weight: 600; border-color: currentColor; }
+.my-dsh-rewind-button:hover:not(:disabled) { background: var(--dsw-alias-background-hover, ButtonFace); }
+.my-dsh-rewind-button:focus-visible,
+.my-dsh-rewind-modal:focus-visible { outline: 2px solid var(--dsw-alias-border-focus, Highlight); outline-offset: 2px; }
+.my-dsh-rewind-button:disabled { opacity: .5; cursor: not-allowed; }
+.my-dsh-rewind-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: transparent;
+  color: var(--dsw-alias-text-primary, CanvasText);
+}
+.my-dsh-rewind-modal {
+  box-sizing: border-box;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--dsw-alias-border-default, currentColor);
+  border-radius: 12px;
+  background: var(--dsw-alias-background-surface, Canvas);
+  font: inherit;
+}
+.my-dsh-rewind-modal-header,
+.my-dsh-rewind-modal-footer { display: flex; align-items: center; gap: 12px; padding: 16px 20px; }
+.my-dsh-rewind-modal-header { justify-content: space-between; }
+.my-dsh-rewind-modal-header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.my-dsh-rewind-modal-body { padding: 0 20px 8px; overflow-wrap: anywhere; }
+.my-dsh-rewind-modal-footer { justify-content: flex-end; }
+[data-rewind-plus-status] { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+[data-rewind-plus-action] { display: inline-flex; align-items: center; justify-content: center; }

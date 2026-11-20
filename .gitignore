@@ -1,5 +1,6 @@
 # Local research and disposable test fixtures
 /.tmp/
+/.test-output/
 /vendor/
 /tools/
 
@@ -15,3 +16,4 @@ coverage/
 .env.*
 !.env.example
 cordis.patch.local.yml
+/godot-web.local/

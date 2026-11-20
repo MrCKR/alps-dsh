@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "alps-dsh",
+    "description": "Personal DSH modules: cross-session messages, conversation rewind, right sidebar edge controls, and a Godot Web program. Shared settings, in-place rewind, draft refill, supported file recovery, and undo.",
+    "detail": "docs/DETAIL.md"
+  }
+}

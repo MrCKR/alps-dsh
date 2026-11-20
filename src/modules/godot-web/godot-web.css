@@ -1,0 +1,98 @@
+/* DSH 0.2.2-rc.3: only the main Conversation in Hero or Chat opts in. */
+.alps-godot-seat, .alps-godot-scope { display: none; }
+@scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],
+        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))
+        to ([data-conversation-content]) {
+  .alps-godot-scope {
+    display: block; position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px;
+    visibility: hidden; pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  /* AppFrame paints its theme ground below the positioned underlay. The
+     overlay, controls and columns keep their native order above it. These
+     paint-only rules never apply to a different view or an opaque modal. */
+  @scope (:has(> [data-shell-overlay]):not([data-rightbar-fullscreen]):has(> .alps-godot-seat[data-godot-wallpaper][open])) {
+    :scope { isolation: isolate; }
+
+    :scope > .alps-godot-seat[data-godot-wallpaper][open] {
+      display: block; position: absolute; inset: 0; z-index: -1;
+      width: auto; height: auto; max-width: none; max-height: none;
+      margin: 0; padding: 0; border: 0; overflow: clip;
+      background: transparent; pointer-events: none; -webkit-app-region: initial;
+    }
+    :scope > .alps-godot-seat > .alps-godot-web-stage {
+      opacity: clamp(0, var(--godot-strength, .55), 1);
+    }
+
+    /* These frames paint above the underlay. The opacity control blends the
+       program once against the shell's theme background. Drawer chrome and
+       independent panels have their own backgrounds. */
+    :scope > :has(> div > [data-slot='main']),
+    :scope > [data-rightbar-col],
+    :scope > [data-shell-bottom],
+    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope),
+    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']),
+    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] > *,
+    :scope > [data-rightbar-col] [data-sidebar-right-panel='push'][data-sidebar-right-open]
+      [data-dockkit-host='dock'][data-dockkit-pane],
+    html[data-windows-titlebar] :scope::before {
+      background: transparent;
+    }
+  }
+}
+
+/* One iframe stays mounted when the dialog is promoted to the top layer. */
+.alps-godot-web-stage { position: absolute; inset: 0; }
+.alps-godot-web-stage > iframe {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  border: 0; display: block;
+}
+.alps-godot-seat:not([data-godot-full]) .alps-godot-web-stage,
+.alps-godot-web-stage > iframe[data-active='false'] { pointer-events: none; }
+.alps-godot-entry-icon { display: none; }
+.alps-godot-entry[data-godot-compact] .alps-godot-entry-label { display: none; }
+.alps-godot-entry[data-godot-compact] .alps-godot-entry-icon { display: inline; }
+.alps-godot-entry[data-godot-compact] > .alps-godot-entry-trigger { width: 34px; padding-inline: 0; }
+.alps-godot-entry button:disabled { opacity: .55; cursor: default; }
+.alps-godot-seat[data-godot-full][open] {
+  display: block; position: fixed; inset: 0; margin: 0; border: 0; padding: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none; overflow: clip;
+  background: #000; color: var(--dsw-alias-label-primary); outline: none;
+}
+.alps-godot-seat[data-godot-full]::backdrop { background: #000; }
+.alps-godot-exit {
+  position: absolute; inset-block-start: 12px; inset-inline-start: 50%;
+  translate: -50% 0; z-index: 1; padding: 7px 12px;
+  border: 1px solid var(--dsw-alias-border-l3); border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);
+  font: inherit; cursor: pointer; -webkit-app-region: no-drag;
+}
+.alps-godot-exit:hover { background: var(--dsw-alias-bg-layer-2); }
+.alps-godot-entry { display: inline-flex; gap: 4px; align-items: center; z-index: 0; white-space: nowrap; }
+.alps-godot-entry-hero { position: absolute; inset-block-start: 9px; inset-inline-end: 12px; }
+.alps-godot-entry button {
+  box-sizing: border-box; min-height: 28px; padding: 3px 8px; border-radius: 6px;
+  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);
+  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); font: inherit; font-size: 12px; cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.alps-godot-entry button:hover { background: var(--dsw-alias-bg-layer-2, #ecefed); }
+.alps-godot-settings {
+  position: fixed; inset: var(--godot-settings-top, 40px) var(--godot-settings-right, 12px) auto auto; margin: 0;
+  box-sizing: border-box; width: min(240px, calc(100vw - 16px)); padding: 12px; border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);
+  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); box-shadow: 0 6px 22px #0003;
+  font-size: 13px; white-space: normal;
+  max-height: max(0px, calc(100dvh - var(--godot-settings-top, 40px) - 8px));
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.alps-godot-entry-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.alps-godot-settings .alps-godot-enter { width: 100%; margin-block-end: 10px; }
+.alps-godot-settings label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; }
+.alps-godot-settings input { grid-column: 1 / -1; width: 100%; margin: 0; }
+.alps-godot-strength-value { font-variant-numeric: tabular-nums; }
+.alps-godot-settings p { margin: 6px 0 0; }
+@media (pointer: coarse) { .alps-godot-entry button { min-height: 36px; } }
