@@ -11,6 +11,10 @@ coverage/
 *.log
 *.tgz
 
+# UI prototype runtime drafts and exported HTML snapshots
+/.alps-ui-prototypes/
+/prototypes/
+
 # Local secrets and generated settings
 .env
 .env.*
