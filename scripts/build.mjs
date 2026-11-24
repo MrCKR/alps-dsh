@@ -28,7 +28,11 @@ const configurations = [
   {
     entryPoints: [path.join(root, 'src/host/index.js')],
     outfile: path.join(root, 'index.js'), bundle: true, platform: 'node',
-    format: 'esm', target: 'node24', external: ['@deepseek-ai/schemastery', '@deepseek-ai/dsh-tools', '@deepseek-ai/cordis', '@deepseek-ai/dsh-session', '@deepseek-ai/dsh-llm'],
+    format: 'esm', target: 'node24', external: [
+      '@deepseek-ai/schemastery', '@deepseek-ai/dsh-tools', '@deepseek-ai/cordis',
+      '@deepseek-ai/dsh-session', '@deepseek-ai/dsh-llm', '@deepseek-ai/cordis-plugin-loader',
+      '@deepseek-ai/dsh-agent-preset-registry', '@deepseek-ai/dsh-app-boot', '@deepseek-ai/dsh-scope',
+    ],
     banner: { js: generated },
     plugins: [{ name: 'preserve-rewind-format-resource', setup(builder) {
       builder.onResolve({ filter: /^\.\.\/lib\/format\.mjs$/ }, () => ({

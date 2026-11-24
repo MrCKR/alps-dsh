@@ -4,6 +4,8 @@ import { registerSessionMessages } from '../modules/session-messages/host.js'
 import { createModuleManager } from '../platform/module-manager.js'
 import * as rewind from '../modules/rewind/host.js'
 import { mountGodotWeb } from '../modules/godot-web/web-host.js'
+import * as uiPrototype from '../modules/ui-prototype/host.js'
+import * as projectPlugins from '../modules/project-plugins/host.js'
 
 /** The same module catalogue drives Host validation and Client switch rows. */
 export const Config = z.object(Object.fromEntries(MODULES.flatMap(module => {
@@ -14,11 +16,11 @@ export const Config = z.object(Object.fromEntries(MODULES.flatMap(module => {
 })))
 
 export function apply(ctx, config) {
-  const definitions = MODULES.filter(module => module.id === 'rewind' || module.id === 'godotWeb')
   const webDirectory = new URL('./godot-web.local/', import.meta.url)
-  const godotWeb = { name: 'my-dsh/godot-web', inject: ['connection'], apply(scope) {
+  const implementations = { rewind, uiPrototype, projectPlugins, godotWeb: { name: 'my-dsh/godot-web', inject: ['connection'], apply(scope) {
     scope.effect(() => mountGodotWeb(scope, webDirectory), 'godot-web: web export')
-  } }
+  } } }
+  const definitions = MODULES.filter(module => Object.hasOwn(implementations, module.id))
   const configKeys = definitions.flatMap(({ configKey, legacyConfigKey }) => legacyConfigKey ? [configKey, legacyConfigKey] : [configKey])
   const preferences = {
     getSnapshot: () => ({ status: 'ready', value: Object.fromEntries(
@@ -28,7 +30,7 @@ export function apply(ctx, config) {
     subscribe: listener => ctx.on('loader/volatile-update', listener),
   }
   const runtime = createModuleManager(ctx, preferences, definitions.map(definition => ({
-    ...definition, plugin: definition.id === 'rewind' ? rewind : godotWeb,
+    ...definition, plugin: implementations[definition.id],
   })))
   ctx.effect(() => () => runtime.dispose(), 'my-dsh: Host module lifecycle')
   ctx.inject(['tools', 'sessionController'], scope =>

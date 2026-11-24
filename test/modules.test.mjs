@@ -30,6 +30,36 @@ test('Godot Web is opt-in and toggles without remounting existing Client modules
   assert.equal(form.count(), 0)
 })
 
+test('UI prototype is opt-in and activates and disposes independently on each side', async () => {
+  const prototype = MODULES.find(entry => entry.id === 'uiPrototype')
+  const rewind = MODULES.find(entry => entry.id === 'rewind')
+  assert.equal(prototype.runtime, 'both')
+  assert.equal(prototype.defaultEnabled, false)
+  const form = observable({ status: 'ready', value: { rewindEnabled: true } })
+  const events = []
+  const sides = ['host', 'client'].map(side => createModuleManager({
+    plugin({ name }) {
+      events.push(`mount:${name}`)
+      return { dispose: () => events.push(`stop:${name}`) }
+    },
+  }, form, [rewind, prototype].map(entry => ({ ...entry, plugin: { name: `${side}/${entry.id}` } }))))
+  const settle = () => Promise.all(sides.map(runtime => runtime.whenSettled()))
+  try {
+    await settle()
+    assert.deepEqual(events.splice(0).sort(), ['mount:client/rewind', 'mount:host/rewind'])
+    form.set({ status: 'ready', value: { rewindEnabled: true, uiPrototypeEnabled: true } })
+    await settle()
+    assert.deepEqual(events.splice(0).sort(), ['mount:client/uiPrototype', 'mount:host/uiPrototype'])
+    form.set({ status: 'ready', value: { rewindEnabled: true, uiPrototypeEnabled: false } })
+    await settle()
+    assert.deepEqual(events.splice(0).sort(), ['stop:client/uiPrototype', 'stop:host/uiPrototype'])
+  } finally {
+    await Promise.all(sides.map(runtime => runtime.dispose()))
+  }
+  assert.equal(form.count(), 0)
+  assert.deepEqual(events.sort(), ['stop:client/rewind', 'stop:host/rewind'])
+})
+
 function observable(value) {
   const listeners = new Set()
   return {
