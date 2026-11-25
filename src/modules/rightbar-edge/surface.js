@@ -1,6 +1,6 @@
 import { surfaceMode } from './actions.js'
 
-// DSH 0.2.2-rc.3 has no right-edge slot. Keep its layout anchors in this adapter.
+// DSH 0.2.2 has no right-edge slot (verified rc.3 and rc.5). Keep its layout anchors in this adapter.
 const PANEL = '[data-sidebar-right-panel][data-sidebar-right-session]'
 const BODY = '[data-conversation-content][data-conversation-session]'
 const TAB_BODY = '[data-sidebar-right-tab]:has(> [data-slot="sidebar.right.pane.tab"])'

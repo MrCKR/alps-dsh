@@ -19,7 +19,7 @@ my-project/
   "name": "@local/my-tool",
   "version": "1.0.0",
   "type": "module",
-  "engines": { "dsh": "0.2.2-rc.3" },
+  "engines": { "dsh": ">=0.2.2-rc.3 <0.2.3-0" },
   "exports": { ".": "./index.js", "./client": "./client.js" },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
@@ -50,7 +50,7 @@ Client 沿用标准 `./client` 导出和 `window.__ModuleLoader__.load()` 产物
 ## 当前版本的范围
 
 - Host 使用已登记工作区和会话原始目录识别项目。工具、提示词等支持 Agent 作用域的原生服务会按会话隔离。其他 Host 服务的范围以 DSH 原生契约为准。项目插件代码在同一个 Node 进程里以宿主权限运行。Agent 作用域隔离注册的能力，操作系统权限由宿主进程决定。
-- Patch 支持包内 Host 入口、普通配置和内联 `cordis:group`。应用于当前项目 Bundle 的条目。`cordis:include`、任意外部 Loader 条目和 Profile 级覆盖尚未接入。加载器会检查宿主版本和平台。
+- Patch 支持包内 Host 入口、普通配置和内联 `cordis:group`。应用于当前项目 Bundle 的条目。`cordis:include`、任意外部 Loader 条目和 Profile 级覆盖尚未接入。加载器会检查宿主版本和平台：`engines.dsh` 写成 `>=0.2.2-rc.3 <0.2.3-0` 这样的范围，写死单个预发布版本会在宿主升级后被拒绝加载。
 - Client 在前台会话注册四个原生右侧栏插槽，包括标签页内容、标题、指南卡片及标签页菜单。暂时使用单文件 Client 产物。独立构建的 chunk、包资产出口和通用页面级插槽尚未接入。
 - 原生右侧栏类型在页面内共享。标签页种类应使用自己的包名前缀。切换会话会重建项目 Client 注册，标签布局由 DSH 保留。有未保存的草稿时，项目插件需要自己持久化草稿。
 

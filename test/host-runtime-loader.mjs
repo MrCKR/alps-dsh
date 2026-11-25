@@ -15,12 +15,13 @@ if(major<24||(major===24&&minor<9))throw Error('Host audit requires Node >=24.9 
 if(installation.includes('app.asar')&&!process.versions.electron)throw Error('An ASAR installation must be tested through its Electron executable.');
 if(fs.realpathSync(process.execPath)!==fs.realpathSync(process.env.DSH_NODE_EXECUTABLE))throw Error('Unexpected test runtime; use only DSH_NODE_EXECUTABLE.');
 const anchor=createRequire(path.join(installation,'package.json'));
+const runtimeVersion=JSON.parse(fs.readFileSync(anchor.resolve('@deepseek-ai/dsh/package.json'),'utf8')).version;
 for(const name of ['@deepseek-ai/dsh','@deepseek-ai/dsh-session','@deepseek-ai/dsh-llm','@deepseek-ai/dsh-session-format-catalog']){
  const filename=anchor.resolve(name+'/package.json');
  const relative=path.relative(installation,filename);
  if(relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))throw Error('SDK resolved outside installation: '+name);
  const manifest=JSON.parse(fs.readFileSync(filename,'utf8'));
- if(manifest.name!==name||manifest.version!=='0.2.2-rc.3')throw Error('Expected installed '+name+'@0.2.2-rc.3, received '+manifest.name+'@'+manifest.version);
+ if(manifest.name!==name||manifest.version!==runtimeVersion)throw Error('Expected installed '+name+'@'+runtimeVersion+', received '+manifest.name+'@'+manifest.version);
 }
 const blocked=()=>{throw Error('Rewind Host audit prohibits network, model calls, and network services.');};
 globalThis.fetch=blocked;
@@ -61,3 +62,9 @@ registerHooks({
   return nextLoad(url,context);
  }
 });
+// The Host refuses to compose a bundle whose declared dsh requirement excludes
+// the running release, so this audit applies the same rule to this package.
+const {evaluatePluginCompatibility,pluginCompatibilityWarning}=await import(pathToFileURL(anchor.resolve('@deepseek-ai/dsh-app-boot')).href);
+const ownManifest=JSON.parse(fs.readFileSync(fileURLToPath(new URL('../package.json',import.meta.url)),'utf8'));
+const incompatibility=evaluatePluginCompatibility(ownManifest,{},runtimeVersion);
+if(incompatibility)throw Error(pluginCompatibilityWarning(incompatibility));

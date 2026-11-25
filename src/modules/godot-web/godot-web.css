@@ -1,4 +1,4 @@
-/* DSH 0.2.2-rc.3: only the main Conversation in Hero or Chat opts in. */
+/* DSH 0.2.2 (verified rc.3 and rc.5): only the main Conversation in Hero or Chat opts in. */
 .alps-godot-seat, .alps-godot-scope { display: none; }
 @scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],
         [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))

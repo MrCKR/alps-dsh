@@ -30,4 +30,6 @@ The upstream's read-only legacy marker recognition remains for inspection. New p
 
 The unmodified pinned engine passed 80 upstream tests against installed DSH `0.2.2-rc.3`. The locally adapted, namespaced copy also passed all 80, plus 7 strict-codec, cold-restore and fault-injection cases. Client integration has 7 isolated tests, including commit refresh, unmount cleanup and modal focus/keyboard semantics. All file mutations in these tests use disposable fixtures, never the user's sessions or project files.
 
+The same Host suite was re-run unchanged against installed DSH `0.2.2-rc.5` and passed; the vendored engine needed no source change for that release, so `src/` and `lib/` still match the pinned upstream commit. Only the declared requirement range changed here: `engines.dsh` and the `dsh-session`/`dsh-llm` peers now read `>=0.2.2-rc.3 <0.2.3-0` instead of the single prerelease `0.2.2-rc.3`. The Host composes a bundle only when the declared range admits the running release, so the old pin made alps-dsh itself ineligible. The `version` field and the `devDependencies` still name the upstream release; they are metadata from the fork point, not runtime constraints.
+
 Run the checked-in test commands described by the project README. Test success is not a claim that the real Electron interface was visually exercised.

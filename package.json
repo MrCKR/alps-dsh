@@ -1,6 +1,6 @@
 {
   "name": "@local/alps-dsh",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Personal DSH interface modules with shared settings and independent lifecycles",
@@ -38,12 +38,12 @@
   "peerDependencies": {
     "@deepseek-ai/cordis": "4.1.0",
     "@deepseek-ai/cordis-plugin-loader": "1.1.0",
-    "@deepseek-ai/dsh-agent-preset-registry": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-app-boot": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-scope": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-session": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-tools": "~0.2.2-rc.3",
+    "@deepseek-ai/dsh-agent-preset-registry": ">=0.2.2-rc.3 <0.2.3-0",
+    "@deepseek-ai/dsh-app-boot": ">=0.2.2-rc.3 <0.2.3-0",
+    "@deepseek-ai/dsh-scope": ">=0.2.2-rc.3 <0.2.3-0",
+    "@deepseek-ai/dsh-llm": ">=0.2.2-rc.3 <0.2.3-0",
+    "@deepseek-ai/dsh-session": ">=0.2.2-rc.3 <0.2.3-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.3 <0.2.3-0",
     "@deepseek-ai/schemastery": "~3.19.0"
   },
   "peerDependenciesMeta": {
@@ -90,6 +90,6 @@
   },
   "engines": {
     "node": ">=24.9.0",
-    "dsh": "0.2.2-rc.3"
+    "dsh": ">=0.2.2-rc.3 <0.2.3-0"
   }
 }

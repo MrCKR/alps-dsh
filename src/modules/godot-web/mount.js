@@ -1,4 +1,4 @@
-// DSH layout 0.2.2-rc.3: shell.overlay is a direct child of the frame.
+// DSH layout (verified 0.2.2-rc.3 and 0.2.2-rc.5): shell.overlay is a direct child of the frame.
 // Its own stacking context paints over chat, so the underlay is its sibling.
 export function godotWebFrame(anchor) {
   const frame = anchor.closest('[data-shell-overlay]')?.parentElement

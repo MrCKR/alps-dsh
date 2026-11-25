@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef } from 'react'
 import { createHistoryCursor, sentMessages } from './history.js'
 
 const SLOT = 'conversation.composer.dock'
-// DSH 0.2.2-rc.3 does not expose a public hook for bare composer arrow keys.
+// DSH 0.2.2 has no public hook for bare composer arrow keys; verified on rc.3 and rc.5.
 const COMPOSER = '[data-composer-seat]'
 const EDITOR = '[data-composer-input][contenteditable="true"][data-phase="plain"]'
 
