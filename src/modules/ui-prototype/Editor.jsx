@@ -18,37 +18,34 @@ const integer = (value, min, max) => Math.min(max, Math.max(min, Math.round(valu
 const changed = (object, patch) => Object.keys(patch).some(key => object[key] !== patch[key])
 const updateNode = (page, id, patch) => ({ ...page, nodes: page.nodes.map(node => node.id === id ? { ...node, ...patch } : node) })
 
-function Field({ label, value, onCommit, multiline, inputRef, ...props }) {
+function InlineName({ label, value, onCommit, onEditState, ...props }) {
   const draft = useRef(null)
   const [text, setText] = useState(null)
-  const fieldProps = {
-    ...props, ref: inputRef, value: text ?? value,
-    onChange(event) {
+  return <input {...props} aria-label={label} title={label} value={text ?? value}
+    onChange={event => {
+      if (draft.current === null) onEditState?.(true)
       draft.current = event.target.value.replace(/\0/g, '')
       setText(draft.current)
-    },
-    onBlur() {
+    }}
+    onBlur={() => {
       const next = draft.current
       draft.current = null
       setText(null)
-      if (next !== null && next !== String(value)) onCommit(next)
-    },
-    onKeyDown(event) {
+      if (next !== null && next !== value) onCommit(next)
+      onEditState?.(false)
+    }}
+    onKeyDown={event => {
       if (event.nativeEvent.isComposing || event.keyCode === 229) return
       if (event.key === 'Escape' && draft.current !== null) {
         event.preventDefault()
         event.stopPropagation()
         draft.current = null
         event.currentTarget.blur()
-      } else if (event.key === 'Enter' && !multiline) {
+      } else if (event.key === 'Enter') {
         event.preventDefault()
         event.currentTarget.blur()
       }
-    },
-  }
-  return <label className="ap-editor__field"><span>{label}</span>
-    {multiline ? <textarea rows={4} {...fieldProps} /> : <input {...fieldProps} />}
-  </label>
+    }} />
 }
 
 function containerName(node, label, page) {
@@ -214,9 +211,89 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
   })
 }
 
-export default function Editor({ t, document, commit, saving, status, publish, draftWarning, header, draftAlert, readOnly = false, setInteracting, onCloseDrafts }) {
+function CompactButton({ label, danger, children, ...props }) {
+  return <button type="button" className={`ap-editor__compact${danger ? ' ap-editor__danger' : ''}`}
+    title={label} aria-label={label} {...props}>{children}</button>
+}
+
+function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditState, readOnly }) {
+  const [dropdown, setDropdown] = useState(null)
+  const trigger = useRef(null)
+  function close(restoreFocus = false) {
+    setDropdown(null)
+    if (restoreFocus) trigger.current?.focus({ preventScroll: true })
+  }
+  const dropdownLabel = t(`uiPrototype.editor.${toolbar.dropdownAttention ? 'draftsAttention' : 'drafts'}`)
+  return <div className="ap-editor__title-row" onKeyDown={event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !dropdown) return
+    event.preventDefault()
+    event.stopPropagation()
+    close(true)
+  }}>
+    <div className="ap-editor__name-switch">
+      {title === undefined ? <strong className="ap-editor__empty-title">{t('title')}</strong>
+        : <InlineName label={t('uiPrototype.editor.title')} value={title} maxLength={80}
+            onCommit={onTitleCommit} onEditState={onEditState} readOnly={readOnly} />}
+      <div className="ap-editor__dropdown">
+        <button type="button" ref={trigger} title={dropdownLabel}
+          aria-label={dropdownLabel} aria-haspopup="dialog" aria-expanded={Boolean(dropdown)}
+          disabled={toolbar.dropdownDisabled} onClick={event => {
+            if (dropdown) { close(); return }
+            const anchor = event.currentTarget
+            const { right, bottom } = anchor.getBoundingClientRect()
+            setDropdown({ kind: 'drafts', anchor, x: right, y: bottom })
+          }}>{dropdownLabel}</button>
+      </div>
+    </div>
+    <div className="ap-editor__toolbar-actions">
+      <CompactButton label={t('sharedNew')} onClick={toolbar.onNew} disabled={toolbar.newDisabled}>+</CompactButton>
+      <CompactButton label={t('sharedReference')} onClick={toolbar.onReference} disabled={toolbar.referenceDisabled}>@</CompactButton>
+      <CompactButton label={t('sharedDelete')} onClick={toolbar.onDelete} disabled={toolbar.deleteDisabled} danger>×</CompactButton>
+    </div>
+    {dropdown && <CanvasPopup popup={dropdown} editor={editor} onClose={close} title={t('uiPrototype.editor.drafts')}>
+      <div onClick={event => {
+        const action = event.target.closest('[data-ap-close-dropdown]')
+        if (action && !action.disabled) close(action.dataset.apCloseDropdown === 'focus')
+      }}>{toolbar.dropdown}</div>
+    </CanvasPopup>}
+  </div>
+}
+
+function WorkspaceStatus({ t, status }) {
+  const [copyResult, setCopyResult] = useState(null)
   const label = key => t(`uiPrototype.editor.${key}`)
-  const [pageId, setPageId] = useState(document.pages[0].id)
+  if (!status) return null
+  async function copyReference(mention) {
+    try { await navigator.clipboard.writeText(mention); setCopyResult({ mention, key: 'copied' }) }
+    catch { setCopyResult({ mention, key: 'copyFailed' }) }
+  }
+  const content = status.code ?? status.mention
+  return <div className="ap-editor__status" data-kind={status.kind}>
+    <p title={status.text} role={status.kind === 'error' ? 'alert' : 'status'}>{status.text}</p>
+    {content && <><div className="ap-editor__row">
+      <button type="button" onClick={() => copyReference(content)}>{label(status.code ? 'copyHtml' : 'copy')}</button>
+      {copyResult?.mention === content && <small role="status">{label(status.code ? `${copyResult.key}Html` : copyResult.key)}</small>}
+    </div><details><summary>{label(status.code ? 'showHtml' : 'showReference')}</summary>
+      {status.code ? <pre><code>{content}</code></pre> : <code>{content}</code>}
+    </details></>}
+  </div>
+}
+
+export function EmptyWorkspace({ t, toolbar, status }) {
+  const editor = useRef(null)
+  return <div className="ap-editor" ref={editor}>
+    <style>{CSS}</style>
+    <header className="ap-editor__header ap-editor__section">
+      <WorkspaceToolbar {...{ t, toolbar, editor }} />
+    </header>
+    <div className="ap-editor__feedback ap-editor__section">{toolbar.messages()}<WorkspaceStatus {...{ t, status }} /></div>
+  </div>
+}
+
+export default function Editor({ t, document, commit, publishing, publishDisabled, status, publish, toolbar,
+  readOnly = false, remoteEdit, setInteracting, onReferencePage, referenceDisabled, initialPageId }) {
+  const label = key => t(`uiPrototype.editor.${key}`)
+  const [pageId, setPageId] = useState(initialPageId ?? document.pages[0].id)
   const [selectedId, setSelectedId] = useState('')
   const [previewing, setPreview] = useState(false)
   const preview = previewing || readOnly
@@ -224,7 +301,7 @@ export default function Editor({ t, document, commit, saving, status, publish, d
   const [confirmation, setConfirmation] = useState(null)
   const [history, setHistory] = useState({ past: [], future: [] })
   const [gestureDraw, setGestureDraw] = useState(null)
-  const [copyResult, setCopyResult] = useState(null)
+  const [editingField, setEditingField] = useState(false)
   const [popup, setPopup] = useState(null)
   const editor = useRef(null)
   const commandButton = useRef(null)
@@ -233,6 +310,7 @@ export default function Editor({ t, document, commit, saving, status, publish, d
   const activeGesture = useRef(null)
   const swallowClick = useRef(false)
   const previewToggle = useRef(null)
+  const pageSwitcher = useRef(null)
   const page = document.pages.find(item => item.id === pageId) ?? document.pages[0]
   const selected = page.nodes.find(node => node.id === selectedId)
   const pageLayout = page.layout ?? DEFAULT_PAGE_LAYOUT
@@ -241,11 +319,26 @@ export default function Editor({ t, document, commit, saving, status, publish, d
   const geometry = useMemo(() => computeLayout(drawnPage), [drawnPage])
   const scale = Math.max(0.001, Math.min(available.width / geometry.width, available.height / geometry.height))
 
-  const interacting = Boolean(gestureDraw || popup?.kind === 'note' || popup?.kind === 'page')
+  const interacting = Boolean(gestureDraw || popup?.kind === 'note' || editingField)
   useLayoutEffect(() => {
     setInteracting?.(interacting)
     return () => setInteracting?.(false)
   }, [setInteracting, interacting])
+
+  useLayoutEffect(() => {
+    endGesture()
+    setHistory({ past: [], future: [] })
+    setConfirmation(null)
+    setPopup(null)
+    setSelectedId('')
+  }, [remoteEdit, setInteracting])
+
+  useLayoutEffect(() => {
+    if (!readOnly) return
+    endGesture()
+    setPopup(null)
+    setConfirmation(null)
+  }, [readOnly])
 
   useLayoutEffect(() => {
     const element = workspace.current
@@ -327,7 +420,7 @@ export default function Editor({ t, document, commit, saving, status, publish, d
   }
 
   function openPopup(kind, id, event, usePointer = false) {
-    if (activeGesture.current || (preview && kind !== 'drafts') || (kind === 'note' && !id)) return
+    if (activeGesture.current || preview || (kind === 'note' && !id)) return
     event.preventDefault()
     event.stopPropagation()
     const target = event.currentTarget
@@ -338,7 +431,6 @@ export default function Editor({ t, document, commit, saving, status, publish, d
   }
 
   function closePopup(restoreFocus = false) {
-    if (popup?.kind === 'drafts') onCloseDrafts?.()
     setPopup(null)
     setConfirmation(null)
     if (restoreFocus) (popup?.anchor?.isConnected ? popup.anchor : commandButton.current)?.focus({ preventScroll: true })
@@ -666,7 +758,8 @@ export default function Editor({ t, document, commit, saving, status, publish, d
       else { setPreview(false); previewToggle.current?.focus() }
       return
     }
-    if (popup || preview || activeGesture.current || event.altKey || event.target.closest('input, select, textarea, [contenteditable=true]')) return
+    if (popup || confirmation || preview || activeGesture.current || event.altKey
+      || !event.target.closest('.ap-editor__drawing') || event.target.closest('input, select, textarea, [contenteditable=true]')) return
     if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
       openPopup('menu', selected?.id ?? '', { ...event, currentTarget: event.target,
         preventDefault: () => event.preventDefault(), stopPropagation: () => event.stopPropagation() })
@@ -737,29 +830,43 @@ export default function Editor({ t, document, commit, saving, status, publish, d
     }}>
     <style>{CSS}</style>
     <header className="ap-editor__header ap-editor__section">
-      <div className="ap-editor__title-row">
-        {preview ? <strong className="ap-editor__preview-title">{document.title}</strong> : <Field label={label('title')} maxLength={80} value={document.title}
-          onCommit={value => { const title = value.trim(); if (title && title !== document.title) save({ ...document, title }) }} />}
-        {header && <button type="button" aria-haspopup="dialog" aria-expanded={popup?.kind === 'drafts'}
-          onClick={event => openPopup('drafts', '', event)}>{label(draftAlert ? 'draftsAttention' : 'drafts')}</button>}
-      </div>
+      <WorkspaceToolbar {...{ t, toolbar, editor }} title={document.title} readOnly={preview} onEditState={setEditingField}
+        onTitleCommit={value => { const title = value.trim(); if (title && title !== document.title) save({ ...document, title }) }} />
       <div className="ap-editor__page-row">
-        <label className="ap-editor__field"><span>{label('aspectRatio')}</span>
-          <select disabled={preview} value={page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO} onChange={event => {
-            const aspectRatio = event.target.value
-            if (aspectRatio !== (page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO)) updatePage({ ...page, aspectRatio })
-          }}>
+        <div className="ap-editor__dropdown">
+          <select aria-label={label('aspectRatio')} title={label('aspectRatio')} disabled={preview}
+            value={page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO} onChange={event => {
+              const aspectRatio = event.target.value
+              if (aspectRatio !== (page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO)) updatePage({ ...page, aspectRatio })
+            }}>
             {PAGE_ASPECT_RATIOS.map(ratio => <option key={ratio} value={ratio}>{ratio}</option>)}
           </select>
-        </label>
-        <label className="ap-editor__field"><span>{label('page')}</span>
-          <select value={page.id} onChange={event => navigate(event.target.value)}>
-            {document.pages.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
-        </label>
-        {!preview && <button type="button" aria-label={label('pageActions')} title={label('pageActions')} aria-haspopup="dialog"
-          aria-expanded={popup?.kind === 'page'} onClick={event => openPopup('page', '', event)}>…</button>}
+        </div>
+        <div className="ap-editor__name-switch">
+          <InlineName key={page.id} label={label('pageName')} maxLength={80} value={page.name} readOnly={preview}
+            onEditState={setEditingField}
+            onCommit={value => { const name = value.trim(); if (name && name !== page.name) updatePage({ ...page, name }) }} />
+          <div className="ap-editor__dropdown">
+            <select ref={pageSwitcher} aria-label={label('switchPage')} title={label('switchPage')} value={page.id} onChange={event => navigate(event.target.value)}>
+              {document.pages.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="ap-editor__toolbar-actions">
+          <CompactButton label={label('addPage')} disabled={preview || document.pages.length >= MAX_PAGES} onClick={addPage}>+</CompactButton>
+          <CompactButton label={label('referencePage')} disabled={!onReferencePage || referenceDisabled || Boolean(gestureDraw)}
+            onClick={() => onReferencePage?.(page)}>@</CompactButton>
+          <CompactButton label={label('deletePage')} danger disabled={preview || document.pages.length <= 1}
+            onClick={() => setConfirmation({ pageId: page.id })}>×</CompactButton>
+        </div>
       </div>
+      {confirmation?.pageId === page.id && <Confirm {...{ label }} prompt="confirmDeletePage"
+        onConfirm={() => { deletePage(); pageSwitcher.current?.focus() }}
+        onCancel={() => { setConfirmation(null); pageSwitcher.current?.focus() }} />}
+      <div className="ap-editor__feedback">{toolbar.messages(page.id, id => {
+        navigate(id)
+        pageSwitcher.current?.focus({ preventScroll: true })
+      })}</div>
     </header>
     <section className="ap-editor__section ap-editor__drawing" aria-label={label('canvas')}>
         <div className="ap-editor__row">
@@ -799,22 +906,10 @@ export default function Editor({ t, document, commit, saving, status, publish, d
         </div>
     </section>
     {popup && <CanvasPopup popup={popup} editor={editor} onClose={closePopup}
-      title={popup.kind === 'menu' ? popupTitle : label({ note: 'note', drafts: 'drafts', page: 'pageActions', hierarchy: 'hierarchy' }[popup.kind])}>
-      {popup.kind === 'drafts' && header}
+      title={popup.kind === 'menu' ? popupTitle : label({ note: 'note', hierarchy: 'hierarchy' }[popup.kind])}>
       {popup.kind === 'hierarchy' && (page.nodes.length
         ? <Hierarchy {...{ page, selectedId, label }} onSelect={id => { select(id); closePopup(true) }} />
         : <p className="ap-editor__popup-empty">{label('addHint')}</p>)}
-      {popup.kind === 'page' && <>
-        <Field key={page.id} label={label('pageName')} maxLength={80} value={page.name}
-          onCommit={value => { const name = value.trim(); if (name && name !== page.name) updatePage({ ...page, name }) }} />
-        <div className="ap-editor__row">
-          <button type="button" disabled={document.pages.length >= MAX_PAGES} onClick={() => runCommand(addPage)}>{label('addPage')}</button>
-          <button type="button" className="ap-editor__danger" disabled={document.pages.length <= 1}
-            onClick={() => setConfirmation({ pageId: page.id })}>{label('deletePage')}</button>
-        </div>
-        {confirmation?.pageId === page.id && <Confirm {...{ label }} prompt="confirmDeletePage"
-          onConfirm={() => runCommand(deletePage)} onCancel={() => setConfirmation(null)} />}
-      </>}
       {popup.kind === 'note' && popupNode && <NoteEditor key={popupNode.id} node={popupNode} label={label} onCancel={() => closePopup(true)}
         onSave={note => runCommand(() => { if (note !== popupNode.note) updatePage(updateNode(page, popupNode.id, { note })) })} />}
       {popup.kind === 'menu' && <>
@@ -854,15 +949,13 @@ export default function Editor({ t, document, commit, saving, status, publish, d
       </>}
     </CanvasPopup>}
     <footer className="ap-editor__section ap-editor__publish">
-      <button type="button" className="ap-editor__publish-button" disabled={saving || !!gestureDraw} onClick={publish}>{label(saving ? 'publishing' : 'publish')}</button>
-      {draftWarning && <p className="ap-editor__warning" role="status">{draftWarning}</p>}
-      {status && <div className="ap-editor__status" data-kind={status.kind}>
-        <p title={status.text} role={status.kind === 'error' ? 'alert' : 'status'}>{status.text}</p>
-        {status.mention && <><div className="ap-editor__row">
-          <button type="button" onClick={() => copyReference(status.mention)}>{label('copy')}</button>
-          {copyResult?.mention === status.mention && <small role="status">{label(copyResult.key)}</small>}
-        </div><details><summary>{label('showReference')}</summary><code>{status.mention}</code></details></>}
-      </div>}
+      <div className="ap-editor__row">
+        <button type="button" className="ap-editor__publish-button" disabled={publishDisabled || !!gestureDraw}
+          onClick={() => publish(page.id)}>{label(publishing ? 'publishing' : 'publishPage')}</button>
+        <button type="button" disabled={publishDisabled || !!gestureDraw}
+          onClick={() => publish()}>{label('publishPrototype')}</button>
+      </div>
+      <WorkspaceStatus {...{ t, status }} />
     </footer>
   </div>
 }
@@ -883,8 +976,9 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
       const bottom = Math.min(bounds.bottom, win.innerHeight) - 8
       element.style.maxHeight = `${Math.max(0, bottom - top)}px`
       const { width, height } = element.getBoundingClientRect()
-      element.style.left = `${Math.max(left, Math.min(right - width, popup.x)) - bounds.left}px`
-      element.style.top = `${Math.max(top, Math.min(bottom - height, popup.y)) - bounds.top}px`
+      const anchor = popup.anchor?.getBoundingClientRect()
+      element.style.left = `${Math.max(left, Math.min(right - width, anchor?.left ?? popup.x)) - bounds.left + surface.scrollLeft}px`
+      element.style.top = `${Math.max(top, Math.min(bottom - height, anchor?.bottom ?? popup.y)) - bounds.top + surface.scrollTop}px`
     }
     place()
     const focusTarget = popup.kind === 'menu' ? '[role^="menuitem"]:not(:disabled)'
@@ -892,17 +986,21 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
     const firstControl = element.querySelector(focusTarget) ?? element
     firstControl.focus({ preventScroll: true })
     win.addEventListener('resize', place)
+    surface.addEventListener('scroll', place)
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place)
     observer?.observe(surface)
-    return () => { win.removeEventListener('resize', place); observer?.disconnect() }
+    observer?.observe(element)
+    return () => { win.removeEventListener('resize', place); surface.removeEventListener('scroll', place); observer?.disconnect() }
   }, [editor, popup])
 
   useEffect(() => {
     const element = panel.current
-    function outside(event) { if (!element.contains(event.target)) close.current() }
+    function outside(event) {
+      if (!element.contains(event.target) && !(popup.kind === 'drafts' && popup.anchor?.contains(event.target))) close.current()
+    }
     element.ownerDocument.addEventListener('pointerdown', outside, true)
     return () => element.ownerDocument.removeEventListener('pointerdown', outside, true)
-  }, [])
+  }, [popup])
 
   function onKeyDown(event) {
     if (popup.kind !== 'menu') return
@@ -943,8 +1041,8 @@ function NoteEditor({ node, label, onCancel, onSave }) {
 function Confirm({ label, prompt, onConfirm, onCancel }) {
   return <div className="ap-editor__confirm" role="group" aria-label={label(prompt)}>
     <span>{label(prompt)}</span><div className="ap-editor__row">
+      <button type="button" autoFocus onClick={onCancel}>{label('cancel')}</button>
       <button type="button" className="ap-editor__danger" onClick={onConfirm}>{label('confirm')}</button>
-      <button type="button" onClick={onCancel}>{label('cancel')}</button>
     </div>
   </div>
 }

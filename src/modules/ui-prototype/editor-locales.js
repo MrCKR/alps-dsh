@@ -1,9 +1,9 @@
 export const editorCopy = {
   canvasCommands: ['Canvas actions', '画布操作'],
   aspectRatio: ['Screen ratio', '屏幕比例'],
-  drafts: ['Drafts', '草稿'],
-  draftsAttention: ['Draft needs attention', '草稿待处理'],
-  pageActions: ['Page actions', '页面操作'],
+  drafts: ['Choose prototype', '切换原型'],
+  draftsAttention: ['Choose prototype · needs attention', '切换原型 · 有待处理事项'],
+  switchPage: ['Switch page', '切换页面'],
   showReference: ['Show reference', '查看引用'],
   addHint: ['Click Add container to start.', '点击「添加容器」开始。'],
   splitResize: ['Adjust adjacent container sizes', '调整相邻容器的尺寸'],

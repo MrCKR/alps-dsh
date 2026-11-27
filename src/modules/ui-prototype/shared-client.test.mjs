@@ -59,6 +59,31 @@ test('a conflicting save preserves the canvas changes and refuses to retry blind
   store.dispose()
 })
 
+test('a round locks hand edits, shows successive commits and retains a racing manual copy', async () => {
+  const round = { id: '12345678-bbbb-cccc-dddd-eeeeeeeeeeee', pageId: 'page-1', status: 'editing' }
+  let server = { ...draft(2, 'Editing'), round, appliedRevision: 1 }
+  const store = createSharedDraft(draft(1, 'Base'), request => request.action === 'save'
+    ? { code: 'conflict', id, revision: server.revision } : server)
+  assert.equal(store.commit(draft(0, 'Unsent manual edit').document), true)
+  await waitUntil(store, state => state.round?.status === 'editing')
+  assert.equal(store.getSnapshot().document.title, 'Editing')
+  assert.equal(store.getSnapshot().pendingDocument.title, 'Unsent manual edit')
+  assert.equal(store.commit(draft(0, 'Another edit').document), false)
+  for (const [revision, title, status] of [[3, 'First commit', 'editing'], [4, 'Second commit', 'editing'], [5, 'Second commit', 'pending']]) {
+    server = { ...draft(revision, title), round: { ...round, status }, appliedRevision: 1 }
+    await store.refresh()
+    assert.equal(store.getSnapshot().document.title, title)
+    assert.equal(store.getSnapshot().round.status, status)
+    assert.equal(store.getSnapshot().pendingDocument.title, 'Unsent manual edit')
+  }
+  server = { ...draft(6, 'Base'), appliedRevision: 1 }
+  await store.refresh()
+  assert.equal(store.getSnapshot().round, undefined)
+  assert.equal(store.getSnapshot().document.title, 'Unsent manual edit')
+  assert.equal(store.getSnapshot().failure.kind, 'conflict')
+  store.dispose()
+})
+
 test('an external archive preserves a racing edit and blocks later saves', async () => {
   const archived = { ...draft(2, 'Original'), archived: true }
   const requests = []

@@ -27,14 +27,6 @@ var MODULES = Object.freeze([
     defaultEnabled: true
   }),
   Object.freeze({
-    id: "rightbarEdge",
-    runtime: "client",
-    configKey: "rightbarEdgeEnabled",
-    titleKey: "module.rightbarEdge.title",
-    descriptionKey: "module.rightbarEdge.description",
-    defaultEnabled: true
-  }),
-  Object.freeze({
     id: "godotWeb",
     runtime: "both",
     configKey: "godotWebEnabled",
@@ -2416,13 +2408,16 @@ var host_exports2 = {};
 __export(host_exports2, {
   apply: () => apply2,
   inject: () => inject2,
-  name: () => name2,
-  saveSnapshot: () => saveSnapshot
+  name: () => name2
 });
-import { createHash as createHash5 } from "node:crypto";
+
+// src/modules/ui-prototype/collaboration-host.js
+import { defineTool as defineTool2 } from "@deepseek-ai/dsh-tools";
+
+// src/modules/ui-prototype/collaboration-store.js
+import { createHash as createHash5, randomUUID as randomUUID8 } from "node:crypto";
 
 // src/modules/ui-prototype/model.js
-var CANVAS_WIDTH = 800;
 var DEFAULT_PAGE_ASPECT_RATIO = "20:13";
 var PAGE_ASPECT_RATIOS = Object.freeze([DEFAULT_PAGE_ASPECT_RATIO, "16:9", "16:10", "4:3", "1:1", "9:16"]);
 var MIN_NODE_SIZE = 16;
@@ -2437,12 +2432,13 @@ var MAX_LAYOUT_PADDING = 96;
 var MAX_PAGES = 8;
 var MAX_NODES = 64;
 var MAX_DEPTH = 8;
-var COMMAND = "alps-ui-prototype-save";
 var MAX_COMMAND_BYTES = 384 * 1024;
-var SNAPSHOT_PATH = /^(?:[a-z]:\/|\/)(?:[^\u0000-\u001f"\u007f-\u009f]*\/)?prototypes\/ui-prototype-[a-f0-9]{24}\.html$/i;
-function formatSnapshotReference(path) {
-  if (typeof path !== "string" || /[\u0000-\u001f\u007f-\u009f]/u.test(path) || !SNAPSHOT_PATH.test(path)) return void 0;
-  return /\s/u.test(path) ? `@"${path}"` : `@${path}`;
+var DRAFT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+function isDraftId(value) {
+  return typeof value === "string" && value.length === 36 && DRAFT_ID.test(value);
+}
+function isPrototypeId(value) {
+  return typeof value === "string" && !/[^a-z0-9-]/u.test(value) && /^[a-z0-9][a-z0-9-]{0,63}$/u.test(value);
 }
 function blankPrototype(title, pageName) {
   return { title, pages: [{ id: "page-1", name: pageName, nodes: [], layout: DEFAULT_PAGE_LAYOUT }] };
@@ -2455,7 +2451,7 @@ function string(value, max) {
   return value;
 }
 function id(value) {
-  if (typeof value !== "string" || /[^a-z0-9-]/u.test(value) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(value)) invalid();
+  if (!isPrototypeId(value)) invalid();
   return value;
 }
 function coordinate(value, min, max) {
@@ -2546,211 +2542,18 @@ function normalizePrototype(value) {
   });
   return { title, pages };
 }
-function parseSavePayload(payload) {
-  if (typeof payload !== "string" || payload.length > MAX_COMMAND_BYTES + 1 || new TextEncoder().encode(payload).byteLength > MAX_COMMAND_BYTES + 1) throw new RangeError("Prototype is too large to publish");
-  return normalizePrototype(JSON.parse(payload));
-}
 
-// src/modules/ui-prototype/geometry.js
-function groupByParent(nodes) {
-  const parents = /* @__PURE__ */ new Map();
-  for (const node of nodes) {
-    const siblings = parents.get(node.parentId) ?? [];
-    siblings.push(node);
-    parents.set(node.parentId, siblings);
-  }
-  return parents;
-}
-function placeFreeAxis(position, size, dock, available, fill) {
-  if (available === void 0) return [position, size];
-  if (dock === "stretch") return [0, Math.max(MIN_NODE_SIZE, available)];
-  const slack = Math.max(0, available - size);
-  if (dock === "start") return [0, size];
-  if (dock === "center") return [slack / 2, size];
-  if (dock === "end") return [slack, size];
-  return [position, fill ? Math.max(MIN_NODE_SIZE, available - position) : size];
-}
-function place(children, layout, sizes, available) {
-  const { mode, gap, padding } = layout;
-  let cursor = padding;
-  let contentWidth = 0;
-  let contentHeight = 0;
-  const frames = children.map((node, index) => {
-    const size = sizes[index];
-    const fill = node.sizing === "fill";
-    const [left, width] = mode === "free" ? placeFreeAxis(node.x, size.width, node.dockX, available?.width, fill) : [0, size.width];
-    const [top, height] = mode === "free" ? placeFreeAxis(node.y, size.height, node.dockY, available?.height, fill) : [0, size.height];
-    const x = mode === "horizontal" ? cursor : padding + left;
-    const y = mode === "vertical" ? cursor : padding + top;
-    contentWidth = Math.max(contentWidth, x + width + padding);
-    contentHeight = Math.max(contentHeight, y + height + padding);
-    if (mode === "horizontal") cursor += width + gap;
-    if (mode === "vertical") cursor += height + gap;
-    return { x, y, width, height };
-  });
-  return { frames, contentWidth, contentHeight };
-}
-function computeLayout(page) {
-  const containers = /* @__PURE__ */ new Map();
-  const grouped = groupByParent(page.nodes);
-  const natural = /* @__PURE__ */ new Map();
-  function intrinsic(node) {
-    if (natural.has(node.id)) return natural.get(node.id);
-    const children = grouped.get(node.id) ?? [];
-    let size = { width: node.w, height: node.h };
-    if (node.sizing === "content" && children.length) {
-      const { contentWidth, contentHeight } = place(children, node.layout, children.map(intrinsic));
-      size = { width: Math.max(MIN_NODE_SIZE, contentWidth), height: Math.max(MIN_NODE_SIZE, contentHeight) };
-    }
-    natural.set(node.id, size);
-    return size;
-  }
-  function arrange(id2, width, height, layout) {
-    const children = grouped.get(id2) ?? [];
-    const sizes = children.map(intrinsic);
-    const horizontal = layout.mode === "horizontal";
-    const innerWidth = Math.max(0, width - 2 * layout.padding);
-    const innerHeight = Math.max(0, height - 2 * layout.padding);
-    if (layout.mode !== "free") {
-      const axis = horizontal ? "width" : "height";
-      const fills = children.filter((node) => node.sizing === "fill");
-      const fixed = children.reduce((total, node, index) => total + (node.sizing === "fill" ? 0 : sizes[index][axis]), 0);
-      const weight = fills.reduce((total, node) => total + (node.weight ?? 1), 0);
-      const available = (horizontal ? innerWidth : innerHeight) - fixed - Math.max(0, children.length - 1) * layout.gap;
-      children.forEach((node, index) => {
-        if (node.sizing !== "fill") return;
-        const main = Math.max(MIN_NODE_SIZE, available * (node.weight ?? 1) / weight);
-        sizes[index] = horizontal ? { width: main, height: Math.max(MIN_NODE_SIZE, innerHeight) } : { width: Math.max(MIN_NODE_SIZE, innerWidth), height: main };
-      });
-    }
-    const { frames, contentWidth, contentHeight } = place(children, layout, sizes, { width: innerWidth, height: innerHeight });
-    children.forEach((node, index) => {
-      const frame = frames[index];
-      const nested = arrange(node.id, frame.width, frame.height, node.layout);
-      containers.set(node.id, { x: frame.x, y: frame.y, ...nested });
-    });
-    return { width, height, scrollWidth: Math.max(width, contentWidth), scrollHeight: Math.max(height, contentHeight) };
-  }
-  const [ratioWidth, ratioHeight] = (page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO).split(":").map(Number);
-  const canvasHeight = Math.round(CANVAS_WIDTH * ratioHeight / ratioWidth);
-  const root = arrange("", CANVAS_WIDTH, canvasHeight, page.layout ?? DEFAULT_PAGE_LAYOUT);
-  return { width: root.width, height: root.height, containers, root };
-}
-
-// src/modules/ui-prototype/html.js
-var escape = (value) => value.replace(/[&<>"']/g, (char) => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;"
-})[char]);
-var STYLES = `
-  * { box-sizing: border-box; }
-  body { max-width: 56rem; margin: auto; padding: 1.5rem; color: #1f2937; background: #f3f4f6; font: 1rem system-ui, sans-serif; }
-  .page-index { display: flex; flex-wrap: wrap; gap: .75rem; }
-  .page { margin: 2rem 0; scroll-margin-top: 1rem; }
-  .stage { container-type: inline-size; }
-  .frame { position: relative; flex: none; outline: thin solid #94a3b8; outline-offset: -1px; background: #f8fafc; }
-  .page-frame { width: 100%; background: #fff; }
-  .viewport { width: 100%; height: 100%; scrollbar-width: thin; }
-  .viewport[tabindex] { overscroll-behavior: contain; }
-  .surface { position: relative; }
-  .surface[data-layout="free"] > .frame { position: absolute; }
-  .surface[data-layout="horizontal"], .surface[data-layout="vertical"] { display: flex; align-items: flex-start; }
-  .surface[data-layout="vertical"] { flex-direction: column; }
-  .annotations p { white-space: pre-wrap; overflow-wrap: anywhere; }
-`;
-var relative2 = (value) => `${Number((100 * value / CANVAS_WIDTH).toFixed(5))}cqw`;
-function renderViewport(frame, layout, scroll, renderChildren, indent) {
-  const { width, height, scrollWidth, scrollHeight } = frame;
-  const x = scroll && scrollWidth > width;
-  const y = scroll && scrollHeight > height;
-  const overflow = scroll ? `overflow-x:${x ? "auto" : "hidden"};overflow-y:${y ? "auto" : "hidden"}` : "overflow:clip";
-  const viewport = x || y ? ' tabindex="0" role="region" aria-label="Scrollable content"' : "";
-  const size = `width:${relative2(scrollWidth)};height:${relative2(scrollHeight)}`;
-  const padding = layout.mode === "free" ? "" : `;padding:${relative2(layout.padding)};gap:${relative2(layout.gap)}`;
-  return [
-    `${indent}<div class="viewport"${viewport} style="${overflow}">`,
-    `${indent}  <div class="surface" data-layout="${layout.mode}" data-padding="${layout.padding}" data-gap="${layout.gap}" style="${size}${padding}">`,
-    ...renderChildren(indent + "    "),
-    `${indent}  </div>`,
-    `${indent}</div>`
-  ];
-}
-function renderPage(page, title) {
-  const { root, containers } = computeLayout(page);
-  const byParent = /* @__PURE__ */ new Map();
-  for (const node of page.nodes) {
-    if (!byParent.has(node.parentId)) byParent.set(node.parentId, []);
-    byParent.get(node.parentId).push(node);
-  }
-  const domId = (node) => `container-${page.id}_${node.id}`;
-  function renderChildren(parentId, mode, indent) {
-    return (byParent.get(parentId) ?? []).flatMap((node) => {
-      const frame = containers.get(node.id);
-      const placement = mode === "free" ? `left:${relative2(frame.x)};top:${relative2(frame.y)};` : "";
-      const sized = `${placement}width:${relative2(frame.width)};height:${relative2(frame.height)}`;
-      const dockX = mode === "free" && node.dockX ? ` data-dock-x="${node.dockX}"` : "";
-      const dockY = mode === "free" && node.dockY ? ` data-dock-y="${node.dockY}"` : "";
-      const sizing = node.sizing === "fixed" ? "proportional" : node.sizing;
-      const weight = sizing === "fill" ? ` data-weight="${node.weight}"` : "";
-      const scrolled = node.scroll ? "auto" : "clip";
-      const note = node.note.trim() ? ` data-note="${escape(node.note)}" aria-describedby="note-${domId(node)}"` : "";
-      return [
-        `${indent}<div class="frame" id="${domId(node)}" data-sizing="${sizing}" data-overflow="${scrolled}"${weight}${dockX}${dockY}${note} style="${sized}">`,
-        ...renderViewport(frame, node.layout, node.scroll, (inner) => renderChildren(node.id, node.layout.mode, inner), indent + "  "),
-        `${indent}</div>`
-      ];
-    });
-  }
-  const notes = page.nodes.flatMap((node) => {
-    if (!node.note.trim()) return [];
-    return [`    <p id="note-${domId(node)}"><a href="#${domId(node)}">${node.id}</a> ${escape(node.note)}</p>`];
-  });
-  return [
-    `<section class="page" id="page-${page.id}" aria-labelledby="heading-${page.id}">`,
-    `  <h2 id="heading-${page.id}">${title}</h2>`,
-    '  <div class="stage">',
-    `    <div class="frame page-frame" style="height:${relative2(root.height)}">`,
-    ...renderViewport(root, page.layout, false, (indent) => renderChildren("", page.layout.mode, indent), "      "),
-    "    </div>",
-    "  </div>",
-    ...notes.length ? ['  <details class="annotations"><summary>Container notes</summary>', ...notes, "  </details>"] : [],
-    "</section>"
-  ];
-}
-function renderHtml(document) {
-  const { title, pages } = normalizePrototype(document);
-  const titles = pages.map((page, index) => escape(page.name || `Page ${index + 1}`));
-  const documentTitle = escape(title || "UI prototype");
-  return [
-    "<!doctype html>",
-    '<html><head><meta charset="utf-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<title>${documentTitle}</title>`,
-    `<style>${STYLES}</style></head><body>`,
-    `<header><h1>${documentTitle}</h1><nav class="page-index" aria-label="Prototype pages">`,
-    ...pages.map((page, index) => `  <a href="#page-${page.id}">${titles[index]}</a>`),
-    "</nav></header>",
-    "<main>",
-    ...pages.flatMap((page, index) => renderPage(page, titles[index])),
-    "</main></body></html>",
-    ""
-  ].join("\n");
-}
-
-// src/modules/ui-prototype/collaboration-host.js
-import { defineTool as defineTool2 } from "@deepseek-ai/dsh-tools";
+// src/modules/ui-prototype/shared-client.js
+var DRAFT_DIRECTORY = ".alps-dsh/ui-prototypes";
+var DRAFT_ROUTE = "/api/alps-dsh/ui-prototype/drafts";
 
 // src/modules/ui-prototype/collaboration-store.js
-import { randomUUID as randomUUID8 } from "node:crypto";
-var DRAFT_ROOT = ".alps-ui-prototypes";
+var DRAFT_ROOT = DRAFT_DIRECTORY;
+var LEGACY_DRAFT_ROOT = ".alps-ui-prototypes";
 var FORMAT = 1;
-var ID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/u;
 var MAX_HEADER_BYTES = 1024;
 var MAX_DRAFT_BYTES = 2 * MAX_COMMAND_BYTES + MAX_HEADER_BYTES;
-var MAX_STORED_DRAFT_BYTES = MAX_DRAFT_BYTES + MAX_HEADER_BYTES;
+var MAX_STORED_DRAFT_BYTES = MAX_DRAFT_BYTES + MAX_COMMAND_BYTES + MAX_HEADER_BYTES;
 var MAX_HISTORY = 12;
 var PAGE_SIZE = 32;
 var decoder = new TextDecoder("utf-8", { fatal: true });
@@ -2778,9 +2581,6 @@ function normalizeDocument(value) {
   }
   return document;
 }
-function isDraftId(value) {
-  return typeof value === "string" && value.length === 36 && ID.test(value);
-}
 function validDraftId(id2) {
   if (!isDraftId(id2)) throw new DraftError("A valid prototype draft ID is required.");
   return id2;
@@ -2796,32 +2596,34 @@ function normalizedPath(path) {
   const windows = /^[a-z]:[\\/]|^\\\\/i.test(path);
   return (windows ? path.replaceAll("\\", "/") : path).replace(/\/$/u, "");
 }
-async function resolveOwned(fs, root, cwd, relative4, signal) {
-  const target = await fs.resolve(relative4, { cwd, signal });
-  if (!fs.contains(root, target) || normalizedPath(fs.processPath(target)) !== `${normalizedPath(fs.processPath(root))}/${relative4}`) {
+async function resolveOwned(fs, root, cwd, relative3, signal) {
+  const target = await fs.resolve(relative3, { cwd, signal });
+  if (!fs.contains(root, target) || normalizedPath(fs.processPath(target)) !== `${normalizedPath(fs.processPath(root))}/${relative3}`) {
     throw new DraftError("The prototype draft path must stay in the workspace and cannot use a link.");
   }
   return target;
 }
-async function resolveDirectory(fs, policy, signal) {
-  const cwd = policy.workspaceRoot;
-  const root = await fs.resolve(cwd, { signal });
-  const info = await fs.lstat(DRAFT_ROOT, { cwd }, signal);
-  if (info && info.type !== "directory") throw new DraftError("The prototype draft folder must be a real directory.");
-  const target = await resolveOwned(fs, root, cwd, DRAFT_ROOT, signal);
-  return { root, cwd, target, exists: Boolean(info) };
+async function resolveDirectory(fs, root, cwd, relative3, signal) {
+  const parts = relative3.split("/");
+  let info;
+  for (let index = 1; index <= parts.length; index++) {
+    info = await fs.lstat(parts.slice(0, index).join("/"), { cwd }, signal);
+    if (info && info.type !== "directory") throw new DraftError("The prototype draft folder must be a real directory.");
+  }
+  const target = await resolveOwned(fs, root, cwd, relative3, signal);
+  return { root, cwd, relative: relative3, target, exists: Boolean(info) };
 }
 async function locateDraft(fs, directory, id2, signal) {
-  const relative4 = `${DRAFT_ROOT}/${id2}.json`;
-  const info = await fs.lstat(relative4, { cwd: directory.cwd }, signal);
+  const relative3 = `${directory.relative}/${id2}.json`;
+  const info = await fs.lstat(relative3, { cwd: directory.cwd }, signal);
   if (info && info.type !== "file") throw new DraftError("The prototype draft must be a regular file.");
   return {
-    target: await resolveOwned(fs, directory.root, directory.cwd, relative4, signal),
+    target: await resolveOwned(fs, directory.root, directory.cwd, relative3, signal),
     info
   };
 }
 function validateHeader(header, expectedId) {
-  if (header?.format !== FORMAT || header.id !== expectedId || !isRevision(header.revision) || typeof header.title !== "string" || header.title.length > 80 || header.title.includes("\0") || header.archived !== void 0 && typeof header.archived !== "boolean") {
+  if (header?.format !== FORMAT || header.id !== expectedId || !isRevision(header.revision) || typeof header.title !== "string" || header.title.length > 80 || header.title.includes("\0") || header.archived !== void 0 && typeof header.archived !== "boolean" || header.appliedRevision !== void 0 && (!isRevision(header.appliedRevision) || header.appliedRevision > header.revision) || header.round !== void 0 && (header.archived || !isDraftId(header.round?.id) || !isPrototypeId(header.round.pageId) || !["editing", "pending"].includes(header.round.status) || !(header.appliedRevision < header.revision))) {
     throw new DraftError("Invalid prototype draft header.");
   }
   return header;
@@ -2829,27 +2631,42 @@ function validateHeader(header, expectedId) {
 function archiveMarker(archived) {
   return archived ? { archived: true } : {};
 }
+function roundMetadata(round) {
+  const { id: id2, pageId, status } = round;
+  return { id: id2, pageId, status };
+}
+function withPage(document, page) {
+  return { ...document, pages: document.pages.map((item) => item.id === page.id ? page : item) };
+}
+function visibleDocument(record) {
+  return record.workingPage ? withPage(record.document, record.workingPage) : record.document;
+}
+function publicRoundState(record) {
+  return {
+    ...record.round && { round: roundMetadata(record.round) },
+    ...record.appliedRevision !== void 0 && { appliedRevision: record.appliedRevision }
+  };
+}
 function toPublic(record) {
   return {
     id: record.id,
     revision: record.revision,
-    document: record.document,
+    document: visibleDocument(record),
     canUndo: record.history.length > 0,
-    ...archiveMarker(record.archived)
+    ...archiveMarker(record.archived),
+    ...publicRoundState(record)
   };
 }
 function encodeDraft(record) {
-  const { id: id2, revision, document } = record;
+  const { id: id2, revision, document, workingPage } = record;
   const history = record.history.slice(-MAX_HISTORY);
-  const header = JSON.stringify({ format: FORMAT, id: id2, revision, title: document.title }).slice(0, -1);
-  const serialize = () => `${header},
-${JSON.stringify({ document, history }).slice(1)}`;
-  let text = serialize();
-  while (Buffer.byteLength(text) > MAX_DRAFT_BYTES && history.length) {
+  const header = JSON.stringify({ format: FORMAT, id: id2, revision, title: document.title, ...publicRoundState(record) }).slice(0, -1);
+  while (history.length > 1 && Buffer.byteLength(JSON.stringify({ document, history })) > MAX_DRAFT_BYTES - MAX_HEADER_BYTES) {
     history.shift();
-    text = serialize();
   }
-  return { text, record: { id: id2, revision, document, history } };
+  const text = `${header},
+${JSON.stringify({ document, history, ...workingPage && { workingPage } }).slice(1)}`;
+  return { text, record: { ...record, history } };
 }
 function decodeDraft(bytes, id2) {
   try {
@@ -2861,7 +2678,21 @@ function decodeDraft(bytes, id2) {
     if (document.title !== data.title || !Array.isArray(data.history) || data.history.length > MAX_HISTORY) {
       throw new DraftError("Invalid prototype draft record.");
     }
-    return { id: id2, revision: data.revision, document, history: data.history.map(normalizeDocument), ...archiveMarker(data.archived) };
+    if (data.round && !document.pages.some((page) => page.id === data.round.pageId)) throw new DraftError("Invalid round page.");
+    let workingPage;
+    if (data.workingPage !== void 0) {
+      if (!data.round || data.workingPage?.id !== data.round.pageId) throw new DraftError("Invalid working page.");
+      workingPage = normalizeDocument(withPage(document, data.workingPage)).pages.find((page) => page.id === data.round.pageId);
+    }
+    return {
+      id: id2,
+      revision: data.revision,
+      document,
+      history: data.history.map(normalizeDocument),
+      ...archiveMarker(data.archived),
+      ...publicRoundState(data),
+      ...workingPage && { workingPage }
+    };
   } catch {
     throw new DraftError("The prototype draft file is invalid or unsupported.");
   }
@@ -2879,14 +2710,41 @@ async function readDraft(fs, directory, id2, signal) {
   }
   const current = await locateDraft(fs, directory, id2, signal);
   if (current.info?.version !== info.version) return { stale: true };
-  return { version: info.version, target, record: decodeDraft(bytes, id2) };
+  return { version: info.version, target, record: decodeDraft(bytes, id2), bytes };
 }
-async function readConsistentDraft(fs, directory, id2, signal) {
+async function readConsistentDraft(fs, [primary, legacy], id2, signal) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const result = await readDraft(fs, directory, id2, signal);
-    if (!result?.stale) return result;
+    const preferred = await readDraft(fs, primary, id2, signal);
+    if (preferred?.stale) continue;
+    if (preferred) return preferred;
+    const fallback = await readDraft(fs, legacy, id2, signal);
+    if (fallback?.stale) continue;
+    const moved = await readDraft(fs, primary, id2, signal);
+    if (moved?.stale) continue;
+    return moved ?? (fallback && { ...fallback, legacy: true });
   }
   return { stale: true };
+}
+async function migrateForWrite(fs, policy, directories, id2, selected, signal) {
+  const [primary, legacy] = directories;
+  const source = await readDraft(fs, legacy, id2, signal);
+  if (source?.stale || selected.legacy && source?.version !== selected.version) return void 0;
+  if (!source) return selected;
+  if (!selected.legacy) {
+    if (!Buffer.from(source.bytes).equals(Buffer.from(selected.bytes))) {
+      throw new DraftError("Different files with this prototype ID exist in the old and new directories. Resolve the duplicate before editing or deleting.");
+    }
+    await fs.deleteFile(source.target, { version: source.version }, signal, policy);
+    return selected;
+  }
+  const { target } = await locateDraft(fs, primary, id2, signal);
+  const moved = await fs.moveFile(source.target, target, {
+    expectedSource: { version: source.version },
+    expectedDestination: { kind: "createIfAbsent" }
+  }, signal, policy);
+  if (!moved.sourceDeleted) throw new DraftError("The prototype was copied to the new directory, but the original could not be removed. Retry the edit after checking workspace permissions.");
+  const current = await readDraft(fs, primary, id2, signal);
+  return current?.version === moved.destination.version ? current : void 0;
 }
 async function readHeader(fs, directory, id2, signal) {
   const { target, info } = await locateDraft(fs, directory, id2, signal);
@@ -2895,25 +2753,31 @@ async function readHeader(fs, directory, id2, signal) {
   const end = bytes.indexOf(10);
   if (end < 0 || bytes[end - 1] !== 44) return void 0;
   const metadata = decoder.decode(bytes.subarray(0, end - 1));
-  const { revision, title, archived } = validateHeader(JSON.parse(`${metadata}}`), id2);
-  return { id: id2, revision, title, ...archiveMarker(archived) };
+  const metadataRecord = validateHeader(JSON.parse(`${metadata}}`), id2);
+  const { revision, title, archived } = metadataRecord;
+  return { id: id2, revision, title, ...archiveMarker(archived), ...publicRoundState(metadataRecord) };
 }
-async function listDrafts(fs, directory, query, signal) {
+async function draftIds(fs, directory, signal) {
+  if (!directory.exists) return [];
+  const entries = await fs.listDir(directory.target, signal);
+  return entries.flatMap((entry) => {
+    if (entry.type !== "file" || !entry.name.endsWith(".json")) return [];
+    const id2 = entry.name.slice(0, -5);
+    return isDraftId(id2) ? [id2] : [];
+  });
+}
+async function listDrafts(fs, [primary, legacy], query, signal) {
   const offset = query.offset ?? 0;
   if (!Number.isSafeInteger(offset) || offset < 0) throw new DraftError("Invalid prototype list offset.");
   if (query.includeArchived !== void 0 && typeof query.includeArchived !== "boolean") throw new DraftError("Invalid prototype archive filter.");
   const includeArchived = query.includeArchived === true;
-  if (!directory.exists) return { drafts: [] };
-  const entries = await fs.listDir(directory.target, signal);
-  const ids = entries.flatMap((entry) => {
-    if (entry.type !== "file" || !entry.name.endsWith(".json")) return [];
-    const id2 = entry.name.slice(0, -5);
-    return isDraftId(id2) ? [id2] : [];
-  }).sort();
+  const legacyIds = await draftIds(fs, legacy, signal);
+  const primaryIds = new Set(await draftIds(fs, primary, signal));
+  const ids = [.../* @__PURE__ */ new Set([...primaryIds, ...legacyIds])].sort();
   const drafts = [];
   for (const id2 of ids.slice(offset, offset + PAGE_SIZE)) {
     try {
-      const entry = await readHeader(fs, directory, id2, signal);
+      const entry = await readHeader(fs, primary, id2, signal) ?? (!primaryIds.has(id2) ? await readHeader(fs, legacy, id2, signal) : void 0);
       if (entry && (includeArchived || !entry.archived)) drafts.push(entry);
     } catch (error) {
       signal.throwIfAborted();
@@ -2938,70 +2802,266 @@ async function latestConflict(fs, directory, id2, signal) {
 function assertWritable(policy) {
   if (policy.mode === "read-only") throw new DraftError("The current session has read-only file permissions.");
 }
+function selectedPage(record, pageId) {
+  if (!isPrototypeId(pageId)) throw new DraftError("Pass a valid pageId from the reference or draft read.");
+  const page = record.document.pages.find((item) => item.id === pageId);
+  if (!page) throw new DraftError("Page ID not found in this draft. Read the whole draft without pageId to check its pages.");
+  return page;
+}
+var numeric = Number.isFinite;
+var PATCH_FIELDS = {
+  note: (value) => typeof value === "string",
+  sizing: (value) => ["fixed", "content", "fill"].includes(value),
+  weight: numeric,
+  scroll: (value) => typeof value === "boolean",
+  x: numeric,
+  y: numeric,
+  w: numeric,
+  h: numeric,
+  dockX: (value) => value === null || NODE_DOCK_MODES.includes(value),
+  dockY: (value) => value === null || NODE_DOCK_MODES.includes(value)
+};
+var LAYOUT_FIELDS = { mode: (value) => PAGE_LAYOUT_MODES.includes(value), gap: numeric, padding: numeric };
+function validatePatch(patch, fields, label, allowLayout = false) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch) || !Object.keys(patch).length) {
+    throw new DraftError(`${label} must be a non-empty JSON object.`);
+  }
+  for (const [key, value] of Object.entries(patch)) {
+    if (allowLayout && key === "layout") validatePatch(value, LAYOUT_FIELDS, "layout");
+    else if (!Object.hasOwn(fields, key) || !fields[key](value)) {
+      throw new DraftError(`Invalid ${label} field or value. Choose from: ${Object.keys(fields).join(", ")}${allowLayout ? ", layout" : ""}.`);
+    }
+  }
+}
+function readPage(record, pageId) {
+  const page = selectedPage(record, pageId);
+  return {
+    id: record.id,
+    revision: record.revision,
+    title: record.document.title,
+    page: record.workingPage?.id === pageId ? record.workingPage : page,
+    canUndo: record.history.length > 0,
+    ...archiveMarker(record.archived),
+    ...publicRoundState(record)
+  };
+}
+function patchPage(document, page, request) {
+  const { changes, nodeId, patch } = request;
+  if (changes !== void 0 && (nodeId !== void 0 || patch !== void 0)) {
+    throw new DraftError("Use either a single nodeId and patch_json or a batch in changes_json.");
+  }
+  const edits = changes === void 0 ? [{ nodeId, patch }] : changes;
+  if (!Array.isArray(edits) || !edits.length || edits.length > MAX_NODES) throw new DraftError("Pass a non-empty array of container changes.");
+  const nodes = new Map(page.nodes.map((node) => [node.id, node]));
+  const changed = /* @__PURE__ */ new Map();
+  for (const edit of edits) {
+    if (!edit || Object.keys(edit).some((key) => key !== "nodeId" && key !== "patch") || !isPrototypeId(edit.nodeId)) {
+      throw new DraftError("Each change needs a valid nodeId and a patch object.");
+    }
+    if (changed.has(edit.nodeId)) throw new DraftError("Each nodeId may appear once per submission.");
+    const node = nodes.get(edit.nodeId);
+    if (!node) throw new DraftError("Container ID not found on this page. Read this page again to check its container IDs.");
+    validatePatch(edit.patch, PATCH_FIELDS, "patch", true);
+    const { patch: patch2 } = edit;
+    const updated = { ...node, ...patch2 };
+    if (patch2.layout) updated.layout = { ...node.layout, ...patch2.layout };
+    if (patch2.dockX === null) delete updated.dockX;
+    if (patch2.dockY === null) delete updated.dockY;
+    changed.set(edit.nodeId, updated);
+  }
+  for (const { nodeId: nodeId2, patch: patch2 } of edits) {
+    if (!patch2.dockX && !patch2.dockY) continue;
+    const { parentId } = nodes.get(nodeId2);
+    const parentLayout = parentId ? (changed.get(parentId) ?? nodes.get(parentId)).layout : page.layout;
+    if (parentLayout.mode !== "free") throw new DraftError("Docking requires a free-layout parent. Check the parent layout and use sizing for auto layout.");
+  }
+  return normalizeDocument(withPage(document, { ...page, nodes: page.nodes.map((node) => changed.get(node.id) ?? node) })).pages.find((item) => item.id === page.id);
+}
+function importId(workspace, key) {
+  if (typeof key !== "string" || !key || key.length > 128 || /[\s\x00-\x1f\x7f]/u.test(key)) {
+    throw new DraftError("A valid local prototype import key is required.");
+  }
+  const hash2 = createHash5("sha256").update(JSON.stringify(["alps-ui-prototype-local-import", normalizedPath(workspace), key])).digest();
+  hash2[6] = hash2[6] & 15 | 128;
+  hash2[8] = hash2[8] & 63 | 128;
+  const value = hash2.subarray(0, 16).toString("hex");
+  return `${value.slice(0, 8)}-${value.slice(8, 12)}-${value.slice(12, 16)}-${value.slice(16, 20)}-${value.slice(20)}`;
+}
+function activeRound(record, request, status) {
+  if (!record.round || request.roundId !== record.round.id) {
+    throw new DraftError(`That AI edit round is no longer active. Read the prototype at revision ${record.revision} to check its current state.`);
+  }
+  if (request.pageId !== void 0 && request.pageId !== record.round.pageId) {
+    throw new DraftError("The requested page does not match the active round. Read the current round and use its pageId.");
+  }
+  if (status && status !== record.round.status) {
+    throw new DraftError(status === "pending" ? "Finish the AI edit round before applying it." : "This AI edit round is pending user review. The user can apply or withdraw it.");
+  }
+  return record.round;
+}
+function assertNoRound(record) {
+  if (record.round) {
+    const next = record.round.status === "editing" ? "Read its page to resume, or ask the user to withdraw it." : "The user can apply or withdraw it.";
+    throw new DraftError(`An AI edit round is already active at revision ${record.revision}. ${next}`);
+  }
+}
+function advanceRecord(record, request) {
+  const next = { ...record, revision: record.revision + 1 };
+  switch (request.action) {
+    case "begin": {
+      assertNoRound(record);
+      const page = selectedPage(record, request.pageId);
+      next.appliedRevision = record.appliedRevision ?? record.revision;
+      next.round = { id: randomUUID8(), pageId: page.id, status: "editing" };
+      return next;
+    }
+    case "patch":
+    case "replace_page": {
+      selectedPage(record, request.pageId);
+      const { pageId } = activeRound(record, request, "editing");
+      const document = visibleDocument(record);
+      const page = document.pages.find((item) => item.id === pageId);
+      if (request.action === "patch") {
+        next.workingPage = patchPage(document, page, request);
+      } else {
+        if (request.page?.id !== pageId) throw new DraftError("The replacement page must retain the requested pageId as its id.");
+        next.workingPage = normalizeDocument(withPage(document, request.page)).pages.find((item) => item.id === pageId);
+      }
+      return JSON.stringify(next.workingPage) === JSON.stringify(page) ? record : next;
+    }
+    case "finish":
+      next.round = { ...activeRound(record, request, "editing"), status: "pending" };
+      return next;
+    case "apply":
+    case "withdraw": {
+      activeRound(record, request, request.action === "apply" ? "pending" : void 0);
+      if (request.action === "apply" && record.workingPage) {
+        const document = visibleDocument(record);
+        if (JSON.stringify(document) !== JSON.stringify(record.document)) {
+          next.document = document;
+          next.history = [...record.history, record.document];
+          next.appliedRevision = next.revision;
+        }
+      }
+      delete next.round;
+      delete next.workingPage;
+      return next;
+    }
+    case "undo":
+      assertNoRound(record);
+      if (!record.history.length) throw new DraftError("The prototype draft has no retained revision to undo.");
+      next.document = record.history.at(-1);
+      next.history = record.history.slice(0, -1);
+      break;
+    case "save":
+      assertNoRound(record);
+      next.document = normalizeDocument(request.document);
+      if (JSON.stringify(next.document) === JSON.stringify(record.document)) return record;
+      next.history = [...record.history, record.document];
+      break;
+  }
+  if (record.appliedRevision !== void 0) next.appliedRevision = next.revision;
+  return next;
+}
+var PAGE_ACTIONS = ["read", "begin", "patch", "replace_page", "finish"];
+var ROUND_ACTIONS = ["patch", "replace_page", "finish", "apply", "withdraw"];
+var STORE_ACTIONS = ["list", "read", "create", "import", "begin", "patch", "replace_page", "finish", "apply", "withdraw", "save", "undo", "delete"];
+async function createDraft(fs, policy, directories, request, signal) {
+  const [directory] = directories;
+  const importing = request.action === "import";
+  const id2 = importing ? importId(fs.processPath(directory.root), request.importKey) : randomUUID8();
+  const document = normalizeDocument(importing ? request.document : request.document ?? blankPrototype(request.title ?? "UI prototype", "Page 1"));
+  if (importing) {
+    const existing2 = await readConsistentDraft(fs, directories, id2, signal);
+    if (existing2?.record) return toPublic(existing2.record);
+    if (existing2?.stale) throw new DraftError("The imported prototype changed. Read the list and try again.");
+  }
+  const { target } = await locateDraft(fs, directory, id2, signal);
+  try {
+    return await writeDraft(fs, target, { id: id2, revision: 1, document, history: [] }, { kind: "createIfAbsent" }, signal, policy);
+  } catch (error) {
+    if (!importing || !["FS_NOT_OBSERVED", "FS_STALE_VERSION"].includes(error?.code)) throw error;
+  }
+  const existing = await readConsistentDraft(fs, directories, id2, signal);
+  if (!existing?.record) throw new DraftError("The imported prototype changed. Read the list and try again.");
+  return toPublic(existing.record);
+}
 async function operateOnDraft(fs, policy, request, signal) {
   signal.throwIfAborted();
   if (!policy?.workspaceRoot) throw new DraftError("The current session has no workspace.");
   const action = request?.action;
-  if (!["list", "read", "create", "save", "undo", "delete"].includes(action)) {
-    throw new DraftError("Choose list, read, create, save, undo or delete.");
-  }
+  if (!STORE_ACTIONS.includes(action)) throw new DraftError(`Choose one of: ${STORE_ACTIONS.join(", ")}.`);
+  const { pageId, nodeId, patch, changes, page, roundId } = request;
+  if (pageId !== void 0 && !PAGE_ACTIONS.includes(action)) throw new DraftError("pageId is only supported for a page operation.");
+  if (roundId !== void 0 && !ROUND_ACTIONS.includes(action)) throw new DraftError("roundId is only supported for an existing round operation.");
+  if (ROUND_ACTIONS.includes(action) && !isDraftId(roundId)) throw new DraftError("Pass the roundId returned by begin or the current page read.");
+  if (action !== "patch" && (nodeId !== void 0 || patch !== void 0 || changes !== void 0)) throw new DraftError("Container changes are only supported with action=patch.");
+  if (action !== "replace_page" && page !== void 0) throw new DraftError("A replacement page is only supported with action=replace_page.");
+  if (["begin", ...ROUND_ACTIONS].includes(action) && request.document !== void 0) throw new DraftError("A complete document is only for create or save.");
   if (action !== "list" && action !== "read") assertWritable(policy);
-  const directory = await resolveDirectory(fs, policy, signal);
-  if (action === "list") return listDrafts(fs, directory, request, signal);
-  if (action === "create") {
-    const document = normalizeDocument(request.document ?? blankPrototype(request.title ?? "UI prototype", "Page 1"));
-    const id3 = randomUUID8();
-    const { target } = await locateDraft(fs, directory, id3, signal);
-    return writeDraft(fs, target, { id: id3, revision: 1, document, history: [] }, { kind: "createIfAbsent" }, signal, policy);
-  }
+  const cwd = policy.workspaceRoot;
+  const root = await fs.resolve(cwd, { signal });
+  const directories = await Promise.all([DRAFT_ROOT, LEGACY_DRAFT_ROOT].map((path) => resolveDirectory(fs, root, cwd, path, signal)));
+  if (action === "list") return listDrafts(fs, directories, request, signal);
+  if (action === "create" || action === "import") return createDraft(fs, policy, directories, request, signal);
   const id2 = validDraftId(request.id);
   const revision = action === "read" && request.revision === void 0 ? void 0 : validRevision(request.revision);
-  const current = await readConsistentDraft(fs, directory, id2, signal);
-  if (!current) {
+  const selected = await readConsistentDraft(fs, directories, id2, signal);
+  if (!selected) {
     if (action === "read" && revision !== void 0) return { id: id2, deleted: true };
     if (action === "delete") return conflict(id2, null);
     throw new DraftError("The prototype draft was not found in this workspace.");
   }
-  if (current.stale) return conflict(id2, null);
-  const { record } = current;
+  if (selected.stale) return conflict(id2, null);
+  const { record } = selected;
   if (action === "read") {
-    return revision === record.revision ? { id: id2, revision, unchanged: true, ...archiveMarker(record.archived) } : toPublic(record);
+    const scoped = pageId === void 0 ? void 0 : readPage(record, pageId);
+    if (revision === record.revision) return { id: id2, revision, unchanged: true, ...archiveMarker(record.archived) };
+    return scoped ?? toPublic(record);
   }
   if (revision !== record.revision) return conflict(id2, record.revision);
   if (action === "delete") {
+    assertNoRound(record);
     try {
+      const current = await migrateForWrite(fs, policy, directories, id2, selected, signal);
+      if (!current) return latestConflict(fs, directories, id2, signal);
       signal.throwIfAborted();
       await fs.deleteFile(current.target, { version: current.version }, signal, policy);
       return { id: id2, deleted: true };
     } catch (error) {
-      if (error?.code !== "FS_STALE_VERSION") throw error;
-      return latestConflict(fs, directory, id2, signal);
+      if (!["FS_STALE_VERSION", "FS_NOT_OBSERVED"].includes(error?.code)) throw error;
+      return latestConflict(fs, directories, id2, signal);
     }
   }
   if (record.archived) throw new DraftError("This archived prototype draft is read-only.");
-  if (revision === Number.MAX_SAFE_INTEGER) throw new DraftError("The prototype draft has reached its revision limit.");
-  const nextRecord = { ...record, revision: revision + 1 };
-  if (action === "undo") {
-    if (!record.history.length) throw new DraftError("The prototype draft has no retained revision to undo.");
-    nextRecord.document = record.history.at(-1);
-    nextRecord.history = record.history.slice(0, -1);
-  } else {
-    nextRecord.document = normalizeDocument(request.document);
-    if (JSON.stringify(nextRecord.document) === JSON.stringify(record.document)) return toPublic(record);
-    nextRecord.history = [...record.history, record.document];
+  if (revision === Number.MAX_SAFE_INTEGER || revision === Number.MAX_SAFE_INTEGER - 1 && ["begin", "patch", "replace_page", "finish"].includes(action)) {
+    throw new DraftError("The prototype draft has reached its revision limit.");
   }
+  const next = advanceRecord(record, request);
   try {
-    return await writeDraft(
+    const current = await migrateForWrite(fs, policy, directories, id2, selected, signal);
+    if (!current) return latestConflict(fs, directories, id2, signal);
+    const saved = next === record ? toPublic(record) : await writeDraft(
       fs,
       current.target,
-      nextRecord,
+      next,
       { kind: "replaceIfVersion", version: current.version },
       signal,
       policy
     );
+    if (saved.round && PAGE_ACTIONS.includes(action)) {
+      const { document, ...summary } = saved;
+      return {
+        ...summary,
+        title: document.title,
+        page: document.pages.find((page2) => page2.id === saved.round.pageId),
+        ...action === "patch" || action === "replace_page" ? { changed: next !== record } : {}
+      };
+    }
+    return saved;
   } catch (error) {
-    if (error?.code !== "FS_STALE_VERSION") throw error;
-    return latestConflict(fs, directory, id2, signal);
+    if (!["FS_STALE_VERSION", "FS_NOT_OBSERVED"].includes(error?.code)) throw error;
+    return latestConflict(fs, directories, id2, signal);
   }
 }
 function publicDraftError(error) {
@@ -3012,45 +3072,71 @@ function publicDraftError(error) {
   return "Could not access the prototype draft in this workspace.";
 }
 
-// src/modules/ui-prototype/shared-client.js
-var DRAFT_ROUTE = "/api/alps-dsh/ui-prototype/drafts";
-
 // src/modules/ui-prototype/collaboration-host.js
 var MAX_REQUEST_BYTES = MAX_COMMAND_BYTES + 1024;
 var DRAFT_TOOL = "ui_prototype_draft";
-var TOOL_ACTIONS = Object.freeze(["list", "read", "create", "save", "undo"]);
+var TOOL_ACTIONS = Object.freeze(["list", "read", "begin", "patch", "replace_page", "finish", "create", "save", "undo"]);
+var LAYOUT_GUIDE = 'A page or container layout controls its direct children: {mode:"vertical"|"horizontal"|"free",gap,padding}. Scroll belongs on the container that should scroll.';
 var DOCUMENT_GUIDE = [
-  "Complete JSON document for create or save. Shape: {title,pages:[{id,name,layout,nodes,aspectRatio?}]}",
-  `Optional per-page aspectRatio: ${PAGE_ASPECT_RATIOS.join(", ")} (default ${DEFAULT_PAGE_ASPECT_RATIO})`,
-  'Layout at each page or container: {mode:"vertical"|"horizontal"|"free",gap,padding}',
-  'Container: {id,parentId,note,layout,sizing:"fixed"|"content"|"fill",weight,scroll}',
-  "Use an empty parentId at page root. ID strings are lowercase letters, digits and hyphens. Order siblings in nodes to set their order in the layout.",
-  "Prefer vertical or horizontal layout. For relative space, assign fill siblings weights such as 1 and 2. Use content for compact sections or fixed for a proportional box.",
-  "Optional x,y,w,h are internal sketch hints and can be omitted. For existing containers preserve values unless changing their geometry. Enable scroll on the intended scroll container.",
-  "Describe each container\u2019s role and interactions in note. For save keep unrelated containers and IDs unchanged."
-].join(". ");
+  "Complete JSON document for create or save: {title,pages:[{id,name,layout,nodes,aspectRatio?}]}.",
+  `Optional aspectRatio: ${PAGE_ASPECT_RATIOS.join(", ")} (default ${DEFAULT_PAGE_ASPECT_RATIO}).`,
+  "Containers: {id,parentId,note,layout,sizing,weight,scroll,x?,y?,w?,h?,dockX?,dockY?}.",
+  'Use parentId="" for page root or the parent container ID. Keep sibling order, unrelated data and stable IDs on save. IDs use lowercase letters, digits and hyphens.',
+  "Use note to describe role and interactions. See patch_json for layout and sizing semantics."
+].join(" ");
+var PATCH_GUIDE = [
+  "For patch only. Non-empty JSON object with only fields to change: note, layout, sizing, weight, scroll, x, y, w, h, dockX, dockY. Nested layout also merges; omitted fields stay as read.",
+  LAYOUT_GUIDE,
+  'In auto layout, sizing="fixed" uses w/h, "content" fits children, and "fill" spans the cross axis and shares remaining main-axis space by weight.',
+  'With a free-layout parent, dockX controls horizontal placement and dockY vertical placement. Values: start, center, end, stretch (fills the parent inner extent on that axis), or null (clears the anchor). For vertical stretch only, use {"dockY":"stretch"}.'
+].join(" ");
+function describeConflict(result, request) {
+  if (result.code !== "conflict") return result;
+  const attempted = request.revision === void 0 ? "" : `Requested revision ${request.revision}. `;
+  const current = result.revision === null ? "Current revision unavailable." : `Current revision ${result.revision}.`;
+  const retryRead = { action: "read", id: result.id, ...request.pageId === void 0 ? {} : { pageId: request.pageId } };
+  const next = request.action === "read" ? "Read again." : "No change was saved. Read again, verify the target and reapply the intended edit using the returned revision.";
+  return { ...result, message: `${attempted}${current} ${next}`, retryRead };
+}
 function createTool(run) {
   return defineTool2({
     name: DRAFT_TOOL,
-    description: "Create and edit shared UI prototype drafts shown in the sidebar for this workspace. List or read a draft first when its ID or revision is unknown. On conflict, read again and reapply the requested changes to the new revision.",
+    description: [
+      "Read and edit live UI prototype drafts in the current workspace.",
+      "For @ [ui-prototype-draft scope=draft draftId=\u2026], read by id. For scope=page with pageId=\u2026, read by id and pageId. The older \u201CUI prototype draft Title (UUID)\u201D or \u201CUI \u539F\u578B\u8349\u7A3F \u540D\u79F0 (UUID)\u201D is a whole-draft reference. Use IDs; labels are for display.",
+      "For a [ui-prototype-html \u2026] header followed by an HTML code block, use that fixed code for implementation. For legacy HTML @file references, read the referenced file.",
+      "For an existing page edit, read the referenced page and then begin an AI edit round. If that page already has an editing round, resume with its returned round.id (roundId) and revision. Only one page and one round per prototype may be edited at a time.",
+      "Identify containers by note, hierarchy and geometry. Ask if the target is ambiguous. Commit via patch or explicitly replace_page, using each returned revision for the next commit. Finish when done. Each commit is visible on the canvas. Finish enters pending review, and the user applies or withdraws it from the canvas.",
+      "On conflict, follow retryRead and verify the same round and target before retrying. A withdrawn or applied round cannot be reused. If the round is pending, leave it for the user."
+    ].join(" "),
     parameters: {
-      action: { type: "string", enum: [...TOOL_ACTIONS], required: true },
-      id: { type: "string", description: "Draft ID returned by list or create. Required for read, save and undo." },
-      revision: { type: "integer", description: "Latest draft revision required for save and undo. With read, omit to get the full draft." },
+      action: { type: "string", enum: [...TOOL_ACTIONS], required: true, description: "list finds prototypes, read fetches content, begin opens an edit round, patch updates its existing containers, replace_page replaces its full page, finish requests user review. create starts a prototype. Legacy save/undo operate on the full prototype outside a round." },
+      id: { type: "string", description: "Stable prototype ID (draftId in reference, or id from list/create). Required except for list and create." },
+      pageId: { type: "string", description: "Stable page ID, required for begin, patch and replace_page. Pass on finish to keep retries page-scoped. With read, returns just that page and any active round; omit for the full prototype and its page IDs." },
+      nodeId: { type: "string", description: "For a single patch, pass the exact container id from the selected page nodes. Container IDs are scoped to that page. Omit for a changes_json batch." },
+      roundId: { type: "string", description: "Required for patch, replace_page and finish. Use round.id returned by begin or read. To resume after interruption, read the page and check round.status is editing." },
+      revision: { type: "integer", description: "Required for begin, patch, replace_page, finish, save and undo. Use the revision (concurrency token) from the latest read or commit. Omit on read to fetch content. appliedRevision identifies the last formal version when present." },
       offset: { type: "integer", description: "For list pagination, pass nextOffset from the previous list result." },
-      title: { type: "string", description: "Optional title when creating a blank draft." },
-      document_json: { type: "string", description: DOCUMENT_GUIDE }
+      title: { type: "string", description: "Optional title when creating a blank prototype." },
+      document_json: { type: "string", description: DOCUMENT_GUIDE },
+      patch_json: { type: "string", description: PATCH_GUIDE },
+      changes_json: { type: "string", description: "For action=patch, submit multiple container changes atomically as a JSON array of {nodeId,patch}. Each nodeId appears once. patch uses the same fields as patch_json. Omit nodeId and patch_json when using this." },
+      page_json: { type: "string", description: "For action=replace_page only. Complete replacement page JSON {id,name,layout,nodes,aspectRatio?}, using the document_json page format. id must match pageId. The remaining pages stay as read." }
     },
     output: {
       schema: { type: "string" },
       render: (_args, value) => [{ type: "text", text: value }]
     },
-    async execute({ action, id: id2, revision, offset, title, document_json }, exec2) {
-      if (!TOOL_ACTIONS.includes(action)) throw new Error("Choose list, read, create, save or undo.");
+    async execute({ action, id: id2, pageId, nodeId, roundId, revision, offset, title, document_json, patch_json, changes_json, page_json }, exec2) {
+      if (!TOOL_ACTIONS.includes(action)) throw new Error(`Choose one of: ${TOOL_ACTIONS.join(", ")}.`);
       try {
-        const request = { action, id: id2, revision, offset, title };
+        const request = { action, id: id2, pageId, nodeId, roundId, revision, offset, title };
         if (document_json !== void 0) request.document = parseDraftJson(document_json);
-        return JSON.stringify(await run(exec2.agent, request, exec2.signal));
+        if (patch_json !== void 0) request.patch = parseDraftJson(patch_json);
+        if (changes_json !== void 0) request.changes = parseDraftJson(changes_json);
+        if (page_json !== void 0) request.page = parseDraftJson(page_json);
+        const result = await run(exec2.agent, request, exec2.signal);
+        return JSON.stringify(describeConflict(result, request));
       } catch (error) {
         throw new Error(publicDraftError(error));
       }
@@ -3133,70 +3219,8 @@ function registerCollaboration(ctx) {
 
 // src/modules/ui-prototype/host.js
 var name2 = "my-dsh/ui-prototype";
-var inject2 = ["commands", "connection", "sessionController", "fs", "sandboxPolicy"];
-async function saveSnapshot(fs, policy, prototype, signal) {
-  signal.throwIfAborted();
-  if (policy.mode === "read-only") throw new Error("The current session has read-only file permissions.");
-  if (!policy.workspaceRoot) throw new Error("The session has no workspace.");
-  const html = renderHtml(prototype);
-  const hash2 = createHash5("sha256").update(html).digest("hex").slice(0, 24);
-  const base = "prototypes";
-  const relative4 = `${base}/ui-prototype-${hash2}.html`;
-  const cwd = policy.workspaceRoot;
-  const root = await fs.resolve(cwd, { signal });
-  const folder = await fs.lstat(base, { cwd }, signal);
-  if (folder && folder.type !== "directory") throw new Error("The prototypes path must be a real directory.");
-  const file = await fs.lstat(relative4, { cwd }, signal);
-  if (file && file.type !== "file") throw new Error("The snapshot path must be a regular file.");
-  const target = await fs.resolve(relative4, { cwd, signal });
-  if (!fs.contains(root, target)) throw new Error("The snapshot path is outside the session workspace.");
-  const canonical = (path) => (/^(?:[a-z]:[\\/]|\\\\)/i.test(path) ? path.replaceAll("\\", "/") : path).replace(/\/$/, "");
-  const absolute = canonical(fs.processPath(target));
-  if (absolute !== `${canonical(fs.processPath(root))}/${relative4}`) {
-    throw new Error("The snapshot path must not resolve through a link.");
-  }
-  if (!formatSnapshotReference(absolute)) throw new Error("The workspace path cannot be used in a file reference.");
-  const guard = { kind: "createIfAbsent" };
-  if (!file) {
-    try {
-      await fs.writeText(target, html, guard, signal, policy);
-      return absolute;
-    } catch (error) {
-      if (error?.code !== "FS_NOT_OBSERVED") throw error;
-    }
-  }
-  const expected = Buffer.from(html);
-  const bytes = await fs.readBytes(target, signal, expected.byteLength);
-  if (!expected.equals(bytes)) throw new Error("A different file already occupies this snapshot path.");
-  return absolute;
-}
-function apply2(ctx) {
-  const lifetime = new AbortController();
-  ctx.effect(() => {
-    const dispose = ctx.commands.register({
-      name: COMMAND,
-      description: "Save an HTML snapshot from the UI prototype sidebar",
-      input: { hint: "<prototype JSON>" },
-      recordInput: false,
-      async handler({ agent, rawInput, signal }) {
-        try {
-          const prototype = parseSavePayload(rawInput);
-          if (!agent.session.header.cwd) throw new Error("The session has no workspace.");
-          const policy = ctx.sandboxPolicy.resolve({ session: agent.session });
-          const path = await saveSnapshot(ctx.fs, policy, prototype, AbortSignal.any([lifetime.signal, signal]));
-          return { kind: "success", text: path };
-        } catch (error) {
-          return { kind: "error", text: error instanceof Error ? error.message : "Could not save prototype" };
-        }
-      }
-    });
-    return () => {
-      lifetime.abort();
-      return dispose();
-    };
-  }, "ui-prototype: snapshot command");
-  registerCollaboration(ctx);
-}
+var inject2 = ["connection", "sessionController", "fs", "sandboxPolicy"];
+var apply2 = registerCollaboration;
 
 // src/modules/project-plugins/host.js
 var host_exports3 = {};
@@ -3218,7 +3242,7 @@ import { createScope, scopeOf } from "@deepseek-ai/dsh-scope";
 // src/modules/project-plugins/discovery.js
 import { createHash as createHash6 } from "node:crypto";
 import { lstat as lstat4, open as open5, readdir as readdir3, realpath as realpath2 } from "node:fs/promises";
-import { isAbsolute as isAbsolute2, join as join8, relative as relative3, resolve as resolve2, sep as sep2 } from "node:path";
+import { isAbsolute as isAbsolute2, join as join8, relative as relative2, resolve as resolve2, sep as sep2 } from "node:path";
 var MANIFEST = "package.json";
 var MAX_BUNDLES = 32;
 var MAX_DIRECTORY_ENTRIES = 256;
@@ -3240,12 +3264,12 @@ function projectPath(root, path) {
   return resolve2(root, ...parts);
 }
 async function checkPath(root, path, kind) {
-  const suffix = relative3(pathKey(root), pathKey(path));
+  const suffix = relative2(pathKey(root), pathKey(path));
   if (!suffix || suffix === ".." || suffix.startsWith(`..${sep2}`) || isAbsolute2(suffix)) {
     throw new Error("Path is outside the Bundle");
   }
   let cursor = root;
-  const parts = relative3(root, path).split(sep2);
+  const parts = relative2(root, path).split(sep2);
   for (const [index, part] of parts.entries()) {
     cursor = join8(cursor, part);
     const stat = await lstat4(cursor);
@@ -3333,7 +3357,7 @@ async function discoverBundles(project, { parse, compatible = () => void 0 }) {
   const names = /* @__PURE__ */ new Set();
   const duplicates = /* @__PURE__ */ new Set();
   for (const root of await findPackages(directory)) {
-    const label = relative3(project, root).split(sep2).join("/");
+    const label = relative2(project, root).split(sep2).join("/");
     try {
       const manifestText = await readFile4(project, join8(root, MANIFEST), MAX_MANIFEST_BYTES);
       const manifest = JSON.parse(manifestText);
@@ -3704,12 +3728,16 @@ function apply3(ctx) {
 }
 
 // src/host/index.js
-var Config = z.object(Object.fromEntries(MODULES.flatMap((module) => {
-  if (module.legacyConfigKey) {
-    return [[module.configKey, z.boolean().volatile()], [module.legacyConfigKey, z.boolean().volatile()]];
-  }
-  return [[module.configKey, z.boolean().default(module.defaultEnabled).volatile()]];
-})));
+var Config = z.object({
+  ...Object.fromEntries(MODULES.flatMap((module) => {
+    if (module.legacyConfigKey) {
+      return [[module.configKey, z.boolean().volatile()], [module.legacyConfigKey, z.boolean().volatile()]];
+    }
+    return [[module.configKey, z.boolean().default(module.defaultEnabled).volatile()]];
+  })),
+  // Accept the retired preference so existing profiles and rollbacks keep their saved value.
+  rightbarEdgeEnabled: z.boolean().volatile()
+});
 function apply4(ctx, config) {
   const webDirectory = new URL("./godot-web.local/", import.meta.url);
   const implementations = { rewind: host_exports, uiPrototype: host_exports2, projectPlugins: host_exports3, godotWeb: { name: "my-dsh/godot-web", inject: ["connection"], apply(scope) {

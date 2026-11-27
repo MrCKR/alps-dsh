@@ -86,6 +86,21 @@ function renderPage(page, title) {
   ]
 }
 
+export function formatHtmlHandoff(snapshot, pageId) {
+  const { document, id, revision, appliedRevision, round, archived, deleted, dirty } = snapshot
+  if (round || archived || deleted || dirty) throw new Error('Select an applied prototype version first.')
+  const page = pageId === undefined ? undefined : document.pages.find(item => item.id === pageId)
+  if (pageId !== undefined && !page) throw new Error('The selected page is no longer in this prototype.')
+  const html = renderHtml(page ? { ...document, pages: [page] } : document)
+  let fence = '```'
+  for (const match of html.matchAll(/`+/gu)) {
+    if (match[0].length >= fence.length) fence = '`'.repeat(match[0].length + 1)
+  }
+  const source = page ? `scope=page draftId=${id} pageId=${page.id}` : `scope=prototype draftId=${id}`
+  const title = page ? `${JSON.stringify(document.title)} / ${JSON.stringify(page.name)}` : JSON.stringify(document.title)
+  return `[ui-prototype-html ${source} revision=${appliedRevision ?? revision}] ${title}\n\n${fence}html\n${html}${fence}`
+}
+
 export function renderHtml(document) {
   const { title, pages } = normalizePrototype(document)
   const titles = pages.map((page, index) => escape(page.name || `Page ${index + 1}`))

@@ -1,11 +1,8 @@
-import { normalizePrototype } from './model.js'
+import { isDraftId, isPrototypeId, normalizePrototype } from './model.js'
 
-export const DRAFT_DIRECTORY = '.alps-ui-prototypes'
+export { isDraftId }
+export const DRAFT_DIRECTORY = '.alps-dsh/ui-prototypes'
 export const DRAFT_ROUTE = '/api/alps-dsh/ui-prototype/drafts'
-
-export function isDraftId(value) {
-  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u.test(value) && value.length === 36
-}
 
 export async function draftRequest(fetcher, sessionId, request, signal) {
   const reply = await fetcher(DRAFT_ROUTE.slice(1), {
@@ -22,12 +19,23 @@ export async function draftRequest(fetcher, sessionId, request, signal) {
 export function checkedDraft(value, expectedId) {
   if (!isDraftId(value?.id) || (expectedId !== undefined && value.id !== expectedId)
     || !Number.isSafeInteger(value.revision) || value.revision < 1) throw new Error('The draft service returned an invalid draft.')
+  const { round, appliedRevision } = value
+  if ((round !== undefined && (!isDraftId(round?.id) || !isPrototypeId(round.pageId) || !['editing', 'pending'].includes(round.status)))
+    || (appliedRevision !== undefined && (!Number.isSafeInteger(appliedRevision) || appliedRevision < 1 || appliedRevision > value.revision))) {
+    throw new Error('The draft service returned an invalid round state.')
+  }
+  const document = normalizePrototype(value.document)
+  if (round && (!(appliedRevision < value.revision) || !document.pages.some(page => page.id === round.pageId))) {
+    throw new Error('The draft service returned an invalid round page.')
+  }
   return {
     id: value.id,
     revision: value.revision,
-    document: normalizePrototype(value.document),
+    document,
     canUndo: value.canUndo === true,
     ...(value.archived === true ? { archived: true } : {}),
+    ...(round && { round: { id: round.id, pageId: round.pageId, status: round.status } }),
+    ...(appliedRevision !== undefined && { appliedRevision }),
   }
 }
 
@@ -72,7 +80,10 @@ export function createSharedDraft(initial, request, signal) {
   const listeners = new Set()
 
   function emit() {
-    snapshot = { ...base, document: pending ?? base.document, dirty: pending !== undefined, failure, remoteEdit }
+    snapshot = {
+      ...base, document: base.round ? base.document : (pending ?? base.document),
+      ...(pending && base.round && { pendingDocument: pending }), dirty: pending !== undefined, failure, remoteEdit,
+    }
     for (const listener of listeners) listener()
   }
 
@@ -81,7 +92,7 @@ export function createSharedDraft(initial, request, signal) {
   }
 
   function canWrite() {
-    return !base.archived && !base.deleted && !disposed && !signal?.aborted
+    return !base.archived && !base.deleted && !base.round && !disposed && !signal?.aborted
   }
 
   async function flush() {
@@ -96,7 +107,7 @@ export function createSharedDraft(initial, request, signal) {
           const saved = checkedDraft(reply, base.id)
           if (saved.revision < base.revision) throw new Error('The draft service returned an old revision.')
           base = saved
-          if (saved.archived) {
+          if (saved.archived || saved.round) {
             failure = { kind: 'conflict' }
           } else if (pending === next) {
             pending = undefined
@@ -141,7 +152,7 @@ export function createSharedDraft(initial, request, signal) {
           return
         }
         if (reply?.id === base.id && reply.deleted === true) {
-          base = { ...base, deleted: true, canUndo: false }
+          base = { ...base, deleted: true, canUndo: false, round: undefined }
           if (pending) failure = { kind: 'deleted' }
           remoteEdit++
           emit()
@@ -149,7 +160,7 @@ export function createSharedDraft(initial, request, signal) {
         }
         const newest = checkedDraft(reply, base.id)
         if (newest.revision <= base.revision) return
-        if (pending && !newest.archived && !base.archived) return
+        if (pending && !newest.archived && !base.archived && !newest.round && !base.round) return
         base = newest
         if (pending) failure = { kind: 'conflict' }
         remoteEdit++

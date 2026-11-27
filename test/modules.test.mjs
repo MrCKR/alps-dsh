@@ -18,7 +18,7 @@ test('Godot Web is opt-in and toggles without remounting existing Client modules
   try {
     await runtime.whenSettled()
     assert.ok(events.includes('mount:rewind'))
-    assert.ok(events.includes('mount:rightbarEdge'))
+    assert.ok(events.includes('mount:inputHistory'))
     assert.ok(!events.includes('mount:godotWeb'))
     const baseline = events.slice()
     form.set({ status: 'ready', value: { ...defaults, godotWebEnabled: true } })
@@ -96,7 +96,7 @@ function fixture() {
       } }
     },
   }
-  const definition = MODULES.find(module => module.id === 'rightbarEdge')
+  const definition = MODULES.find(module => module.id === 'inputHistory')
   const manager = createModuleManager(ctx, form, [{ ...definition, plugin: { apply() {} } }])
   const accepted = enabled => form.set({ status: 'ready', value: { [definition.configKey]: enabled }, writable: true })
   return { manager, form, events, errors, accepted, live: () => live, maxLive: () => maxLive,

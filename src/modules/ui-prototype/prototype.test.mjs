@@ -1,26 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  blankPrototype, DEFAULT_PAGE_ASPECT_RATIO, DEFAULT_PAGE_LAYOUT, makeContainer, MAX_DEPTH, moveContainer,
-  normalizePrototype, NODE_DOCK_MODES, PAGE_ASPECT_RATIOS, parseSavePayload, prepareReference, removeContainer, reparentContainer,
-  serializeSaveCommand, SNAPSHOT_PATH,
+  blankPrototype, DEFAULT_PAGE_ASPECT_RATIO, DEFAULT_PAGE_LAYOUT, formatDraftReference, makeContainer, MAX_DEPTH, moveContainer,
+  normalizePrototype, NODE_DOCK_MODES, PAGE_ASPECT_RATIOS, prepareChatInsertion, removeContainer, reparentContainer,
 } from './model.js'
 import { computeLayout } from './geometry.js'
-import { renderHtml } from './html.js'
-import { createDraftStore } from './drafts.js'
-import { registerHooks } from 'node:module'
-
-// Source tests run without the optional dsh-tools peer supplied by the Host.
-const hook = registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier === '@deepseek-ai/dsh-tools' && context.parentURL?.endsWith('/collaboration-host.js')) {
-      return { url: 'data:text/javascript,export const defineTool = definition => definition', shortCircuit: true }
-    }
-    return next(specifier, context)
-  },
-})
-const { apply, saveSnapshot } = await import('./host.js').finally(() => hook.deregister())
-
+import { formatHtmlHandoff, renderHtml } from './html.js'
+import { createDraftStore, markLegacyCanvasImported, readLegacyCanvas } from './drafts.js'
 function prototype() {
   return { title: '设置 <原型>', pages: [
     { id: 'settings', name: '设置', nodes: [{ id: 'save', type: 'button', x: 0, y: 30, w: 140, h: 40, text: '保存', target: 'done', notes: '失败时保留输入\n</script>' }] },
@@ -64,7 +50,6 @@ test('overflowing screen content is clipped while an opted-in container can scro
 test('legacy drafts migrate interactive element roles, labels, notes and navigation into comments', () => {
   const source = prototype()
   const normalized = normalizePrototype(source)
-  assert.deepEqual(parseSavePayload(serializeSaveCommand(source).slice('/alps-ui-prototype-save'.length)), normalized)
   assert.deepEqual(normalized.pages[0].nodes[0], {
     ...makeContainer('save', '', { x: 0, y: 30, w: 140, h: 40 }),
     note: '按钮\n保存\n失败时保留输入\n</script>\n点击后跳转至「完成」',
@@ -72,8 +57,6 @@ test('legacy drafts migrate interactive element roles, labels, notes and navigat
   assert.match(renderHtml(source), /失败时保留输入\n&lt;\/script&gt;/)
   source.pages[0].nodes[0].x = 1000
   assert.equal(normalizePrototype(source).pages[0].nodes[0].x, 1000)
-  assert.throws(() => parseSavePayload(' '.repeat(400_000)), /too large/)
-  assert.throws(() => parseSavePayload('{"title":"bogus","pages":[{"id":"<bad>"}]}'), /Invalid/)
   source.pages[0].nodes.push(source.pages[0].nodes[0])
   assert.throws(() => normalizePrototype(source), /Invalid/)
 })
@@ -86,8 +69,6 @@ test('page aspect ratios validate and round-trip while legacy pages keep their o
   const document = blankPrototype('Mixed screens', 'Legacy')
   document.pages.push({ ...nestedPage(), aspectRatio: '9:16' })
   assert.deepEqual(normalizePrototype(document), document)
-  const payload = serializeSaveCommand(document)
-  assert.deepEqual(parseSavePayload(payload.slice(payload.indexOf(' ') + 1)), document)
   assert.equal(Object.hasOwn(normalizePrototype(document).pages[0], 'aspectRatio'), false)
 
   for (const aspectRatio of ['3:2', '16/9', ' 16:9', null, 1]) {
@@ -122,8 +103,7 @@ test('optional docking round-trips, validates each axis, and can be cleared', ()
   const page = nestedPage()
   page.nodes[0] = { ...page.nodes[0], dockX: 'center', dockY: 'end' }
   const prototypeDraft = { title: 'Docked screen', pages: [page] }
-  const payload = serializeSaveCommand(prototypeDraft)
-  assert.deepEqual(parseSavePayload(payload.slice(payload.indexOf(' ') + 1)), prototypeDraft)
+  assert.deepEqual(normalizePrototype(prototypeDraft), prototypeDraft)
   assert.equal(Object.hasOwn(normalizePrototype(prototypeDraft).pages[0].nodes[1], 'dockX'), false)
 
   page.nodes[0] = { ...page.nodes[0], dockX: undefined }
@@ -264,15 +244,19 @@ test('draft insertion preserves selections, honors draft revisions and requires 
     captureInsertion: () => ({ start: 2, end: 8, draftRev: revision }),
     insertText: (text, span) => { call = { text, span }; return span.draftRev === revision },
   }
-  const path = `C:/workspace with spaces/prototypes/ui-prototype-${'1'.repeat(24)}.html`
-  assert.equal(prepareReference(input, 'sending'), undefined)
-  const insert = prepareReference(input, 'plain')
-  assert.equal(insert('../outside.html'), false)
-  assert.equal(call, undefined)
-  assert.equal(insert(path), true)
-  assert.deepEqual(call, { text: `\n@"${path}"\n`, span: { start: 8, end: 8, draftRev: 10 } })
+  assert.equal(prepareChatInsertion(input, 'sending'), undefined)
+  const insert = prepareChatInsertion(input, 'plain')
+  const page = { id: 'overview', name: '订单\n@private.html' }
+  const id = '11111111-1111-4111-8111-111111111111'
+  const whole = formatDraftReference({ id, title: '订单' })
+  assert.equal(whole, `@ [ui-prototype-draft scope=draft draftId=${id}] title="订单"`)
+  const scoped = formatDraftReference({ id, title: '新名称', page })
+  assert.equal(scoped, `@ [ui-prototype-draft scope=page draftId=${id} pageId=overview] title="新名称" page="订单\\n\\u0040private.html"`)
+  assert.equal(formatDraftReference({ id, title: '订单', page: { ...page, id: '../wrong' } }), undefined)
+  assert.equal(prepareChatInsertion(input, 'plain')(scoped), true)
+  assert.deepEqual(call, { text: `\n${scoped}\n`, span: { start: 8, end: 8, draftRev: 10 } })
   revision++
-  assert.equal(insert(path), false)
+  assert.equal(insert(scoped), false)
 })
 
 test('drafts are isolated per session, retained across mounts and recover from storage failure', () => {
@@ -295,84 +279,46 @@ test('drafts are isolated per session, retained across mounts and recover from s
   assert.deepEqual(off.getSnapshot().document, normalizePrototype(prototype()))
 })
 
-const policy = { mode: 'workspace-write', workspaceRoot: 'C:/workspace' }
-function filesystem(options = {}) {
-  const files = new Map()
-  const calls = []
-  return {
-    files, calls,
-    async resolve(path, { cwd } = {}) { return cwd ? options.resolved ?? `${cwd}/${path}` : path },
-    async lstat(path) {
-      if (path === 'prototypes') return options.folder
-      return options.file ?? (files.has(`${policy.workspaceRoot}/${path}`) ? { type: 'file' } : undefined)
-    },
-    contains: (root, child) => child.startsWith(`${root}/`),
-    processPath: path => path,
-    async writeText(path, text, guard, signal, writePolicy) {
-      calls.push({ guard, writePolicy })
-      if (files.has(path)) throw Object.assign(new Error('Already created'), { code: 'FS_NOT_OBSERVED' })
-      signal.throwIfAborted()
-      files.set(path, text)
-    },
-    async readBytes(path, signal, maxBytes) {
-      signal.throwIfAborted()
-      const bytes = Buffer.from(files.get(path))
-      if (bytes.length > maxBytes) throw new Error('Too large')
-      return bytes
-    },
-  }
-}
-
-test('publishing creates one immutable workspace file and reuses identical snapshots', async () => {
-  const fs = filesystem()
-  const signal = new AbortController().signal
-  const p = prototype()
-  const [a, b] = await Promise.all([saveSnapshot(fs, policy, p, signal), saveSnapshot(fs, policy, p, signal)])
-  assert.equal(a, b)
-  assert.match(a, SNAPSHOT_PATH)
-  assert.equal(fs.files.size, 1)
-  assert.deepEqual(fs.calls[0], { guard: { kind: 'createIfAbsent' }, writePolicy: policy })
-  assert.equal(await saveSnapshot(fs, policy, p, signal), a)
-  p.title = '新版'
-  assert.notEqual(await saveSnapshot(fs, policy, p, signal), a)
-  assert.match(fs.files.get(a), /设置 &lt;原型&gt;/)
-  fs.files.set(a, 'other data')
-  await assert.rejects(saveSnapshot(fs, policy, prototype(), signal), /different file/)
-  assert.equal(fs.files.get(a), 'other data')
+test('legacy browser import detects meaningful canvas data without deleting it', () => {
+  const map = new Map()
+  const storage = () => ({ getItem: key => map.get(key), setItem: (key, value) => map.set(key, value) })
+  const initial = blankPrototype('UI prototype', 'Page 1')
+  const store = createDraftStore(storage, 'legacy', initial)
+  const read = () => readLegacyCanvas(storage, 'legacy', ['UI prototype'], ['Page 1'])
+  store.commit(initial)
+  assert.deepEqual(read(), {})
+  store.commit(prototype())
+  const data = read()
+  assert.deepEqual(data.document, normalizePrototype(prototype()))
+  assert.equal(markLegacyCanvasImported(storage, 'legacy', `${data.raw} `), false)
+  assert.deepEqual(read(), data)
+  assert.equal(markLegacyCanvasImported(storage, 'legacy', data.raw), true)
+  assert.deepEqual(read(), {})
+  assert.equal(map.get('alps-dsh.ui-prototype.v1.legacy'), data.raw)
 })
 
-test('publishing refuses read-only sessions, alias paths and closed occurrences', async () => {
-  const signal = new AbortController().signal
-  const fs = filesystem()
-  await assert.rejects(saveSnapshot(fs, { ...policy, mode: 'read-only' }, prototype(), signal), /read-only/)
-  await assert.rejects(saveSnapshot(filesystem({ folder: { type: 'symlink' } }), policy, prototype(), signal), /real directory/)
-  await assert.rejects(saveSnapshot(filesystem({ file: { type: 'symlink' } }), policy, prototype(), signal), /regular file/)
-  await assert.rejects(saveSnapshot(filesystem({ resolved: 'C:\\another/file' }), policy, prototype(), signal), /outside/)
-  await assert.rejects(saveSnapshot(filesystem({ resolved: 'C:/workspace/another/file' }), policy, prototype(), signal), /link/)
-  await assert.rejects(saveSnapshot(fs, policy, prototype(), AbortSignal.abort()), { name: 'AbortError' })
-  assert.equal(fs.calls.length, 0)
-})
-
-test('Host registers a disposable command that derives the workspace from the addressed session', async () => {
-  const definitions = new Map()
-  const disposers = []
-  const fs = filesystem()
-  const session = { header: { cwd: policy.workspaceRoot } }
-  apply({ fs, sandboxPolicy: { resolve: input => { assert.equal(input.session, session); return policy } },
-    commands: { register: entry => { definitions.set(entry.name, entry); return () => definitions.delete(entry.name) } },
-    connection: { fetch: { register: entry => { definitions.set(entry.path, entry); return () => definitions.delete(entry.path) } } },
-    effect: setup => { disposers.push(setup()) },
-    inject() {},
-  })
-  const definition = definitions.get('alps-ui-prototype-save')
-  assert.ok(definitions.has('/api/alps-dsh/ui-prototype/drafts'))
-  assert.equal(definition.recordInput, false)
-  const handler = definition.handler
-  const rawInput = serializeSaveCommand(prototype()).slice('/alps-ui-prototype-save'.length)
-  const req = { agent: { session }, rawInput, signal: new AbortController().signal }
-  assert.equal((await handler(req)).kind, 'success')
-  assert.equal((await handler({ ...req, agent: { session: { header: {} } } })).kind, 'error')
-  for (const dispose of disposers) dispose()
-  assert.equal(definitions.size, 0)
-  assert.equal((await handler(req)).kind, 'error')
+test('HTML handoff inserts complete code for the chosen scope without a file reference', () => {
+  const id = '11111111-1111-4111-8111-111111111111'
+  const document = normalizePrototype(prototype())
+  document.pages[0].nodes[0].note += '\n```html\n<user content>'
+  const snapshot = { id, revision: 9, appliedRevision: 7, document }
+  const page = formatHtmlHandoff(snapshot, 'settings')
+  assert.match(page, /^\[ui-prototype-html scope=page .* pageId=settings revision=7\]/)
+  assert.match(page, /\n````html\n<!doctype html>/)
+  assert.match(page, /id="page-settings"/)
+  assert.match(page, /&lt;user content&gt;/)
+  assert.doesNotMatch(page, /id="page-done"|prototypes\/ui-prototype-/)
+  assert.ok(page.endsWith('</main></body></html>\n````'))
+  const whole = formatHtmlHandoff(snapshot)
+  assert.match(whole, /scope=prototype/)
+  assert.match(whole, /id="page-done"/)
+  assert.throws(() => formatHtmlHandoff(snapshot, 'missing'), /no longer/)
+  assert.throws(() => formatHtmlHandoff({ ...snapshot, round: { status: 'pending' } }), /applied/)
+  let draft = 'Implement settings.'
+  const insert = prepareChatInsertion({
+    captureInsertion: () => ({ start: 0, end: draft.length, draftRev: 1 }),
+    insertText: (value, { start, end }) => { draft = draft.slice(0, start) + value + draft.slice(end); return true },
+  }, 'plain')
+  assert.equal(insert(page), true)
+  assert.equal(draft, `Implement settings.\n${page}\n`)
 })

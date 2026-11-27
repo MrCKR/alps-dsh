@@ -31,8 +31,8 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/client/index.js
 var index_exports = {};
 __export(index_exports, {
-  apply: () => apply7,
-  inject: () => inject7
+  apply: () => apply6,
+  inject: () => inject6
 });
 module.exports = __toCommonJS(index_exports);
 
@@ -55,14 +55,6 @@ var MODULES = Object.freeze([
     configKey: "rewindEnabled",
     titleKey: "module.rewind.title",
     descriptionKey: "module.rewind.description",
-    defaultEnabled: true
-  }),
-  Object.freeze({
-    id: "rightbarEdge",
-    runtime: "client",
-    configKey: "rightbarEdgeEnabled",
-    titleKey: "module.rightbarEdge.title",
-    descriptionKey: "module.rightbarEdge.description",
     defaultEnabled: true
   }),
   Object.freeze({
@@ -121,15 +113,13 @@ var zh = {
   "module.projectPlugins.title": "\u9879\u76EE\u7EA7\u63D2\u4EF6",
   "module.projectPlugins.description": "\u81EA\u52A8\u52A0\u8F7D\u5DE5\u4F5C\u533A\u5185\u7684 DSH Bundle\uFF0C\u63D0\u4F9B\u8BE5\u9879\u76EE\u7684 AI \u5DE5\u5177\u548C\u53F3\u4FA7\u680F\u6807\u7B7E\u9875\u3002",
   "module.uiPrototype.title": "UI \u539F\u578B",
-  "module.uiPrototype.description": "\u5728\u53F3\u4FA7\u680F\u7ED8\u5236\u754C\u9762\u3001\u6807\u6CE8\u4EA4\u4E92\uFF0C\u5E76\u5C06 HTML \u5FEB\u7167\u5F15\u7528\u63D2\u5165\u5F53\u524D\u5BF9\u8BDD\u3002",
+  "module.uiPrototype.description": "\u5728\u53F3\u4FA7\u680F\u7ED8\u5236\u754C\u9762\u3001\u6807\u6CE8\u4EA4\u4E92\uFF0C\u5E76\u5C06\u5DF2\u5E94\u7528\u7248\u672C\u7684 HTML \u4EE3\u7801\u52A0\u5165\u5BF9\u8BDD\u3002",
   "module.sessionMessages.title": "\u8DE8\u4F1A\u8BDD\u6D88\u606F",
   "module.sessionMessages.description": "\u5141\u8BB8 Agent \u4F7F\u7528 session_send_message \u5411\u6307\u5B9A\u4F1A\u8BDD\u53D1\u9001\u4E00\u6761\u6587\u672C\u6D88\u606F\u3002",
   "module.rewind.title": "\u4F1A\u8BDD\u56DE\u9000",
   "module.rewind.description": "\u56DE\u5230\u67D0\u6761\u5386\u53F2\u6D88\u606F\u4E4B\u524D\uFF0C\u53EF\u6062\u590D\u5DF2\u5907\u4EFD\u6587\u4EF6\uFF0C\u4E5F\u53EF\u64A4\u9500\u4E0A\u6B21\u64A4\u56DE\u3002",
   "module.godotWeb.title": "Godot Web \u7A0B\u5E8F",
-  "module.godotWeb.description": "\u5C06\u672C\u673A\u517C\u5BB9\u7684 Godot Web \u5BFC\u51FA\u7528\u4F5C\u6574\u7A97\u80CC\u666F\uFF0C\u4E5F\u53EF\u6253\u5F00\u7A0B\u5E8F\u4E92\u52A8\u3002",
-  "module.rightbarEdge.title": "\u53F3\u4FA7\u680F\u8FB9\u7F18\u6309\u94AE",
-  "module.rightbarEdge.description": "\u5728\u9762\u677F\u8FB9\u7F18\u5207\u6362\u53F3\u4FA7\u680F\u7684\u5C55\u5F00\u3001\u6536\u8D77\u548C\u5168\u5C4F\u3002"
+  "module.godotWeb.description": "\u5C06\u672C\u673A\u517C\u5BB9\u7684 Godot Web \u5BFC\u51FA\u7528\u4F5C\u6574\u7A97\u80CC\u666F\uFF0C\u4E5F\u53EF\u6253\u5F00\u7A0B\u5E8F\u4E92\u52A8\u3002"
 };
 var en = {
   "settings.title": "alps-dsh",
@@ -146,15 +136,13 @@ var en = {
   "module.projectPlugins.title": "Project plugins",
   "module.projectPlugins.description": "Automatically load DSH Bundles from the workspace to provide project tools and sidebar tabs.",
   "module.uiPrototype.title": "UI prototype",
-  "module.uiPrototype.description": "Lay out screens in the right sidebar, add interaction notes, and insert an HTML snapshot reference into the chat draft.",
+  "module.uiPrototype.description": "Lay out screens in the right sidebar, add interaction notes, and include HTML from the applied version in chat.",
   "module.sessionMessages.title": "Cross-session messages",
   "module.sessionMessages.description": "Let agents send a text message to a chosen session with session_send_message.",
   "module.rewind.title": "Conversation rewind",
   "module.rewind.description": "Return before a past message, restore checkpointed files, and undo the last rewind.",
   "module.godotWeb.title": "Godot Web program",
-  "module.godotWeb.description": "Use a compatible local Godot Web export as a window background and open it to interact.",
-  "module.rightbarEdge.title": "Right sidebar edge buttons",
-  "module.rightbarEdge.description": "Open, collapse, or change the right sidebar presentation from its edges."
+  "module.godotWeb.description": "Use a compatible local Godot Web export as a window background and open it to interact."
 };
 
 // src/platform/SettingsPage.js
@@ -882,220 +870,14 @@ function apply(ctx) {
   install(createInstallContext(ctx));
 }
 
-// src/modules/rightbar-edge/client.js
-var client_exports2 = {};
-__export(client_exports2, {
-  apply: () => apply2,
-  inject: () => inject2
-});
-var import_react5 = __toESM(require("react"), 1);
-var import_react_dom3 = require("react-dom");
-
-// src/modules/rightbar-edge/actions.js
-var surfaces = Object.freeze({
-  closed: [{ side: "conversation", action: "open", direction: "left" }],
-  split: [
-    { side: "conversation", action: "collapse", direction: "right" },
-    { side: "panel", action: "fullscreen", direction: "left" }
-  ],
-  fullscreen: [{ side: "panel", action: "restore", direction: "right" }]
-});
-function surfaceMode(presentation, expanded) {
-  if (presentation !== "push" && presentation !== "fullscreen") return void 0;
-  if (!expanded) return "closed";
-  return presentation === "fullscreen" ? "fullscreen" : "split";
-}
-function activateEdge(sidebar, sessionId, currentMode, action) {
-  if (sidebar.mounted.getSnapshot() !== sessionId || !surfaces[currentMode]?.some((control) => control.action === action) || sidebar.isExpanded() !== (currentMode !== "closed")) return false;
-  if (action === "open" || action === "collapse") {
-    sidebar.toggleExpanded();
-    return true;
-  }
-  const target = sidebar.commandTarget(null);
-  if (target?.sessionId !== sessionId || target.host !== "dock") return false;
-  sidebar.toggleFullscreen(target);
-  return true;
-}
-
-// src/modules/rightbar-edge/surface.js
-var PANEL = "[data-sidebar-right-panel][data-sidebar-right-session]";
-var BODY = "[data-conversation-content][data-conversation-session]";
-var TAB_BODY = '[data-sidebar-right-tab]:has(> [data-slot="sidebar.right.pane.tab"])';
-var PANEL_CONTROL = "[data-sidebar-right-mode], [data-sidebar-right-toggle]";
-var OBSERVED = ["hidden", "aria-hidden", "data-sidebar-right-panel", "data-sidebar-right-open", "data-conversation-session"];
-function edgeGeometry(mode, bodyBox, panelBox, tabTop) {
-  const bodyFits = bodyBox !== void 0 && bodyBox.width >= (mode === "split" ? 400 : 426) && bodyBox.height >= 48;
-  const panelFits = panelBox !== void 0 && panelBox.width >= (mode === "split" ? 280 : 300) && tabTop > panelBox.top && panelBox.top + panelBox.height - tabTop >= 48;
-  if (mode === "split" && bodyFits && panelFits) {
-    const top = Math.ceil(Math.max(bodyBox.top, tabTop));
-    if (Math.min(bodyBox.top + bodyBox.height, panelBox.top + panelBox.height) - top >= 48) {
-      return { conversationTop: top - bodyBox.top, panelTop: top - panelBox.top };
-    }
-  }
-  return {
-    conversationTop: mode === "closed" && bodyFits ? 0 : void 0,
-    panelTop: mode === "fullscreen" && panelFits ? Math.ceil(tabTop - panelBox.top) : void 0
-  };
-}
-function visibleBox(element) {
-  if (!element || element.closest('[hidden], [aria-hidden="true"]') || element.checkVisibility?.({ visibilityProperty: true }) === false) return void 0;
-  const box = element.getBoundingClientRect();
-  return box.width > 0 && box.height > 0 ? box : void 0;
-}
-function getMode(panel) {
-  if (!panel?.isConnected || panel.closest("[hidden]")) return void 0;
-  return surfaceMode(panel.getAttribute("data-sidebar-right-panel"), panel.hasAttribute("data-sidebar-right-open"));
-}
-function observeSurface(anchor, sessionId, publish) {
-  const frame = anchor?.closest("[data-shell-overlay]")?.parentElement;
-  const column = frame?.querySelector(":scope > [data-rightbar-col]");
-  const main = frame?.querySelector('[data-slot="main"]');
-  if (!column || !main || !sessionId) return void 0;
-  let current;
-  let observed = [];
-  const resize = new ResizeObserver(() => sync());
-  const sync = () => {
-    const panel = Array.from(column.querySelectorAll(PANEL)).find((element) => element.getAttribute("data-sidebar-right-session") === sessionId && !element.closest("[hidden]"));
-    const mode = getMode(panel);
-    const body = mode && mode !== "fullscreen" ? main.querySelector('[data-slot="main.conversation"]')?.querySelector(BODY) : void 0;
-    const conversation = body?.getAttribute("data-conversation-session") === sessionId ? body : void 0;
-    const tabs = mode && mode !== "closed" ? Array.from(panel.querySelectorAll(TAB_BODY)).filter((tab) => tab.closest("[data-dockkit-host]")?.getAttribute("data-dockkit-host") === "dock") : [];
-    const controls = mode && mode !== "closed" ? [...panel.querySelectorAll(PANEL_CONTROL)] : [];
-    const chrome = controls.map((control) => {
-      const strip = control.closest("[data-window-drag]");
-      return strip && strip !== panel && panel.contains(strip) ? { element: strip, gap: 0 } : { element: control, gap: 8 };
-    });
-    const elements = [conversation, panel, ...tabs, ...chrome.map((item) => item.element)];
-    if (elements.length !== observed.length || elements.some((element, index) => element !== observed[index])) {
-      resize.disconnect();
-      observed = elements;
-      for (const element of new Set(observed.filter(Boolean))) resize.observe(element, { box: "border-box" });
-    }
-    const tabTop = tabs.reduce((lowest, tab) => {
-      const box = visibleBox(tab);
-      return box ? Math.max(lowest ?? box.top, box.top) : lowest;
-    }, void 0);
-    const chromeBottom = chrome.reduce((lowest, { element, gap }) => {
-      const box = visibleBox(element);
-      return box ? Math.max(lowest ?? box.bottom + gap, box.bottom + gap) : lowest;
-    }, void 0);
-    const geometry = edgeGeometry(mode, conversation?.getBoundingClientRect(), panel?.getBoundingClientRect(), tabTop ?? chromeBottom);
-    const next = mode ? {
-      sessionId,
-      column,
-      panel,
-      mode,
-      conversation: geometry.conversationTop === void 0 ? void 0 : conversation,
-      conversationTop: geometry.conversationTop,
-      panelTop: geometry.panelTop
-    } : void 0;
-    if (next?.panel !== current?.panel || next?.mode !== current?.mode || next?.conversation !== current?.conversation || next?.conversationTop !== current?.conversationTop || next?.panelTop !== current?.panelTop) {
-      current = next;
-      publish(next);
-    }
-  };
-  const anchors = `${PANEL}, ${BODY}, ${TAB_BODY}, [data-slot="sidebar.right.pane.tab"], ${PANEL_CONTROL}`;
-  const observer = new MutationObserver((records) => {
-    if (records.some((record) => {
-      if (record.type === "attributes") {
-        return record.target === current?.panel || record.target.matches("[data-sidebar-right-session]") || record.target === column || record.attributeName === "data-conversation-session" || record.target === main || Boolean(record.target.closest("[data-dockkit-host]"));
-      }
-      return [...record.addedNodes, ...record.removedNodes].some((node) => node.nodeType === 1 && (node.matches(anchors) || node.querySelector(anchors)));
-    })) sync();
-  });
-  const options = { subtree: true, childList: true, attributes: true, attributeFilter: OBSERVED };
-  observer.observe(column, options);
-  observer.observe(main, options);
-  sync();
-  return () => {
-    observer.disconnect();
-    resize.disconnect();
-  };
-}
-
-// src/modules/rightbar-edge/locales.js
-var zh2 = {
-  open: "\u5C55\u5F00\u53F3\u4FA7\u680F",
-  collapse: "\u6536\u8D77\u53F3\u4FA7\u680F",
-  fullscreen: "\u5168\u5C4F\u53F3\u4FA7\u680F",
-  restore: "\u9000\u51FA\u53F3\u4FA7\u680F\u5168\u5C4F"
-};
-var en2 = {
-  open: "Open right sidebar",
-  collapse: "Collapse right sidebar",
-  fullscreen: "Make right sidebar fullscreen",
-  restore: "Exit right sidebar fullscreen"
-};
-
-// src/modules/rightbar-edge/styles.css
-var styles_default2 = ".alps-rightbar-edge {\n  position: absolute;\n  inset-block: var(--alps-rightbar-edge-top, 0px) 0;\n  display: grid;\n  place-items: center;\n  width: 20px;\n  height: auto;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n  pointer-events: auto;\n  -webkit-app-region: no-drag;\n}\n\n/* Both hit boxes start just outside the host's +/-4px resize region. */\n.alps-rightbar-edge[data-edge-side='conversation'] {\n  right: 4px;\n  z-index: 12;\n}\n\n.alps-rightbar-edge[data-edge-side='panel'] {\n  left: 4px;\n  z-index: calc(var(--dsh-dockkit-dock-layer, 10) + 2);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  /* The scrollport contains both the turn markers and the composer. */\n  [data-conversation-content]:has(> .alps-rightbar-edge[data-edge-side='conversation']) {\n    padding-right: 26px;\n  }\n\n  /* Keep the dock pane border and tab strip on the native divider. */\n  [data-sidebar-right-panel]:has(> .alps-rightbar-edge[data-edge-side='panel'])\n    [data-dockkit-pane][data-dockkit-host='dock'][data-dockkit-column='0']\n    [data-sidebar-right-tab]:has(> [data-slot='sidebar.right.pane.tab']) {\n    box-sizing: border-box;\n    padding-left: 26px;\n  }\n}\n\n.alps-rightbar-edge:hover,\n.alps-rightbar-edge:focus-visible {\n  --alps-edge-tint: color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) 42%, transparent);\n  background: linear-gradient(to bottom, transparent, var(--alps-edge-tint) 36%, var(--alps-edge-tint) 64%, transparent);\n}\n\n.alps-rightbar-edge > span {\n  width: 6px;\n  height: 6px;\n  border: solid currentColor;\n  border-width: 1.5px 1.5px 0 0;\n  rotate: 45deg;\n  opacity: 0;\n  pointer-events: none;\n}\n\n.alps-rightbar-edge[data-edge-direction='left'] > span { rotate: -135deg; }\n.alps-rightbar-edge:hover > span,\n.alps-rightbar-edge:focus-visible > span { opacity: 1; }\n/* Reveal both actions on either edge or the divider, without sharing hit areas. */\n:has(> [data-rightbar-col]):has(> [data-side='rightbar']:hover, .alps-rightbar-edge[data-edge-mode='split']:is(:hover, :focus-visible))\n  .alps-rightbar-edge[data-edge-mode='split'] > span { opacity: 1; }\n\n.alps-rightbar-edge:focus-visible { outline: 1px solid var(--dsw-alias-border-selected); outline-offset: -2px; }\n\n/* Do not intercept input while the native layout is travelling or being dragged. */\n:is([data-dragging], [data-animating]) .alps-rightbar-edge,\n[data-sidebar-right-opening] > .alps-rightbar-edge {\n  opacity: 0;\n  pointer-events: none;\n}\n\n:is([data-dragging], [data-animating]) .alps-rightbar-edge:not(:focus),\n[data-sidebar-right-opening] > .alps-rightbar-edge:not(:focus),\n[data-rightbar-fullscreen] .alps-rightbar-edge[data-edge-side='conversation'],\n[data-sidebar-right-panel]:not([data-sidebar-right-open]) > .alps-rightbar-edge { visibility: hidden; }\n\n@media (hover: none), (pointer: coarse) {\n  .alps-rightbar-edge { display: none; }\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .alps-rightbar-edge > span { transition: opacity 120ms ease-out; }\n}\n";
-
-// src/modules/rightbar-edge/client.js
-var NS = "alps-dsh.rightbar-edge";
-var h2 = import_react5.default.createElement;
-var inject2 = ["slots", "locale", "sidebarRight"];
-function Edges({ sidebar, useRightbarSession, t }) {
-  const anchor = (0, import_react5.useRef)(null);
-  const conversationButton = (0, import_react5.useRef)(null);
-  const restoreFocusFor = (0, import_react5.useRef)(void 0);
-  const [surface, setSurface] = (0, import_react5.useState)();
-  const sessionId = useRightbarSession((value) => value);
-  (0, import_react5.useLayoutEffect)(() => observeSurface(anchor.current, sessionId, setSurface), [sessionId]);
-  (0, import_react5.useLayoutEffect)(() => {
-    if (restoreFocusFor.current === void 0) return;
-    if (restoreFocusFor.current === sessionId && surface?.sessionId === sessionId) {
-      if (surface.mode === "fullscreen") return;
-      if (surface.mode === "closed") conversationButton.current?.focus({ preventScroll: true });
-    }
-    restoreFocusFor.current = void 0;
-  }, [sessionId, surface]);
-  const controls = surface?.sessionId === sessionId && surface ? surfaces[surface.mode].flatMap(({ side, action, direction }) => {
-    const top = side === "panel" ? surface.panelTop : surface.conversationTop;
-    const target = side === "panel" ? surface.panel : surface.conversation;
-    if (!target || top === void 0) return [];
-    return [(0, import_react_dom3.createPortal)(h2("button", {
-      type: "button",
-      className: "alps-rightbar-edge",
-      "data-edge-side": side,
-      "data-edge-mode": surface.mode,
-      "data-edge-action": action,
-      "data-edge-direction": direction,
-      style: { "--alps-rightbar-edge-top": `${top}px` },
-      title: t(action),
-      "aria-label": t(action),
-      ref: side === "conversation" ? conversationButton : void 0,
-      onClick: (event) => {
-        if (!target.isConnected || target.closest("[inert]") || surface.column.parentElement?.matches("[data-dragging], [data-animating]") || surface.panel.hasAttribute("data-sidebar-right-opening")) return;
-        const retainFocus = action === "restore" && event.detail === 0;
-        if (retainFocus) restoreFocusFor.current = sessionId;
-        if (!activateEdge(sidebar, sessionId, getMode(surface.panel), action) && retainFocus) {
-          restoreFocusFor.current = void 0;
-        }
-      }
-    }, h2("span", { "aria-hidden": true })), target, side)];
-  }) : null;
-  return h2(import_react5.default.Fragment, null, h2("style", null, styles_default2), h2("span", { ref: anchor, hidden: true }), controls);
-}
-function apply2(ctx) {
-  ctx.effect(() => ctx.locale.register(NS, { en: en2, zh: zh2 }), "rightbar-edge: dictionary");
-  const sidebar = ctx.sidebarRight;
-  if (typeof sidebar.commandTarget !== "function" || typeof sidebar.toggleFullscreen !== "function") return;
-  ctx.slots.inject("shell.overlay", () => ctx.slots.register({
-    name: "shell.overlay",
-    id: "alps-dsh-rightbar-edge",
-    locale: NS,
-    inject: () => ({ sidebar, hooks: { rightbarSession: sidebar.mounted } })
-  }, Edges));
-}
-
 // src/modules/godot-web/index.js
 var godot_web_exports = {};
 __export(godot_web_exports, {
-  apply: () => apply3,
-  inject: () => inject3
+  apply: () => apply2,
+  inject: () => inject2
 });
-var import_react7 = __toESM(require("react"), 1);
-var import_react_dom4 = require("react-dom");
+var import_react6 = __toESM(require("react"), 1);
+var import_react_dom3 = require("react-dom");
 
 // src/modules/godot-web/mount.js
 function godotWebFrame(anchor) {
@@ -1176,11 +958,11 @@ function settingsPosition(anchor, viewportWidth, maxWidth = 240) {
 }
 
 // src/modules/godot-web/web-frame.js
-var import_react6 = __toESM(require("react"), 1);
-var { createElement: h3, useRef: useRef4, useLayoutEffect: useLayoutEffect4 } = import_react6.default;
+var import_react5 = __toESM(require("react"), 1);
+var { createElement: h2, useRef: useRef3, useLayoutEffect: useLayoutEffect3 } = import_react5.default;
 function GodotWebFrame({ url, active, title, onReady, onExit }) {
-  const frame = useRef4(null);
-  useLayoutEffect4(() => {
+  const frame = useRef3(null);
+  useLayoutEffect3(() => {
     const node = frame.current;
     let observer;
     const timer = setTimeout(() => {
@@ -1220,7 +1002,7 @@ function GodotWebFrame({ url, active, title, onReady, onExit }) {
       clearTimeout(timer);
     };
   }, [url, onReady]);
-  useLayoutEffect4(() => {
+  useLayoutEffect3(() => {
     const node = frame.current;
     node.inert = !active;
     if (!active) return;
@@ -1241,10 +1023,10 @@ function GodotWebFrame({ url, active, title, onReady, onExit }) {
       keyboardTarget?.removeEventListener("keydown", handleKey, true);
     };
   }, [active, onExit]);
-  return h3(
+  return h2(
     "div",
     { className: "alps-godot-web-stage" },
-    h3("iframe", {
+    h2("iframe", {
       ref: frame,
       src: url,
       title,
@@ -1296,11 +1078,11 @@ function writeWallpaperStrength(storage, strength) {
 var godot_web_default = "/* DSH 0.2.2 (verified rc.3 and rc.5): only the main Conversation in Hero or Chat opts in. */\r\n.alps-godot-seat, .alps-godot-scope { display: none; }\r\n@scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],\r\n        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))\r\n        to ([data-conversation-content]) {\r\n  .alps-godot-scope {\r\n    display: block; position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px;\r\n    visibility: hidden; pointer-events: none;\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\r\n  /* AppFrame paints its theme ground below the positioned underlay. The\r\n     overlay, controls and columns keep their native order above it. These\r\n     paint-only rules never apply to a different view or an opaque modal. */\r\n  @scope (:has(> [data-shell-overlay]):not([data-rightbar-fullscreen]):has(> .alps-godot-seat[data-godot-wallpaper][open])) {\r\n    :scope { isolation: isolate; }\r\n\r\n    :scope > .alps-godot-seat[data-godot-wallpaper][open] {\r\n      display: block; position: absolute; inset: 0; z-index: -1;\r\n      width: auto; height: auto; max-width: none; max-height: none;\r\n      margin: 0; padding: 0; border: 0; overflow: clip;\r\n      background: transparent; pointer-events: none; -webkit-app-region: initial;\r\n    }\r\n    :scope > .alps-godot-seat > .alps-godot-web-stage {\r\n      opacity: clamp(0, var(--godot-strength, .55), 1);\r\n    }\r\n\r\n    /* These frames paint above the underlay. The opacity control blends the\r\n       program once against the shell's theme background. Drawer chrome and\r\n       independent panels have their own backgrounds. */\r\n    :scope > :has(> div > [data-slot='main']),\r\n    :scope > [data-rightbar-col],\r\n    :scope > [data-shell-bottom],\r\n    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope),\r\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']),\r\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] > *,\r\n    :scope > [data-rightbar-col] [data-sidebar-right-panel='push'][data-sidebar-right-open]\r\n      [data-dockkit-host='dock'][data-dockkit-pane],\r\n    html[data-windows-titlebar] :scope::before {\r\n      background: transparent;\r\n    }\r\n  }\r\n}\r\n\r\n/* One iframe stays mounted when the dialog is promoted to the top layer. */\r\n.alps-godot-web-stage { position: absolute; inset: 0; }\r\n.alps-godot-web-stage > iframe {\r\n  position: absolute; inset: 0;\r\n  width: 100%; height: 100%;\r\n  border: 0; display: block;\r\n}\r\n.alps-godot-seat:not([data-godot-full]) .alps-godot-web-stage,\r\n.alps-godot-web-stage > iframe[data-active='false'] { pointer-events: none; }\r\n.alps-godot-entry-icon { display: none; }\r\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-label { display: none; }\r\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-icon { display: inline; }\r\n.alps-godot-entry[data-godot-compact] > .alps-godot-entry-trigger { width: 34px; padding-inline: 0; }\r\n.alps-godot-entry button:disabled { opacity: .55; cursor: default; }\r\n.alps-godot-seat[data-godot-full][open] {\r\n  display: block; position: fixed; inset: 0; margin: 0; border: 0; padding: 0;\r\n  width: 100%; height: 100%; max-width: none; max-height: none; overflow: clip;\r\n  background: #000; color: var(--dsw-alias-label-primary); outline: none;\r\n}\r\n.alps-godot-seat[data-godot-full]::backdrop { background: #000; }\r\n.alps-godot-exit {\r\n  position: absolute; inset-block-start: 12px; inset-inline-start: 50%;\r\n  translate: -50% 0; z-index: 1; padding: 7px 12px;\r\n  border: 1px solid var(--dsw-alias-border-l3); border-radius: 8px;\r\n  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);\r\n  font: inherit; cursor: pointer; -webkit-app-region: no-drag;\r\n}\r\n.alps-godot-exit:hover { background: var(--dsw-alias-bg-layer-2); }\r\n.alps-godot-entry { display: inline-flex; gap: 4px; align-items: center; z-index: 0; white-space: nowrap; }\r\n.alps-godot-entry-hero { position: absolute; inset-block-start: 9px; inset-inline-end: 12px; }\r\n.alps-godot-entry button {\r\n  box-sizing: border-box; min-height: 28px; padding: 3px 8px; border-radius: 6px;\r\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\r\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); font: inherit; font-size: 12px; cursor: pointer;\r\n  -webkit-app-region: no-drag;\r\n}\r\n.alps-godot-entry button:hover { background: var(--dsw-alias-bg-layer-2, #ecefed); }\r\n.alps-godot-settings {\r\n  position: fixed; inset: var(--godot-settings-top, 40px) var(--godot-settings-right, 12px) auto auto; margin: 0;\r\n  box-sizing: border-box; width: min(240px, calc(100vw - 16px)); padding: 12px; border-radius: 8px;\r\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\r\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); box-shadow: 0 6px 22px #0003;\r\n  font-size: 13px; white-space: normal;\r\n  max-height: max(0px, calc(100dvh - var(--godot-settings-top, 40px) - 8px));\r\n  overflow-y: auto; overscroll-behavior: contain;\r\n}\r\n.alps-godot-entry-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }\r\n.alps-godot-settings .alps-godot-enter { width: 100%; margin-block-end: 10px; }\r\n.alps-godot-settings label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; }\r\n.alps-godot-settings input { grid-column: 1 / -1; width: 100%; margin: 0; }\r\n.alps-godot-strength-value { font-variant-numeric: tabular-nums; }\r\n.alps-godot-settings p { margin: 6px 0 0; }\r\n@media (pointer: coarse) { .alps-godot-entry button { min-height: 36px; } }\r\n";
 
 // src/modules/godot-web/index.js
-var { createElement: h4, useCallback, useId: useId2, useLayoutEffect: useLayoutEffect5, useMemo: useMemo2, useRef: useRef5, useState: useState3, useSyncExternalStore: useSyncExternalStore2 } = import_react7.default;
+var { createElement: h3, useCallback, useId: useId2, useLayoutEffect: useLayoutEffect4, useMemo: useMemo2, useRef: useRef4, useState: useState2, useSyncExternalStore: useSyncExternalStore2 } = import_react6.default;
 var INS = "alpsGodotWeb";
 var FRAME = "conversation.hero.frame";
 var HEADER = "conversation.session.header.utilities";
-var zh3 = {
+var zh2 = {
   background: "\u80CC\u666F",
   enter: "\u6253\u5F00\u7A0B\u5E8F",
   exit: "\u8FD4\u56DE\u804A\u5929",
@@ -1311,7 +1093,7 @@ var zh3 = {
   preferenceFailed: "\u672A\u80FD\u4FDD\u5B58\u80CC\u666F\u4E0D\u900F\u660E\u5EA6\u3002",
   retry: "\u91CD\u8BD5\u52A0\u8F7D"
 };
-var en3 = {
+var en2 = {
   background: "Background",
   enter: "Open program",
   exit: "Back to chat",
@@ -1351,9 +1133,9 @@ function createAccess() {
   };
 }
 function Controls({ anchor, t, hero }) {
-  const popover = useRef5(null), opener = useRef5(null);
+  const popover = useRef4(null), opener = useRef4(null);
   const popoverId = useId2();
-  const [isOpen, setOpen] = useState3(false);
+  const [isOpen, setOpen] = useState2(false);
   const toggle = (event) => {
     const panel = popover.current;
     if (panel.matches(":popover-open")) {
@@ -1370,10 +1152,10 @@ function Controls({ anchor, t, hero }) {
     popover.current.hidePopover();
     anchor.enter(opener.current);
   };
-  return h4(
+  return h3(
     "div",
     { className: `alps-godot-entry${hero ? " alps-godot-entry-hero" : ""}`, "data-godot-compact": anchor.compact ? "" : void 0 },
-    h4(
+    h3(
       "button",
       {
         ref: opener,
@@ -1385,11 +1167,11 @@ function Controls({ anchor, t, hero }) {
         "aria-expanded": isOpen,
         "aria-controls": popoverId
       },
-      h4("span", { className: "alps-godot-entry-label" }, t("background")),
-      h4("span", { className: "alps-godot-entry-icon", "aria-hidden": true }, "\u25A7"),
-      h4("span", { "aria-hidden": true }, "\u25BE")
+      h3("span", { className: "alps-godot-entry-label" }, t("background")),
+      h3("span", { className: "alps-godot-entry-icon", "aria-hidden": true }, "\u25A7"),
+      h3("span", { "aria-hidden": true }, "\u25BE")
     ),
-    h4(
+    h3(
       "div",
       {
         id: popoverId,
@@ -1400,19 +1182,19 @@ function Controls({ anchor, t, hero }) {
         "data-window-drag-exclude": "",
         onToggle: (event) => setOpen(event.nativeEvent.newState === "open")
       },
-      h4("button", {
+      h3("button", {
         type: "button",
         className: "alps-godot-enter",
         onClick: enter,
         disabled: !anchor.ready,
         title: t(anchor.ready ? "enter" : anchor.failed ? "unavailable" : "loading")
       }, t("enter")),
-      h4(
+      h3(
         "label",
         null,
-        h4("span", null, t("strength")),
-        h4("span", { className: "alps-godot-strength-value", "aria-hidden": true }, `${anchor.strength}%`),
-        h4("input", {
+        h3("span", null, t("strength")),
+        h3("span", { className: "alps-godot-strength-value", "aria-hidden": true }, `${anchor.strength}%`),
+        h3("input", {
           type: "range",
           min: 0,
           max: 100,
@@ -1422,9 +1204,9 @@ function Controls({ anchor, t, hero }) {
           onChange: (event) => anchor.change(Number(event.target.value))
         })
       ),
-      !anchor.ready && h4("p", { role: "status" }, t(anchor.failed ? "unavailable" : "loading")),
-      anchor.failed && h4("button", { type: "button", onClick: anchor.retry }, t("retry")),
-      anchor.warning && h4("p", { role: "status" }, t("preferenceFailed"))
+      !anchor.ready && h3("p", { role: "status" }, t(anchor.failed ? "unavailable" : "loading")),
+      anchor.failed && h3("button", { type: "button", onClick: anchor.retry }, t("retry")),
+      anchor.warning && h3("p", { role: "status" }, t("preferenceFailed"))
     )
   );
 }
@@ -1432,12 +1214,12 @@ function GodotWeb({ t, access, mount }) {
   const anchorTarget = useSyncExternalStore2(mount.subscribe, mount.snapshot, mount.snapshot);
   const eligible = anchorTarget !== null;
   const compact = anchorTarget?.compact ?? false;
-  const [frame, setFrame] = useState3(null), [started, setStarted] = useState3(false);
-  const shellAnchor = useRef5(null);
-  const [ready, setReady] = useState3(false), [full, setFull] = useState3(false), [failed, setFailed] = useState3(false);
-  const [strength, setStrength] = useState3(readStrength), [warning, setWarning] = useState3(false);
-  const [url, setUrl] = useState3(null), [attempt, setAttempt] = useState3(0);
-  const dialog = useRef5(null), opener = useRef5(null);
+  const [frame, setFrame] = useState2(null), [started, setStarted] = useState2(false);
+  const shellAnchor = useRef4(null);
+  const [ready, setReady] = useState2(false), [full, setFull] = useState2(false), [failed, setFailed] = useState2(false);
+  const [strength, setStrength] = useState2(readStrength), [warning, setWarning] = useState2(false);
+  const [url, setUrl] = useState2(null), [attempt, setAttempt] = useState2(0);
+  const dialog = useRef4(null), opener = useRef4(null);
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
   const enter = useCallback((trigger) => {
     opener.current = trigger;
@@ -1457,14 +1239,14 @@ function GodotWeb({ t, access, mount }) {
       setWarning(true);
     }
   }, []);
-  useLayoutEffect5(() => {
+  useLayoutEffect4(() => {
     setFrame(godotWebFrame(shellAnchor.current));
   }, []);
-  useLayoutEffect5(() => {
+  useLayoutEffect4(() => {
     if (eligible) setStarted(true);
     else setFull(false);
   }, [eligible]);
-  useLayoutEffect5(() => {
+  useLayoutEffect4(() => {
     if (!started) return;
     const controller = new AbortController();
     setReady(false);
@@ -1484,22 +1266,22 @@ function GodotWeb({ t, access, mount }) {
     () => ({ enter, change, strength, warning, compact, ready, failed, retry }),
     [enter, change, strength, warning, compact, ready, failed, retry]
   );
-  useLayoutEffect5(() => {
+  useLayoutEffect4(() => {
     if (!dialog.current) return;
     if (!presentGodotWeb(dialog.current, full, opener.current)) setFull(false);
     if (!full) opener.current = null;
   }, [full, frame]);
-  useLayoutEffect5(() => {
+  useLayoutEffect4(() => {
     const node = dialog.current;
     return () => {
       if (node?.matches(":modal")) node.close();
     };
   }, [frame]);
-  useLayoutEffect5(() => {
+  useLayoutEffect4(() => {
     if (eligible) return access.register(anchor);
   }, [access, anchor, eligible]);
   const wallpaper = frame && showsGodotWebWallpaper({ eligible, ready, compact, full, strength });
-  const game = h4(
+  const game = h3(
     "dialog",
     {
       ref: dialog,
@@ -1519,21 +1301,21 @@ function GodotWeb({ t, access, mount }) {
       onKeyDownCapture: full ? (event) => exitGodotWebOnEscape(event, exit) : void 0,
       style: { "--godot-strength": strength / 100 }
     },
-    url && h4(GodotWebFrame, { key: attempt, url, active: full, title: t("roomTitle"), onReady, onExit: exit }),
-    full && h4("button", { type: "button", className: "alps-godot-exit", onClick: exit }, t("exit"))
+    url && h3(GodotWebFrame, { key: attempt, url, active: full, title: t("roomTitle"), onReady, onExit: exit }),
+    full && h3("button", { type: "button", className: "alps-godot-exit", onClick: exit }, t("exit"))
   );
-  return h4(
-    import_react7.default.Fragment,
+  return h3(
+    import_react6.default.Fragment,
     null,
-    h4("style", null, godot_web_default),
-    h4("span", { ref: shellAnchor, hidden: true }),
-    frame ? (0, import_react_dom4.createPortal)(game, frame) : game
+    h3("style", null, godot_web_default),
+    h3("span", { ref: shellAnchor, hidden: true }),
+    frame ? (0, import_react_dom3.createPortal)(game, frame) : game
   );
 }
 function ChatAnchor({ children, hero, t, access, mount }) {
-  const probe = useRef5(null);
+  const probe = useRef4(null);
   const anchor = useSyncExternalStore2(access.subscribe, access.snapshot, access.snapshot);
-  useLayoutEffect5(() => {
+  useLayoutEffect4(() => {
     const node = probe.current, body = node.closest("[data-conversation-content]");
     if (!body?.parentElement.matches("[data-phase]")) return;
     let registration;
@@ -1556,43 +1338,43 @@ function ChatAnchor({ children, hero, t, access, mount }) {
       registration?.dispose();
     };
   }, [mount]);
-  return h4(
-    import_react7.default.Fragment,
+  return h3(
+    import_react6.default.Fragment,
     null,
-    h4("span", { ref: probe, className: "alps-godot-scope", "aria-hidden": true }),
+    h3("span", { ref: probe, className: "alps-godot-scope", "aria-hidden": true }),
     children,
-    hero && anchor && h4(Controls, { anchor, t, hero: true })
+    hero && anchor && h3(Controls, { anchor, t, hero: true })
   );
 }
-var inject3 = ["slots", "locale"];
-function apply3(ctx) {
+var inject2 = ["slots", "locale"];
+function apply2(ctx) {
   const access = createAccess();
   const mount = createGodotWebAnchors();
-  ctx.effect(() => ctx.locale.register(INS, { zh: zh3, en: en3 }), "godot-web: dictionary");
+  ctx.effect(() => ctx.locale.register(INS, { zh: zh2, en: en2 }), "godot-web: dictionary");
   ctx.slots.inject("shell.overlay", () => ctx.slots.register(
     { name: "shell.overlay", id: "alps-godot-web-runtime", locale: INS },
-    (props) => h4(GodotWeb, { ...props, access, mount })
+    (props) => h3(GodotWeb, { ...props, access, mount })
   ));
   ctx.slots.inject(FRAME, () => ctx.slots.register(
     { name: FRAME, id: "alps-godot-web", order: -60, locale: INS },
-    (props) => h4(ChatAnchor, { ...props, access, mount })
+    (props) => h3(ChatAnchor, { ...props, access, mount })
   ));
   ctx.slots.inject(HEADER, () => ctx.slots.register(
     { name: HEADER, id: "alps-godot-web-edit", order: 50, locale: INS },
     function HeaderEdit({ t }) {
       const anchor = useSyncExternalStore2(access.subscribe, access.snapshot, access.snapshot);
-      return anchor ? h4(Controls, { anchor, t }) : null;
+      return anchor ? h3(Controls, { anchor, t }) : null;
     }
   ));
 }
 
 // src/modules/input-history/client.js
-var client_exports3 = {};
-__export(client_exports3, {
-  apply: () => apply4,
-  inject: () => inject4
+var client_exports2 = {};
+__export(client_exports2, {
+  apply: () => apply3,
+  inject: () => inject3
 });
-var import_react8 = __toESM(require("react"), 1);
+var import_react7 = __toESM(require("react"), 1);
 
 // src/modules/input-history/history.js
 function sentMessages(chat) {
@@ -1645,14 +1427,14 @@ var SLOT = "conversation.composer.dock";
 var COMPOSER = "[data-composer-seat]";
 var EDITOR = '[data-composer-input][contenteditable="true"][data-phase="plain"]';
 function HistoryKeys({ useChat, useInput, inputActions, cursors }) {
-  const marker = (0, import_react8.useRef)(null);
-  const latest = (0, import_react8.useRef)(null);
+  const marker = (0, import_react7.useRef)(null);
+  const latest = (0, import_react7.useRef)(null);
   const chat = useChat((snapshot) => snapshot);
   const input = useInput((snapshot) => snapshot);
-  (0, import_react8.useLayoutEffect)(() => {
+  (0, import_react7.useLayoutEffect)(() => {
     latest.current = { chat, input };
   }, [chat, input]);
-  (0, import_react8.useLayoutEffect)(() => {
+  (0, import_react7.useLayoutEffect)(() => {
     const seat = marker.current?.closest(COMPOSER);
     if (!seat || typeof inputActions?.captureInsertion !== "function" || typeof inputActions.setDraft !== "function") return;
     let cursor = cursors.get(inputActions);
@@ -1691,31 +1473,31 @@ function HistoryKeys({ useChat, useInput, inputActions, cursors }) {
       seat.removeEventListener("beforeinput", onInput);
     };
   }, [inputActions, cursors]);
-  return import_react8.default.createElement("span", { ref: marker, hidden: true });
+  return import_react7.default.createElement("span", { ref: marker, hidden: true });
 }
 function ComposerHistory(props) {
   if (!props.sessionId || typeof props.useChat !== "function" || typeof props.useInput !== "function") return null;
-  return import_react8.default.createElement(HistoryKeys, { ...props, key: props.sessionId });
+  return import_react7.default.createElement(HistoryKeys, { ...props, key: props.sessionId });
 }
-var inject4 = ["slots"];
-function apply4(ctx) {
+var inject3 = ["slots"];
+function apply3(ctx) {
   const cursors = /* @__PURE__ */ new WeakMap();
   ctx.slots.inject(SLOT, () => ctx.slots.register(
     { name: SLOT, id: "alps-dsh-input-history" },
-    (props) => import_react8.default.createElement(ComposerHistory, { ...props, cursors })
+    (props) => import_react7.default.createElement(ComposerHistory, { ...props, cursors })
   ));
 }
 
 // src/modules/ui-prototype/client.js
-var client_exports4 = {};
-__export(client_exports4, {
-  apply: () => apply5,
-  inject: () => inject5
+var client_exports3 = {};
+__export(client_exports3, {
+  apply: () => apply4,
+  inject: () => inject4
 });
-var import_react10 = __toESM(require("react"), 1);
+var import_react9 = __toESM(require("react"), 1);
 
 // src/modules/ui-prototype/Editor.jsx
-var import_react9 = __toESM(require("react"), 1);
+var import_react8 = __toESM(require("react"), 1);
 
 // src/modules/ui-prototype/model.js
 var CANVAS_WIDTH = 800;
@@ -1734,12 +1516,26 @@ var MAX_LAYOUT_PADDING = 96;
 var MAX_PAGES = 8;
 var MAX_NODES = 64;
 var MAX_DEPTH = 8;
-var COMMAND = "alps-ui-prototype-save";
 var MAX_COMMAND_BYTES = 384 * 1024;
-var SNAPSHOT_PATH = /^(?:[a-z]:\/|\/)(?:[^\u0000-\u001f"\u007f-\u009f]*\/)?prototypes\/ui-prototype-[a-f0-9]{24}\.html$/i;
-function formatSnapshotReference(path) {
-  if (typeof path !== "string" || /[\u0000-\u001f\u007f-\u009f]/u.test(path) || !SNAPSHOT_PATH.test(path)) return void 0;
-  return /\s/u.test(path) ? `@"${path}"` : `@${path}`;
+var DRAFT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+function isDraftId(value) {
+  return typeof value === "string" && value.length === 36 && DRAFT_ID.test(value);
+}
+function isPrototypeId(value) {
+  return typeof value === "string" && !/[^a-z0-9-]/u.test(value) && /^[a-z0-9][a-z0-9-]{0,63}$/u.test(value);
+}
+function referenceLabel(value) {
+  return JSON.stringify(value).replace(
+    /[@\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/gu,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`
+  );
+}
+function formatDraftReference({ id: id2, title, page }) {
+  if (!isDraftId(id2) || typeof title !== "string") return void 0;
+  if (page !== void 0 && (!isPrototypeId(page?.id) || typeof page.name !== "string")) return void 0;
+  const target = page ? `scope=page draftId=${id2} pageId=${page.id}` : `scope=draft draftId=${id2}`;
+  const label = page ? `title=${referenceLabel(title)} page=${referenceLabel(page.name)}` : `title=${referenceLabel(title)}`;
+  return `@ [ui-prototype-draft ${target}] ${label}`;
 }
 function blankPrototype(title, pageName) {
   return { title, pages: [{ id: "page-1", name: pageName, nodes: [], layout: DEFAULT_PAGE_LAYOUT }] };
@@ -1770,7 +1566,7 @@ function string(value, max) {
   return value;
 }
 function id(value) {
-  if (typeof value !== "string" || /[^a-z0-9-]/u.test(value) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(value)) invalid();
+  if (!isPrototypeId(value)) invalid();
   return value;
 }
 function coordinate(value, min, max) {
@@ -1899,21 +1695,13 @@ function removeContainer(page, id2) {
   visit(id2);
   return { ...page, nodes: page.nodes.filter((node) => !remove.has(node.id)) };
 }
-function serializeSaveCommand(document2) {
-  const payload = JSON.stringify(normalizePrototype(document2));
-  if (new TextEncoder().encode(payload).byteLength > MAX_COMMAND_BYTES) throw new RangeError("Prototype is too large to publish");
-  return `/${COMMAND} ${payload}`;
-}
-function prepareReference(inputActions, phase) {
+function prepareChatInsertion(inputActions, phase) {
   if (phase !== "plain" || typeof inputActions?.captureInsertion !== "function" || typeof inputActions.insertText !== "function") return void 0;
   const span = inputActions.captureInsertion();
   if (!span || !Number.isSafeInteger(span.start) || !Number.isSafeInteger(span.end)) return void 0;
-  return (path) => {
-    const reference = formatSnapshotReference(path);
-    return reference ? inputActions.insertText(`
+  return (reference) => reference ? inputActions.insertText(`
 ${reference}
 `, { ...span, start: span.end }) : false;
-  };
 }
 
 // src/modules/ui-prototype/geometry.js
@@ -2080,7 +1868,7 @@ function snapBox(box, { width, height, siblings = [], scale = 1, handle = "", pr
 }
 
 // src/modules/ui-prototype/styles.css
-var styles_default3 = ".ap-editor {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n  height: 100%;\n  overflow: clip;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-1);\n  font-size: 13px;\n  line-height: 1.45;\n}\n\n.ap-editor__section.ap-editor__header {\n  padding: 6px 8px;\n  gap: 5px;\n}\n\n.ap-editor__title-row,\n.ap-editor__page-row {\n  display: grid;\n  gap: 6px;\n  align-items: end;\n  min-width: 0;\n}\n\n.ap-editor__title-row { grid-template-columns: minmax(0, 1fr) auto; }\n.ap-editor__page-row { grid-template-columns: auto minmax(0, 1fr) auto; }\n\n.ap-editor__section.ap-editor__drawing {\n  display: flex;\n  flex: 1 1 0;\n  flex-direction: column;\n  min-height: 0;\n  padding: 6px 8px;\n  gap: 6px;\n}\n\n.ap-editor__drawing > .ap-editor__row { flex: none; }\n.ap-editor__header .ap-editor__field { gap: 1px; }\n\n.ap-editor__collab {\n  display: grid;\n  gap: 8px;\n  min-width: 0;\n  padding: 4px 8px 8px;\n  overflow-wrap: anywhere;\n}\n\n.ap-editor__draft-list {\n  display: grid;\n  gap: 4px;\n  max-block-size: min(15rem, 35vh);\n  min-width: 0;\n  margin: 0;\n  padding: 2px;\n  overflow-y: auto;\n  list-style: none;\n}\n\n.ap-editor__draft-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 4px;\n  align-items: stretch;\n}\n\n.ap-editor .ap-editor__draft-open {\n  overflow: hidden;\n  text-align: start;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n\n.ap-editor .ap-editor__draft-open[aria-current='true'] {\n  border-color: var(--dsw-alias-border-selected, Highlight);\n  background: var(--dsw-alias-bg-layer-3);\n}\n\n.ap-editor__popup-empty { margin: 4px 8px; }\n\n.ap-editor *, .ap-editor *::before, .ap-editor *::after {\n  box-sizing: border-box;\n}\n\n.ap-editor__section {\n  display: grid;\n  gap: 8px;\n  min-width: 0;\n  flex: 0 0 auto;\n  padding: 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l2);\n}\n\n.ap-editor__preview-title {\n  overflow-wrap: anywhere;\n}\n\n.ap-editor__row {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n\n.ap-editor__push {\n  margin-inline-start: auto;\n}\n\n.ap-editor__field {\n  display: grid;\n  gap: 4px;\n  min-width: 0;\n}\n\n.ap-editor__field > span {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  overflow-wrap: anywhere;\n}\n\n.ap-editor button,\n.ap-editor input,\n.ap-editor select,\n.ap-editor textarea {\n  min-width: 0;\n  border: 1px solid var(--dsw-alias-border-l3);\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: inherit;\n  font: inherit;\n}\n\n.ap-editor button {\n  padding: 4px 8px;\n  max-width: 100%;\n  cursor: pointer;\n}\n\n.ap-editor button:hover:not(:disabled) {\n  background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2));\n}\n\n.ap-editor button:disabled {\n  opacity: .55;\n  cursor: default;\n}\n\n.ap-editor :is(button, input, select, textarea):focus-visible {\n  outline: 2px solid var(--dsw-alias-border-selected, Highlight);\n  outline-offset: 1px;\n}\n\n.ap-editor :is(input, select, textarea) {\n  width: 100%;\n  padding: 5px 7px;\n}\n\n.ap-editor textarea {\n  min-height: 3em;\n  resize: vertical;\n}\n\n.ap-editor .ap-editor__danger,\n.ap-editor__status[data-kind='error'] {\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.ap-editor__confirm {\n  display: grid;\n  gap: 6px;\n  padding: 7px;\n  border: 1px solid var(--dsw-alias-border-l3);\n  border-radius: 6px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.ap-editor__workspace {\n  position: relative;\n  display: flex;\n  flex: 1 1 0;\n  align-items: center;\n  justify-content: center;\n  min-height: 0;\n  min-width: 0;\n  width: 100%;\n  overflow: clip;\n  outline: 1px solid var(--dsw-alias-border-l3);\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.ap-editor__canvas,\n.ap-editor__frame {\n  position: relative;\n  isolation: isolate;\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l3);\n}\n\n.ap-editor__canvas { flex: none; }\n\n.ap-editor__canvas[data-preview='false'] {\n  background-image: radial-gradient(var(--dsw-alias-border-l3) 1px, transparent 1.2px);\n  background-size: 20px 20px;\n}\n\n.ap-editor__frame {\n  position: absolute;\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n/* Keep the wireframe inside the container and visible at small canvas scales. */\n.ap-editor__canvas[data-preview='false'] .ap-editor__frame:not([data-selected='true'], [data-drop='true'])::after {\n  --ap-wire-line: clamp(1px, calc(2px / var(--ap-scale, 1)), 8px);\n  --ap-wire-corner: clamp(5px, calc(9px / var(--ap-scale, 1)), 36px);\n  --ap-wire-accent: linear-gradient(var(--dsw-alias-label-primary), var(--dsw-alias-label-primary));\n  --ap-wire-edge: linear-gradient(var(--dsw-alias-label-secondary), var(--dsw-alias-label-secondary));\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  pointer-events: none;\n  background:\n    var(--ap-wire-accent) left top / min(50%, var(--ap-wire-corner)) var(--ap-wire-line) no-repeat,\n    var(--ap-wire-accent) left top / var(--ap-wire-line) min(50%, var(--ap-wire-corner)) no-repeat,\n    var(--ap-wire-accent) right top / min(50%, var(--ap-wire-corner)) var(--ap-wire-line) no-repeat,\n    var(--ap-wire-accent) right top / var(--ap-wire-line) min(50%, var(--ap-wire-corner)) no-repeat,\n    var(--ap-wire-accent) left bottom / min(50%, var(--ap-wire-corner)) var(--ap-wire-line) no-repeat,\n    var(--ap-wire-accent) left bottom / var(--ap-wire-line) min(50%, var(--ap-wire-corner)) no-repeat,\n    var(--ap-wire-accent) right bottom / min(50%, var(--ap-wire-corner)) var(--ap-wire-line) no-repeat,\n    var(--ap-wire-accent) right bottom / var(--ap-wire-line) min(50%, var(--ap-wire-corner)) no-repeat,\n    var(--ap-wire-edge) top / 100% var(--ap-wire-line) no-repeat,\n    var(--ap-wire-edge) bottom / 100% var(--ap-wire-line) no-repeat,\n    var(--ap-wire-edge) left / var(--ap-wire-line) 100% no-repeat,\n    var(--ap-wire-edge) right / var(--ap-wire-line) 100% no-repeat;\n}\n\n@media (forced-colors: active) {\n  .ap-editor__canvas[data-preview='false'] .ap-editor__frame:not([data-selected='true'], [data-drop='true'])::after {\n    outline: var(--ap-wire-line) solid CanvasText;\n    outline-offset: calc(-1 * var(--ap-wire-line));\n  }\n}\n\n.ap-editor__frame[data-selected='true'] {\n  outline: 2px solid var(--dsw-alias-border-selected, Highlight);\n  outline-offset: -2px;\n}\n\n.ap-editor__frame[data-drop='true'],\n.ap-editor__canvas[data-drop='true'] {\n  outline: 3px solid var(--dsw-alias-state-business-primary, Highlight);\n  outline-offset: -3px;\n}\n\n.ap-editor__frame-viewport {\n  position: absolute;\n  inset: 0;\n  overflow: auto;\n  scrollbar-width: thin;\n}\n\n.ap-editor__frame-viewport:focus-visible {\n  outline: 2px solid var(--dsw-alias-border-selected, Highlight);\n  outline-offset: -2px;\n}\n\n.ap-editor__frame-surface {\n  position: relative;\n}\n\n.ap-editor__empty {\n  position: absolute;\n  inset: 0;\n  display: grid;\n  place-items: center;\n  margin: 0;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 24px;\n  text-align: center;\n  pointer-events: none;\n}\n\n.ap-editor__frame-note {\n  position: absolute;\n  top: 3px;\n  left: 29px;\n  max-width: calc(100% - 40px);\n  max-height: calc(100% - 6px);\n  overflow: hidden;\n  padding: 2px 4px;\n  border-radius: 3px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  font-size: 15px;\n  line-height: 1.35;\n  overflow-wrap: anywhere;\n  white-space: pre-wrap;\n  pointer-events: none;\n}\n\n.ap-editor__canvas[data-preview='true'] .ap-editor__frame-note {\n  left: 4px;\n  max-width: calc(100% - 12px);\n}\n\n.ap-editor .ap-editor__grip {\n  position: absolute;\n  left: 2px;\n  top: 2px;\n  display: grid;\n  place-items: center;\n  width: min(max(25px, calc(14px / var(--ap-scale, 1))), calc(100% - 4px));\n  height: min(max(25px, calc(14px / var(--ap-scale, 1))), calc(100% - 4px));\n  padding: 0;\n  font-size: 21px;\n  line-height: 1;\n  cursor: grab;\n  touch-action: none;\n  user-select: none;\n}\n\n.ap-editor__handle {\n  position: absolute;\n  z-index: 2;\n  width: min(100%, clamp(10px, calc(8px / var(--ap-scale, 1)), 22px));\n  height: min(100%, clamp(10px, calc(8px / var(--ap-scale, 1)), 22px));\n  border: 1px solid var(--dsw-alias-bg-layer-1);\n  border-radius: 2px;\n  background: var(--dsw-alias-border-selected, Highlight);\n  transform: translate(-50%, -50%);\n  touch-action: none;\n}\n\n.ap-editor__handle[data-handle='n'], .ap-editor__handle[data-handle='s'] { left: 50%; cursor: ns-resize; }\n.ap-editor__handle[data-handle='w'], .ap-editor__handle[data-handle='e'] { top: 50%; cursor: ew-resize; }\n.ap-editor__handle[data-handle='nw'], .ap-editor__handle[data-handle='n'], .ap-editor__handle[data-handle='ne'] { top: 5px; }\n.ap-editor__handle[data-handle='sw'], .ap-editor__handle[data-handle='s'], .ap-editor__handle[data-handle='se'] { top: calc(100% - 5px); }\n.ap-editor__handle[data-handle='nw'], .ap-editor__handle[data-handle='w'], .ap-editor__handle[data-handle='sw'] { left: 5px; }\n.ap-editor__handle[data-handle='ne'], .ap-editor__handle[data-handle='e'], .ap-editor__handle[data-handle='se'] { left: calc(100% - 5px); }\n.ap-editor__handle[data-handle='nw'], .ap-editor__handle[data-handle='se'] { cursor: nwse-resize; }\n.ap-editor__handle[data-handle='ne'], .ap-editor__handle[data-handle='sw'] { cursor: nesw-resize; }\n\n.ap-editor__snap-guide,\n.ap-editor__snap-label {\n  position: absolute;\n  z-index: 4;\n  pointer-events: none;\n  background: var(--dsw-alias-state-business-primary, Highlight);\n}\n\n.ap-editor__snap-label {\n  padding: 2px 6px;\n  border-radius: 4px;\n  color: var(--dsw-alias-label-inverse, Canvas);\n  transform: translate(-50%, -50%) scale(calc(1 / var(--ap-scale, 1)));\n  white-space: nowrap;\n}\n\n.ap-editor__dock-grid {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  gap: 3px;\n  padding: 2px 6px 6px;\n}\n\n.ap-editor .ap-editor__anchor-preset {\n  display: grid;\n  place-items: center;\n  min-height: 30px;\n  padding: 3px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.ap-editor .ap-editor__anchor-preset[data-axis-only='true'] {\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-secondary);\n}\n\n.ap-editor .ap-editor__anchor-preset:hover,\n.ap-editor .ap-editor__anchor-preset[aria-checked='true'] {\n  border-color: var(--dsw-alias-border-selected, Highlight);\n  background: var(--dsw-alias-bg-layer-3);\n  color: var(--dsw-alias-border-selected, Highlight);\n}\n\n.ap-editor .ap-editor__anchor-preset:focus-visible { outline-offset: -2px; }\n\n.ap-editor__anchor-glyph {\n  --ap-anchor-x: 50%;\n  --ap-anchor-y: 50%;\n  --ap-shape-x: 50%;\n  --ap-shape-y: 50%;\n  --ap-shape-w: 7px;\n  --ap-shape-h: 6px;\n  position: relative;\n  display: block;\n  width: 22px;\n  height: 20px;\n}\n\n.ap-editor__anchor-glyph[data-x='start'] { --ap-anchor-x: 12%; --ap-shape-x: 26%; }\n.ap-editor__anchor-glyph[data-x='end'] { --ap-anchor-x: 88%; --ap-shape-x: 74%; }\n.ap-editor__anchor-glyph[data-y='start'] { --ap-anchor-y: 12%; --ap-shape-y: 27%; }\n.ap-editor__anchor-glyph[data-y='end'] { --ap-anchor-y: 88%; --ap-shape-y: 73%; }\n.ap-editor__anchor-glyph[data-x='stretch'] { --ap-shape-w: 70%; }\n.ap-editor__anchor-glyph[data-y='stretch'] { --ap-shape-h: 68%; }\n\n.ap-editor__anchor-outline,\n.ap-editor__anchor-shape,\n.ap-editor__anchor-point,\n.ap-editor__anchor-stretch-x,\n.ap-editor__anchor-stretch-y { position: absolute; }\n\n.ap-editor__anchor-outline {\n  inset: 2px;\n  border: 1px solid currentColor;\n  opacity: .45;\n}\n\n.ap-editor__anchor-shape {\n  left: var(--ap-shape-x);\n  top: var(--ap-shape-y);\n  width: var(--ap-shape-w);\n  height: var(--ap-shape-h);\n  border: 1px solid currentColor;\n  transform: translate(-50%, -50%);\n}\n\n.ap-editor__anchor-point {\n  left: var(--ap-anchor-x);\n  top: var(--ap-anchor-y);\n  width: 4px;\n  height: 4px;\n  background: currentColor;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n}\n\n.ap-editor__anchor-stretch-x {\n  inset-inline: 1px;\n  top: var(--ap-anchor-y);\n  height: 3px;\n  border-inline: 3px solid currentColor;\n  transform: translateY(-50%);\n}\n\n.ap-editor__anchor-stretch-y {\n  inset-block: 1px;\n  left: var(--ap-anchor-x);\n  width: 3px;\n  border-block: 3px solid currentColor;\n  transform: translateX(-50%);\n}\n\n.ap-editor__anchor-glyph[data-x='free'] .ap-editor__anchor-shape { border-inline-style: dashed; }\n.ap-editor__anchor-glyph[data-y='free'] .ap-editor__anchor-shape { border-block-style: dashed; }\n.ap-editor__anchor-glyph[data-x='free'][data-y='free'] .ap-editor__anchor-point { display: none; }\n\n.ap-editor__insertion {\n  position: absolute;\n  z-index: 3;\n  border-radius: 2px;\n  background: var(--dsw-alias-state-business-primary, Highlight);\n  pointer-events: none;\n}\n\n.ap-editor__insertion[data-free='true'] {\n  border: 2px dashed var(--dsw-alias-state-business-primary, Highlight);\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, Highlight) 12%, transparent);\n}\n\n.ap-editor__tree-scroll {\n  max-height: 216px;\n  overflow: auto;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 6px;\n}\n\n.ap-editor__tree {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.ap-editor .ap-editor__tree button {\n  width: 100%;\n  padding-inline-start: calc(8px + var(--ap-tree-indent, 0px));\n  overflow: hidden;\n  border: 0;\n  border-radius: 0;\n  text-align: start;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.ap-editor .ap-editor__tree button[aria-pressed='true'] {\n  background: var(--dsw-alias-bg-layer-3);\n  box-shadow: inset 2px 0 var(--dsw-alias-border-selected, Highlight);\n}\n\n.ap-editor .ap-editor__tree button:focus-visible {\n  outline-offset: -2px;\n}\n\n.ap-editor__divider {\n  position: absolute;\n  z-index: 2;\n  display: grid;\n  place-items: center;\n  touch-action: none;\n  --ap-divider-hit: clamp(12px, calc(12px / var(--ap-scale, 1)), 36px);\n}\n\n.ap-editor__divider[data-vertical='true'] {\n  height: var(--ap-divider-hit);\n  transform: translateY(-50%);\n  cursor: row-resize;\n}\n\n.ap-editor__divider[data-vertical='false'] {\n  width: var(--ap-divider-hit);\n  transform: translateX(-50%);\n  cursor: col-resize;\n}\n\n.ap-editor__divider::after {\n  content: '';\n  background: var(--dsw-alias-label-tertiary);\n  border-radius: 2px;\n  width: min(80%, 22px);\n  height: 2px;\n}\n\n.ap-editor__divider[data-vertical='false']::after {\n  height: min(80%, 22px);\n  width: 2px;\n}\n\n.ap-editor__divider:hover::after,\n.ap-editor__divider:focus-visible::after {\n  background: var(--dsw-alias-border-selected, Highlight);\n}\n\n.ap-editor__popup {\n  position: absolute;\n  z-index: 4;\n  display: grid;\n  gap: 2px;\n  width: min(280px, calc(100% - 16px));\n  overflow: auto;\n  padding: 6px;\n  border: 1px solid var(--dsw-alias-border-l3);\n  border-radius: 8px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: 0 6px 20px color-mix(in srgb, var(--dsw-alias-label-primary) 15%, transparent);\n}\n\n.ap-editor__popup-title,\n.ap-editor__menu-heading {\n  display: block;\n  padding: 4px 8px;\n  overflow-wrap: anywhere;\n}\n\n.ap-editor__menu-heading {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  border-top: 1px solid var(--dsw-alias-border-l2);\n}\n\n.ap-editor .ap-editor__command {\n  display: flex;\n  align-items: baseline;\n  gap: 6px;\n  width: 100%;\n  border-color: transparent;\n  text-align: start;\n}\n\n.ap-editor__command > span { flex: 0 0 1em; }\n\n.ap-editor .ap-editor__command:focus-visible { outline-offset: -2px; }\n\n.ap-editor__note-editor { display: grid; gap: 6px; }\n\n.ap-editor__section.ap-editor__publish {\n  padding: 6px 8px;\n  gap: 4px;\n  border-bottom: 0;\n}\n\n.ap-editor__status {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 8px;\n  max-height: 18vh;\n  overflow: auto;\n}\n\n.ap-editor__status > details > summary { cursor: pointer; }\n\n.ap-editor .ap-editor__publish-button {\n  min-height: 32px;\n  border-color: var(--dsw-alias-state-business-primary);\n  background: var(--dsw-alias-state-business-primary);\n  color: var(--dsw-alias-interactive-fg-primary, var(--dsw-alias-label-inverse, Canvas));\n  font-weight: 600;\n}\n\n.ap-editor .ap-editor__publish-button:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 88%, var(--dsw-alias-label-primary));\n}\n\n.ap-editor__warning,\n.ap-editor__status p {\n  margin: 0;\n  overflow-wrap: anywhere;\n}\n\n.ap-editor__warning,\n.ap-editor__status[data-kind='ok'] {\n  color: var(--dsw-alias-label-secondary);\n}\n\n.ap-editor__status code {\n  display: block;\n  margin-top: 4px;\n  overflow-wrap: anywhere;\n  user-select: text;\n}\n";
+var styles_default2 = ".ap-editor {\n  position: relative;\n  container-type: inline-size;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n  height: 100%;\n  overflow: auto;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-1);\n  font-size: 13px;\n  line-height: 1.45;\n}\n\n.ap-editor__section.ap-editor__header {\n  padding: 6px 8px;\n  gap: 5px;\n}\n\n.ap-editor__title-row,\n.ap-editor__page-row {\n  --ap-tool-gap: 6px;\n  --ap-action-size: 3.5rem;\n  --ap-action-group: calc(3 * var(--ap-action-size) + 2 * var(--ap-tool-gap));\n  --ap-picker-size: clamp(2rem, calc(100cqi - 20rem), 6rem);\n  display: grid;\n  gap: var(--ap-tool-gap);\n  align-items: center;\n  min-width: 0;\n}\n\n.ap-editor__title-row { grid-template-columns: minmax(0, 1fr) var(--ap-action-group); }\n.ap-editor__page-row { grid-template-columns: auto minmax(0, 1fr) var(--ap-action-group); }\n.ap-editor__name-switch {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) var(--ap-picker-size);\n  min-width: 0;\n}\n.ap-editor .ap-editor__name-switch > input { border-start-end-radius: 0; border-end-end-radius: 0; }\n.ap-editor .ap-editor__name-switch > input + .ap-editor__dropdown > :is(select, button) {\n  border-start-start-radius: 0;\n  border-end-start-radius: 0;\n  border-inline-start: 0;\n}\n.ap-editor .ap-editor__name-switch > :focus-visible { z-index: 1; }\n.ap-editor__dropdown { position: relative; display: grid; min-width: 0; }\n.ap-editor .ap-editor__dropdown > :is(select, button) {\n  appearance: none;\n  padding-inline-end: 1.5rem;\n  text-align: start;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.ap-editor__dropdown::after {\n  content: '';\n  position: absolute;\n  inset-inline-end: .65rem;\n  top: 50%;\n  width: .4rem;\n  height: .4rem;\n  border-right: 1.5px solid currentColor;\n  border-bottom: 1.5px solid currentColor;\n  transform: translateY(-65%) rotate(45deg);\n  pointer-events: none;\n}\n.ap-editor__dropdown:has(> :disabled)::after { opacity: .55; }\n.ap-editor__toolbar-actions { display: grid; grid-template-columns: repeat(3, var(--ap-action-size)); gap: var(--ap-tool-gap); }\n.ap-editor .ap-editor__compact { min-inline-size: 1.65rem; padding-inline: .35rem; }\n.ap-editor__empty-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n\n@container (width < 360px) {\n  .ap-editor__title-row, .ap-editor__page-row { --ap-picker-size: 6rem; }\n  .ap-editor__title-row { grid-template-columns: minmax(0, 1fr); }\n  .ap-editor__page-row { grid-template-columns: auto minmax(0, 1fr); }\n  .ap-editor__toolbar-actions { grid-column: 1 / -1; justify-self: end; }\n}\n\n@container (width < 300px) {\n  .ap-editor__title-row, .ap-editor__page-row {\n    --ap-action-size: min(3rem, calc((100cqi - 24px) / 3));\n    --ap-tool-gap: 4px;\n    --ap-picker-size: min(6rem, 40cqi);\n  }\n  .ap-editor .ap-editor__toolbar-actions > .ap-editor__compact { min-inline-size: 0; }\n}\n\n.ap-editor__section.ap-editor__drawing {\n  display: flex;\n  flex: 1 1 0;\n  flex-direction: column;\n  min-height: 8rem;\n  padding: 6px 8px;\n  gap: 6px;\n}\n\n.ap-editor__drawing > .ap-editor__row { flex: none; }\n\n.ap-editor__feedback,\n.ap-editor__round {\n  display: grid;\n  justify-items: start;\n  gap: 5px;\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n\n.ap-editor__feedback:empty { display: none; }\n.ap-editor__feedback p { margin: 0; }\n.ap-editor__round { padding: 5px 7px; border-inline-start: 2px solid var(--dsw-alias-border-selected, Highlight); }\n\n.ap-editor__collab {\n  display: grid;\n  gap: 8px;\n  min-width: 0;\n  padding: 4px 8px 8px;\n  overflow-wrap: anywhere;\n}\n\n.ap-editor__draft-list {\n  display: grid;\n  gap: 4px;\n  max-block-size: min(15rem, 35vh);\n  min-width: 0;\n  margin: 0;\n  padding: 2px;\n  overflow-y: auto;\n  list-style: none;\n}\n\n.ap-editor__draft-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto auto;\n  gap: 4px;\n  align-items: stretch;\n}\n\n.ap-editor .ap-editor__draft-open {\n  overflow: hidden;\n  text-align: start;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n\n.ap-editor .ap-editor__draft-open[aria-current='true'] {\n  border-color: var(--dsw-alias-border-selected, Highlight);\n  background: var(--dsw-alias-bg-layer-3);\n}\n\n.ap-editor__popup-empty { margin: 4px 8px; }\n\n.ap-editor *, .ap-editor *::before, .ap-editor *::after {\n  box-sizing: border-box;\n}\n\n.ap-editor__section {\n  display: grid;\n  gap: 8px;\n  min-width: 0;\n  flex: 0 0 auto;\n  padding: 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l2);\n}\n\n.ap-editor__preview-title {\n  overflow-wrap: anywhere;\n}\n\n.ap-editor__row {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n\n.ap-editor__push {\n  margin-inline-start: auto;\n}\n\n.ap-editor__field {\n  display: grid;\n  gap: 4px;\n  min-width: 0;\n}\n\n.ap-editor__field > span {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  overflow-wrap: anywhere;\n}\n\n.ap-editor button,\n.ap-editor input,\n.ap-editor select,\n.ap-editor textarea {\n  min-width: 0;\n  border: 1px solid var(--dsw-alias-border-l3);\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: inherit;\n  font: inherit;\n}\n\n.ap-editor button {\n  padding: 4px 8px;\n  max-width: 100%;\n  cursor: pointer;\n}\n\n.ap-editor button:hover:not(:disabled) {\n  background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2));\n}\n\n.ap-editor button:disabled {\n  opacity: .55;\n  cursor: default;\n}\n\n.ap-editor :is(button, input, select, textarea):focus-visible {\n  outline: 2px solid var(--dsw-alias-border-selected, Highlight);\n  outline-offset: 1px;\n}\n\n.ap-editor :is(input, select, textarea) {\n  width: 100%;\n  padding: 5px 7px;\n}\n\n.ap-editor textarea {\n  min-height: 3em;\n  resize: vertical;\n}\n\n.ap-editor .ap-editor__danger,\n.ap-editor__status[data-kind='error'] {\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.ap-editor__confirm {\n  display: grid;\n  gap: 6px;\n  padding: 7px;\n  border: 1px solid var(--dsw-alias-border-l3);\n  border-radius: 6px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.ap-editor__workspace {\n  position: relative;\n  display: flex;\n  flex: 1 1 0;\n  align-items: center;\n  justify-content: center;\n  min-height: 0;\n  min-width: 0;\n  width: 100%;\n  overflow: clip;\n  outline: 1px solid var(--dsw-alias-border-l3);\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.ap-editor__canvas,\n.ap-editor__frame {\n  position: relative;\n  isolation: isolate;\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l3);\n}\n\n.ap-editor__canvas { flex: none; }\n\n.ap-editor__canvas[data-preview='false'] {\n  background-image: radial-gradient(var(--dsw-alias-border-l3) 1px, transparent 1.2px);\n  background-size: 20px 20px;\n}\n\n.ap-editor__frame {\n  position: absolute;\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n/* Keep the wireframe inside the container and visible at small canvas scales. */\n.ap-editor__canvas[data-preview='false'] .ap-editor__frame:not([data-selected='true'], [data-drop='true'])::after {\n  --ap-wire-line: clamp(1px, calc(2px / var(--ap-scale, 1)), 8px);\n  --ap-wire-corner: clamp(5px, calc(9px / var(--ap-scale, 1)), 36px);\n  --ap-wire-accent: linear-gradient(var(--dsw-alias-label-primary), var(--dsw-alias-label-primary));\n  --ap-wire-edge: linear-gradient(var(--dsw-alias-label-secondary), var(--dsw-alias-label-secondary));\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  pointer-events: none;\n  background:\n    var(--ap-wire-accent) left top / min(50%, var(--ap-wire-corner)) var(--ap-wire-line) no-repeat,\n    var(--ap-wire-accent) left top / var(--ap-wire-line) min(50%, var(--ap-wire-corner)) no-repeat,\n    var(--ap-wire-accent) right top / min(50%, var(--ap-wire-corner)) var(--ap-wire-line) no-repeat,\n    var(--ap-wire-accent) right top / var(--ap-wire-line) min(50%, var(--ap-wire-corner)) no-repeat,\n    var(--ap-wire-accent) left bottom / min(50%, var(--ap-wire-corner)) var(--ap-wire-line) no-repeat,\n    var(--ap-wire-accent) left bottom / var(--ap-wire-line) min(50%, var(--ap-wire-corner)) no-repeat,\n    var(--ap-wire-accent) right bottom / min(50%, var(--ap-wire-corner)) var(--ap-wire-line) no-repeat,\n    var(--ap-wire-accent) right bottom / var(--ap-wire-line) min(50%, var(--ap-wire-corner)) no-repeat,\n    var(--ap-wire-edge) top / 100% var(--ap-wire-line) no-repeat,\n    var(--ap-wire-edge) bottom / 100% var(--ap-wire-line) no-repeat,\n    var(--ap-wire-edge) left / var(--ap-wire-line) 100% no-repeat,\n    var(--ap-wire-edge) right / var(--ap-wire-line) 100% no-repeat;\n}\n\n@media (forced-colors: active) {\n  .ap-editor__canvas[data-preview='false'] .ap-editor__frame:not([data-selected='true'], [data-drop='true'])::after {\n    outline: var(--ap-wire-line) solid CanvasText;\n    outline-offset: calc(-1 * var(--ap-wire-line));\n  }\n}\n\n.ap-editor__frame[data-selected='true'] {\n  outline: 2px solid var(--dsw-alias-border-selected, Highlight);\n  outline-offset: -2px;\n}\n\n.ap-editor__frame[data-drop='true'],\n.ap-editor__canvas[data-drop='true'] {\n  outline: 3px solid var(--dsw-alias-state-business-primary, Highlight);\n  outline-offset: -3px;\n}\n\n.ap-editor__frame-viewport {\n  position: absolute;\n  inset: 0;\n  overflow: auto;\n  scrollbar-width: thin;\n}\n\n.ap-editor__frame-viewport:focus-visible {\n  outline: 2px solid var(--dsw-alias-border-selected, Highlight);\n  outline-offset: -2px;\n}\n\n.ap-editor__frame-surface {\n  position: relative;\n}\n\n.ap-editor__empty {\n  position: absolute;\n  inset: 0;\n  display: grid;\n  place-items: center;\n  margin: 0;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 24px;\n  text-align: center;\n  pointer-events: none;\n}\n\n.ap-editor__frame-note {\n  position: absolute;\n  top: 3px;\n  left: 29px;\n  max-width: calc(100% - 40px);\n  max-height: calc(100% - 6px);\n  overflow: hidden;\n  padding: 2px 4px;\n  border-radius: 3px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  font-size: 15px;\n  line-height: 1.35;\n  overflow-wrap: anywhere;\n  white-space: pre-wrap;\n  pointer-events: none;\n}\n\n.ap-editor__canvas[data-preview='true'] .ap-editor__frame-note {\n  left: 4px;\n  max-width: calc(100% - 12px);\n}\n\n.ap-editor .ap-editor__grip {\n  position: absolute;\n  left: 2px;\n  top: 2px;\n  display: grid;\n  place-items: center;\n  width: min(max(25px, calc(14px / var(--ap-scale, 1))), calc(100% - 4px));\n  height: min(max(25px, calc(14px / var(--ap-scale, 1))), calc(100% - 4px));\n  padding: 0;\n  font-size: 21px;\n  line-height: 1;\n  cursor: grab;\n  touch-action: none;\n  user-select: none;\n}\n\n.ap-editor__handle {\n  position: absolute;\n  z-index: 2;\n  width: min(100%, clamp(10px, calc(8px / var(--ap-scale, 1)), 22px));\n  height: min(100%, clamp(10px, calc(8px / var(--ap-scale, 1)), 22px));\n  border: 1px solid var(--dsw-alias-bg-layer-1);\n  border-radius: 2px;\n  background: var(--dsw-alias-border-selected, Highlight);\n  transform: translate(-50%, -50%);\n  touch-action: none;\n}\n\n.ap-editor__handle[data-handle='n'], .ap-editor__handle[data-handle='s'] { left: 50%; cursor: ns-resize; }\n.ap-editor__handle[data-handle='w'], .ap-editor__handle[data-handle='e'] { top: 50%; cursor: ew-resize; }\n.ap-editor__handle[data-handle='nw'], .ap-editor__handle[data-handle='n'], .ap-editor__handle[data-handle='ne'] { top: 5px; }\n.ap-editor__handle[data-handle='sw'], .ap-editor__handle[data-handle='s'], .ap-editor__handle[data-handle='se'] { top: calc(100% - 5px); }\n.ap-editor__handle[data-handle='nw'], .ap-editor__handle[data-handle='w'], .ap-editor__handle[data-handle='sw'] { left: 5px; }\n.ap-editor__handle[data-handle='ne'], .ap-editor__handle[data-handle='e'], .ap-editor__handle[data-handle='se'] { left: calc(100% - 5px); }\n.ap-editor__handle[data-handle='nw'], .ap-editor__handle[data-handle='se'] { cursor: nwse-resize; }\n.ap-editor__handle[data-handle='ne'], .ap-editor__handle[data-handle='sw'] { cursor: nesw-resize; }\n\n.ap-editor__snap-guide,\n.ap-editor__snap-label {\n  position: absolute;\n  z-index: 4;\n  pointer-events: none;\n  background: var(--dsw-alias-state-business-primary, Highlight);\n}\n\n.ap-editor__snap-label {\n  padding: 2px 6px;\n  border-radius: 4px;\n  color: var(--dsw-alias-label-inverse, Canvas);\n  transform: translate(-50%, -50%) scale(calc(1 / var(--ap-scale, 1)));\n  white-space: nowrap;\n}\n\n.ap-editor__dock-grid {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  gap: 3px;\n  padding: 2px 6px 6px;\n}\n\n.ap-editor .ap-editor__anchor-preset {\n  display: grid;\n  place-items: center;\n  min-height: 30px;\n  padding: 3px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.ap-editor .ap-editor__anchor-preset[data-axis-only='true'] {\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-secondary);\n}\n\n.ap-editor .ap-editor__anchor-preset:hover,\n.ap-editor .ap-editor__anchor-preset[aria-checked='true'] {\n  border-color: var(--dsw-alias-border-selected, Highlight);\n  background: var(--dsw-alias-bg-layer-3);\n  color: var(--dsw-alias-border-selected, Highlight);\n}\n\n.ap-editor .ap-editor__anchor-preset:focus-visible { outline-offset: -2px; }\n\n.ap-editor__anchor-glyph {\n  --ap-anchor-x: 50%;\n  --ap-anchor-y: 50%;\n  --ap-shape-x: 50%;\n  --ap-shape-y: 50%;\n  --ap-shape-w: 7px;\n  --ap-shape-h: 6px;\n  position: relative;\n  display: block;\n  width: 22px;\n  height: 20px;\n}\n\n.ap-editor__anchor-glyph[data-x='start'] { --ap-anchor-x: 12%; --ap-shape-x: 26%; }\n.ap-editor__anchor-glyph[data-x='end'] { --ap-anchor-x: 88%; --ap-shape-x: 74%; }\n.ap-editor__anchor-glyph[data-y='start'] { --ap-anchor-y: 12%; --ap-shape-y: 27%; }\n.ap-editor__anchor-glyph[data-y='end'] { --ap-anchor-y: 88%; --ap-shape-y: 73%; }\n.ap-editor__anchor-glyph[data-x='stretch'] { --ap-shape-w: 70%; }\n.ap-editor__anchor-glyph[data-y='stretch'] { --ap-shape-h: 68%; }\n\n.ap-editor__anchor-outline,\n.ap-editor__anchor-shape,\n.ap-editor__anchor-point,\n.ap-editor__anchor-stretch-x,\n.ap-editor__anchor-stretch-y { position: absolute; }\n\n.ap-editor__anchor-outline {\n  inset: 2px;\n  border: 1px solid currentColor;\n  opacity: .45;\n}\n\n.ap-editor__anchor-shape {\n  left: var(--ap-shape-x);\n  top: var(--ap-shape-y);\n  width: var(--ap-shape-w);\n  height: var(--ap-shape-h);\n  border: 1px solid currentColor;\n  transform: translate(-50%, -50%);\n}\n\n.ap-editor__anchor-point {\n  left: var(--ap-anchor-x);\n  top: var(--ap-anchor-y);\n  width: 4px;\n  height: 4px;\n  background: currentColor;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n}\n\n.ap-editor__anchor-stretch-x {\n  inset-inline: 1px;\n  top: var(--ap-anchor-y);\n  height: 3px;\n  border-inline: 3px solid currentColor;\n  transform: translateY(-50%);\n}\n\n.ap-editor__anchor-stretch-y {\n  inset-block: 1px;\n  left: var(--ap-anchor-x);\n  width: 3px;\n  border-block: 3px solid currentColor;\n  transform: translateX(-50%);\n}\n\n.ap-editor__anchor-glyph[data-x='free'] .ap-editor__anchor-shape { border-inline-style: dashed; }\n.ap-editor__anchor-glyph[data-y='free'] .ap-editor__anchor-shape { border-block-style: dashed; }\n.ap-editor__anchor-glyph[data-x='free'][data-y='free'] .ap-editor__anchor-point { display: none; }\n\n.ap-editor__insertion {\n  position: absolute;\n  z-index: 3;\n  border-radius: 2px;\n  background: var(--dsw-alias-state-business-primary, Highlight);\n  pointer-events: none;\n}\n\n.ap-editor__insertion[data-free='true'] {\n  border: 2px dashed var(--dsw-alias-state-business-primary, Highlight);\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, Highlight) 12%, transparent);\n}\n\n.ap-editor__tree-scroll {\n  max-height: 216px;\n  overflow: auto;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 6px;\n}\n\n.ap-editor__tree {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.ap-editor .ap-editor__tree button {\n  width: 100%;\n  padding-inline-start: calc(8px + var(--ap-tree-indent, 0px));\n  overflow: hidden;\n  border: 0;\n  border-radius: 0;\n  text-align: start;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.ap-editor .ap-editor__tree button[aria-pressed='true'] {\n  background: var(--dsw-alias-bg-layer-3);\n  box-shadow: inset 2px 0 var(--dsw-alias-border-selected, Highlight);\n}\n\n.ap-editor .ap-editor__tree button:focus-visible {\n  outline-offset: -2px;\n}\n\n.ap-editor__divider {\n  position: absolute;\n  z-index: 2;\n  display: grid;\n  place-items: center;\n  touch-action: none;\n  --ap-divider-hit: clamp(12px, calc(12px / var(--ap-scale, 1)), 36px);\n}\n\n.ap-editor__divider[data-vertical='true'] {\n  height: var(--ap-divider-hit);\n  transform: translateY(-50%);\n  cursor: row-resize;\n}\n\n.ap-editor__divider[data-vertical='false'] {\n  width: var(--ap-divider-hit);\n  transform: translateX(-50%);\n  cursor: col-resize;\n}\n\n.ap-editor__divider::after {\n  content: '';\n  background: var(--dsw-alias-label-tertiary);\n  border-radius: 2px;\n  width: min(80%, 22px);\n  height: 2px;\n}\n\n.ap-editor__divider[data-vertical='false']::after {\n  height: min(80%, 22px);\n  width: 2px;\n}\n\n.ap-editor__divider:hover::after,\n.ap-editor__divider:focus-visible::after {\n  background: var(--dsw-alias-border-selected, Highlight);\n}\n\n.ap-editor__popup {\n  position: absolute;\n  z-index: 4;\n  display: grid;\n  gap: 2px;\n  width: min(280px, calc(100% - 16px));\n  overflow: auto;\n  padding: 6px;\n  border: 1px solid var(--dsw-alias-border-l3);\n  border-radius: 8px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: 0 6px 20px color-mix(in srgb, var(--dsw-alias-label-primary) 15%, transparent);\n}\n\n.ap-editor__popup-title,\n.ap-editor__menu-heading {\n  display: block;\n  padding: 4px 8px;\n  overflow-wrap: anywhere;\n}\n\n.ap-editor__menu-heading {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  border-top: 1px solid var(--dsw-alias-border-l2);\n}\n\n.ap-editor .ap-editor__command {\n  display: flex;\n  align-items: baseline;\n  gap: 6px;\n  width: 100%;\n  border-color: transparent;\n  text-align: start;\n}\n\n.ap-editor__command > span { flex: 0 0 1em; }\n\n.ap-editor .ap-editor__command:focus-visible { outline-offset: -2px; }\n\n.ap-editor__note-editor { display: grid; gap: 6px; }\n\n.ap-editor__section.ap-editor__publish {\n  padding: 6px 8px;\n  gap: 4px;\n  border-bottom: 0;\n}\n\n.ap-editor__status {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 8px;\n  max-height: 18vh;\n  overflow: auto;\n}\n\n.ap-editor__status > details > summary { cursor: pointer; }\n.ap-editor__status > details { min-width: 0; max-width: 100%; }\n.ap-editor__status pre { margin: 0; overflow: auto; }\n\n.ap-editor .ap-editor__publish-button {\n  min-height: 32px;\n  border-color: var(--dsw-alias-state-business-primary);\n  background: var(--dsw-alias-state-business-primary);\n  color: var(--dsw-alias-interactive-fg-primary, var(--dsw-alias-label-inverse, Canvas));\n  font-weight: 600;\n}\n\n.ap-editor .ap-editor__publish-button:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 88%, var(--dsw-alias-label-primary));\n}\n\n.ap-editor__warning,\n.ap-editor__status p {\n  margin: 0;\n  overflow-wrap: anywhere;\n}\n\n.ap-editor__warning,\n.ap-editor__status[data-kind='ok'] {\n  color: var(--dsw-alias-label-secondary);\n}\n\n.ap-editor__status code {\n  display: block;\n  margin-top: 4px;\n  overflow-wrap: anywhere;\n  user-select: text;\n}\n";
 
 // src/modules/ui-prototype/Editor.jsx
 var LAYOUT_LABELS = { free: "layoutFree", vertical: "layoutVertical", horizontal: "layoutHorizontal" };
@@ -2091,37 +1879,42 @@ var layoutOf = (page, parentId) => page.nodes.find((node) => node.id === parentI
 var integer = (value, min, max) => Math.min(max, Math.max(min, Math.round(value)));
 var changed = (object, patch) => Object.keys(patch).some((key) => object[key] !== patch[key]);
 var updateNode = (page, id2, patch) => ({ ...page, nodes: page.nodes.map((node) => node.id === id2 ? { ...node, ...patch } : node) });
-function Field({ label, value, onCommit, multiline, inputRef, ...props }) {
-  const draft = (0, import_react9.useRef)(null);
-  const [text, setText] = (0, import_react9.useState)(null);
-  const fieldProps = {
-    ...props,
-    ref: inputRef,
-    value: text ?? value,
-    onChange(event) {
-      draft.current = event.target.value.replace(/\0/g, "");
-      setText(draft.current);
-    },
-    onBlur() {
-      const next = draft.current;
-      draft.current = null;
-      setText(null);
-      if (next !== null && next !== String(value)) onCommit(next);
-    },
-    onKeyDown(event) {
-      if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-      if (event.key === "Escape" && draft.current !== null) {
-        event.preventDefault();
-        event.stopPropagation();
+function InlineName({ label, value, onCommit, onEditState, ...props }) {
+  const draft = (0, import_react8.useRef)(null);
+  const [text, setText] = (0, import_react8.useState)(null);
+  return /* @__PURE__ */ import_react8.default.createElement(
+    "input",
+    {
+      ...props,
+      "aria-label": label,
+      title: label,
+      value: text ?? value,
+      onChange: (event) => {
+        if (draft.current === null) onEditState?.(true);
+        draft.current = event.target.value.replace(/\0/g, "");
+        setText(draft.current);
+      },
+      onBlur: () => {
+        const next = draft.current;
         draft.current = null;
-        event.currentTarget.blur();
-      } else if (event.key === "Enter" && !multiline) {
-        event.preventDefault();
-        event.currentTarget.blur();
+        setText(null);
+        if (next !== null && next !== value) onCommit(next);
+        onEditState?.(false);
+      },
+      onKeyDown: (event) => {
+        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+        if (event.key === "Escape" && draft.current !== null) {
+          event.preventDefault();
+          event.stopPropagation();
+          draft.current = null;
+          event.currentTarget.blur();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          event.currentTarget.blur();
+        }
       }
     }
-  };
-  return /* @__PURE__ */ import_react9.default.createElement("label", { className: "ap-editor__field" }, /* @__PURE__ */ import_react9.default.createElement("span", null, label), multiline ? /* @__PURE__ */ import_react9.default.createElement("textarea", { rows: 4, ...fieldProps }) : /* @__PURE__ */ import_react9.default.createElement("input", { ...fieldProps }));
+  );
 }
 function containerName(node, label, page) {
   return node.note.trim().split("\n")[0].slice(0, 80) || `${label("container")} ${page.nodes.indexOf(node) + 1}`;
@@ -2129,7 +1922,7 @@ function containerName(node, label, page) {
 function Hierarchy({ page, parentId = "", selectedId, onSelect, label, depth = 0 }) {
   const children = childrenOf(page, parentId);
   if (!children.length) return null;
-  return /* @__PURE__ */ import_react9.default.createElement("ul", { className: "ap-editor__tree" }, children.map((node) => /* @__PURE__ */ import_react9.default.createElement("li", { key: node.id }, /* @__PURE__ */ import_react9.default.createElement(
+  return /* @__PURE__ */ import_react8.default.createElement("ul", { className: "ap-editor__tree" }, children.map((node) => /* @__PURE__ */ import_react8.default.createElement("li", { key: node.id }, /* @__PURE__ */ import_react8.default.createElement(
     "button",
     {
       type: "button",
@@ -2139,7 +1932,7 @@ function Hierarchy({ page, parentId = "", selectedId, onSelect, label, depth = 0
       onClick: () => onSelect(node.id)
     },
     containerName(node, label, page)
-  ), /* @__PURE__ */ import_react9.default.createElement(Hierarchy, { ...{ page, selectedId, onSelect, label }, parentId: node.id, depth: depth + 1 }))));
+  ), /* @__PURE__ */ import_react8.default.createElement(Hierarchy, { ...{ page, selectedId, onSelect, label }, parentId: node.id, depth: depth + 1 }))));
 }
 function viewportStyle(box, scroll) {
   if (!scroll) return { overflow: "clip" };
@@ -2154,13 +1947,13 @@ function viewportStyle(box, scroll) {
 }
 function InsertionMarker({ drop }) {
   if (!drop?.marker) return null;
-  return /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__insertion", "data-free": drop.free, style: drop.marker, "aria-hidden": "true" });
+  return /* @__PURE__ */ import_react8.default.createElement("span", { className: "ap-editor__insertion", "data-free": drop.free, style: drop.marker, "aria-hidden": "true" });
 }
 function SnapGuides({ guide, scale }) {
   if (!guide) return null;
   const { lines, bounds, stretch } = guide;
   const thickness = 1 / scale;
-  return /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, lines.x >= 0 && lines.x <= bounds.width && /* @__PURE__ */ import_react9.default.createElement(
+  return /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, lines.x >= 0 && lines.x <= bounds.width && /* @__PURE__ */ import_react8.default.createElement(
     "span",
     {
       className: "ap-editor__snap-guide",
@@ -2172,7 +1965,7 @@ function SnapGuides({ guide, scale }) {
         width: thickness
       }
     }
-  ), lines.y >= 0 && lines.y <= bounds.height && /* @__PURE__ */ import_react9.default.createElement(
+  ), lines.y >= 0 && lines.y <= bounds.height && /* @__PURE__ */ import_react8.default.createElement(
     "span",
     {
       className: "ap-editor__snap-guide",
@@ -2184,7 +1977,7 @@ function SnapGuides({ guide, scale }) {
         height: thickness
       }
     }
-  ), stretch && /* @__PURE__ */ import_react9.default.createElement(
+  ), stretch && /* @__PURE__ */ import_react8.default.createElement(
     "span",
     {
       className: "ap-editor__snap-label",
@@ -2198,7 +1991,7 @@ var ANCHOR_PRESET_AXES = ["free", "start", "center", "end", "stretch"];
 var ANCHOR_NAMES_X = { start: "dockLeft", center: "dockCenterX", end: "dockRight", stretch: "dockStretchX" };
 var ANCHOR_NAMES_Y = { start: "dockTop", center: "dockCenterY", end: "dockBottom", stretch: "dockStretchY" };
 function AnchorGlyph({ x, y }) {
-  return /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-glyph", "data-x": x ?? "free", "data-y": y ?? "free", "aria-hidden": "true" }, /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-outline" }), /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-shape" }), x === "stretch" && /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-stretch-x" }), y === "stretch" && /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-stretch-y" }), x !== "stretch" && y !== "stretch" && /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-point" }));
+  return /* @__PURE__ */ import_react8.default.createElement("span", { className: "ap-editor__anchor-glyph", "data-x": x ?? "free", "data-y": y ?? "free", "aria-hidden": "true" }, /* @__PURE__ */ import_react8.default.createElement("span", { className: "ap-editor__anchor-outline" }), /* @__PURE__ */ import_react8.default.createElement("span", { className: "ap-editor__anchor-shape" }), x === "stretch" && /* @__PURE__ */ import_react8.default.createElement("span", { className: "ap-editor__anchor-stretch-x" }), y === "stretch" && /* @__PURE__ */ import_react8.default.createElement("span", { className: "ap-editor__anchor-stretch-y" }), x !== "stretch" && y !== "stretch" && /* @__PURE__ */ import_react8.default.createElement("span", { className: "ap-editor__anchor-point" }));
 }
 function DockPresets({ node, label, onPick }) {
   function onGridKey(event) {
@@ -2212,7 +2005,7 @@ function DockPresets({ node, label, onPick }) {
     event.stopPropagation();
     next?.focus();
   }
-  return /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__dock-grid", role: "group", "aria-label": label("dock"), onKeyDown: onGridKey }, ANCHOR_PRESET_AXES.flatMap((y, row) => ANCHOR_PRESET_AXES.map((x, column) => {
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__dock-grid", role: "group", "aria-label": label("dock"), onKeyDown: onGridKey }, ANCHOR_PRESET_AXES.flatMap((y, row) => ANCHOR_PRESET_AXES.map((x, column) => {
     const reset = x === "free" && y === "free";
     const combined = x !== "free" && y !== "free";
     const selected = reset ? !node.dockX && !node.dockY : (x === "free" || node.dockX === x) && (y === "free" || node.dockY === y);
@@ -2228,7 +2021,7 @@ function DockPresets({ node, label, onPick }) {
       if (y !== "free") axes.dockY = !combined && selected ? void 0 : y;
       onPick(axes);
     }
-    return /* @__PURE__ */ import_react9.default.createElement(
+    return /* @__PURE__ */ import_react8.default.createElement(
       "button",
       {
         key: `${x}:${y}`,
@@ -2243,7 +2036,7 @@ function DockPresets({ node, label, onPick }) {
         "data-axis-only": !reset && !combined,
         onClick: applyPreset
       },
-      /* @__PURE__ */ import_react9.default.createElement(AnchorGlyph, { x, y })
+      /* @__PURE__ */ import_react8.default.createElement(AnchorGlyph, { x, y })
     );
   })));
 }
@@ -2258,7 +2051,7 @@ function Dividers({ page, parentId, geometry, label, onSplit, onSplitKey }) {
     const after = geometry.containers.get(next.id);
     const style = vertical ? { top: (before.y + before.height + after.y) / 2, left: before.x, width: Math.min(before.width, after.width) } : { left: (before.x + before.width + after.x) / 2, top: before.y, height: Math.min(before.height, after.height) };
     const size = vertical ? "height" : "width";
-    return /* @__PURE__ */ import_react9.default.createElement(
+    return /* @__PURE__ */ import_react8.default.createElement(
       "div",
       {
         key: `${node.id}:${next.id}`,
@@ -2286,7 +2079,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
     const candidate = drop?.parentId === node.id;
     const handles = layoutOf(page, parentId).mode === "free" ? HANDLES : ["e", "se", "s"];
     const scrollable = preview && node.scroll === true;
-    return /* @__PURE__ */ import_react9.default.createElement(
+    return /* @__PURE__ */ import_react8.default.createElement(
       "div",
       {
         key: node.id,
@@ -2296,7 +2089,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
         "data-drop": candidate,
         style: { left: box.x, top: box.y, width: box.width, height: box.height }
       },
-      /* @__PURE__ */ import_react9.default.createElement(
+      /* @__PURE__ */ import_react8.default.createElement(
         "div",
         {
           className: "ap-editor__frame-viewport",
@@ -2313,10 +2106,10 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
             onNote(event, node.id);
           }
         },
-        /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: box.scrollWidth, height: box.scrollHeight } }, /* @__PURE__ */ import_react9.default.createElement(Containers, { ...{ page, geometry, selectedId, onSelect, onGesture, onSplit, onSplitKey, onNote, preview, drop, label }, parentId: node.id }), !preview && /* @__PURE__ */ import_react9.default.createElement(Dividers, { ...{ page, geometry, label, onSplit, onSplitKey }, parentId: node.id }), candidate && /* @__PURE__ */ import_react9.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === node.id && /* @__PURE__ */ import_react9.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
+        /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: box.scrollWidth, height: box.scrollHeight } }, /* @__PURE__ */ import_react8.default.createElement(Containers, { ...{ page, geometry, selectedId, onSelect, onGesture, onSplit, onSplitKey, onNote, preview, drop, label }, parentId: node.id }), !preview && /* @__PURE__ */ import_react8.default.createElement(Dividers, { ...{ page, geometry, label, onSplit, onSplitKey }, parentId: node.id }), candidate && /* @__PURE__ */ import_react8.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === node.id && /* @__PURE__ */ import_react8.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
       ),
-      node.note.trim() && /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__frame-note", title: node.note }, node.note),
-      !preview && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement(
+      node.note.trim() && /* @__PURE__ */ import_react8.default.createElement("span", { className: "ap-editor__frame-note", title: node.note }, node.note),
+      !preview && /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement(
         "button",
         {
           type: "button",
@@ -2334,7 +2127,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
           onPointerDown: (event) => onGesture(event, node)
         },
         "\u283F"
-      ), selected && node.sizing === "fixed" && handles.map((handle) => /* @__PURE__ */ import_react9.default.createElement(
+      ), selected && node.sizing === "fixed" && handles.map((handle) => /* @__PURE__ */ import_react8.default.createElement(
         "span",
         {
           key: handle,
@@ -2348,38 +2141,148 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
     );
   });
 }
-function Editor({ t, document: document2, commit, saving, status, publish, draftWarning, header, draftAlert, readOnly = false, setInteracting, onCloseDrafts }) {
+function CompactButton({ label, danger, children, ...props }) {
+  return /* @__PURE__ */ import_react8.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: `ap-editor__compact${danger ? " ap-editor__danger" : ""}`,
+      title: label,
+      "aria-label": label,
+      ...props
+    },
+    children
+  );
+}
+function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditState, readOnly }) {
+  const [dropdown, setDropdown] = (0, import_react8.useState)(null);
+  const trigger = (0, import_react8.useRef)(null);
+  function close(restoreFocus = false) {
+    setDropdown(null);
+    if (restoreFocus) trigger.current?.focus({ preventScroll: true });
+  }
+  const dropdownLabel = t(`uiPrototype.editor.${toolbar.dropdownAttention ? "draftsAttention" : "drafts"}`);
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__title-row", onKeyDown: (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !dropdown) return;
+    event.preventDefault();
+    event.stopPropagation();
+    close(true);
+  } }, /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__name-switch" }, title === void 0 ? /* @__PURE__ */ import_react8.default.createElement("strong", { className: "ap-editor__empty-title" }, t("title")) : /* @__PURE__ */ import_react8.default.createElement(
+    InlineName,
+    {
+      label: t("uiPrototype.editor.title"),
+      value: title,
+      maxLength: 80,
+      onCommit: onTitleCommit,
+      onEditState,
+      readOnly
+    }
+  ), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react8.default.createElement(
+    "button",
+    {
+      type: "button",
+      ref: trigger,
+      title: dropdownLabel,
+      "aria-label": dropdownLabel,
+      "aria-haspopup": "dialog",
+      "aria-expanded": Boolean(dropdown),
+      disabled: toolbar.dropdownDisabled,
+      onClick: (event) => {
+        if (dropdown) {
+          close();
+          return;
+        }
+        const anchor = event.currentTarget;
+        const { right, bottom } = anchor.getBoundingClientRect();
+        setDropdown({ kind: "drafts", anchor, x: right, y: bottom });
+      }
+    },
+    dropdownLabel
+  ))), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react8.default.createElement(CompactButton, { label: t("sharedNew"), onClick: toolbar.onNew, disabled: toolbar.newDisabled }, "+"), /* @__PURE__ */ import_react8.default.createElement(CompactButton, { label: t("sharedReference"), onClick: toolbar.onReference, disabled: toolbar.referenceDisabled }, "@"), /* @__PURE__ */ import_react8.default.createElement(CompactButton, { label: t("sharedDelete"), onClick: toolbar.onDelete, disabled: toolbar.deleteDisabled, danger: true }, "\xD7")), dropdown && /* @__PURE__ */ import_react8.default.createElement(CanvasPopup, { popup: dropdown, editor, onClose: close, title: t("uiPrototype.editor.drafts") }, /* @__PURE__ */ import_react8.default.createElement("div", { onClick: (event) => {
+    const action = event.target.closest("[data-ap-close-dropdown]");
+    if (action && !action.disabled) close(action.dataset.apCloseDropdown === "focus");
+  } }, toolbar.dropdown)));
+}
+function WorkspaceStatus({ t, status }) {
+  const [copyResult, setCopyResult2] = (0, import_react8.useState)(null);
   const label = (key) => t(`uiPrototype.editor.${key}`);
-  const [pageId, setPageId] = (0, import_react9.useState)(document2.pages[0].id);
-  const [selectedId, setSelectedId] = (0, import_react9.useState)("");
-  const [previewing, setPreview] = (0, import_react9.useState)(false);
+  if (!status) return null;
+  async function copyReference(mention) {
+    try {
+      await navigator.clipboard.writeText(mention);
+      setCopyResult2({ mention, key: "copied" });
+    } catch {
+      setCopyResult2({ mention, key: "copyFailed" });
+    }
+  }
+  const content = status.code ?? status.mention;
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__status", "data-kind": status.kind }, /* @__PURE__ */ import_react8.default.createElement("p", { title: status.text, role: status.kind === "error" ? "alert" : "status" }, status.text), content && /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", onClick: () => copyReference(content) }, label(status.code ? "copyHtml" : "copy")), copyResult?.mention === content && /* @__PURE__ */ import_react8.default.createElement("small", { role: "status" }, label(status.code ? `${copyResult.key}Html` : copyResult.key))), /* @__PURE__ */ import_react8.default.createElement("details", null, /* @__PURE__ */ import_react8.default.createElement("summary", null, label(status.code ? "showHtml" : "showReference")), status.code ? /* @__PURE__ */ import_react8.default.createElement("pre", null, /* @__PURE__ */ import_react8.default.createElement("code", null, content)) : /* @__PURE__ */ import_react8.default.createElement("code", null, content))));
+}
+function EmptyWorkspace({ t, toolbar, status }) {
+  const editor = (0, import_react8.useRef)(null);
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor", ref: editor }, /* @__PURE__ */ import_react8.default.createElement("style", null, styles_default2), /* @__PURE__ */ import_react8.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react8.default.createElement(WorkspaceToolbar, { ...{ t, toolbar, editor } })), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__feedback ap-editor__section" }, toolbar.messages(), /* @__PURE__ */ import_react8.default.createElement(WorkspaceStatus, { ...{ t, status } })));
+}
+function Editor({
+  t,
+  document: document2,
+  commit,
+  publishing,
+  publishDisabled,
+  status,
+  publish,
+  toolbar,
+  readOnly = false,
+  remoteEdit,
+  setInteracting,
+  onReferencePage,
+  referenceDisabled,
+  initialPageId
+}) {
+  const label = (key) => t(`uiPrototype.editor.${key}`);
+  const [pageId, setPageId] = (0, import_react8.useState)(initialPageId ?? document2.pages[0].id);
+  const [selectedId, setSelectedId] = (0, import_react8.useState)("");
+  const [previewing, setPreview] = (0, import_react8.useState)(false);
   const preview = previewing || readOnly;
-  const [available, setAvailable] = (0, import_react9.useState)({ width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
-  const [confirmation, setConfirmation] = (0, import_react9.useState)(null);
-  const [history, setHistory] = (0, import_react9.useState)({ past: [], future: [] });
-  const [gestureDraw, setGestureDraw] = (0, import_react9.useState)(null);
-  const [copyResult, setCopyResult] = (0, import_react9.useState)(null);
-  const [popup, setPopup] = (0, import_react9.useState)(null);
-  const editor = (0, import_react9.useRef)(null);
-  const commandButton = (0, import_react9.useRef)(null);
-  const workspace = (0, import_react9.useRef)(null);
-  const rootViewport = (0, import_react9.useRef)(null);
-  const activeGesture = (0, import_react9.useRef)(null);
-  const swallowClick = (0, import_react9.useRef)(false);
-  const previewToggle = (0, import_react9.useRef)(null);
+  const [available, setAvailable] = (0, import_react8.useState)({ width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
+  const [confirmation, setConfirmation] = (0, import_react8.useState)(null);
+  const [history, setHistory] = (0, import_react8.useState)({ past: [], future: [] });
+  const [gestureDraw, setGestureDraw] = (0, import_react8.useState)(null);
+  const [editingField, setEditingField] = (0, import_react8.useState)(false);
+  const [popup, setPopup] = (0, import_react8.useState)(null);
+  const editor = (0, import_react8.useRef)(null);
+  const commandButton = (0, import_react8.useRef)(null);
+  const workspace = (0, import_react8.useRef)(null);
+  const rootViewport = (0, import_react8.useRef)(null);
+  const activeGesture = (0, import_react8.useRef)(null);
+  const swallowClick = (0, import_react8.useRef)(false);
+  const previewToggle = (0, import_react8.useRef)(null);
+  const pageSwitcher = (0, import_react8.useRef)(null);
   const page = document2.pages.find((item) => item.id === pageId) ?? document2.pages[0];
   const selected = page.nodes.find((node) => node.id === selectedId);
   const pageLayout = page.layout ?? DEFAULT_PAGE_LAYOUT;
-  const actualLayout = (0, import_react9.useMemo)(() => computeLayout(page), [page]);
+  const actualLayout = (0, import_react8.useMemo)(() => computeLayout(page), [page]);
   const drawnPage = gestureDraw?.page ?? page;
-  const geometry = (0, import_react9.useMemo)(() => computeLayout(drawnPage), [drawnPage]);
+  const geometry = (0, import_react8.useMemo)(() => computeLayout(drawnPage), [drawnPage]);
   const scale = Math.max(1e-3, Math.min(available.width / geometry.width, available.height / geometry.height));
-  const interacting = Boolean(gestureDraw || popup?.kind === "note" || popup?.kind === "page");
-  (0, import_react9.useLayoutEffect)(() => {
+  const interacting = Boolean(gestureDraw || popup?.kind === "note" || editingField);
+  (0, import_react8.useLayoutEffect)(() => {
     setInteracting?.(interacting);
     return () => setInteracting?.(false);
   }, [setInteracting, interacting]);
-  (0, import_react9.useLayoutEffect)(() => {
+  (0, import_react8.useLayoutEffect)(() => {
+    endGesture();
+    setHistory({ past: [], future: [] });
+    setConfirmation(null);
+    setPopup(null);
+    setSelectedId("");
+  }, [remoteEdit, setInteracting]);
+  (0, import_react8.useLayoutEffect)(() => {
+    if (!readOnly) return;
+    endGesture();
+    setPopup(null);
+    setConfirmation(null);
+  }, [readOnly]);
+  (0, import_react8.useLayoutEffect)(() => {
     const element = workspace.current;
     const measure = () => {
       const width = element.clientWidth;
@@ -2448,7 +2351,7 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
     setSelectedId(id2);
   }
   function openPopup(kind, id2, event, usePointer = false) {
-    if (activeGesture.current || preview && kind !== "drafts" || kind === "note" && !id2) return;
+    if (activeGesture.current || preview || kind === "note" && !id2) return;
     event.preventDefault();
     event.stopPropagation();
     const target = event.currentTarget;
@@ -2463,7 +2366,6 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
     });
   }
   function closePopup(restoreFocus = false) {
-    if (popup?.kind === "drafts") onCloseDrafts?.();
     setPopup(null);
     setConfirmation(null);
     if (restoreFocus) (popup?.anchor?.isConnected ? popup.anchor : commandButton.current)?.focus({ preventScroll: true });
@@ -2487,12 +2389,12 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
     const offset = 20 + childrenOf(page, parentId).length % 12 * 14;
     const { width, height } = parentBounds(parentId);
     const w = integer(width, MIN_NODE_SIZE, 240);
-    const h7 = integer(height, MIN_NODE_SIZE, 140);
+    const h6 = integer(height, MIN_NODE_SIZE, 140);
     const node = makeContainer(id2, parentId, {
       x: integer(offset, 0, Math.max(0, width - w)),
-      y: integer(offset, 0, Math.max(0, height - h7)),
+      y: integer(offset, 0, Math.max(0, height - h6)),
       w,
-      h: h7
+      h: h6
     });
     updatePage({ ...page, nodes: [...page.nodes, node] });
     select(id2);
@@ -2639,13 +2541,13 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
     const widthLimit = left && free ? Math.min(MAX_NODE_SIZE, startX + box.width) : MAX_NODE_SIZE;
     const heightLimit = top && free ? Math.min(MAX_NODE_SIZE, startY + box.height) : MAX_NODE_SIZE;
     const w = horizontal ? integer(box.width + (left ? -dx : dx), MIN_NODE_SIZE, widthLimit) : node.w;
-    const h7 = vertical ? integer(box.height + (top ? -dy : dy), MIN_NODE_SIZE, heightLimit) : node.h;
-    if (!free) return { page: changed(node, { w, h: h7 }) ? updateNode(page, node.id, { w, h: h7 }) : page };
+    const h6 = vertical ? integer(box.height + (top ? -dy : dy), MIN_NODE_SIZE, heightLimit) : node.h;
+    if (!free) return { page: changed(node, { w, h: h6 }) ? updateNode(page, node.id, { w, h: h6 }) : page };
     const rect = {
       x: left ? Math.max(0, startX + box.width - w) : startX,
-      y: top ? Math.max(0, startY + box.height - h7) : startY,
+      y: top ? Math.max(0, startY + box.height - h6) : startY,
       w: horizontal ? w : box.width,
-      h: vertical ? h7 : box.height
+      h: vertical ? h6 : box.height
     };
     const snapped = snapInParent(rect, node.parentId, active, event, handle);
     const { x, y, w: width, h: height } = snapped.box;
@@ -2762,13 +2664,13 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
       setGestureDraw({ page: next, drop: { guide, scale } });
     } else setGestureDraw({ drop: locateDrop(active, event) });
   }
-  function endGesture(event, apply8 = false) {
+  function endGesture(event, apply7 = false) {
     const active = activeGesture.current;
     if (!active || event && event.pointerId !== active.id) return;
     activeGesture.current = null;
     setGestureDraw(null);
     if (active.target.hasPointerCapture(active.id)) active.target.releasePointerCapture(active.id);
-    if (!apply8 || !active.moved) return;
+    if (!apply7 || !active.moved) return;
     swallowClick.current = true;
     if (active.kind === "split") {
       const delta = active.vertical ? event.clientY - active.clientY : event.clientX - active.clientX;
@@ -2792,7 +2694,7 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
       }
       return;
     }
-    if (popup || preview || activeGesture.current || event.altKey || event.target.closest("input, select, textarea, [contenteditable=true]")) return;
+    if (popup || confirmation || preview || activeGesture.current || event.altKey || !event.target.closest(".ap-editor__drawing") || event.target.closest("input, select, textarea, [contenteditable=true]")) return;
     if (event.key === "ContextMenu" || event.shiftKey && event.key === "F10") {
       openPopup("menu", selected?.id ?? "", {
         ...event,
@@ -2858,7 +2760,7 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
     closePopup(restoreFocus);
     action();
   };
-  return /* @__PURE__ */ import_react9.default.createElement(
+  return /* @__PURE__ */ import_react8.default.createElement(
     "div",
     {
       className: "ap-editor",
@@ -2874,43 +2776,82 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
         event.preventDefault();
       }
     },
-    /* @__PURE__ */ import_react9.default.createElement("style", null, styles_default3),
-    /* @__PURE__ */ import_react9.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__title-row" }, preview ? /* @__PURE__ */ import_react9.default.createElement("strong", { className: "ap-editor__preview-title" }, document2.title) : /* @__PURE__ */ import_react9.default.createElement(
-      Field,
+    /* @__PURE__ */ import_react8.default.createElement("style", null, styles_default2),
+    /* @__PURE__ */ import_react8.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react8.default.createElement(
+      WorkspaceToolbar,
       {
-        label: label("title"),
-        maxLength: 80,
-        value: document2.title,
-        onCommit: (value) => {
+        ...{ t, toolbar, editor },
+        title: document2.title,
+        readOnly: preview,
+        onEditState: setEditingField,
+        onTitleCommit: (value) => {
           const title = value.trim();
           if (title && title !== document2.title) save({ ...document2, title });
         }
       }
-    ), header && /* @__PURE__ */ import_react9.default.createElement(
-      "button",
+    ), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__page-row" }, /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react8.default.createElement(
+      "select",
       {
-        type: "button",
-        "aria-haspopup": "dialog",
-        "aria-expanded": popup?.kind === "drafts",
-        onClick: (event) => openPopup("drafts", "", event)
+        "aria-label": label("aspectRatio"),
+        title: label("aspectRatio"),
+        disabled: preview,
+        value: page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO,
+        onChange: (event) => {
+          const aspectRatio = event.target.value;
+          if (aspectRatio !== (page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO)) updatePage({ ...page, aspectRatio });
+        }
       },
-      label(draftAlert ? "draftsAttention" : "drafts")
-    )), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__page-row" }, /* @__PURE__ */ import_react9.default.createElement("label", { className: "ap-editor__field" }, /* @__PURE__ */ import_react9.default.createElement("span", null, label("aspectRatio")), /* @__PURE__ */ import_react9.default.createElement("select", { disabled: preview, value: page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO, onChange: (event) => {
-      const aspectRatio = event.target.value;
-      if (aspectRatio !== (page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO)) updatePage({ ...page, aspectRatio });
-    } }, PAGE_ASPECT_RATIOS.map((ratio) => /* @__PURE__ */ import_react9.default.createElement("option", { key: ratio, value: ratio }, ratio)))), /* @__PURE__ */ import_react9.default.createElement("label", { className: "ap-editor__field" }, /* @__PURE__ */ import_react9.default.createElement("span", null, label("page")), /* @__PURE__ */ import_react9.default.createElement("select", { value: page.id, onChange: (event) => navigate(event.target.value) }, document2.pages.map((item) => /* @__PURE__ */ import_react9.default.createElement("option", { key: item.id, value: item.id }, item.name)))), !preview && /* @__PURE__ */ import_react9.default.createElement(
-      "button",
+      PAGE_ASPECT_RATIOS.map((ratio) => /* @__PURE__ */ import_react8.default.createElement("option", { key: ratio, value: ratio }, ratio))
+    )), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__name-switch" }, /* @__PURE__ */ import_react8.default.createElement(
+      InlineName,
       {
-        type: "button",
-        "aria-label": label("pageActions"),
-        title: label("pageActions"),
-        "aria-haspopup": "dialog",
-        "aria-expanded": popup?.kind === "page",
-        onClick: (event) => openPopup("page", "", event)
+        key: page.id,
+        label: label("pageName"),
+        maxLength: 80,
+        value: page.name,
+        readOnly: preview,
+        onEditState: setEditingField,
+        onCommit: (value) => {
+          const name2 = value.trim();
+          if (name2 && name2 !== page.name) updatePage({ ...page, name: name2 });
+        }
+      }
+    ), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react8.default.createElement("select", { ref: pageSwitcher, "aria-label": label("switchPage"), title: label("switchPage"), value: page.id, onChange: (event) => navigate(event.target.value) }, document2.pages.map((item) => /* @__PURE__ */ import_react8.default.createElement("option", { key: item.id, value: item.id }, item.name))))), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react8.default.createElement(CompactButton, { label: label("addPage"), disabled: preview || document2.pages.length >= MAX_PAGES, onClick: addPage }, "+"), /* @__PURE__ */ import_react8.default.createElement(
+      CompactButton,
+      {
+        label: label("referencePage"),
+        disabled: !onReferencePage || referenceDisabled || Boolean(gestureDraw),
+        onClick: () => onReferencePage?.(page)
       },
-      "\u2026"
-    ))),
-    /* @__PURE__ */ import_react9.default.createElement("section", { className: "ap-editor__section ap-editor__drawing", "aria-label": label("canvas") }, /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__row" }, !preview && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", disabled: page.nodes.length >= MAX_NODES, onClick: () => addContainer() }, label("addContainer")), /* @__PURE__ */ import_react9.default.createElement(
+      "@"
+    ), /* @__PURE__ */ import_react8.default.createElement(
+      CompactButton,
+      {
+        label: label("deletePage"),
+        danger: true,
+        disabled: preview || document2.pages.length <= 1,
+        onClick: () => setConfirmation({ pageId: page.id })
+      },
+      "\xD7"
+    ))), confirmation?.pageId === page.id && /* @__PURE__ */ import_react8.default.createElement(
+      Confirm,
+      {
+        ...{ label },
+        prompt: "confirmDeletePage",
+        onConfirm: () => {
+          deletePage();
+          pageSwitcher.current?.focus();
+        },
+        onCancel: () => {
+          setConfirmation(null);
+          pageSwitcher.current?.focus();
+        }
+      }
+    ), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__feedback" }, toolbar.messages(page.id, (id2) => {
+      navigate(id2);
+      pageSwitcher.current?.focus({ preventScroll: true });
+    }))),
+    /* @__PURE__ */ import_react8.default.createElement("section", { className: "ap-editor__section ap-editor__drawing", "aria-label": label("canvas") }, /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__row" }, !preview && /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", disabled: page.nodes.length >= MAX_NODES, onClick: () => addContainer() }, label("addContainer")), /* @__PURE__ */ import_react8.default.createElement(
       "button",
       {
         ref: commandButton,
@@ -2920,7 +2861,7 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
         onClick: (event) => openPopup("menu", selected?.id ?? "", event)
       },
       label("canvasCommands")
-    ), /* @__PURE__ */ import_react9.default.createElement(
+    ), /* @__PURE__ */ import_react8.default.createElement(
       "button",
       {
         type: "button",
@@ -2929,7 +2870,7 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
         onClick: () => deleteContainer(selected)
       },
       label("deleteContainer")
-    ), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", disabled: !history.past.length || !!gestureDraw, onClick: undo }, label("undo")), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", disabled: !history.future.length || !!gestureDraw, onClick: redo }, label("redo")), /* @__PURE__ */ import_react9.default.createElement(
+    ), /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", disabled: !history.past.length || !!gestureDraw, onClick: undo }, label("undo")), /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", disabled: !history.future.length || !!gestureDraw, onClick: redo }, label("redo")), /* @__PURE__ */ import_react8.default.createElement(
       "button",
       {
         type: "button",
@@ -2938,7 +2879,7 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
         onClick: (event) => openPopup("hierarchy", "", event)
       },
       label("hierarchy")
-    )), !readOnly && /* @__PURE__ */ import_react9.default.createElement("button", { ref: previewToggle, type: "button", className: "ap-editor__push", onClick: togglePreview }, label(preview ? "edit" : "preview"))), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__workspace", ref: workspace, onContextMenu: onCanvasContext }, /* @__PURE__ */ import_react9.default.createElement(
+    )), !readOnly && /* @__PURE__ */ import_react8.default.createElement("button", { ref: previewToggle, type: "button", className: "ap-editor__push", onClick: togglePreview }, label(preview ? "edit" : "preview"))), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__workspace", ref: workspace, onContextMenu: onCanvasContext }, /* @__PURE__ */ import_react8.default.createElement(
       "div",
       {
         className: "ap-editor__canvas",
@@ -2947,7 +2888,7 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
         "data-preview": preview,
         "data-drop": drop?.parentId === ""
       },
-      /* @__PURE__ */ import_react9.default.createElement(
+      /* @__PURE__ */ import_react8.default.createElement(
         "div",
         {
           className: "ap-editor__frame-viewport ap-editor__page-viewport",
@@ -2962,7 +2903,7 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
           onPointerCancel: (event) => endGesture(event),
           onLostPointerCapture: (event) => endGesture(event)
         },
-        /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: root.scrollWidth, height: root.scrollHeight } }, !preview && !page.nodes.length && /* @__PURE__ */ import_react9.default.createElement("p", { className: "ap-editor__empty" }, label("addHint")), /* @__PURE__ */ import_react9.default.createElement(
+        /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: root.scrollWidth, height: root.scrollHeight } }, !preview && !page.nodes.length && /* @__PURE__ */ import_react8.default.createElement("p", { className: "ap-editor__empty" }, label("addHint")), /* @__PURE__ */ import_react8.default.createElement(
           Containers,
           {
             page: drawnPage,
@@ -2974,53 +2915,22 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
             onGesture: startGesture,
             onNote: (event, id2) => openPopup("note", id2, event, true)
           }
-        ), !preview && /* @__PURE__ */ import_react9.default.createElement(Dividers, { page: drawnPage, parentId: "", ...{ geometry, label }, onSplit: startSplit, onSplitKey: splitKey }), drop?.parentId === "" && /* @__PURE__ */ import_react9.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === "" && /* @__PURE__ */ import_react9.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
+        ), !preview && /* @__PURE__ */ import_react8.default.createElement(Dividers, { page: drawnPage, parentId: "", ...{ geometry, label }, onSplit: startSplit, onSplitKey: splitKey }), drop?.parentId === "" && /* @__PURE__ */ import_react8.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === "" && /* @__PURE__ */ import_react8.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
       )
     ))),
-    popup && /* @__PURE__ */ import_react9.default.createElement(
+    popup && /* @__PURE__ */ import_react8.default.createElement(
       CanvasPopup,
       {
         popup,
         editor,
         onClose: closePopup,
-        title: popup.kind === "menu" ? popupTitle : label({ note: "note", drafts: "drafts", page: "pageActions", hierarchy: "hierarchy" }[popup.kind])
+        title: popup.kind === "menu" ? popupTitle : label({ note: "note", hierarchy: "hierarchy" }[popup.kind])
       },
-      popup.kind === "drafts" && header,
-      popup.kind === "hierarchy" && (page.nodes.length ? /* @__PURE__ */ import_react9.default.createElement(Hierarchy, { ...{ page, selectedId, label }, onSelect: (id2) => {
+      popup.kind === "hierarchy" && (page.nodes.length ? /* @__PURE__ */ import_react8.default.createElement(Hierarchy, { ...{ page, selectedId, label }, onSelect: (id2) => {
         select(id2);
         closePopup(true);
-      } }) : /* @__PURE__ */ import_react9.default.createElement("p", { className: "ap-editor__popup-empty" }, label("addHint"))),
-      popup.kind === "page" && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement(
-        Field,
-        {
-          key: page.id,
-          label: label("pageName"),
-          maxLength: 80,
-          value: page.name,
-          onCommit: (value) => {
-            const name2 = value.trim();
-            if (name2 && name2 !== page.name) updatePage({ ...page, name: name2 });
-          }
-        }
-      ), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", disabled: document2.pages.length >= MAX_PAGES, onClick: () => runCommand(addPage) }, label("addPage")), /* @__PURE__ */ import_react9.default.createElement(
-        "button",
-        {
-          type: "button",
-          className: "ap-editor__danger",
-          disabled: document2.pages.length <= 1,
-          onClick: () => setConfirmation({ pageId: page.id })
-        },
-        label("deletePage")
-      )), confirmation?.pageId === page.id && /* @__PURE__ */ import_react9.default.createElement(
-        Confirm,
-        {
-          ...{ label },
-          prompt: "confirmDeletePage",
-          onConfirm: () => runCommand(deletePage),
-          onCancel: () => setConfirmation(null)
-        }
-      )),
-      popup.kind === "note" && popupNode && /* @__PURE__ */ import_react9.default.createElement(
+      } }) : /* @__PURE__ */ import_react8.default.createElement("p", { className: "ap-editor__popup-empty" }, label("addHint"))),
+      popup.kind === "note" && popupNode && /* @__PURE__ */ import_react8.default.createElement(
         NoteEditor,
         {
           key: popupNode.id,
@@ -3032,18 +2942,18 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
           })
         }
       ),
-      popup.kind === "menu" && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement(
+      popup.kind === "menu" && /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement(
         Command,
         {
           disabled: page.nodes.length >= MAX_NODES || depthOf(popup.id) >= MAX_DEPTH,
           onClick: () => runCommand(() => addContainer(popup.id))
         },
         label(popup.id ? "addChild" : "addContainer")
-      ), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("layout")), /* @__PURE__ */ import_react9.default.createElement("div", { role: "group", "aria-label": label("layout") }, PAGE_LAYOUT_MODES.map((mode) => /* @__PURE__ */ import_react9.default.createElement(Command, { key: mode, checked: mode === popupLayout.mode, onClick: () => runCommand(() => {
+      ), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("layout")), /* @__PURE__ */ import_react8.default.createElement("div", { role: "group", "aria-label": label("layout") }, PAGE_LAYOUT_MODES.map((mode) => /* @__PURE__ */ import_react8.default.createElement(Command, { key: mode, checked: mode === popupLayout.mode, onClick: () => runCommand(() => {
         if (mode === popupLayout.mode) return;
         const layout = { ...popupLayout, mode };
         updatePage(popupNode ? updateNode(page, popupNode.id, { layout }) : { ...page, layout });
-      }) }, label(LAYOUT_LABELS[mode])))), popupNode && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, layoutOf(page, popupNode.parentId).mode === "free" && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("dock")), /* @__PURE__ */ import_react9.default.createElement(DockPresets, { node: popupNode, label, onPick: (axes) => runCommand(() => setDock(popupNode, axes)) })), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("sizing")), /* @__PURE__ */ import_react9.default.createElement("div", { role: "group", "aria-label": label("sizing") }, ["fixed", "content", "fill"].map((sizing) => /* @__PURE__ */ import_react9.default.createElement(
+      }) }, label(LAYOUT_LABELS[mode])))), popupNode && /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, layoutOf(page, popupNode.parentId).mode === "free" && /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("dock")), /* @__PURE__ */ import_react8.default.createElement(DockPresets, { node: popupNode, label, onPick: (axes) => runCommand(() => setDock(popupNode, axes)) })), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("sizing")), /* @__PURE__ */ import_react8.default.createElement("div", { role: "group", "aria-label": label("sizing") }, ["fixed", "content", "fill"].map((sizing) => /* @__PURE__ */ import_react8.default.createElement(
         Command,
         {
           key: sizing,
@@ -3053,19 +2963,36 @@ function Editor({ t, document: document2, commit, saving, status, publish, draft
           })
         },
         label({ fixed: "sizingProportional", content: "sizingContent", fill: "sizingFill" }[sizing])
-      ))), /* @__PURE__ */ import_react9.default.createElement(Command, { checked: popupNode.scroll !== false, checkbox: true, onClick: () => runCommand(() => updatePage(updateNode(page, popupNode.id, { scroll: popupNode.scroll === false }))) }, label("scrolling")), /* @__PURE__ */ import_react9.default.createElement(Command, { onClick: () => setPopup({ ...popup, kind: "note" }) }, label("editNotes")), /* @__PURE__ */ import_react9.default.createElement(Command, { disabled: popupIndex <= 0, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, -1))) }, label("moveUp")), /* @__PURE__ */ import_react9.default.createElement(Command, { disabled: popupIndex >= popupSiblings.length - 1, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, 1))) }, label("moveDown")), /* @__PURE__ */ import_react9.default.createElement(Command, { disabled: !popupNode.parentId, onClick: () => runCommand(() => {
+      ))), /* @__PURE__ */ import_react8.default.createElement(Command, { checked: popupNode.scroll !== false, checkbox: true, onClick: () => runCommand(() => updatePage(updateNode(page, popupNode.id, { scroll: popupNode.scroll === false }))) }, label("scrolling")), /* @__PURE__ */ import_react8.default.createElement(Command, { onClick: () => setPopup({ ...popup, kind: "note" }) }, label("editNotes")), /* @__PURE__ */ import_react8.default.createElement(Command, { disabled: popupIndex <= 0, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, -1))) }, label("moveUp")), /* @__PURE__ */ import_react8.default.createElement(Command, { disabled: popupIndex >= popupSiblings.length - 1, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, 1))) }, label("moveDown")), /* @__PURE__ */ import_react8.default.createElement(Command, { disabled: !popupNode.parentId, onClick: () => runCommand(() => {
         const grandparent = page.nodes.find((node) => node.id === popupNode.parentId)?.parentId ?? "";
         updatePage(reparentContainer(page, popupNode.id, grandparent));
-      }) }, label("lift")), /* @__PURE__ */ import_react9.default.createElement(Command, { danger: true, onClick: () => deleteContainer(popupNode) }, label("deleteContainer"))))
+      }) }, label("lift")), /* @__PURE__ */ import_react8.default.createElement(Command, { danger: true, onClick: () => deleteContainer(popupNode) }, label("deleteContainer"))))
     ),
-    /* @__PURE__ */ import_react9.default.createElement("footer", { className: "ap-editor__section ap-editor__publish" }, /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: "ap-editor__publish-button", disabled: saving || !!gestureDraw, onClick: publish }, label(saving ? "publishing" : "publish")), draftWarning && /* @__PURE__ */ import_react9.default.createElement("p", { className: "ap-editor__warning", role: "status" }, draftWarning), status && /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__status", "data-kind": status.kind }, /* @__PURE__ */ import_react9.default.createElement("p", { title: status.text, role: status.kind === "error" ? "alert" : "status" }, status.text), status.mention && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", onClick: () => copyReference(status.mention) }, label("copy")), copyResult?.mention === status.mention && /* @__PURE__ */ import_react9.default.createElement("small", { role: "status" }, label(copyResult.key))), /* @__PURE__ */ import_react9.default.createElement("details", null, /* @__PURE__ */ import_react9.default.createElement("summary", null, label("showReference")), /* @__PURE__ */ import_react9.default.createElement("code", null, status.mention)))))
+    /* @__PURE__ */ import_react8.default.createElement("footer", { className: "ap-editor__section ap-editor__publish" }, /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react8.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "ap-editor__publish-button",
+        disabled: publishDisabled || !!gestureDraw,
+        onClick: () => publish(page.id)
+      },
+      label(publishing ? "publishing" : "publishPage")
+    ), /* @__PURE__ */ import_react8.default.createElement(
+      "button",
+      {
+        type: "button",
+        disabled: publishDisabled || !!gestureDraw,
+        onClick: () => publish()
+      },
+      label("publishPrototype")
+    )), /* @__PURE__ */ import_react8.default.createElement(WorkspaceStatus, { ...{ t, status } }))
   );
 }
 function CanvasPopup({ popup, editor, onClose, title, children }) {
-  const panel = (0, import_react9.useRef)(null);
-  const close = (0, import_react9.useRef)(onClose);
+  const panel = (0, import_react8.useRef)(null);
+  const close = (0, import_react8.useRef)(onClose);
   close.current = onClose;
-  (0, import_react9.useLayoutEffect)(() => {
+  (0, import_react8.useLayoutEffect)(() => {
     const surface = editor.current;
     const element = panel.current;
     const win = surface.ownerDocument.defaultView;
@@ -3077,29 +3004,33 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
       const bottom = Math.min(bounds.bottom, win.innerHeight) - 8;
       element.style.maxHeight = `${Math.max(0, bottom - top)}px`;
       const { width, height } = element.getBoundingClientRect();
-      element.style.left = `${Math.max(left, Math.min(right - width, popup.x)) - bounds.left}px`;
-      element.style.top = `${Math.max(top, Math.min(bottom - height, popup.y)) - bounds.top}px`;
+      const anchor = popup.anchor?.getBoundingClientRect();
+      element.style.left = `${Math.max(left, Math.min(right - width, anchor?.left ?? popup.x)) - bounds.left + surface.scrollLeft}px`;
+      element.style.top = `${Math.max(top, Math.min(bottom - height, anchor?.bottom ?? popup.y)) - bounds.top + surface.scrollTop}px`;
     }
     place2();
     const focusTarget = popup.kind === "menu" ? '[role^="menuitem"]:not(:disabled)' : "textarea, input:not(:disabled), select:not(:disabled), button:not(:disabled)";
     const firstControl = element.querySelector(focusTarget) ?? element;
     firstControl.focus({ preventScroll: true });
     win.addEventListener("resize", place2);
+    surface.addEventListener("scroll", place2);
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place2);
     observer?.observe(surface);
+    observer?.observe(element);
     return () => {
       win.removeEventListener("resize", place2);
+      surface.removeEventListener("scroll", place2);
       observer?.disconnect();
     };
   }, [editor, popup]);
-  (0, import_react9.useEffect)(() => {
+  (0, import_react8.useEffect)(() => {
     const element = panel.current;
     function outside(event) {
-      if (!element.contains(event.target)) close.current();
+      if (!element.contains(event.target) && !(popup.kind === "drafts" && popup.anchor?.contains(event.target))) close.current();
     }
     element.ownerDocument.addEventListener("pointerdown", outside, true);
     return () => element.ownerDocument.removeEventListener("pointerdown", outside, true);
-  }, []);
+  }, [popup]);
   function onKeyDown(event) {
     if (popup.kind !== "menu") return;
     if (event.key === "Tab") {
@@ -3114,7 +3045,7 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
     const index = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (current + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
     items[index].focus();
   }
-  return /* @__PURE__ */ import_react9.default.createElement(
+  return /* @__PURE__ */ import_react8.default.createElement(
     "div",
     {
       ref: panel,
@@ -3124,65 +3055,179 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
       "aria-label": title,
       onKeyDown
     },
-    /* @__PURE__ */ import_react9.default.createElement("strong", { className: "ap-editor__popup-title" }, title),
+    /* @__PURE__ */ import_react8.default.createElement("strong", { className: "ap-editor__popup-title" }, title),
     children
   );
 }
 function Command({ checked, checkbox, danger, children, ...props }) {
   const role = checked === void 0 ? "menuitem" : checkbox ? "menuitemcheckbox" : "menuitemradio";
-  return /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: `ap-editor__command${danger ? " ap-editor__danger" : ""}`, role, "aria-checked": checked, tabIndex: -1, ...props }, /* @__PURE__ */ import_react9.default.createElement("span", { "aria-hidden": "true" }, checked ? "\u2713" : ""), children);
+  return /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", className: `ap-editor__command${danger ? " ap-editor__danger" : ""}`, role, "aria-checked": checked, tabIndex: -1, ...props }, /* @__PURE__ */ import_react8.default.createElement("span", { "aria-hidden": "true" }, checked ? "\u2713" : ""), children);
 }
 function NoteEditor({ node, label, onCancel, onSave }) {
-  const [note, setNote] = (0, import_react9.useState)(node.note);
-  return /* @__PURE__ */ import_react9.default.createElement("form", { className: "ap-editor__note-editor", onSubmit: (event) => {
+  const [note, setNote] = (0, import_react8.useState)(node.note);
+  return /* @__PURE__ */ import_react8.default.createElement("form", { className: "ap-editor__note-editor", onSubmit: (event) => {
     event.preventDefault();
     onSave(note);
-  } }, /* @__PURE__ */ import_react9.default.createElement("textarea", { rows: 5, "aria-label": label("note"), maxLength: MAX_NOTE_LENGTH, value: note, onChange: (event) => setNote(event.target.value.replace(/\0/g, "")) }), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react9.default.createElement("button", { type: "submit" }, label("saveNote")), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", onClick: onCancel }, label("cancel"))));
+  } }, /* @__PURE__ */ import_react8.default.createElement("textarea", { rows: 5, "aria-label": label("note"), maxLength: MAX_NOTE_LENGTH, value: note, onChange: (event) => setNote(event.target.value.replace(/\0/g, "")) }), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react8.default.createElement("button", { type: "submit" }, label("saveNote")), /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", onClick: onCancel }, label("cancel"))));
 }
 function Confirm({ label, prompt, onConfirm, onCancel }) {
-  return /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__confirm", role: "group", "aria-label": label(prompt) }, /* @__PURE__ */ import_react9.default.createElement("span", null, label(prompt)), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: "ap-editor__danger", onClick: onConfirm }, label("confirm")), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", onClick: onCancel }, label("cancel"))));
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__confirm", role: "group", "aria-label": label(prompt) }, /* @__PURE__ */ import_react8.default.createElement("span", null, label(prompt)), /* @__PURE__ */ import_react8.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", autoFocus: true, onClick: onCancel }, label("cancel")), /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", className: "ap-editor__danger", onClick: onConfirm }, label("confirm"))));
+}
+
+// src/modules/ui-prototype/html.js
+var escape = (value) => value.replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+})[char]);
+var STYLES = `
+  * { box-sizing: border-box; }
+  body { max-width: 56rem; margin: auto; padding: 1.5rem; color: #1f2937; background: #f3f4f6; font: 1rem system-ui, sans-serif; }
+  .page-index { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .page { margin: 2rem 0; scroll-margin-top: 1rem; }
+  .stage { container-type: inline-size; }
+  .frame { position: relative; flex: none; outline: thin solid #94a3b8; outline-offset: -1px; background: #f8fafc; }
+  .page-frame { width: 100%; background: #fff; }
+  .viewport { width: 100%; height: 100%; scrollbar-width: thin; }
+  .viewport[tabindex] { overscroll-behavior: contain; }
+  .surface { position: relative; }
+  .surface[data-layout="free"] > .frame { position: absolute; }
+  .surface[data-layout="horizontal"], .surface[data-layout="vertical"] { display: flex; align-items: flex-start; }
+  .surface[data-layout="vertical"] { flex-direction: column; }
+  .annotations p { white-space: pre-wrap; overflow-wrap: anywhere; }
+`;
+var relative = (value) => `${Number((100 * value / CANVAS_WIDTH).toFixed(5))}cqw`;
+function renderViewport(frame, layout, scroll, renderChildren, indent) {
+  const { width, height, scrollWidth, scrollHeight } = frame;
+  const x = scroll && scrollWidth > width;
+  const y = scroll && scrollHeight > height;
+  const overflow = scroll ? `overflow-x:${x ? "auto" : "hidden"};overflow-y:${y ? "auto" : "hidden"}` : "overflow:clip";
+  const viewport = x || y ? ' tabindex="0" role="region" aria-label="Scrollable content"' : "";
+  const size = `width:${relative(scrollWidth)};height:${relative(scrollHeight)}`;
+  const padding = layout.mode === "free" ? "" : `;padding:${relative(layout.padding)};gap:${relative(layout.gap)}`;
+  return [
+    `${indent}<div class="viewport"${viewport} style="${overflow}">`,
+    `${indent}  <div class="surface" data-layout="${layout.mode}" data-padding="${layout.padding}" data-gap="${layout.gap}" style="${size}${padding}">`,
+    ...renderChildren(indent + "    "),
+    `${indent}  </div>`,
+    `${indent}</div>`
+  ];
+}
+function renderPage(page, title) {
+  const { root, containers } = computeLayout(page);
+  const byParent = /* @__PURE__ */ new Map();
+  for (const node of page.nodes) {
+    if (!byParent.has(node.parentId)) byParent.set(node.parentId, []);
+    byParent.get(node.parentId).push(node);
+  }
+  const domId = (node) => `container-${page.id}_${node.id}`;
+  function renderChildren(parentId, mode, indent) {
+    return (byParent.get(parentId) ?? []).flatMap((node) => {
+      const frame = containers.get(node.id);
+      const placement = mode === "free" ? `left:${relative(frame.x)};top:${relative(frame.y)};` : "";
+      const sized = `${placement}width:${relative(frame.width)};height:${relative(frame.height)}`;
+      const dockX = mode === "free" && node.dockX ? ` data-dock-x="${node.dockX}"` : "";
+      const dockY = mode === "free" && node.dockY ? ` data-dock-y="${node.dockY}"` : "";
+      const sizing = node.sizing === "fixed" ? "proportional" : node.sizing;
+      const weight = sizing === "fill" ? ` data-weight="${node.weight}"` : "";
+      const scrolled = node.scroll ? "auto" : "clip";
+      const note = node.note.trim() ? ` data-note="${escape(node.note)}" aria-describedby="note-${domId(node)}"` : "";
+      return [
+        `${indent}<div class="frame" id="${domId(node)}" data-sizing="${sizing}" data-overflow="${scrolled}"${weight}${dockX}${dockY}${note} style="${sized}">`,
+        ...renderViewport(frame, node.layout, node.scroll, (inner) => renderChildren(node.id, node.layout.mode, inner), indent + "  "),
+        `${indent}</div>`
+      ];
+    });
+  }
+  const notes = page.nodes.flatMap((node) => {
+    if (!node.note.trim()) return [];
+    return [`    <p id="note-${domId(node)}"><a href="#${domId(node)}">${node.id}</a> ${escape(node.note)}</p>`];
+  });
+  return [
+    `<section class="page" id="page-${page.id}" aria-labelledby="heading-${page.id}">`,
+    `  <h2 id="heading-${page.id}">${title}</h2>`,
+    '  <div class="stage">',
+    `    <div class="frame page-frame" style="height:${relative(root.height)}">`,
+    ...renderViewport(root, page.layout, false, (indent) => renderChildren("", page.layout.mode, indent), "      "),
+    "    </div>",
+    "  </div>",
+    ...notes.length ? ['  <details class="annotations"><summary>Container notes</summary>', ...notes, "  </details>"] : [],
+    "</section>"
+  ];
+}
+function formatHtmlHandoff(snapshot, pageId) {
+  const { document: document2, id: id2, revision, appliedRevision, round, archived, deleted, dirty } = snapshot;
+  if (round || archived || deleted || dirty) throw new Error("Select an applied prototype version first.");
+  const page = pageId === void 0 ? void 0 : document2.pages.find((item) => item.id === pageId);
+  if (pageId !== void 0 && !page) throw new Error("The selected page is no longer in this prototype.");
+  const html = renderHtml(page ? { ...document2, pages: [page] } : document2);
+  let fence = "```";
+  for (const match of html.matchAll(/`+/gu)) {
+    if (match[0].length >= fence.length) fence = "`".repeat(match[0].length + 1);
+  }
+  const source = page ? `scope=page draftId=${id2} pageId=${page.id}` : `scope=prototype draftId=${id2}`;
+  const title = page ? `${JSON.stringify(document2.title)} / ${JSON.stringify(page.name)}` : JSON.stringify(document2.title);
+  return `[ui-prototype-html ${source} revision=${appliedRevision ?? revision}] ${title}
+
+${fence}html
+${html}${fence}`;
+}
+function renderHtml(document2) {
+  const { title, pages } = normalizePrototype(document2);
+  const titles = pages.map((page, index) => escape(page.name || `Page ${index + 1}`));
+  const documentTitle = escape(title || "UI prototype");
+  return [
+    "<!doctype html>",
+    '<html><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<title>${documentTitle}</title>`,
+    `<style>${STYLES}</style></head><body>`,
+    `<header><h1>${documentTitle}</h1><nav class="page-index" aria-label="Prototype pages">`,
+    ...pages.map((page, index) => `  <a href="#page-${page.id}">${titles[index]}</a>`),
+    "</nav></header>",
+    "<main>",
+    ...pages.flatMap((page, index) => renderPage(page, titles[index])),
+    "</main></body></html>",
+    ""
+  ].join("\n");
 }
 
 // src/modules/ui-prototype/drafts.js
 var PREFIX = "alps-dsh.ui-prototype.v1.";
-function createDraftStore(storage, sessionId, initial) {
-  const key = PREFIX + sessionId;
-  const listeners = /* @__PURE__ */ new Set();
-  let snapshot = { document: initial, warning: void 0 };
+var IMPORT_PREFIX = "alps-dsh.ui-prototype.imported.v1.";
+function readLegacyCanvas(storage, sessionId, defaultTitles, defaultPageNames) {
   try {
-    const raw = storage()?.getItem(key);
-    if (raw !== void 0 && raw !== null) snapshot = { document: normalizePrototype(JSON.parse(raw)), warning: void 0 };
+    const backend = storage();
+    if (backend?.getItem(IMPORT_PREFIX + sessionId)) return {};
+    const raw = backend?.getItem(PREFIX + sessionId);
+    if (raw == null) return {};
+    const document2 = normalizePrototype(JSON.parse(raw));
+    const [page] = document2.pages;
+    const { layout } = page;
+    const meaningful = document2.pages.length > 1 || page.nodes.length > 0 || Boolean(
+      document2.title.trim() && !defaultTitles.includes(document2.title) || page.name.trim() && !defaultPageNames.includes(page.name) || page.aspectRatio && page.aspectRatio !== DEFAULT_PAGE_ASPECT_RATIO || Object.keys(DEFAULT_PAGE_LAYOUT).some((key) => DEFAULT_PAGE_LAYOUT[key] !== layout[key])
+    );
+    return meaningful ? { document: document2, raw } : {};
   } catch {
-    snapshot = { document: initial, warning: "draftLoadFailed" };
+    return { warning: "draftLoadFailed" };
   }
-  return {
-    getSnapshot: () => snapshot,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    commit(next) {
-      const document2 = normalizePrototype(next);
-      let warning;
-      try {
-        const backend = storage();
-        if (!backend) throw new Error("Browser storage unavailable");
-        backend.setItem(key, JSON.stringify(document2));
-      } catch {
-        warning = "draftSaveFailed";
-      }
-      snapshot = { document: document2, warning };
-      for (const notify of listeners) notify();
-    }
-  };
+}
+function markLegacyCanvasImported(storage, sessionId, raw) {
+  try {
+    const backend = storage();
+    if (!backend || backend.getItem(PREFIX + sessionId) !== raw) return false;
+    backend.setItem(IMPORT_PREFIX + sessionId, "1");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // src/modules/ui-prototype/shared-client.js
-var DRAFT_DIRECTORY = ".alps-ui-prototypes";
+var DRAFT_DIRECTORY = ".alps-dsh/ui-prototypes";
 var DRAFT_ROUTE = "/api/alps-dsh/ui-prototype/drafts";
-function isDraftId(value) {
-  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u.test(value) && value.length === 36;
-}
 async function draftRequest(fetcher, sessionId, request, signal) {
   const reply = await fetcher(DRAFT_ROUTE.slice(1), {
     method: "POST",
@@ -3199,12 +3244,22 @@ async function draftRequest(fetcher, sessionId, request, signal) {
 }
 function checkedDraft(value, expectedId) {
   if (!isDraftId(value?.id) || expectedId !== void 0 && value.id !== expectedId || !Number.isSafeInteger(value.revision) || value.revision < 1) throw new Error("The draft service returned an invalid draft.");
+  const { round, appliedRevision } = value;
+  if (round !== void 0 && (!isDraftId(round?.id) || !isPrototypeId(round.pageId) || !["editing", "pending"].includes(round.status)) || appliedRevision !== void 0 && (!Number.isSafeInteger(appliedRevision) || appliedRevision < 1 || appliedRevision > value.revision)) {
+    throw new Error("The draft service returned an invalid round state.");
+  }
+  const document2 = normalizePrototype(value.document);
+  if (round && (!(appliedRevision < value.revision) || !document2.pages.some((page) => page.id === round.pageId))) {
+    throw new Error("The draft service returned an invalid round page.");
+  }
   return {
     id: value.id,
     revision: value.revision,
-    document: normalizePrototype(value.document),
+    document: document2,
     canUndo: value.canUndo === true,
-    ...value.archived === true ? { archived: true } : {}
+    ...value.archived === true ? { archived: true } : {},
+    ...round && { round: { id: round.id, pageId: round.pageId, status: round.status } },
+    ...appliedRevision !== void 0 && { appliedRevision }
   };
 }
 function draftOptionLabels(drafts, fallback) {
@@ -3244,14 +3299,21 @@ function createSharedDraft(initial, request, signal) {
   let snapshot = { ...base, dirty: false, failure: void 0, remoteEdit };
   const listeners = /* @__PURE__ */ new Set();
   function emit() {
-    snapshot = { ...base, document: pending ?? base.document, dirty: pending !== void 0, failure, remoteEdit };
+    snapshot = {
+      ...base,
+      document: base.round ? base.document : pending ?? base.document,
+      ...pending && base.round && { pendingDocument: pending },
+      dirty: pending !== void 0,
+      failure,
+      remoteEdit
+    };
     for (const listener of listeners) listener();
   }
   function canRefresh() {
     return !disposed && !signal?.aborted && !base.deleted && !writing && !interacting && (!pending || Boolean(failure));
   }
   function canWrite() {
-    return !base.archived && !base.deleted && !disposed && !signal?.aborted;
+    return !base.archived && !base.deleted && !base.round && !disposed && !signal?.aborted;
   }
   async function flush() {
     while (pending && !failure && canWrite()) {
@@ -3265,7 +3327,7 @@ function createSharedDraft(initial, request, signal) {
           const saved = checkedDraft(reply, base.id);
           if (saved.revision < base.revision) throw new Error("The draft service returned an old revision.");
           base = saved;
-          if (saved.archived) {
+          if (saved.archived || saved.round) {
             failure = { kind: "conflict" };
           } else if (pending === next) {
             pending = void 0;
@@ -3308,7 +3370,7 @@ function createSharedDraft(initial, request, signal) {
           return;
         }
         if (reply?.id === base.id && reply.deleted === true) {
-          base = { ...base, deleted: true, canUndo: false };
+          base = { ...base, deleted: true, canUndo: false, round: void 0 };
           if (pending) failure = { kind: "deleted" };
           remoteEdit++;
           emit();
@@ -3316,7 +3378,7 @@ function createSharedDraft(initial, request, signal) {
         }
         const newest = checkedDraft(reply, base.id);
         if (newest.revision <= base.revision) return;
-        if (pending && !newest.archived && !base.archived) return;
+        if (pending && !newest.archived && !base.archived && !newest.round && !base.round) return;
         base = newest;
         if (pending) failure = { kind: "conflict" };
         remoteEdit++;
@@ -3375,9 +3437,9 @@ async function watchWorkspacePath(remote, sessionId, path, signal, onFrame) {
 var editorCopy = {
   canvasCommands: ["Canvas actions", "\u753B\u5E03\u64CD\u4F5C"],
   aspectRatio: ["Screen ratio", "\u5C4F\u5E55\u6BD4\u4F8B"],
-  drafts: ["Drafts", "\u8349\u7A3F"],
-  draftsAttention: ["Draft needs attention", "\u8349\u7A3F\u5F85\u5904\u7406"],
-  pageActions: ["Page actions", "\u9875\u9762\u64CD\u4F5C"],
+  drafts: ["Choose prototype", "\u5207\u6362\u539F\u578B"],
+  draftsAttention: ["Choose prototype \xB7 needs attention", "\u5207\u6362\u539F\u578B \xB7 \u6709\u5F85\u5904\u7406\u4E8B\u9879"],
+  switchPage: ["Switch page", "\u5207\u6362\u9875\u9762"],
   showReference: ["Show reference", "\u67E5\u770B\u5F15\u7528"],
   addHint: ["Click Add container to start.", "\u70B9\u51FB\u300C\u6DFB\u52A0\u5BB9\u5668\u300D\u5F00\u59CB\u3002"],
   splitResize: ["Adjust adjacent container sizes", "\u8C03\u6574\u76F8\u90BB\u5BB9\u5668\u7684\u5C3A\u5BF8"],
@@ -3404,13 +3466,13 @@ var editorCopy = {
 var copy = {
   title: ["UI prototype", "UI \u539F\u578B"],
   firstPage: ["Page 1", "\u9875\u9762 1"],
-  guideDescription: ["Arrange nested containers and share an annotated HTML snapshot.", "\u7528\u5BB9\u5668\u5D4C\u5957\u642D\u51FA\u5E03\u5C40\uFF0C\u7ED9\u6BCF\u4E2A\u5BB9\u5668\u5199\u6CE8\u91CA\uFF0C\u518D\u5BFC\u51FA HTML\u3002"],
-  noWorkspace: ["Select a workspace for this session before exporting.", "\u4E3A\u5F53\u524D\u4F1A\u8BDD\u9009\u62E9\u5DE5\u4F5C\u533A\u540E\u5373\u53EF\u5BFC\u51FA\u3002"],
-  inserted: ["HTML saved and added to the chat draft.", "\u5DF2\u4FDD\u5B58 HTML\uFF0C\u5E76\u63D2\u5165\u5F53\u524D\u4F1A\u8BDD\u7684\u8349\u7A3F\u3002"],
-  savedOnly: ["HTML saved. Copy its reference into your next message.", "HTML \u5DF2\u4FDD\u5B58\u3002\u53EF\u5C06\u4E0B\u65B9\u7684\u5F15\u7528\u590D\u5236\u5230\u5BF9\u8BDD\u91CC\u3002"],
-  exportFailed: ["Could not export the prototype.", "\u539F\u578B\u5BFC\u51FA\u5931\u8D25\u3002"],
-  draftLoadFailed: ["The browser draft could not be read. The editor is showing a blank prototype.", "\u65E0\u6CD5\u8BFB\u53D6\u6D4F\u89C8\u5668\u4E2D\u7684\u8349\u7A3F\uFF0C\u5F53\u524D\u663E\u793A\u7A7A\u539F\u578B\u3002"],
-  draftSaveFailed: ["The browser could not save the draft. Export your HTML before closing.", "\u6D4F\u89C8\u5668\u65E0\u6CD5\u4FDD\u5B58\u8349\u7A3F\u3002\u5173\u95ED\u524D\u53EF\u5148\u5BFC\u51FA HTML\u3002"],
+  guideDescription: ["Arrange nested containers, add notes and share their HTML in chat.", "\u7528\u5BB9\u5668\u5D4C\u5957\u642D\u51FA\u5E03\u5C40\uFF0C\u6DFB\u52A0\u6CE8\u91CA\u5E76\u628A HTML \u52A0\u5165\u5BF9\u8BDD\u3002"],
+  noWorkspace: ["Select a workspace for this session to use prototypes.", "\u4E3A\u5F53\u524D\u4F1A\u8BDD\u9009\u62E9\u5DE5\u4F5C\u533A\u540E\u5373\u53EF\u4F7F\u7528\u539F\u578B\u3002"],
+  htmlInserted: ["HTML added to the chat input.", "\u5DF2\u5C06 HTML \u52A0\u5165\u804A\u5929\u8F93\u5165\u6846\u3002"],
+  htmlCopyOnly: ["Copy the HTML handoff into your next message.", "\u53EF\u590D\u5236 HTML \u5230\u4E0B\u4E00\u6761\u6D88\u606F\u3002"],
+  exportFailed: ["Could not prepare the prototype HTML.", "\u65E0\u6CD5\u751F\u6210\u539F\u578B HTML\u3002"],
+  draftLoadFailed: ["The previous browser canvas could not be read for import.", "\u65E0\u6CD5\u8BFB\u53D6\u65E7\u7248\u6D4F\u89C8\u5668\u753B\u5E03\u4EE5\u8FDB\u884C\u5BFC\u5165\u3002"],
+  draftSaveFailed: ["The browser could not save the draft.", "\u6D4F\u89C8\u5668\u65E0\u6CD5\u4FDD\u5B58\u8349\u7A3F\u3002"],
   "uiPrototype.editor.title": ["Prototype title", "\u539F\u578B\u6807\u9898"],
   "uiPrototype.editor.page": ["Page", "\u9875\u9762"],
   "uiPrototype.editor.pageName": ["Page name", "\u9875\u9762\u540D\u79F0"],
@@ -3454,108 +3516,129 @@ var copy = {
   "uiPrototype.editor.layoutPadding": ["Padding", "\u5185\u8FB9\u8DDD"],
   "uiPrototype.editor.moveUp": ["Move up", "\u4E0A\u79FB"],
   "uiPrototype.editor.moveDown": ["Move down", "\u4E0B\u79FB"],
-  "uiPrototype.editor.publish": ["Insert HTML reference into draft", "\u5C06 HTML \u5F15\u7528\u63D2\u5165\u5BF9\u8BDD"],
+  "uiPrototype.editor.publishPage": ["Add page HTML to chat", "\u5C06\u672C\u9875 HTML \u52A0\u5165\u5BF9\u8BDD"],
+  "uiPrototype.editor.publishPrototype": ["Add full prototype HTML to chat", "\u5C06\u6574\u4EFD\u539F\u578B HTML \u52A0\u5165\u5BF9\u8BDD"],
+  "uiPrototype.editor.copyHtml": ["Copy HTML for chat", "\u590D\u5236 HTML \u5230\u5BF9\u8BDD"],
+  "uiPrototype.editor.copiedHtml": ["HTML copied.", "\u5DF2\u590D\u5236 HTML\u3002"],
+  "uiPrototype.editor.copyFailedHtml": ["Select the HTML to copy it manually.", "\u53EF\u9009\u4E2D HTML \u5E76\u624B\u52A8\u590D\u5236\u3002"],
+  "uiPrototype.editor.showHtml": ["Show HTML", "\u67E5\u770B HTML"],
   "uiPrototype.editor.copy": ["Copy reference", "\u590D\u5236\u5F15\u7528"],
   "uiPrototype.editor.copied": ["Reference copied.", "\u5DF2\u590D\u5236\u5F15\u7528\u3002"],
   "uiPrototype.editor.copyFailed": ["Select the reference to copy it manually.", "\u53EF\u9009\u4E2D\u5F15\u7528\u5E76\u624B\u52A8\u590D\u5236\u3002"],
-  sharedLabel: ["Prototype draft", "\u539F\u578B\u8349\u7A3F"],
-  sharedLocal: ["Local canvas", "\u672C\u5730\u753B\u5E03"],
-  sharedMake: ["Share with AI", "\u4E0E AI \u5171\u7528\u8349\u7A3F"],
-  sharedNew: ["New shared draft", "\u65B0\u5EFA\u5171\u4EAB\u8349\u7A3F"],
-  sharedChooseActive: ["Choose a draft or the local canvas", "\u9009\u62E9\u8349\u7A3F\u6216\u8FD4\u56DE\u672C\u5730\u753B\u5E03"],
-  sharedRename: ["Rename draft", "\u91CD\u547D\u540D\u8349\u7A3F"],
-  sharedRenameLabel: ["Draft name", "\u8349\u7A3F\u540D\u79F0"],
-  sharedRenameSubmit: ["Save name", "\u4FDD\u5B58\u540D\u79F0"],
-  sharedDelete: ["Delete draft", "\u5220\u9664\u8349\u7A3F"],
-  sharedDeleteConfirm: ["Permanently delete this draft and its version history?", "\u6C38\u4E45\u5220\u9664\u8FD9\u4EFD\u8349\u7A3F\u53CA\u5176\u7248\u672C\u5386\u53F2\uFF1F"],
+  sharedLabel: ["Workspace prototypes", "\u5DE5\u4F5C\u533A\u539F\u578B"],
+  sharedLoading: ["Loading workspace prototypes\u2026", "\u6B63\u5728\u52A0\u8F7D\u5DE5\u4F5C\u533A\u539F\u578B\u2026"],
+  sharedEmpty: ["This workspace has no open prototype.", "\u5F53\u524D\u5DE5\u4F5C\u533A\u672A\u6253\u5F00\u539F\u578B\u3002"],
+  sharedImport: ["Import previous browser canvas", "\u5BFC\u5165\u65E7\u7248\u6D4F\u89C8\u5668\u753B\u5E03"],
+  sharedImported: ["Previous canvas imported into this workspace.", "\u5DF2\u5C06\u65E7\u7248\u753B\u5E03\u5BFC\u5165\u6B64\u5DE5\u4F5C\u533A\u3002"],
+  sharedNew: ["New prototype", "\u65B0\u5EFA\u539F\u578B"],
+  sharedDelete: ["Delete prototype", "\u5220\u9664\u539F\u578B"],
+  sharedDeleteConfirm: ["Permanently delete this prototype and its version history?", "\u6C38\u4E45\u5220\u9664\u8FD9\u4E2A\u539F\u578B\u53CA\u5176\u7248\u672C\u5386\u53F2\uFF1F"],
   sharedDeleteSubmit: ["Delete permanently", "\u6C38\u4E45\u5220\u9664"],
-  sharedReturnLocal: ["Return to local canvas", "\u8FD4\u56DE\u672C\u5730\u753B\u5E03"],
-  sharedDeletedNotice: ["Draft and version history deleted.", "\u8349\u7A3F\u53CA\u7248\u672C\u5386\u53F2\u5DF2\u5220\u9664\u3002"],
-  sharedDeletedRemote: ["This draft was deleted in another session.", "\u8FD9\u4EFD\u8349\u7A3F\u5DF2\u5728\u53E6\u4E00\u4E2A\u4F1A\u8BDD\u4E2D\u5220\u9664\u3002"],
-  sharedDeletedPending: ["You can save your unsaved edits as a new draft.", "\u672A\u4FDD\u5B58\u7684\u4FEE\u6539\u53EF\u4EE5\u53E6\u5B58\u4E3A\u65B0\u8349\u7A3F\u3002"],
-  sharedArchivedRemote: ["Draft archived in an earlier version. You can view or delete it.", "\u65E7\u7248\u5F52\u6863\u7684\u8349\u7A3F\uFF0C\u53EF\u4EE5\u67E5\u770B\u6216\u5220\u9664\u3002"],
-  sharedDeleteConflict: ["The draft changed. Review the latest version before deleting.", "\u8349\u7A3F\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u67E5\u770B\u6700\u65B0\u7248\u540E\u518D\u5220\u9664\u3002"],
-  sharedReference: ["Reference draft in chat", "\u5728\u5BF9\u8BDD\u4E2D\u5F15\u7528\u8349\u7A3F"],
-  sharedReferencePrefix: ["UI prototype draft", "UI \u539F\u578B\u8349\u7A3F"],
-  sharedInserted: ["Draft reference added to chat.", "\u5DF2\u63D2\u5165\u8349\u7A3F\u5F15\u7528\u3002"],
-  sharedSaving: ["Saving draft\u2026", "\u6B63\u5728\u4FDD\u5B58\u8349\u7A3F\u2026"],
-  sharedRefresh: ["Refresh drafts", "\u5237\u65B0\u8349\u7A3F"],
-  sharedConflict: ["Another editor saved first. Save these changes as a separate draft to keep both versions.", "\u53E6\u4E00\u4F4D\u7F16\u8F91\u8005\u5148\u4FDD\u5B58\u4E86\u3002\u53EF\u53E6\u5B58\u8FD9\u6B21\u4FEE\u6539\uFF0C\u4FDD\u7559\u4E24\u4E2A\u7248\u672C\u3002"],
-  sharedUnavailable: ["Could not load or save the shared draft.", "\u65E0\u6CD5\u8BFB\u53D6\u6216\u4FDD\u5B58\u5171\u4EAB\u8349\u7A3F\u3002"],
+  sharedDeletedNotice: ["Prototype and version history deleted.", "\u539F\u578B\u53CA\u7248\u672C\u5386\u53F2\u5DF2\u5220\u9664\u3002"],
+  sharedDeletedRemote: ["This prototype was deleted in another session.", "\u8FD9\u4E2A\u539F\u578B\u5DF2\u5728\u53E6\u4E00\u4E2A\u4F1A\u8BDD\u4E2D\u5220\u9664\u3002"],
+  sharedDeletedPending: ["You can save your unsaved edits as a new prototype.", "\u672A\u4FDD\u5B58\u7684\u4FEE\u6539\u53EF\u4EE5\u53E6\u5B58\u4E3A\u65B0\u539F\u578B\u3002"],
+  sharedArchived: ["Archived", "\u5DF2\u5F52\u6863"],
+  sharedArchivedRemote: ["This archived prototype is read-only.", "\u6B64\u5F52\u6863\u539F\u578B\u4E3A\u53EA\u8BFB\u3002"],
+  sharedDeleteConflict: ["The prototype changed. Review the latest version before deleting.", "\u539F\u578B\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u67E5\u770B\u6700\u65B0\u7248\u540E\u518D\u5220\u9664\u3002"],
+  sharedReference: ["Reference whole prototype in chat", "\u5728\u5BF9\u8BDD\u4E2D\u5F15\u7528\u6574\u4E2A\u539F\u578B"],
+  "uiPrototype.editor.referencePage": ["Reference this page in chat", "\u5728\u5BF9\u8BDD\u4E2D\u5F15\u7528\u672C\u9875"],
+  sharedInserted: ["Prototype reference added to chat input.", "\u5DF2\u5C06\u539F\u578B\u5F15\u7528\u63D2\u5165\u804A\u5929\u8F93\u5165\u6846\u3002"],
+  sharedReferenceCopy: ["Copy the prototype reference below.", "\u53EF\u590D\u5236\u4E0B\u65B9\u7684\u539F\u578B\u5F15\u7528\u3002"],
+  sharedPageInserted: ["Page reference added to chat input.", "\u5DF2\u5C06\u9875\u9762\u5F15\u7528\u63D2\u5165\u804A\u5929\u8F93\u5165\u6846\u3002"],
+  sharedPageReferenceCopy: ["Copy the page reference below.", "\u53EF\u590D\u5236\u4E0B\u65B9\u7684\u9875\u9762\u5F15\u7528\u3002"],
+  sharedSaving: ["Saving prototype\u2026", "\u6B63\u5728\u4FDD\u5B58\u539F\u578B\u2026"],
+  sharedRefresh: ["Refresh prototypes", "\u5237\u65B0\u539F\u578B"],
+  sharedConflict: ["The workspace version changed. Save your edits as a new prototype to keep them.", "\u5DE5\u4F5C\u533A\u7248\u672C\u5DF2\u66F4\u65B0\u3002\u53EF\u5C06\u4FEE\u6539\u53E6\u5B58\u4E3A\u65B0\u539F\u578B\u3002"],
+  sharedUnavailable: ["Could not access the workspace prototype.", "\u65E0\u6CD5\u8BBF\u95EE\u5DE5\u4F5C\u533A\u539F\u578B\u3002"],
   sharedRetry: ["Retry save", "\u91CD\u8BD5\u4FDD\u5B58"],
-  sharedKeepLocal: ["Keep changes in local canvas", "\u5C06\u4FEE\u6539\u4FDD\u7559\u5230\u672C\u5730\u753B\u5E03"],
-  sharedKeptLocal: ["The current edits are now on the local canvas.", "\u5F53\u524D\u4FEE\u6539\u5DF2\u4FDD\u7559\u5230\u672C\u5730\u753B\u5E03\u3002"],
-  sharedCopy: ["Save as new shared draft", "\u53E6\u5B58\u4E3A\u5171\u4EAB\u8349\u7A3F"],
-  sharedUndo: ["Undo last shared edit", "\u64A4\u9500\u4E0A\u4E00\u6B21\u5171\u4EAB\u4FEE\u6539"],
-  sharedUndoConflict: ["The draft changed. Review the latest version before undoing.", "\u8349\u7A3F\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u67E5\u770B\u6700\u65B0\u7248\u540E\u518D\u64A4\u9500\u3002"],
+  sharedCopy: ["Save as new prototype", "\u53E6\u5B58\u4E3A\u65B0\u539F\u578B"],
+  sharedUndo: ["Undo last saved edit", "\u64A4\u9500\u4E0A\u4E00\u6B21\u5DF2\u4FDD\u5B58\u7684\u4FEE\u6539"],
+  sharedUndoConflict: ["The prototype changed. Review the latest version before undoing.", "\u539F\u578B\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u67E5\u770B\u6700\u65B0\u7248\u540E\u518D\u64A4\u9500\u3002"],
+  sharedRoundEditing: ["AI is editing", "AI \u6B63\u5728\u7F16\u8F91"],
+  sharedRoundPending: ["AI changes ready for review", "AI \u4FEE\u6539\u5F85\u786E\u8BA4"],
+  sharedRoundReview: ["Show AI-edited page", "\u67E5\u770B AI \u4FEE\u6539\u7684\u9875\u9762"],
+  sharedRoundApply: ["Apply AI changes", "\u5E94\u7528 AI \u4FEE\u6539"],
+  sharedRoundWithdraw: ["Withdraw AI round", "\u64A4\u56DE AI \u8F6E\u6B21"],
+  sharedRoundApplied: ["AI changes applied.", "\u5DF2\u5E94\u7528 AI \u4FEE\u6539\u3002"],
+  sharedRoundWithdrawn: ["AI round withdrawn.", "\u5DF2\u64A4\u56DE AI \u8F6E\u6B21\u3002"],
+  sharedRoundConflict: ["The AI round changed. Review the latest version.", "AI \u8F6E\u6B21\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u67E5\u770B\u6700\u65B0\u72B6\u6001\u3002"],
+  sharedPublishChanged: ["The approved prototype changed or an AI round is active. Review the workspace version first.", "\u5DF2\u786E\u8BA4\u7684\u539F\u578B\u5DF2\u66F4\u65B0\u6216 AI \u8F6E\u6B21\u8FDB\u884C\u4E2D\u3002\u8BF7\u5148\u67E5\u770B\u5DE5\u4F5C\u533A\u7248\u672C\u3002"],
   "uiPrototype.editor.publishing": ["Publishing\u2026", "\u6B63\u5728\u53D1\u5E03 HTML\u2026"],
   "uiPrototype.editor.editNotes": ["Edit note", "\u7F16\u8F91\u6CE8\u91CA"],
   ...Object.fromEntries(Object.entries(editorCopy).map(([key, value]) => [`uiPrototype.editor.${key}`, value]))
 };
 var dictionary = (index) => Object.fromEntries(Object.entries(copy).map(([key, values]) => [key, values[index]]));
-var en4 = dictionary(0);
-var zh4 = dictionary(1);
+var en3 = dictionary(0);
+var zh3 = dictionary(1);
 
 // src/modules/ui-prototype/client.js
 var SLOT2 = "sidebar.right.pane.tab";
 var TAB_ID = "@local/alps-dsh/ui-prototype";
-var NS2 = "alps-dsh.ui-prototype";
-var h5 = import_react10.default.createElement;
+var NS = "alps-dsh.ui-prototype";
+var h4 = import_react9.default.createElement;
 var plainPhase = () => "plain";
-var inject5 = ["slots", "locale", "sidebarRight", "sidebarRightTabs", "remote", "remote.commands"];
-function PrototypeBody({ useTabInfo, t, sessionId, useInput, inputActions, useSessions, storeFor, save, draft, watch, isActive }) {
+var emptySnapshot = () => void 0;
+var emptySubscription = () => () => {
+};
+var browserStorage = () => globalThis.localStorage;
+var inject4 = ["slots", "locale", "sidebarRight", "sidebarRightTabs", "remote"];
+function PrototypeBody(props) {
+  const cwd = props.useSessions((sessions) => sessions.byId[props.sessionId]?.cwd);
+  return h4(WorkspacePrototype, { ...props, key: JSON.stringify([props.sessionId, cwd]), cwd });
+}
+function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActions, draft, watch, isActive }) {
   const { tab } = useTabInfo();
-  const cwd = useSessions((sessions) => sessions.byId[sessionId]?.cwd);
   const phase = (useInput ?? plainPhase)((state) => state.phase);
-  const local = storeFor(sessionId);
-  const [shared, setShared] = (0, import_react10.useState)();
-  const [catalog, setCatalog] = (0, import_react10.useState)([]);
-  const [pendingDelete, setPendingDelete] = (0, import_react10.useState)();
-  const [renameTitle, setRenameTitle] = (0, import_react10.useState)();
-  const [busy, setBusy] = (0, import_react10.useState)(false);
-  const [notice, setNotice] = (0, import_react10.useState)();
-  const catalogGeneration = (0, import_react10.useRef)(0);
-  const lock = (0, import_react10.useRef)(false);
-  const ownSelection = (0, import_react10.useRef)(false);
-  const [saving, setSaving] = (0, import_react10.useState)(false);
-  const [status, setStatus] = (0, import_react10.useState)();
-  const store = shared ?? local;
-  const current = (0, import_react10.useSyncExternalStore)(store.subscribe, store.getSnapshot);
-  const request = (0, import_react10.useCallback)((input, signal = tab.signal) => draft(sessionId, input, signal), [draft, sessionId, tab.signal]);
-  (0, import_react10.useEffect)(() => () => shared?.dispose(), [shared]);
-  const run = (0, import_react10.useCallback)(async (action, done, deletingId) => {
-    if (lock.current || tab.signal.aborted) return false;
-    lock.current = deletingId ? { deletingId } : true;
+  const [legacy, setLegacy] = (0, import_react9.useState)(() => readLegacyCanvas(
+    browserStorage,
+    sessionId,
+    [en3.title, zh3.title],
+    [en3.firstPage, zh3.firstPage]
+  ));
+  const [shared, setShared] = (0, import_react9.useState)();
+  const [catalog, setCatalog] = (0, import_react9.useState)([]);
+  const [listed, setListed] = (0, import_react9.useState)(false);
+  const [pendingDelete, setPendingDelete] = (0, import_react9.useState)();
+  const [busy, setBusy] = (0, import_react9.useState)(false);
+  const [saving, setSaving] = (0, import_react9.useState)(false);
+  const [notice, setNotice] = (0, import_react9.useState)();
+  const [status, setStatus] = (0, import_react9.useState)();
+  const catalogGeneration = (0, import_react9.useRef)(0);
+  const lock = (0, import_react9.useRef)(false);
+  const autoSelected = (0, import_react9.useRef)(false);
+  const current = (0, import_react9.useSyncExternalStore)(shared?.subscribe ?? emptySubscription, shared?.getSnapshot ?? emptySnapshot);
+  const request = (0, import_react9.useCallback)((input, signal = tab.signal) => draft(sessionId, input, signal), [draft, sessionId, tab.signal]);
+  (0, import_react9.useEffect)(() => () => shared?.dispose(), [shared]);
+  const run = (0, import_react9.useCallback)(async (action, done) => {
+    if (lock.current || tab.signal.aborted) return;
+    lock.current = true;
     setBusy(true);
     setNotice(void 0);
     try {
       const result = await action();
-      if (tab.signal.aborted) return false;
-      done(result);
-      return true;
+      if (!tab.signal.aborted) done(result);
     } catch (error) {
       if (!tab.signal.aborted) setNotice({ error: true, text: `${t("sharedUnavailable")} ${error.message}` });
-      return false;
     } finally {
       lock.current = false;
       if (!tab.signal.aborted) setBusy(false);
     }
   }, [t, tab.signal]);
-  const rememberDraft = (0, import_react10.useCallback)((next) => {
+  const rememberDraft = (0, import_react9.useCallback)((next) => {
     setCatalog((previous) => {
       const present = previous.find((item) => item.id === next.id);
-      if (present?.revision > next.revision) return previous;
-      const entry = { id: next.id, title: next.document.title, revision: next.revision, archived: next.archived === true };
-      if (present?.revision === entry.revision && present.title === entry.title && Boolean(present.archived) === entry.archived) return previous;
+      if (present?.revision >= next.revision) return previous;
+      const entry = { id: next.id, title: next.document.title, revision: next.revision, archived: next.archived === true, round: next.round };
       return present ? previous.map((item) => item.id === entry.id ? entry : item) : [entry, ...previous];
     });
   }, []);
-  const adopt = (0, import_react10.useCallback)((result) => {
+  const adopt = (0, import_react9.useCallback)((result) => {
     const next = checkedDraft(result);
+    catalogGeneration.current++;
     setShared(createSharedDraft(next, request, tab.signal));
     rememberDraft(next);
   }, [rememberDraft, request, tab.signal]);
-  const refreshList = (0, import_react10.useCallback)(async (signal = tab.signal, report = false) => {
+  const refreshList = (0, import_react9.useCallback)(async (signal = tab.signal, report = false) => {
     if (signal.aborted) return;
     const generation = ++catalogGeneration.current;
     try {
@@ -3567,80 +3650,114 @@ function PrototypeBody({ useTabInfo, t, sessionId, useInput, inputActions, useSe
         drafts.push(...result.drafts.filter((item) => isDraftId(item?.id) && typeof item.title === "string" && Number.isSafeInteger(item.revision) && item.revision > 0));
         offset = Number.isSafeInteger(result.nextOffset) && result.nextOffset > (offset ?? 0) ? result.nextOffset : void 0;
       } while (offset !== void 0 && offset <= 256 && !signal.aborted);
-      if (!signal.aborted && generation === catalogGeneration.current) setCatalog(drafts);
+      if (!signal.aborted && generation === catalogGeneration.current) {
+        setCatalog((previous) => {
+          const byId = new Map(previous.map((item) => [item.id, item]));
+          return drafts.map((item) => byId.get(item.id)?.revision > item.revision ? byId.get(item.id) : item);
+        });
+        setListed(true);
+      }
     } catch (error) {
       if (report && !signal.aborted && generation === catalogGeneration.current) {
+        setListed(true);
         setNotice({ error: true, text: `${t("sharedUnavailable")} ${error.message}` });
       }
     }
   }, [request, t, tab.signal]);
-  (0, import_react10.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     if (!cwd || !tab.visible) return;
     const abort = new AbortController();
     const signal = AbortSignal.any([abort.signal, tab.signal]);
     let timer;
-    const discover = () => {
+    let retry;
+    let catalogWatch;
+    const discover = (frame) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        void refreshList(signal);
+        void refreshList(signal, frame.kind === "ready");
       }, 250);
     };
-    void refreshList(signal);
-    void watch(sessionId, DRAFT_DIRECTORY, signal, (frame) => {
-      if (frame.kind === "change") discover();
+    function watchCatalog() {
+      clearTimeout(retry);
+      catalogWatch?.abort();
+      catalogWatch = new AbortController();
+      const watchSignal = AbortSignal.any([signal, catalogWatch.signal]);
+      void watch(sessionId, DRAFT_DIRECTORY, watchSignal, discover).finally(() => {
+        if (!watchSignal.aborted) {
+          retry = setTimeout(() => {
+            void refreshList(signal);
+            watchCatalog();
+          }, 3e3);
+        }
+      });
+    }
+    void refreshList(signal, true);
+    watchCatalog();
+    const parent = DRAFT_DIRECTORY.slice(0, DRAFT_DIRECTORY.lastIndexOf("/"));
+    void watch(sessionId, parent, signal, (frame) => {
+      if (frame.kind !== "change") return;
+      discover(frame);
+      watchCatalog();
     });
     return () => {
       abort.abort();
       clearTimeout(timer);
+      clearTimeout(retry);
     };
   }, [cwd, tab.visible, tab.signal, refreshList, sessionId, watch]);
-  (0, import_react10.useEffect)(() => {
-    const firstActive = catalog.find((item) => !item.archived);
-    if (shared || !cwd || !tab.visible || ownSelection.current || lock.current || !firstActive || local.getSnapshot().document.pages.some((page) => page.nodes.length > 0)) return;
-    const { id: id2 } = firstActive;
-    ownSelection.current = true;
-    void run(() => request({ action: "read", id: id2 }), (result) => adopt(checkedDraft(result, id2)));
-  }, [catalog, cwd, tab.visible, shared, local, adopt, request, run]);
-  (0, import_react10.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
+    const first = catalog.find((item) => item.round) ?? catalog.find((item) => !item.archived) ?? catalog[0];
+    if (shared || !cwd || !tab.visible || autoSelected.current || lock.current || !first) return;
+    autoSelected.current = true;
+    void run(() => request({ action: "read", id: first.id }), (result) => adopt(checkedDraft(result, first.id)));
+  }, [catalog, cwd, tab.visible, busy, shared, adopt, request, run]);
+  (0, import_react9.useEffect)(() => {
     if (!shared || !tab.visible) return;
     const abort = new AbortController();
     const signal = AbortSignal.any([abort.signal, tab.signal]);
     const id2 = shared.getSnapshot().id;
-    void watch(sessionId, `${DRAFT_DIRECTORY}/${id2}.json`, signal, () => {
-      void shared.refresh();
-    });
-    return () => abort.abort();
+    const refresh = () => {
+      if (!signal.aborted) void shared.refresh();
+    };
+    refresh();
+    void watch(sessionId, `${DRAFT_DIRECTORY}/${id2}.json`, signal, refresh);
+    const timer = setInterval(refresh, 1500);
+    return () => {
+      clearInterval(timer);
+      abort.abort();
+    };
   }, [shared, sessionId, watch, tab.signal, tab.visible]);
-  const draftId = current.id;
-  const draftRevision = current.revision;
-  const draftTitle = current.document.title;
-  const isDeleted = current.deleted === true;
-  const isArchived = current.archived === true;
-  const readOnly = isDeleted || isArchived;
-  (0, import_react10.useEffect)(() => {
-    if (!draftId) return;
-    if (isDeleted) {
+  (0, import_react9.useEffect)(() => {
+    if (!current) return;
+    if (current.deleted) {
       catalogGeneration.current++;
-      setCatalog((items) => items.filter((item) => item.id !== draftId));
+      setCatalog((items) => items.filter((item) => item.id !== current.id));
     } else if (!current.dirty) {
-      rememberDraft({ id: draftId, revision: draftRevision, document: { title: draftTitle }, archived: isArchived });
+      rememberDraft(current);
     }
-  }, [draftId, draftRevision, draftTitle, isDeleted, isArchived, current.dirty, rememberDraft]);
-  async function publish() {
-    const snapshot = store.getSnapshot();
-    if (lock.current || !tab.visible || tab.signal.aborted || !isActive(sessionId) || snapshot.dirty || snapshot.archived || snapshot.deleted) return;
-    if (!cwd) {
-      setStatus({ kind: "error", text: t("noWorkspace") });
-      return;
-    }
+  }, [current, rememberDraft]);
+  const controlsLocked = busy || saving || current?.dirty === true;
+  const referenceBlocked = busy || saving || Boolean(current?.dirty && !current.round);
+  const readOnly = Boolean(current?.deleted || current?.archived || current?.round || current?.failure);
+  const publishDisabled = controlsLocked || readOnly || !cwd;
+  const button = (key, onClick, disabled = false) => h4("button", { key, type: "button", disabled, onClick }, t(key));
+  async function publish(pageId) {
+    const snapshot = shared?.getSnapshot();
+    if (!snapshot || lock.current || !tab.visible || tab.signal.aborted || !isActive(sessionId) || !cwd || snapshot.dirty || snapshot.archived || snapshot.deleted || snapshot.round) return;
     lock.current = true;
     setSaving(true);
+    setStatus(void 0);
     try {
-      const insert = prepareReference(inputActions, phase);
-      const path = await save(sessionId, serializeSaveCommand(store.getSnapshot().document), tab.signal);
+      const insert = prepareChatInsertion(inputActions, phase);
+      const latest = checkedDraft(await request({ action: "read", id: snapshot.id }), snapshot.id);
+      if (latest.round || latest.archived || (latest.appliedRevision ?? latest.revision) !== (snapshot.appliedRevision ?? snapshot.revision)) {
+        void shared.refresh();
+        throw new Error(t("sharedPublishChanged"));
+      }
       if (tab.signal.aborted) return;
-      const inserted = isActive(sessionId) && insert?.(path);
-      setStatus({ kind: "ok", text: t(inserted ? "inserted" : "savedOnly"), mention: formatSnapshotReference(path) });
+      const code = formatHtmlHandoff(latest, pageId);
+      const inserted = tab.visible && isActive(sessionId) && insert?.(code);
+      setStatus({ kind: "ok", text: t(inserted ? "htmlInserted" : "htmlCopyOnly"), code });
     } catch (error) {
       if (!tab.signal.aborted) setStatus({ kind: "error", text: `${t("exportFailed")} ${error.message}` });
     } finally {
@@ -3649,40 +3766,51 @@ function PrototypeBody({ useTabInfo, t, sessionId, useInput, inputActions, useSe
     }
   }
   function choose(id2) {
-    ownSelection.current = true;
+    const snapshot = shared?.getSnapshot();
+    if (!cwd || lock.current || snapshot?.dirty || !isDraftId(id2) || snapshot?.id === id2 && !snapshot.deleted) return;
+    autoSelected.current = true;
     setPendingDelete(void 0);
-    setRenameTitle(void 0);
-    if (!id2) {
-      setShared(void 0);
-      setNotice(void 0);
-      return;
-    }
-    if (!isDraftId(id2)) return;
+    setStatus(void 0);
     void run(() => request({ action: "read", id: id2 }), (result) => adopt(checkedDraft(result, id2)));
   }
-  function create(document2) {
-    ownSelection.current = true;
-    setRenameTitle(void 0);
-    const title = document2.title === t("title") ? nextDraftTitle(document2.title, catalog) : document2.title;
-    void run(() => request({ action: "create", document: { ...document2, title } }), adopt);
+  function create(document2, recovering = false) {
+    if (!cwd || lock.current || shared?.getSnapshot().dirty && !recovering) return;
+    autoSelected.current = true;
+    setPendingDelete(void 0);
+    setStatus(void 0);
+    const title = nextDraftTitle(document2.title, catalog);
+    void run(() => request({ action: "create", document: { ...document2, title } }), (result) => {
+      adopt(result);
+      void refreshList();
+    });
   }
-  function rename(event) {
-    event.preventDefault();
-    const snapshot = shared?.getSnapshot();
-    const title = renameTitle?.trim();
-    if (!title || lock.current || snapshot?.dirty || snapshot?.archived || !snapshot) return;
-    if (title !== snapshot.document.title) shared.commit({ ...snapshot.document, title });
-    setRenameTitle(void 0);
+  function importLegacy() {
+    if (!cwd || lock.current || shared?.getSnapshot().dirty || !legacy.document) return;
+    autoSelected.current = true;
+    setPendingDelete(void 0);
+    setStatus(void 0);
+    void run(() => request({ action: "import", importKey: sessionId, document: legacy.document }), (result) => {
+      const next = checkedDraft(result);
+      const marked = markLegacyCanvasImported(browserStorage, sessionId, legacy.raw);
+      setLegacy(marked ? {} : { ...legacy, imported: true });
+      adopt(next);
+      void refreshList();
+      setNotice({ text: t("sharedImported") });
+    });
   }
-  function mayDeleteDraft(id2) {
+  function mayDeleteDraft(item) {
     const snapshot = shared?.getSnapshot();
-    return Boolean(cwd && !lock.current && (!snapshot || snapshot.id !== id2 || !snapshot.dirty && !snapshot.deleted));
+    return Boolean(cwd && !lock.current && !snapshot?.dirty && (snapshot?.id === item.id ? !snapshot.deleted && !snapshot.round : !item.round));
+  }
+  function askDelete(item) {
+    if (!mayDeleteDraft(item)) return;
+    const snapshot = shared?.getSnapshot();
+    setPendingDelete(snapshot?.id === item.id ? { id: item.id, revision: snapshot.revision, title: snapshot.document.title } : item);
   }
   function deleteDraft() {
     const requested = pendingDelete;
-    if (!requested || !mayDeleteDraft(requested.id)) return;
+    if (!requested || !mayDeleteDraft(requested)) return;
     setPendingDelete(void 0);
-    setRenameTitle(void 0);
     void run(async () => {
       const result = await request({ action: "delete", id: requested.id, revision: requested.revision });
       if (result?.code === "conflict") {
@@ -3694,188 +3822,199 @@ function PrototypeBody({ useTabInfo, t, sessionId, useInput, inputActions, useSe
     }, (id2) => {
       catalogGeneration.current++;
       setCatalog((items) => items.filter((item) => item.id !== id2));
-      if (shared?.getSnapshot().id === id2) choose("");
+      if (shared?.getSnapshot().id === id2) {
+        setShared(void 0);
+        setStatus(void 0);
+        autoSelected.current = false;
+      }
       setNotice({ text: t("sharedDeletedNotice") });
-    }, requested.id);
+    });
   }
-  function reference() {
-    const span = phase === "plain" && inputActions?.captureInsertion?.();
-    const { title } = current.document;
-    const line = `${t("sharedReferencePrefix")} ${title} (${current.id})`;
-    const inserted = span && inputActions.insertText?.(`
-${line}
-`, { ...span, start: span.end });
-    setNotice({ text: inserted ? t("sharedInserted") : line });
+  function referenceDraft({ id: id2, title, page }) {
+    const snapshot = shared?.getSnapshot();
+    if (lock.current || !tab.visible || tab.signal.aborted || !isActive(sessionId) || !cwd || snapshot?.dirty && !snapshot.round) return;
+    const mention = formatDraftReference({ id: id2, title, page });
+    if (!mention) return;
+    const inserted = prepareChatInsertion(inputActions, phase)?.(mention);
+    const feedback = page ? inserted ? "sharedPageInserted" : "sharedPageReferenceCopy" : inserted ? "sharedInserted" : "sharedReferenceCopy";
+    setStatus({ kind: "ok", text: t(feedback), mention });
   }
   function reload() {
     void refreshList(tab.signal, true);
     if (shared) void shared.refresh();
   }
-  function undoShared() {
-    const { id: id2, revision } = shared.getSnapshot();
+  function updateDraft(action, viewedPageId) {
+    const snapshot = shared?.getSnapshot();
+    if (!cwd || !snapshot || snapshot.archived || snapshot.deleted || snapshot.dirty && !snapshot.failure) return;
+    const { id: id2, revision, round } = snapshot;
+    if (action === "apply" && (round?.status !== "pending" || round.pageId !== viewedPageId)) return;
+    if (action === "withdraw" && !round) return;
+    if (action === "undo" && (round || snapshot.dirty || !snapshot.canUndo)) return;
     void run(async () => {
-      const result = await request({ action: "undo", id: id2, revision });
+      const result = await request({ action, id: id2, revision, ...round ? { roundId: round.id } : {} });
       if (result?.code === "conflict") {
         await shared.refresh();
-        throw new Error(t("sharedUndoConflict"));
+        throw new Error(t(action === "undo" ? "sharedUndoConflict" : "sharedRoundConflict"));
       }
-      return result;
-    }, (result) => adopt(checkedDraft(result, id2)));
+      const next = checkedDraft(result, id2);
+      if (snapshot.dirty) await shared.refresh();
+      return next;
+    }, (result) => {
+      if (!snapshot.dirty) adopt(result);
+      if (action !== "undo") setNotice({ text: t(action === "apply" ? "sharedRoundApplied" : "sharedRoundWithdrawn") });
+    });
   }
-  function keepLocal() {
-    local.commit(current.document);
-    choose("");
-    setNotice({ text: t("sharedKeptLocal") });
-  }
-  const controlsLocked = busy || saving || current.dirty === true;
   const draftOptions = draftOptionLabels(catalog, t("title"));
-  const button = (key, onClick, disabled = false) => h5("button", { key, type: "button", disabled, onClick }, t(key));
-  const header = h5(
+  const dropdown = h4(
     "div",
     { className: "ap-editor__collab" },
-    h5(
-      "div",
-      { className: "ap-editor__row" },
-      h5("button", { type: "button", "aria-pressed": !shared, disabled: controlsLocked || !shared, onClick: () => choose("") }, t("sharedLocal")),
-      button("sharedRefresh", reload, busy || !cwd)
-    ),
-    catalog.length > 0 && h5(
+    catalog.length ? h4(
       "ul",
       { className: "ap-editor__draft-list", "aria-label": t("sharedLabel") },
       catalog.map((item, index) => {
-        const title = draftOptions[index];
-        const active = item.id === current.id && !isDeleted;
-        return h5(
+        const markers = [item.archived && t("sharedArchived"), item.round && t(item.round.status === "pending" ? "sharedRoundPending" : "sharedRoundEditing")];
+        const title = [draftOptions[index], ...markers].filter(Boolean).join(" \xB7 ");
+        const active = item.id === current?.id && !current.deleted;
+        return h4(
           "li",
           { key: item.id, className: "ap-editor__draft-row" },
-          h5("button", {
+          h4("button", {
             type: "button",
             className: "ap-editor__draft-open",
             title,
             "aria-current": active || void 0,
+            "data-ap-close-dropdown": "focus",
             disabled: controlsLocked || !cwd,
             onClick: () => choose(item.id)
           }, title),
-          h5("button", {
+          h4("button", {
             type: "button",
-            className: "ap-editor__danger",
+            className: "ap-editor__compact",
+            title: t("sharedReference"),
+            "aria-label": `${t("sharedReference")} ${title}`,
+            "data-ap-close-dropdown": "focus",
+            disabled: referenceBlocked || !cwd,
+            onClick: () => referenceDraft(item)
+          }, "@"),
+          h4("button", {
+            type: "button",
+            className: "ap-editor__compact ap-editor__danger",
             title: t("sharedDelete"),
             "aria-label": `${t("sharedDelete")} ${title}`,
-            disabled: busy || saving || !mayDeleteDraft(item.id),
-            onClick: () => {
-              setRenameTitle(void 0);
-              setPendingDelete({ id: item.id, revision: active ? shared.getSnapshot().revision : item.revision, title });
-            }
-          }, t("uiPrototype.editor.confirm"))
+            "data-ap-close-dropdown": "close",
+            disabled: !mayDeleteDraft(item),
+            onClick: () => askDelete(item)
+          }, "\xD7")
         );
       })
-    ),
-    h5(
+    ) : void 0,
+    h4(
       "div",
       { className: "ap-editor__row" },
-      shared && !readOnly && [
-        button("sharedRename", () => {
-          setPendingDelete(void 0);
-          setRenameTitle(current.document.title);
-        }, controlsLocked),
-        button("sharedReference", reference, controlsLocked),
-        current.canUndo && button("sharedUndo", undoShared, controlsLocked)
-      ],
-      button("sharedNew", () => create(blankPrototype(t("title"), t("firstPage"))), controlsLocked || !cwd),
-      !shared && button("sharedMake", () => create(local.getSnapshot().document), controlsLocked || !cwd),
-      shared && h5("small", { "aria-live": "polite" }, current.dirty && !current.failure ? t("sharedSaving") : `v${current.revision}`)
-    ),
-    renameTitle !== void 0 && !isArchived && h5(
-      "form",
-      { className: "ap-editor__row", onSubmit: rename },
-      h5("input", {
-        "aria-label": t("sharedRenameLabel"),
-        maxLength: 80,
-        value: renameTitle,
-        autoFocus: true,
-        onChange: (event) => setRenameTitle(event.target.value.replace(/\0/g, ""))
-      }),
-      h5("button", { type: "submit", disabled: controlsLocked || !renameTitle.trim() }, t("sharedRenameSubmit")),
-      button("uiPrototype.editor.cancel", () => setRenameTitle(void 0))
-    ),
-    pendingDelete && h5(
-      "div",
-      { className: "ap-editor__confirm", role: "group", "aria-label": t("sharedDeleteConfirm") },
-      h5("strong", null, pendingDelete.title || t("title")),
-      h5("span", null, t("sharedDeleteConfirm")),
-      h5(
-        "div",
-        { className: "ap-editor__row" },
-        h5("button", { type: "button", autoFocus: true, onClick: () => setPendingDelete(void 0) }, t("uiPrototype.editor.cancel")),
-        h5("button", { type: "button", className: "ap-editor__danger", disabled: busy || saving || !mayDeleteDraft(pendingDelete.id), onClick: deleteDraft }, t("sharedDeleteSubmit"))
-      )
-    ),
-    readOnly && h5(
-      "div",
-      { role: "status" },
-      t(isDeleted ? "sharedDeletedRemote" : "sharedArchivedRemote"),
-      !current.dirty && button("sharedReturnLocal", () => choose(""), busy)
-    ),
-    current.failure && h5(
-      "div",
-      { role: "alert", className: "ap-editor__warning" },
-      current.failure.kind === "deleted" ? t("sharedDeletedPending") : current.failure.kind === "conflict" ? t("sharedConflict") : `${t("sharedUnavailable")} ${current.failure.message}`,
-      h5(
-        "div",
-        { className: "ap-editor__row" },
-        !readOnly && current.failure.kind === "error" && button("sharedRetry", () => shared.retry(), busy),
-        button("sharedCopy", () => create(current.document), busy),
-        button("sharedKeepLocal", keepLocal, busy || local.getSnapshot().document.pages.some((page) => page.nodes.length > 0))
-      )
-    ),
-    notice && h5("small", { role: notice.error ? "alert" : "status" }, notice.text)
+      button("sharedRefresh", reload, busy || saving || !cwd),
+      current?.canUndo && !readOnly && button("sharedUndo", () => updateDraft("undo"), controlsLocked)
+    )
   );
-  return h5(Editor, {
-    key: current.id ? `${current.id}:${current.remoteEdit}` : "local",
+  const roundBlocked = busy || saving || Boolean(current?.dirty && !current.failure);
+  const roundPage = current?.document.pages.find((page) => page.id === current.round?.pageId);
+  function messages(viewedPageId, reviewPage) {
+    return h4(
+      import_react9.default.Fragment,
+      null,
+      !current && h4("p", null, t(!cwd ? "noWorkspace" : !listed && !catalog.length ? "sharedLoading" : "sharedEmpty")),
+      legacy.document && !legacy.imported && button("sharedImport", importLegacy, controlsLocked || !cwd),
+      legacy.warning && h4("p", { role: "status", className: "ap-editor__warning" }, t(legacy.warning)),
+      current?.round && h4(
+        "div",
+        { className: "ap-editor__round" },
+        h4(
+          "p",
+          { role: "status" },
+          t(current.round.status === "pending" ? "sharedRoundPending" : "sharedRoundEditing"),
+          roundPage?.name && h4("span", null, ` \xB7 ${roundPage.name}`)
+        ),
+        h4(
+          "div",
+          { className: "ap-editor__row" },
+          reviewPage && viewedPageId !== current.round.pageId && button("sharedRoundReview", () => reviewPage(current.round.pageId)),
+          current.round.status === "pending" && button(
+            "sharedRoundApply",
+            () => updateDraft("apply", viewedPageId),
+            roundBlocked || viewedPageId !== current.round.pageId
+          ),
+          button("sharedRoundWithdraw", () => updateDraft("withdraw"), roundBlocked)
+        )
+      ),
+      current?.deleted && h4("p", { role: "status" }, t("sharedDeletedRemote")),
+      current?.archived && h4("p", { role: "status" }, t("sharedArchivedRemote")),
+      current?.dirty && !current.failure && h4("small", { role: "status" }, t("sharedSaving")),
+      current?.failure && h4(
+        "div",
+        { role: "alert", className: "ap-editor__warning" },
+        current.failure.kind === "deleted" ? t("sharedDeletedPending") : current.failure.kind === "conflict" ? t("sharedConflict") : `${t("sharedUnavailable")} ${current.failure.message}`,
+        h4(
+          "div",
+          { className: "ap-editor__row" },
+          !current.archived && !current.deleted && !current.round && current.failure.kind === "error" && button("sharedRetry", () => shared.retry(), busy || saving),
+          button("sharedCopy", () => {
+            const snapshot = shared.getSnapshot();
+            create(snapshot.pendingDocument ?? snapshot.document, true);
+          }, busy || saving || !cwd)
+        )
+      ),
+      pendingDelete && h4(
+        "div",
+        { className: "ap-editor__confirm", role: "group", "aria-label": t("sharedDeleteConfirm") },
+        h4("strong", null, pendingDelete.title || t("title")),
+        h4("span", null, t("sharedDeleteConfirm")),
+        h4(
+          "div",
+          { className: "ap-editor__row" },
+          h4("button", { type: "button", autoFocus: true, onClick: () => setPendingDelete(void 0) }, t("uiPrototype.editor.cancel")),
+          h4("button", { type: "button", className: "ap-editor__danger", disabled: !mayDeleteDraft(pendingDelete), onClick: deleteDraft }, t("sharedDeleteSubmit"))
+        )
+      ),
+      notice && h4("small", { role: notice.error ? "alert" : "status" }, notice.text)
+    );
+  }
+  const toolbar = {
+    dropdown,
+    messages,
+    onNew: () => create(blankPrototype(t("title"), t("firstPage"))),
+    newDisabled: controlsLocked || !cwd,
+    onReference: current && !current.deleted ? () => referenceDraft({ id: current.id, title: current.document.title }) : void 0,
+    referenceDisabled: referenceBlocked || !cwd || !current || current.deleted,
+    onDelete: current ? () => askDelete(current) : void 0,
+    deleteDisabled: !current || !mayDeleteDraft(current),
+    dropdownDisabled: !cwd,
+    dropdownAttention: Boolean(current?.failure || notice?.error)
+  };
+  if (!current) return h4(EmptyWorkspace, { t, toolbar, status });
+  return h4(Editor, {
+    key: current.id,
     t,
     document: current.document,
+    remoteEdit: current.remoteEdit,
+    initialPageId: current.round?.pageId,
     commit: (next) => {
-      const snapshot = store.getSnapshot();
-      const blocked = lock.current && (!lock.current.deletingId || lock.current.deletingId === snapshot.id);
-      return !blocked && !snapshot.archived && !snapshot.deleted && store.commit(next);
+      const snapshot = shared.getSnapshot();
+      return !lock.current && !snapshot.archived && !snapshot.deleted && !snapshot.round && !snapshot.failure && shared.commit(next);
     },
-    saving: saving || busy || current.dirty === true || readOnly,
+    publishing: saving,
+    publishDisabled,
     status,
     publish,
-    header,
-    readOnly: readOnly || Boolean(current.id && lock.current?.deletingId === current.id),
-    draftAlert: Boolean(readOnly || current.failure || notice?.error),
-    onCloseDrafts: () => setPendingDelete(void 0),
-    setInteracting: shared?.setInteracting,
-    draftWarning: current.warning && t(current.warning)
+    toolbar,
+    readOnly: readOnly || busy || saving,
+    onReferencePage: !current.deleted && cwd ? (page) => referenceDraft({ id: current.id, title: current.document.title, page }) : void 0,
+    referenceDisabled: referenceBlocked,
+    setInteracting: shared.setInteracting
   });
 }
-async function saveSnapshot(remote, sessionId, line, signal) {
-  const reply = await remote.commands.execute(sessionId, line, [], signal);
-  if (!reply?.ok) throw new Error(reply?.error?.message ?? "The session command is unavailable.");
-  const result = reply.value?.result;
-  if (result?.kind === "error") throw new Error(result.text);
-  if (result?.kind !== "success" || !formatSnapshotReference(result.text)) {
-    throw new Error("The host did not return a prototype snapshot path.");
-  }
-  return result.text;
-}
-function apply5(ctx) {
-  const drafts = /* @__PURE__ */ new Map();
-  ctx.effect(() => ctx.locale.register(NS2, { zh: zh4, en: en4 }), "ui-prototype: dictionary");
-  const t = ctx.locale.bind(NS2);
+function apply4(ctx) {
+  ctx.effect(() => ctx.locale.register(NS, { zh: zh3, en: en3 }), "ui-prototype: dictionary");
+  const t = ctx.locale.bind(NS);
   const face = {
-    storeFor(sessionId) {
-      if (!drafts.has(sessionId)) {
-        drafts.set(sessionId, createDraftStore(
-          () => globalThis.localStorage,
-          sessionId,
-          blankPrototype(t("title"), t("firstPage"))
-        ));
-      }
-      return drafts.get(sessionId);
-    },
-    save: (sessionId, line, signal) => saveSnapshot(ctx.remote, sessionId, line, signal),
     draft: (sessionId, request, signal) => draftRequest(globalThis.fetch, sessionId, request, signal),
     watch: (sessionId, path, signal, onFrame) => watchWorkspacePath(ctx.remote, sessionId, path, signal, onFrame),
     isActive: (sessionId) => ctx.sidebarRight.mounted.getSnapshot() === sessionId
@@ -3890,19 +4029,19 @@ function apply5(ctx) {
   ctx.effect(() => ctx.slots.inject(SLOT2, () => ctx.slots.register({
     name: SLOT2,
     key: TAB_ID,
-    locale: NS2,
+    locale: NS,
     inject: () => face
   }, PrototypeBody)), "ui-prototype: sidebar tab body");
 }
 
 // src/modules/project-plugins/client.js
-var client_exports5 = {};
-__export(client_exports5, {
-  apply: () => apply6,
+var client_exports4 = {};
+__export(client_exports4, {
+  apply: () => apply5,
   createSessionClientServices: () => createSessionClientServices,
-  inject: () => inject6
+  inject: () => inject5
 });
-var import_react11 = require("react");
+var import_react10 = require("react");
 
 // src/modules/project-plugins/client-runtime.js
 var ROUTE = "api/alps-dsh/project-plugins";
@@ -4216,7 +4355,7 @@ var SESSION_SLOTS = /* @__PURE__ */ new Set([
   "sidebar.right.tab.guide.entry",
   "sidebar.right.tab.menu.item"
 ]);
-var inject6 = ["modules", "slots", "sidebarRight", "sidebarRightTabs", "locale"];
+var inject5 = ["modules", "slots", "sidebarRight", "sidebarRightTabs", "locale"];
 function withMethods(service, overrides) {
   return new Proxy(service, {
     get(target, key) {
@@ -4299,7 +4438,7 @@ function createSessionClientServices({ sidebarRightTabs, sidebarRight, slots }, 
       register: guard((options, Component) => {
         if (!SESSION_SLOTS.has(options.name)) throw new Error(`Project plug-ins cannot register ${options.name} in this Client version.`);
         function SessionOwnedComponent(props) {
-          return owner.active() && props.sessionId === owner.sessionId ? (0, import_react11.createElement)(Component, props) : null;
+          return owner.active() && props.sessionId === owner.sessionId ? (0, import_react10.createElement)(Component, props) : null;
         }
         return own(slots.register(options, SessionOwnedComponent));
       })
@@ -4345,7 +4484,7 @@ var dictionaries = {
     error: "Could not load project plug-ins"
   }
 };
-function apply6(ctx) {
+function apply5(ctx) {
   const browserWindow = globalThis.window;
   if (!browserWindow?.document || !browserWindow.__ModuleLoader__) return;
   const selected = ctx.sidebarRight.mounted;
@@ -4360,13 +4499,13 @@ function apply6(ctx) {
   ctx.effect(() => () => runtime.dispose(), "project plug-ins: native Client lifecycle");
   ctx.effect(() => ctx.locale.register(LOCALE, dictionaries), "project plug-ins: locale");
   function ProjectPlugInActions({ onDismiss, t }) {
-    const snapshot = (0, import_react11.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
+    const snapshot = (0, import_react10.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
     if (!snapshot.sessionId || snapshot.sessionId !== selected.getSnapshot()) return null;
     const reload = () => {
       void runtime.refresh(snapshot);
       onDismiss();
     };
-    const button = (0, import_react11.createElement)("button", {
+    const button = (0, import_react10.createElement)("button", {
       type: "button",
       role: "menuitem",
       onClick: reload,
@@ -4381,15 +4520,15 @@ function apply6(ctx) {
         font: "inherit"
       }
     }, t("refresh"));
-    if (snapshot.status === "loading") return (0, import_react11.createElement)("span", { role: "status" }, t("loading"));
+    if (snapshot.status === "loading") return (0, import_react10.createElement)("span", { role: "status" }, t("loading"));
     const errors = snapshot.errors ?? [];
     if (snapshot.status === "unavailable") return null;
-    return (0, import_react11.createElement)(
+    return (0, import_react10.createElement)(
       "div",
       null,
-      snapshot.message && (0, import_react11.createElement)("div", { role: "status" }, snapshot.message),
-      snapshot.status === "error" && !snapshot.message && (0, import_react11.createElement)("div", { role: "status" }, t("error")),
-      ...errors.map((error) => (0, import_react11.createElement)("div", { key: error.id, role: "status" }, `${error.id} \xB7 ${error.message}`)),
+      snapshot.message && (0, import_react10.createElement)("div", { role: "status" }, snapshot.message),
+      snapshot.status === "error" && !snapshot.message && (0, import_react10.createElement)("div", { role: "status" }, t("error")),
+      ...errors.map((error) => (0, import_react10.createElement)("div", { key: error.id, role: "status" }, `${error.id} \xB7 ${error.message}`)),
       button
     );
   }
@@ -4401,12 +4540,12 @@ function apply6(ctx) {
 }
 
 // src/client/index.js
-var inject7 = ["slots", "locale", "configForms"];
-function apply7(ctx) {
+var inject6 = ["slots", "locale", "configForms"];
+function apply6(ctx) {
   ctx.effect(() => ctx.locale.register(SETTINGS_NS, { zh, en }), "my-dsh: dictionary");
   const form = ctx.configForms.get(SETTINGS_ENTRY);
   registerSettings(ctx, form);
-  const implementations = { rewind: client_exports, rightbarEdge: client_exports2, godotWeb: godot_web_exports, inputHistory: client_exports3, uiPrototype: client_exports4, projectPlugins: client_exports5 };
+  const implementations = { rewind: client_exports, godotWeb: godot_web_exports, inputHistory: client_exports2, uiPrototype: client_exports3, projectPlugins: client_exports4 };
   const runtime = createModuleManager(ctx, form, MODULES.filter((definition) => definition.runtime === "client" || definition.runtime === "both").map((definition) => ({
     ...definition,
     plugin: { name: "my-dsh/" + definition.id, ...implementations[definition.id] }

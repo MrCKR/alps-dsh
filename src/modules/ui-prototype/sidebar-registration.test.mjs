@@ -45,11 +45,13 @@ test('native sidebar registration declares the services used by its draft action
       return services[name]
     },
   }))
+  assert.equal(face.save, undefined)
+  assert.ok(!inject.includes('remote.commands'))
   const signal = new AbortController().signal
   assert.equal((await face.draft('session-a', { action: 'list' }, signal)).drafts.length, 0)
-  await face.watch('session-a', '.alps-ui-prototypes', signal, frame => assert.equal(frame.kind, 'ready'))
+  await face.watch('session-a', '.alps-dsh/ui-prototypes', signal, frame => assert.equal(frame.kind, 'ready'))
   assert.deepEqual(calls, [
     ['api/alps-dsh/ui-prototype/drafts', 'POST', { sessionId: 'session-a', request: { action: 'list' } }],
-    ['session-a', '.alps-ui-prototypes'],
+    ['session-a', '.alps-dsh/ui-prototypes'],
   ])
 })

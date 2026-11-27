@@ -47,10 +47,12 @@ const switches = tree => elements(tree, item => item.props.role === 'switch')
 const alerts = tree => elements(tree, item => item.props.role === 'alert')
 const ready = enabled => ({ status: 'ready', value: { sessionMessagesEnabled: enabled }, writable: true, revision: 1 })
 
-test('settings page exposes one switch per declared module and no width controls', () => {
-  const f = pageFixture(ready(true))
+test('settings page exposes active modules and ignores the retired edge preference', () => {
+  const saved = ready(true)
+  const f = pageFixture({ ...saved, value: { ...saved.value, rightbarEdgeEnabled: true } })
   const tree = f.render()
-  assert.equal(switches(tree).length, MODULES.length)
+  assert.deepEqual(switches(tree).map(button => button.props['aria-label']), MODULES.map(module => module.titleKey))
+  assert.ok(!switches(tree).some(button => button.props['aria-label'] === 'module.rightbarEdge.title'))
   assert.equal(switches(tree)[0].props['aria-checked'], true)
   assert.equal(elements(tree, item => item.type === 'input' || item.type === 'select').length, 0)
 })

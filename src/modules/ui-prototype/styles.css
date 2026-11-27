@@ -1,11 +1,12 @@
 .ap-editor {
   position: relative;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
   height: 100%;
-  overflow: clip;
+  overflow: auto;
   color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-bg-layer-1);
   font-size: 13px;
@@ -19,26 +20,95 @@
 
 .ap-editor__title-row,
 .ap-editor__page-row {
+  --ap-tool-gap: 6px;
+  --ap-action-size: 3.5rem;
+  --ap-action-group: calc(3 * var(--ap-action-size) + 2 * var(--ap-tool-gap));
+  --ap-picker-size: clamp(2rem, calc(100cqi - 20rem), 6rem);
   display: grid;
-  gap: 6px;
-  align-items: end;
+  gap: var(--ap-tool-gap);
+  align-items: center;
   min-width: 0;
 }
 
-.ap-editor__title-row { grid-template-columns: minmax(0, 1fr) auto; }
-.ap-editor__page-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+.ap-editor__title-row { grid-template-columns: minmax(0, 1fr) var(--ap-action-group); }
+.ap-editor__page-row { grid-template-columns: auto minmax(0, 1fr) var(--ap-action-group); }
+.ap-editor__name-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ap-picker-size);
+  min-width: 0;
+}
+.ap-editor .ap-editor__name-switch > input { border-start-end-radius: 0; border-end-end-radius: 0; }
+.ap-editor .ap-editor__name-switch > input + .ap-editor__dropdown > :is(select, button) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-inline-start: 0;
+}
+.ap-editor .ap-editor__name-switch > :focus-visible { z-index: 1; }
+.ap-editor__dropdown { position: relative; display: grid; min-width: 0; }
+.ap-editor .ap-editor__dropdown > :is(select, button) {
+  appearance: none;
+  padding-inline-end: 1.5rem;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ap-editor__dropdown::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: .65rem;
+  top: 50%;
+  width: .4rem;
+  height: .4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-65%) rotate(45deg);
+  pointer-events: none;
+}
+.ap-editor__dropdown:has(> :disabled)::after { opacity: .55; }
+.ap-editor__toolbar-actions { display: grid; grid-template-columns: repeat(3, var(--ap-action-size)); gap: var(--ap-tool-gap); }
+.ap-editor .ap-editor__compact { min-inline-size: 1.65rem; padding-inline: .35rem; }
+.ap-editor__empty-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+@container (width < 360px) {
+  .ap-editor__title-row, .ap-editor__page-row { --ap-picker-size: 6rem; }
+  .ap-editor__title-row { grid-template-columns: minmax(0, 1fr); }
+  .ap-editor__page-row { grid-template-columns: auto minmax(0, 1fr); }
+  .ap-editor__toolbar-actions { grid-column: 1 / -1; justify-self: end; }
+}
+
+@container (width < 300px) {
+  .ap-editor__title-row, .ap-editor__page-row {
+    --ap-action-size: min(3rem, calc((100cqi - 24px) / 3));
+    --ap-tool-gap: 4px;
+    --ap-picker-size: min(6rem, 40cqi);
+  }
+  .ap-editor .ap-editor__toolbar-actions > .ap-editor__compact { min-inline-size: 0; }
+}
 
 .ap-editor__section.ap-editor__drawing {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  min-height: 0;
+  min-height: 8rem;
   padding: 6px 8px;
   gap: 6px;
 }
 
 .ap-editor__drawing > .ap-editor__row { flex: none; }
-.ap-editor__header .ap-editor__field { gap: 1px; }
+
+.ap-editor__feedback,
+.ap-editor__round {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ap-editor__feedback:empty { display: none; }
+.ap-editor__feedback p { margin: 0; }
+.ap-editor__round { padding: 5px 7px; border-inline-start: 2px solid var(--dsw-alias-border-selected, Highlight); }
 
 .ap-editor__collab {
   display: grid;
@@ -61,7 +131,7 @@
 
 .ap-editor__draft-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 4px;
   align-items: stretch;
 }
@@ -604,6 +674,8 @@
 }
 
 .ap-editor__status > details > summary { cursor: pointer; }
+.ap-editor__status > details { min-width: 0; max-width: 100%; }
+.ap-editor__status pre { margin: 0; overflow: auto; }
 
 .ap-editor .ap-editor__publish-button {
   min-height: 32px;

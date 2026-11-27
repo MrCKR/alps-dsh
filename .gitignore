@@ -11,7 +11,8 @@ coverage/
 *.log
 *.tgz
 
-# UI prototype runtime drafts and exported HTML snapshots
+# UI prototype runtime data and legacy snapshots
+/.alps-dsh/ui-prototypes/
 /.alps-ui-prototypes/
 /prototypes/
 

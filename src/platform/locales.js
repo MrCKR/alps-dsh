@@ -13,15 +13,13 @@ export const zh = {
   'module.projectPlugins.title': '项目级插件',
   'module.projectPlugins.description': '自动加载工作区内的 DSH Bundle，提供该项目的 AI 工具和右侧栏标签页。',
   'module.uiPrototype.title': 'UI 原型',
-  'module.uiPrototype.description': '在右侧栏绘制界面、标注交互，并将 HTML 快照引用插入当前对话。',
+  'module.uiPrototype.description': '在右侧栏绘制界面、标注交互，并将已应用版本的 HTML 代码加入对话。',
   'module.sessionMessages.title': '跨会话消息',
   'module.sessionMessages.description': '允许 Agent 使用 session_send_message 向指定会话发送一条文本消息。',
   'module.rewind.title': '会话回退',
   'module.rewind.description': '回到某条历史消息之前，可恢复已备份文件，也可撤销上次撤回。',
   'module.godotWeb.title': 'Godot Web 程序',
   'module.godotWeb.description': '将本机兼容的 Godot Web 导出用作整窗背景，也可打开程序互动。',
-  'module.rightbarEdge.title': '右侧栏边缘按钮',
-  'module.rightbarEdge.description': '在面板边缘切换右侧栏的展开、收起和全屏。',
 }
 
 export const en = {
@@ -39,13 +37,11 @@ export const en = {
   'module.projectPlugins.title': 'Project plugins',
   'module.projectPlugins.description': 'Automatically load DSH Bundles from the workspace to provide project tools and sidebar tabs.',
   'module.uiPrototype.title': 'UI prototype',
-  'module.uiPrototype.description': 'Lay out screens in the right sidebar, add interaction notes, and insert an HTML snapshot reference into the chat draft.',
+  'module.uiPrototype.description': 'Lay out screens in the right sidebar, add interaction notes, and include HTML from the applied version in chat.',
   'module.sessionMessages.title': 'Cross-session messages',
   'module.sessionMessages.description': 'Let agents send a text message to a chosen session with session_send_message.',
   'module.rewind.title': 'Conversation rewind',
   'module.rewind.description': 'Return before a past message, restore checkpointed files, and undo the last rewind.',
   'module.godotWeb.title': 'Godot Web program',
   'module.godotWeb.description': 'Use a compatible local Godot Web export as a window background and open it to interact.',
-  'module.rightbarEdge.title': 'Right sidebar edge buttons',
-  'module.rightbarEdge.description': 'Open, collapse, or change the right sidebar presentation from its edges.',
 }

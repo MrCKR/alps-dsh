@@ -14,13 +14,30 @@ export const MAX_LAYOUT_PADDING = 96
 export const MAX_PAGES = 8
 export const MAX_NODES = 64
 export const MAX_DEPTH = 8
-export const COMMAND = 'alps-ui-prototype-save'
 export const MAX_COMMAND_BYTES = 384 * 1024
-export const SNAPSHOT_PATH = /^(?:[a-z]:\/|\/)(?:[^\u0000-\u001f"\u007f-\u009f]*\/)?prototypes\/ui-prototype-[a-f0-9]{24}\.html$/i
+const DRAFT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u
 
-export function formatSnapshotReference(path) {
-  if (typeof path !== 'string' || /[\u0000-\u001f\u007f-\u009f]/u.test(path) || !SNAPSHOT_PATH.test(path)) return undefined
-  return /\s/u.test(path) ? `@"${path}"` : `@${path}`
+export function isDraftId(value) {
+  return typeof value === 'string' && value.length === 36 && DRAFT_ID.test(value)
+}
+
+export function isPrototypeId(value) {
+  return typeof value === 'string' && !/[^a-z0-9-]/u.test(value) && /^[a-z0-9][a-z0-9-]{0,63}$/u.test(value)
+}
+
+function referenceLabel(value) {
+  // Keep display names on the same line and prevent nested @file tokens.
+  return JSON.stringify(value).replace(/[@\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/gu,
+    char => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`)
+}
+
+export function formatDraftReference({ id, title, page }) {
+  if (!isDraftId(id) || typeof title !== 'string') return undefined
+  if (page !== undefined && (!isPrototypeId(page?.id) || typeof page.name !== 'string')) return undefined
+  // Space after @ keeps this text reference outside the host's @path grammar.
+  const target = page ? `scope=page draftId=${id} pageId=${page.id}` : `scope=draft draftId=${id}`
+  const label = page ? `title=${referenceLabel(title)} page=${referenceLabel(page.name)}` : `title=${referenceLabel(title)}`
+  return `@ [ui-prototype-draft ${target}] ${label}`
 }
 
 export function blankPrototype(title, pageName) {
@@ -48,7 +65,7 @@ function string(value, max) {
 }
 
 function id(value) {
-  if (typeof value !== 'string' || /[^a-z0-9-]/u.test(value) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(value)) invalid()
+  if (!isPrototypeId(value)) invalid()
   return value
 }
 
@@ -192,26 +209,11 @@ export function removeContainer(page, id) {
   return { ...page, nodes: page.nodes.filter(node => !remove.has(node.id)) }
 }
 
-export function serializeSaveCommand(document) {
-  const payload = JSON.stringify(normalizePrototype(document))
-  if (new TextEncoder().encode(payload).byteLength > MAX_COMMAND_BYTES) throw new RangeError('Prototype is too large to publish')
-  return `/${COMMAND} ${payload}`
-}
-
-export function parseSavePayload(payload) {
-  if (typeof payload !== 'string' || payload.length > MAX_COMMAND_BYTES + 1
-    || new TextEncoder().encode(payload).byteLength > MAX_COMMAND_BYTES + 1) throw new RangeError('Prototype is too large to publish')
-  return normalizePrototype(JSON.parse(payload))
-}
-
-export function prepareReference(inputActions, phase) {
+export function prepareChatInsertion(inputActions, phase) {
   if (phase !== 'plain' || typeof inputActions?.captureInsertion !== 'function'
     || typeof inputActions.insertText !== 'function') return undefined
   const span = inputActions.captureInsertion()
   if (!span || !Number.isSafeInteger(span.start) || !Number.isSafeInteger(span.end)) return undefined
   // Place the reference beside a selection. Existing text and chips stay intact.
-  return path => {
-    const reference = formatSnapshotReference(path)
-    return reference ? inputActions.insertText(`\n${reference}\n`, { ...span, start: span.end }) : false
-  }
+  return reference => reference ? inputActions.insertText(`\n${reference}\n`, { ...span, start: span.end }) : false
 }

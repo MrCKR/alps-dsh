@@ -15,10 +15,6 @@ export const MODULES = Object.freeze([
     titleKey: 'module.rewind.title', descriptionKey: 'module.rewind.description', defaultEnabled: true,
   }),
   Object.freeze({
-    id: 'rightbarEdge', runtime: 'client', configKey: 'rightbarEdgeEnabled',
-    titleKey: 'module.rightbarEdge.title', descriptionKey: 'module.rightbarEdge.description', defaultEnabled: true,
-  }),
-  Object.freeze({
     id: 'godotWeb', runtime: 'both', configKey: 'godotWebEnabled', legacyConfigKey: 'aquariumEnabled',
     titleKey: 'module.godotWeb.title', descriptionKey: 'module.godotWeb.description', defaultEnabled: false,
   }),

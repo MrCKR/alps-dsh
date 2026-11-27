@@ -1,6 +1,39 @@
-import { normalizePrototype } from './model.js'
+import { DEFAULT_PAGE_ASPECT_RATIO, DEFAULT_PAGE_LAYOUT, normalizePrototype } from './model.js'
 
 const PREFIX = 'alps-dsh.ui-prototype.v1.'
+const IMPORT_PREFIX = 'alps-dsh.ui-prototype.imported.v1.'
+
+export function readLegacyCanvas(storage, sessionId, defaultTitles, defaultPageNames) {
+  try {
+    const backend = storage()
+    if (backend?.getItem(IMPORT_PREFIX + sessionId)) return {}
+    const raw = backend?.getItem(PREFIX + sessionId)
+    if (raw == null) return {}
+    const document = normalizePrototype(JSON.parse(raw))
+    const [page] = document.pages
+    const { layout } = page
+    const meaningful = document.pages.length > 1 || page.nodes.length > 0 || Boolean(
+      (document.title.trim() && !defaultTitles.includes(document.title))
+      || (page.name.trim() && !defaultPageNames.includes(page.name))
+      || (page.aspectRatio && page.aspectRatio !== DEFAULT_PAGE_ASPECT_RATIO)
+      || Object.keys(DEFAULT_PAGE_LAYOUT).some(key => DEFAULT_PAGE_LAYOUT[key] !== layout[key]),
+    )
+    return meaningful ? { document, raw } : {}
+  } catch {
+    return { warning: 'draftLoadFailed' }
+  }
+}
+
+export function markLegacyCanvasImported(storage, sessionId, raw) {
+  try {
+    const backend = storage()
+    if (!backend || backend.getItem(PREFIX + sessionId) !== raw) return false
+    backend.setItem(IMPORT_PREFIX + sessionId, '1')
+    return true
+  } catch {
+    return false
+  }
+}
 
 export function createDraftStore(storage, sessionId, initial) {
   const key = PREFIX + sessionId

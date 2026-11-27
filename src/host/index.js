@@ -8,12 +8,16 @@ import * as uiPrototype from '../modules/ui-prototype/host.js'
 import * as projectPlugins from '../modules/project-plugins/host.js'
 
 /** The same module catalogue drives Host validation and Client switch rows. */
-export const Config = z.object(Object.fromEntries(MODULES.flatMap(module => {
-  if (module.legacyConfigKey) {
-    return [[module.configKey, z.boolean().volatile()], [module.legacyConfigKey, z.boolean().volatile()]]
-  }
-  return [[module.configKey, z.boolean().default(module.defaultEnabled).volatile()]]
-})))
+export const Config = z.object({
+  ...Object.fromEntries(MODULES.flatMap(module => {
+    if (module.legacyConfigKey) {
+      return [[module.configKey, z.boolean().volatile()], [module.legacyConfigKey, z.boolean().volatile()]]
+    }
+    return [[module.configKey, z.boolean().default(module.defaultEnabled).volatile()]]
+  })),
+  // Accept the retired preference so existing profiles and rollbacks keep their saved value.
+  rightbarEdgeEnabled: z.boolean().volatile(),
+})
 
 export function apply(ctx, config) {
   const webDirectory = new URL('./godot-web.local/', import.meta.url)
