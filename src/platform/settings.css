@@ -3,6 +3,7 @@
 .mydsh-settings h2{margin:30px 0 4px;font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-tertiary)}
 .mydsh-description{margin:0;font-size:13px;line-height:21px;color:var(--dsw-alias-label-tertiary)}
 .mydsh-module{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2)}
+.mydsh-module-option{padding-block:12px;padding-inline-start:20px}
 .mydsh-module-copy{min-width:0}
 .mydsh-module-title{font-size:14px;line-height:22px;font-weight:500}
 .mydsh-module-copy p{margin:4px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}
@@ -13,6 +14,6 @@
 .mydsh-switch:disabled{opacity:.5;cursor:default}
 .mydsh-switch:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:3px}
 .mydsh-notice,.mydsh-error{margin:14px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}
-.mydsh-error{color:var(--dsw-alias-state-error-primary)}
+.mydsh-module-copy .mydsh-error{color:var(--dsw-alias-state-error-primary)}
 @media(max-width:600px){.mydsh-settings{padding:20px 16px 32px}.mydsh-module{gap:16px}}
 @media(prefers-reduced-motion:reduce){.mydsh-switch,.mydsh-switch-thumb{transition:none}}

@@ -2,6 +2,10 @@ import { createHash } from 'node:crypto'
 
 export const DELIVERY_MODES = Object.freeze(['steer', 'queue'])
 
+export function messageId(source, target, callId) {
+  return 'my-dsh-message-' + createHash('sha256').update(JSON.stringify([source, target, callId])).digest('hex')
+}
+
 /** Use the native session controller for both delivery modes. */
 export async function sendSessionMessage(controller, args, exec, enabled = true) {
   if (!enabled) throw new Error('Cross-session messages are disabled in Settings → alps-dsh')
@@ -15,9 +19,8 @@ export async function sendSessionMessage(controller, args, exec, enabled = true)
   if (!DELIVERY_MODES.includes(mode)) throw new Error('mode must be steer or queue')
   const target = args.session_id.trim()
   // Delivery mode is not part of the existing tool-call identity.
-  const digest = createHash('sha256').update(JSON.stringify([source, target, exec.callId])).digest('hex')
   const receipt = await controller.prompt({
-    requestId: 'my-dsh-message-' + digest, sessionId: target, mode,
+    requestId: messageId(source, target, exec.callId), sessionId: target, mode,
     content: [{ type: 'text', text: `[Message from DSH session ${source}]\n\n${args.message}` }],
   }, exec.signal)
   if (receipt?.accepted !== true) throw new Error('The target session did not accept the message')

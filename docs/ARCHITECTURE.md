@@ -31,7 +31,7 @@ index.js / client.js                安装用构建产物，不直接编辑
 
 会话回退的 `runtime: 'both'` 同时连接 Host 与 Client。Host 在官方 `loader/volatile-update` 通知后读取已提交的开关值，串行挂载或卸载内核；Client 复用统一设置镜像。核心源码固定在 `third-party/rewind`，本地适配与许可记录在其中的 `UPSTREAM.md`。格式校验文件作为独立运行资源分发，不合并到 Host 入口，真实 SDK 的入口导入回归会检查这条打包约束。
 
-模块目录的 `runtime` 区分 Client 与 Host。Client 组合入口加载 `runtime: 'client'` 或 `'both'` 的模块；跨会话消息工具位于 `src/modules/session-messages/`，由 Host 入口注册，使用官方工具注册表的条件开关。开关关闭后，新模型步骤不包含该工具，执行时也会再次检查。它复用 Session Controller 的 `prompt`，默认 `steer` 插话，显式 `queue` 则另起一轮。每次只发送一条带来源 ID 的文本，两种模式共享原生接纳与重试去重；没有任务数据库、上下文复制或额外目标管理。
+模块目录的 `runtime` 区分 Client 与 Host。Client 组合入口加载 `runtime: 'client'` 或 `'both'` 的模块。[会话协作](../src/modules/session-messages/README.md) 由 Host 注册四个条件工具，保留 `sessionMessagesEnabled` 设置键。主开关关闭时取消事件订阅和等待，执行时再次检查开关。原生 `prompt` 的请求 ID 与 `user/message` 的 `source.rpcId` 关联，按会话和轮次接收 `turn/end`。显式回报与轮次结束分别记录。
 
 Host 的 Schemastery Config 从共享目录生成，字段为 `.volatile()`，因此保存开关时不需要重启整个插件。官方 `configForms` 负责读取、校验、修订和写入；代码不读写用户 profile 的配置文件。
 

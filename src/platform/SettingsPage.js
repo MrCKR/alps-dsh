@@ -8,6 +8,7 @@ const h = React.createElement
 export function SettingsPage({ usePreferences, saveSwitch, t }) {
   const snapshot = usePreferences(value => value)
   const [busyKey, setBusyKey] = React.useState(null)
+  const [noticeKey, setNoticeKey] = React.useState(null)
   const [error, setError] = React.useState('')
   const pending = React.useRef(false)
   const ready = snapshot.status === 'ready'
@@ -16,6 +17,7 @@ export function SettingsPage({ usePreferences, saveSwitch, t }) {
     if (pending.current || !ready || !snapshot.writable) return
     pending.current = true
     setBusyKey(key)
+    setNoticeKey(key)
     setError('')
     try {
       const accepted = await saveSwitch(key, enabled)
@@ -36,14 +38,23 @@ export function SettingsPage({ usePreferences, saveSwitch, t }) {
       t(snapshot.status === 'loading' ? 'settings.loading' : 'settings.unavailable')) : null,
     ready && !snapshot.writable ? h('p', { className: 'mydsh-notice' }, t('settings.readOnly')) : null,
     h('h2', null, t('settings.modules')),
-    ...MODULES.map(module => {
-      const checked = isModuleEnabled(snapshot, module)
+    ...MODULES.flatMap(module => {
+      if (!isModuleEnabled(snapshot, module) || !module.switches) return [module]
+      const visible = module.switches.filter(option => !option.requires || (snapshot.value?.[option.requires]
+        ?? module.switches.find(item => item.configKey === option.requires)?.defaultEnabled))
+      return [module, ...visible]
+    }).map(module => {
+      const child = !MODULES.includes(module)
+      const checked = snapshot.value?.[module.configKey] === undefined && child
+        ? module.defaultEnabled : isModuleEnabled(snapshot, module)
       const title = t(module.titleKey)
       const descriptionId = 'mydsh-description-' + module.id
-      return h('div', { key: module.id, className: 'mydsh-module' },
+      return h('div', { key: module.id, className: child ? 'mydsh-module mydsh-module-option' : 'mydsh-module' },
         h('div', { className: 'mydsh-module-copy' },
           h('div', { className: 'mydsh-module-title' }, title),
-          h('p', { id: descriptionId }, t(module.descriptionKey))),
+          h('p', { id: descriptionId }, t(module.descriptionKey)),
+          busyKey === module.configKey ? h('p', { role: 'status' }, t('settings.saving')) : null,
+          error && noticeKey === module.configKey ? h('p', { className: 'mydsh-error', role: 'alert' }, error) : null),
         h('button', {
           type: 'button', role: 'switch', className: 'mydsh-switch',
           'aria-label': title, 'aria-describedby': descriptionId,
@@ -53,8 +64,6 @@ export function SettingsPage({ usePreferences, saveSwitch, t }) {
         }, h('span', { className: 'mydsh-switch-thumb' })),
       )
     }),
-    busyKey ? h('p', { className: 'mydsh-notice', role: 'status' }, t('settings.saving')) : null,
-    error ? h('p', { className: 'mydsh-error', role: 'alert' }, error) : null,
   )
 }
 

@@ -47,7 +47,12 @@ var MODULES = Object.freeze([
     configKey: "sessionMessagesEnabled",
     titleKey: "module.sessionMessages.title",
     descriptionKey: "module.sessionMessages.description",
-    defaultEnabled: true
+    defaultEnabled: true,
+    switches: Object.freeze([
+      { id: "sessionCreate", configKey: "sessionCreateEnabled", defaultEnabled: true, titleKey: "module.sessionCreate.title", descriptionKey: "module.sessionCreate.description" },
+      { id: "sessionInherit", requires: "sessionCreateEnabled", configKey: "sessionInheritPermission", defaultEnabled: false, titleKey: "module.sessionInherit.title", descriptionKey: "module.sessionInherit.description" },
+      { id: "sessionNotify", configKey: "sessionNotifyEnabled", defaultEnabled: true, titleKey: "module.sessionNotify.title", descriptionKey: "module.sessionNotify.description" }
+    ])
   }),
   Object.freeze({
     id: "rewind",
@@ -91,6 +96,7 @@ var MODULES = Object.freeze([
     defaultEnabled: true
   })
 ]);
+var SWITCHES = MODULES.flatMap((module2) => [module2, ...module2.switches ?? []]);
 function isModuleEnabled(snapshot, definition) {
   const value = snapshot?.value?.[definition.configKey];
   if (typeof value === "boolean") return value;
@@ -114,8 +120,14 @@ var zh = {
   "module.projectPlugins.description": "\u81EA\u52A8\u52A0\u8F7D\u5DE5\u4F5C\u533A\u5185\u7684 DSH Bundle\uFF0C\u63D0\u4F9B\u8BE5\u9879\u76EE\u7684 AI \u5DE5\u5177\u548C\u53F3\u4FA7\u680F\u6807\u7B7E\u9875\u3002",
   "module.uiPrototype.title": "UI \u539F\u578B",
   "module.uiPrototype.description": "\u5728\u53F3\u4FA7\u680F\u7ED8\u5236\u754C\u9762\u3001\u6807\u6CE8\u4EA4\u4E92\uFF0C\u5E76\u5C06\u5DF2\u5E94\u7528\u7248\u672C\u7684 HTML \u4EE3\u7801\u52A0\u5165\u5BF9\u8BDD\u3002",
-  "module.sessionMessages.title": "\u8DE8\u4F1A\u8BDD\u6D88\u606F",
-  "module.sessionMessages.description": "\u5141\u8BB8 Agent \u4F7F\u7528 session_send_message \u5411\u6307\u5B9A\u4F1A\u8BDD\u53D1\u9001\u4E00\u6761\u6587\u672C\u6D88\u606F\u3002",
+  "module.sessionMessages.title": "\u4F1A\u8BDD\u534F\u4F5C",
+  "module.sessionMessages.description": "\u5728\u5F53\u524D\u5DE5\u4F5C\u533A\u67E5\u627E\u4F1A\u8BDD\u3001\u53D1\u6D88\u606F\u548C\u7B49\u5F85\u56DE\u62A5\uFF0C\u4E5F\u53EF\u4EE5\u8BF4\u300C\u65B0\u5F00\u4E00\u4E2A\u53EA\u8BFB\u4F1A\u8BDD\u68C0\u67E5\u4EE3\u7801\u300D\u3002",
+  "module.sessionCreate.title": "\u5141\u8BB8\u521B\u5EFA\u72EC\u7ACB\u4F1A\u8BDD",
+  "module.sessionCreate.description": "Agent \u53EF\u5728\u5F53\u524D\u5DE5\u4F5C\u533A\u540E\u53F0\u65B0\u5EFA\u4F1A\u8BDD\u5E76\u6D3E\u53D1\u4EFB\u52A1\u3002\u542F\u52A8\u4EFB\u52A1\u4F1A\u4F7F\u7528\u6A21\u578B\u989D\u5EA6\u3002",
+  "module.sessionInherit.title": "\u65B0\u4F1A\u8BDD\u7EE7\u627F\u53D1\u8D77\u65B9\u6743\u9650",
+  "module.sessionInherit.description": "\u5173\u95ED\u65F6\u4F7F\u7528\u300C\u901A\u7528 \u2192 \u6743\u9650\u300D\u7684\u9ED8\u8BA4\u503C\u3002\u5DE5\u5177\u53EF\u4EE5\u5355\u72EC\u6307\u5B9A\u6743\u9650\uFF0C\u4E0D\u80FD\u9AD8\u4E8E\u53D1\u8D77\u65B9\u3002",
+  "module.sessionNotify.title": "\u4EFB\u52A1\u7ED3\u675F\u901A\u77E5",
+  "module.sessionNotify.description": "\u56DE\u4F20\u7ED3\u679C\u6216\u8F6E\u6B21\u72B6\u6001\uFF0C\u53EF\u80FD\u5524\u9192\u53D1\u8D77\u4F1A\u8BDD\u3002\u8F6E\u6B21\u7ED3\u675F\u4E0D\u4EE3\u8868\u4EFB\u52A1\u6210\u529F\uFF0C\u5173\u95ED\u534F\u4F5C\u6216\u91CD\u542F\u4F1A\u505C\u6B62\u8DDF\u8E2A\u3002",
   "module.rewind.title": "\u4F1A\u8BDD\u56DE\u9000",
   "module.rewind.description": "\u56DE\u5230\u67D0\u6761\u5386\u53F2\u6D88\u606F\u4E4B\u524D\uFF0C\u53EF\u6062\u590D\u5DF2\u5907\u4EFD\u6587\u4EF6\uFF0C\u4E5F\u53EF\u64A4\u9500\u4E0A\u6B21\u64A4\u56DE\u3002",
   "module.godotWeb.title": "Godot Web \u7A0B\u5E8F",
@@ -137,8 +149,14 @@ var en = {
   "module.projectPlugins.description": "Automatically load DSH Bundles from the workspace to provide project tools and sidebar tabs.",
   "module.uiPrototype.title": "UI prototype",
   "module.uiPrototype.description": "Lay out screens in the right sidebar, add interaction notes, and include HTML from the applied version in chat.",
-  "module.sessionMessages.title": "Cross-session messages",
-  "module.sessionMessages.description": "Let agents send a text message to a chosen session with session_send_message.",
+  "module.sessionMessages.title": "Session collaboration",
+  "module.sessionMessages.description": "Find sessions, message them and wait for reports here. Try \u201CCreate a read-only session to review the code\u201D.",
+  "module.sessionCreate.title": "Allow creating independent sessions",
+  "module.sessionCreate.description": "Agents can start background sessions here. Dispatching a task uses model quota.",
+  "module.sessionInherit.title": "Inherit sender permissions by default",
+  "module.sessionInherit.description": "When off, use General \u2192 Permission. A request may override this up to the sender\u2019s level.",
+  "module.sessionNotify.title": "Task notifications",
+  "module.sessionNotify.description": "Send results or turn status back to the sender. This can wake idle sessions. Waiting still works when off.",
   "module.rewind.title": "Conversation rewind",
   "module.rewind.description": "Return before a past message, restore checkpointed files, and undo the last rewind.",
   "module.godotWeb.title": "Godot Web program",
@@ -150,20 +168,21 @@ var import_react = __toESM(require("react"), 1);
 
 // src/platform/preferences.js
 async function setModuleEnabled(form, key, enabled) {
-  if (!MODULES.some((module2) => module2.configKey === key) || typeof enabled !== "boolean") {
+  if (!SWITCHES.some((module2) => module2.configKey === key) || typeof enabled !== "boolean") {
     throw new TypeError("Unknown module switch or non-boolean value");
   }
   return await form.set(key, enabled);
 }
 
 // src/platform/settings.css
-var settings_default = ".mydsh-settings{box-sizing:border-box;max-width:780px;margin:0 auto;padding:28px 28px 48px;color:var(--dsw-alias-label-primary)}\n.mydsh-settings h1{margin:0 0 10px;font-size:22px;line-height:30px;font-weight:600}\n.mydsh-settings h2{margin:30px 0 4px;font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-tertiary)}\n.mydsh-description{margin:0;font-size:13px;line-height:21px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2)}\n.mydsh-module-copy{min-width:0}\n.mydsh-module-title{font-size:14px;line-height:22px;font-weight:500}\n.mydsh-module-copy p{margin:4px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-switch{display:flex;align-items:center;flex:none;width:36px;height:22px;padding:2px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-3);cursor:pointer;transition:background 120ms ease}\n.mydsh-switch-thumb{display:block;width:18px;height:18px;border-radius:50%;background:var(--dsw-alias-switch-thumb);transform:translateX(0);transition:transform 120ms ease}\n.mydsh-switch[aria-checked=true]{background:var(--dsw-alias-state-business-primary)}\n.mydsh-switch[aria-checked=true] .mydsh-switch-thumb{transform:translateX(14px)}\n.mydsh-switch:disabled{opacity:.5;cursor:default}\n.mydsh-switch:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:3px}\n.mydsh-notice,.mydsh-error{margin:14px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-error{color:var(--dsw-alias-state-error-primary)}\n@media(max-width:600px){.mydsh-settings{padding:20px 16px 32px}.mydsh-module{gap:16px}}\n@media(prefers-reduced-motion:reduce){.mydsh-switch,.mydsh-switch-thumb{transition:none}}\n";
+var settings_default = ".mydsh-settings{box-sizing:border-box;max-width:780px;margin:0 auto;padding:28px 28px 48px;color:var(--dsw-alias-label-primary)}\n.mydsh-settings h1{margin:0 0 10px;font-size:22px;line-height:30px;font-weight:600}\n.mydsh-settings h2{margin:30px 0 4px;font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-tertiary)}\n.mydsh-description{margin:0;font-size:13px;line-height:21px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2)}\n.mydsh-module-option{padding-block:12px;padding-inline-start:20px}\n.mydsh-module-copy{min-width:0}\n.mydsh-module-title{font-size:14px;line-height:22px;font-weight:500}\n.mydsh-module-copy p{margin:4px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-switch{display:flex;align-items:center;flex:none;width:36px;height:22px;padding:2px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-3);cursor:pointer;transition:background 120ms ease}\n.mydsh-switch-thumb{display:block;width:18px;height:18px;border-radius:50%;background:var(--dsw-alias-switch-thumb);transform:translateX(0);transition:transform 120ms ease}\n.mydsh-switch[aria-checked=true]{background:var(--dsw-alias-state-business-primary)}\n.mydsh-switch[aria-checked=true] .mydsh-switch-thumb{transform:translateX(14px)}\n.mydsh-switch:disabled{opacity:.5;cursor:default}\n.mydsh-switch:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:3px}\n.mydsh-notice,.mydsh-error{margin:14px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module-copy .mydsh-error{color:var(--dsw-alias-state-error-primary)}\n@media(max-width:600px){.mydsh-settings{padding:20px 16px 32px}.mydsh-module{gap:16px}}\n@media(prefers-reduced-motion:reduce){.mydsh-switch,.mydsh-switch-thumb{transition:none}}\n";
 
 // src/platform/SettingsPage.js
 var h = import_react.default.createElement;
 function SettingsPage({ usePreferences, saveSwitch, t }) {
   const snapshot = usePreferences((value) => value);
   const [busyKey, setBusyKey] = import_react.default.useState(null);
+  const [noticeKey, setNoticeKey] = import_react.default.useState(null);
   const [error, setError] = import_react.default.useState("");
   const pending = import_react.default.useRef(false);
   const ready = snapshot.status === "ready";
@@ -171,6 +190,7 @@ function SettingsPage({ usePreferences, saveSwitch, t }) {
     if (pending.current || !ready || !snapshot.writable) return;
     pending.current = true;
     setBusyKey(key);
+    setNoticeKey(key);
     setError("");
     try {
       const accepted = await saveSwitch(key, enabled);
@@ -195,18 +215,25 @@ function SettingsPage({ usePreferences, saveSwitch, t }) {
     ) : null,
     ready && !snapshot.writable ? h("p", { className: "mydsh-notice" }, t("settings.readOnly")) : null,
     h("h2", null, t("settings.modules")),
-    ...MODULES.map((module2) => {
-      const checked = isModuleEnabled(snapshot, module2);
+    ...MODULES.flatMap((module2) => {
+      if (!isModuleEnabled(snapshot, module2) || !module2.switches) return [module2];
+      const visible = module2.switches.filter((option) => !option.requires || (snapshot.value?.[option.requires] ?? module2.switches.find((item) => item.configKey === option.requires)?.defaultEnabled));
+      return [module2, ...visible];
+    }).map((module2) => {
+      const child = !MODULES.includes(module2);
+      const checked = snapshot.value?.[module2.configKey] === void 0 && child ? module2.defaultEnabled : isModuleEnabled(snapshot, module2);
       const title = t(module2.titleKey);
       const descriptionId = "mydsh-description-" + module2.id;
       return h(
         "div",
-        { key: module2.id, className: "mydsh-module" },
+        { key: module2.id, className: child ? "mydsh-module mydsh-module-option" : "mydsh-module" },
         h(
           "div",
           { className: "mydsh-module-copy" },
           h("div", { className: "mydsh-module-title" }, title),
-          h("p", { id: descriptionId }, t(module2.descriptionKey))
+          h("p", { id: descriptionId }, t(module2.descriptionKey)),
+          busyKey === module2.configKey ? h("p", { role: "status" }, t("settings.saving")) : null,
+          error && noticeKey === module2.configKey ? h("p", { className: "mydsh-error", role: "alert" }, error) : null
         ),
         h("button", {
           type: "button",
@@ -220,9 +247,7 @@ function SettingsPage({ usePreferences, saveSwitch, t }) {
           onClick: () => save(module2.configKey, !checked)
         }, h("span", { className: "mydsh-switch-thumb" }))
       );
-    }),
-    busyKey ? h("p", { className: "mydsh-notice", role: "status" }, t("settings.saving")) : null,
-    error ? h("p", { className: "mydsh-error", role: "alert" }, error) : null
+    })
   );
 }
 function registerSettings(ctx, form) {

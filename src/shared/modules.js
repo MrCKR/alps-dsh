@@ -9,6 +9,11 @@ export const MODULES = Object.freeze([
     id: 'sessionMessages', runtime: 'host', configKey: 'sessionMessagesEnabled',
     titleKey: 'module.sessionMessages.title', descriptionKey: 'module.sessionMessages.description',
     defaultEnabled: true,
+    switches: Object.freeze([
+      { id: 'sessionCreate', configKey: 'sessionCreateEnabled', defaultEnabled: true, titleKey: 'module.sessionCreate.title', descriptionKey: 'module.sessionCreate.description' },
+      { id: 'sessionInherit', requires: 'sessionCreateEnabled', configKey: 'sessionInheritPermission', defaultEnabled: false, titleKey: 'module.sessionInherit.title', descriptionKey: 'module.sessionInherit.description' },
+      { id: 'sessionNotify', configKey: 'sessionNotifyEnabled', defaultEnabled: true, titleKey: 'module.sessionNotify.title', descriptionKey: 'module.sessionNotify.description' },
+    ]),
   }),
   Object.freeze({
     id: 'rewind', runtime: 'both', configKey: 'rewindEnabled',
@@ -31,6 +36,8 @@ export const MODULES = Object.freeze([
     titleKey: 'module.projectPlugins.title', descriptionKey: 'module.projectPlugins.description', defaultEnabled: true,
   }),
 ])
+
+export const SWITCHES = MODULES.flatMap(module => [module, ...module.switches ?? []])
 
 export function isModuleEnabled(snapshot, definition) {
   const value = snapshot?.value?.[definition.configKey]

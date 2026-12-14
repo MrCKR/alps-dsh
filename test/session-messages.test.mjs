@@ -77,18 +77,35 @@ const module = { exports: {} }
 new Function('require', 'module', compiled.outputFiles[0].text)(name =>
   name === '@deepseek-ai/dsh-tools' ? { defineTool: definition => definition } : nativeRequire(name), module)
 
-test('registers one tool with two required arguments, an optional mode and a live module switch', async () => {
+test('registers collaboration tools with the original send parameters and live switches', async () => {
   const registered = []
   let enabled = true
+  let create = true
   let sends = 0
-  module.exports.registerSessionMessages({
+  const events = new Map()
+  const dispose = module.exports.registerSessionMessages({
+    on(name, handler) { events.set(name, handler); return () => events.delete(name) },
     tools: { register: (definition, options) => { registered.push({ definition, options }); return () => {} } },
     sessionController: { prompt: async () => { sends++; return { accepted: true } } },
-  }, () => enabled)
-  assert.equal(registered.length, 1)
+  }, () => enabled, { canCreate: () => create, subscribe(handler) {
+    events.set('loader/volatile-update', handler)
+    return () => events.delete('loader/volatile-update')
+  } })
+  assert.deepEqual(registered.map(item => item.definition.name), ['session_send_message', 'session_create', 'session_list', 'session_wait'])
   const { definition, options } = registered[0]
-  assert.equal(definition.name, 'session_send_message')
-  assert.deepEqual(Object.keys(definition.parameters), ['session_id', 'message', 'mode'])
+  assert.deepEqual(Object.keys(definition.parameters).slice(0, 3), ['session_id', 'message', 'mode'])
+  assert.equal(events.has('session/event'), true)
+  create = false
+  assert.equal(registered[1].options.when(exec('test')), false)
+  await assert.rejects(registered[1].definition.execute({}, exec('1')), /disabled/)
+  enabled = false
+  events.get('loader/volatile-update')()
+  assert.equal(events.has('session/event'), false)
+  enabled = true
+  events.get('loader/volatile-update')()
+  assert.equal(events.has('session/event'), true)
+  dispose()
+  assert.equal(events.size, 0)
   assert.equal(definition.parameters.session_id.required, true)
   assert.equal(definition.parameters.message.required, true)
   assert.notEqual(definition.parameters.mode.required, true)
