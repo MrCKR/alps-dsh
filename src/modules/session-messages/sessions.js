@@ -104,8 +104,8 @@ export async function createSession(ctx, args, exec, record, guard, send) {
   guard()
   const created = await ctx.sessionController.create({ ...(workspace ? { workspaceId: workspace.id } : { cwd }), ...(preset && { agentPreset: preset }) })
   const id = created.sessionId
-  record(id)
   try {
+    await record(id)
     guard()
     const { agent: child, error } = await ctx.sessionController.resolveAgent(id)
     if (!child) throw new Error(error.message)

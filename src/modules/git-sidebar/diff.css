@@ -1,0 +1,54 @@
+.alps-git-diff {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: inherit;
+  --agd-shade: color-mix(in srgb, currentColor 7%, transparent);
+}
+.alps-git-diff .agd-scroll { overflow: auto; flex: 1; }
+.alps-git-diff .agd-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--agd-shade);
+}
+.alps-git-diff .agd-title { flex: 1; min-width: 4ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alps-git-diff .agd-bar button {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+.alps-git-diff .agd-bar button:hover { background: var(--agd-shade); }
+.alps-git-diff .agd-bar button:disabled { opacity: .55; cursor: wait; }
+.alps-git-diff .agd-hunk { background: #5294df1c; }
+.alps-git-diff .agd-code, .alps-git-diff .agd-hunk .agd-title { font: 12px/1.65 ui-monospace, Consolas, monospace; }
+.alps-git-diff .agd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.alps-git-diff .agd-pair > :first-child { border-right: 1px solid var(--agd-shade); }
+.alps-git-diff .agd-cell { display: flex; min-width: 0; min-height: 1.65em; }
+.alps-git-diff .agd-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+.alps-git-diff .agd-num, .alps-git-diff .agd-sign, .alps-git-diff .agd-check {
+  user-select: none;
+  flex: none;
+  width: 4.5ch;
+  text-align: right;
+  opacity: .65;
+}
+.alps-git-diff .agd-sign, .alps-git-diff .agd-check { text-align: center; width: 2.5ch; opacity: 1; }
+.alps-git-diff .agd-check input { vertical-align: middle; margin: 0; cursor: pointer; }
+.alps-git-diff .agd-add { background: #39b86725; }
+.alps-git-diff .agd-del { background: #ef505025; }
+.alps-git-diff .agd-empty { background: var(--agd-shade); }
+.alps-git-diff .agd-selected { box-shadow: inset 3px 0 #549cf0, inset 0 0 0 100vmax #549cf022; }
+.alps-git-diff .agd-msg { padding: 10px; overflow-wrap: anywhere; }
+.alps-git-diff .agd-msg[role=alert] { background: #ef505025; max-height: 30%; overflow: auto; }
+.alps-git-diff .agd-eof { opacity: .7; user-select: none; }

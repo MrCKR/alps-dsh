@@ -1,0 +1,285 @@
+import { randomUUID } from 'node:crypto'
+import { codeOf, failure, isAlias, isEffort, isMode, isModelId, isProfile, isTimeout, requireValid } from './accounts.ts'
+import type { Account, AccountStore } from './accounts.ts'
+import type { Backend, Generation, Route } from './contracts.ts'
+import type { createBridge, RemoteModel } from './browser/index.ts'
+
+type Bridge = ReturnType<typeof createBridge>
+type Live = {
+  account: Account, version: number, models: RemoteModel[], updatedAt: number, error?: string,
+  tests: Map<string, string>, lifetime: AbortController
+}
+import { createImages } from './images/service.ts'
+import { checkReferences, readOriginal } from './images/files.ts'
+
+type Options = {
+  bridge: Bridge, store: AccountStore, headers: () => Record<string,string>, changed: () => void,
+  images?: Parameters<typeof createImages>[1],
+  imageIO?: { check: typeof checkReferences, read: typeof readOriginal }
+}
+const fields = {
+  status: [], bind: ['profile','alias'], remove: ['profile'], refresh: ['profile'], test: ['profile','modelId','mode'],
+  update: ['profile','alias','enabled','mode','tools','timeout','effort','modelId','modelEnabled'],
+}
+function displayModel(name: string, mode: Account['mode']) {
+  return mode === 'stream' ? name : `${name} · ${mode === 'chat' ? 'Web Chat' : 'Spark'}`
+}
+function validate(input: any) {
+  requireValid(input && typeof input === 'object' && typeof input.action === 'string' && Object.hasOwn(fields, input.action))
+  const allowed: string[] = fields[input.action]
+  requireValid(Object.keys(input).every(k => k === 'action' || allowed.includes(k)))
+  if (input.action !== 'status') requireValid(isProfile(input.profile))
+  if ('alias' in input || input.action === 'bind') requireValid(isAlias(input.alias))
+  if ('timeout' in input) requireValid(isTimeout(input.timeout))
+  if ('mode' in input) requireValid(isMode(input.mode))
+  if ('effort' in input) requireValid(isEffort(input.effort))
+  for (const k of ['tools','enabled','modelEnabled']) if (k in input) requireValid(typeof input[k] === 'boolean')
+  if (input.action === 'test' || 'modelId' in input || 'modelEnabled' in input) {
+    requireValid(isModelId(input.modelId) && (input.action === 'test' || typeof input.modelEnabled === 'boolean'))
+  }
+}
+
+// Each profile has its own FIFO. An aborted waiter releases its own place but must
+// not allow the next waiter to overtake the still-running request ahead of it.
+function queue() {
+  const tails = new Map<string, Promise<void>>()
+  return async (profile: string, signal: AbortSignal) => {
+    signal.throwIfAborted()
+    const previous = tails.get(profile) || Promise.resolve()
+    const {promise, resolve} = Promise.withResolvers<void>()
+    const tail = previous.then(() => promise)
+    tails.set(profile, tail)
+    void tail.then(() => { if (tails.get(profile) === tail) tails.delete(profile) })
+    const cancelled = Promise.withResolvers<never>()
+    const abort = () => cancelled.reject(signal.reason)
+    signal.addEventListener('abort', abort, {once:true})
+    try {
+      await Promise.race([previous, cancelled.promise])
+      signal.throwIfAborted()
+      return resolve
+    } catch (err) { resolve(); throw err }
+    finally { signal.removeEventListener('abort', abort) }
+  }
+}
+
+export function createRuntime({bridge,store,headers,changed,images,imageIO}: Options) {
+  const accounts = new Map<string,Live>()
+  const acquire = queue()
+  const lifetime = new AbortController()
+  const refreshing = new Map<Live,Promise<void>>()
+  const editing = new Set<string>()
+  let revision = 0, storageError = false
+  const live = (account:Account): Live => ({account,version:++revision,models:[],updatedAt:0,tests:new Map(),lifetime:new AbortController()})
+  try { for (const row of store.read()) accounts.set(row.profile, live(row)) }
+  catch { storageError = true }
+  const active = (a: Live) => !lifetime.signal.aborted && accounts.get(a.account.profile) === a && a.account.enabled
+  const publish = () => { if (!lifetime.signal.aborted) changed() }
+  function invalidate(a:Live, code:string) {
+    if (!active(a)) return
+    a.error = code
+    a.version = ++revision
+    a.tests.clear()
+    a.models = []
+    publish()
+  }
+  function commit(profile:string, next?:Live) {
+    const rows = [...accounts.values()].map(a=>a.account).filter(a=>a.profile !== profile)
+    if (next) rows.push(next.account)
+    requireValid(rows.length <= 16 && !lifetime.signal.aborted)
+    store.save(rows)
+    const prev = accounts.get(profile)
+    if (next) accounts.set(profile,next)
+    else accounts.delete(profile)
+    prev?.lifetime.abort()
+    publish()
+  }
+  function routes():Route[] {
+    return [...accounts.values()].filter(active).flatMap(a => {
+      const {profile,alias,identity,binding,mode,tools,effort,timeout,disabled} = a.account
+      const duplicate = [...accounts.values()].some(other => other !== a && other.account.alias === alias)
+      const display = duplicate ? `${alias} (${profile})` : alias
+      return a.models.filter(m=>!disabled.includes(m.id)).map(m=>({
+        id:`${binding}-${m.id}`,name:`${display} · ${displayModel(m.name,mode)}`,profile,identity,version:a.version,mode,tools,effort,timeout,
+      }))
+    })
+  }
+  function refresh(a:Live) {
+    if (!active(a)) return Promise.resolve()
+    const pending = refreshing.get(a)
+    if (pending) return pending
+    const {profile,identity} = a.account
+    const signal = AbortSignal.any([a.lifetime.signal,lifetime.signal,AbortSignal.timeout(120000)])
+    const work = (async()=>{
+      const release = await acquire(profile,signal)
+      try {
+        const result = await bridge.inspect(profile,headers(),signal)
+        if (!active(a)) return
+        requireValid(result.identity === identity,'STALE')
+        if (a.error || JSON.stringify(a.models)!==JSON.stringify(result.models)) {
+          a.version = ++revision
+          a.models = result.models
+          a.tests.clear()
+        }
+        a.error = undefined
+        a.updatedAt = Date.now()
+        publish()
+      } finally { release() }
+    })().catch(err=>{ if (active(a)) invalidate(a,codeOf(err)) }).finally(()=>refreshing.delete(a))
+    refreshing.set(a,work)
+    return work
+  }
+  async function* generate(route:Route, input:Generation) {
+    const a = accounts.get(route.profile)
+    requireValid(a && active(a) && route.identity === a.account.identity,'STALE')
+    const signal = AbortSignal.any([lifetime.signal,a.lifetime.signal,AbortSignal.timeout(a.account.timeout*1000),...(input.signal?[input.signal]:[])])
+    let release: (()=>void) | undefined
+    try {
+      release = await acquire(route.profile, signal)
+      const model = a.models.find(m=>`${a.account.binding}-${m.id}` === route.id && !a.account.disabled.includes(m.id))
+      const {mode} = a.account
+      requireValid(model && active(a) && a.version === route.version && mode === route.mode,'STALE')
+      for await (const part of bridge.generate({ text:input.text, headers:input.headers, signal, mode,
+        ...(mode === 'stream' ? {meta:input.meta, effort:input.effort??route.effort} : {}),
+        profile:route.profile, identity:route.identity, model })) {
+        signal.throwIfAborted()
+        yield part
+      }
+    } catch (e) {
+      const code = codeOf(signal.aborted ? signal.reason : e)
+      if (route.version === a.version && ['AUTH','STALE','OFFLINE'].includes(code)) invalidate(a,code)
+      throw failure(code)
+    } finally { release?.() }
+  }
+  const backend:Backend = {routes,generate}
+  const pictures = images && createImages({
+    binding(profile) {
+      const row = accounts.get(profile)
+      return row && active(row) ? row.account.binding : undefined
+    },
+    ready(profile, mode) {
+      const row = accounts.get(profile)
+      return !!row && active(row) && row.models.some(m => m.name === (mode==='task' ? '4 Neon' : '4 Hydrogen') && !row.account.disabled.includes(m.id))
+    },
+    async run(route, request, progress) {
+      const a=accounts.get(route.profile)
+      requireValid(a && active(a) && a.account.binding===route.binding, 'STALE')
+      const signal=AbortSignal.any([lifetime.signal,a.lifetime.signal,request.signal,AbortSignal.timeout(route.timeout*1000)])
+      let release: (()=>void) | undefined
+      try {
+        release=await acquire(route.profile,signal)
+        signal.throwIfAborted()
+        const name=route.mode==='task' ? '4 Neon' : '4 Hydrogen'
+        const model=a.models.find(m=>m.name===name && !a.account.disabled.includes(m.id))
+        requireValid(model && active(a),'UNAVAILABLE')
+        progress('opening')
+        await (imageIO?.check ?? checkReferences)(request.images)
+        signal.throwIfAborted()
+        const result=await bridge.image({profile:route.profile,identity:a.account.identity,model,mode:route.mode,
+          prompt:request.prompt,ratio:request.ratio,images:request.images,headers:headers(),signal,progress})
+        signal.throwIfAborted()
+        progress('verifying')
+        const bytes=await (imageIO?.read ?? readOriginal)(result)
+        signal.throwIfAborted()
+        return bytes
+      } catch (err) {
+        const code=codeOf(signal.aborted ? signal.reason : err)
+        if (code==='AUTH' || code==='STALE') invalidate(a,code)
+        throw failure(code)
+      } finally { release?.() }
+    },
+  }, images)
+  async function status(image = pictures?.snapshot()) {
+    let profiles:string[] = [], error:string|undefined
+    try { profiles = (await bridge.profiles()).filter(isProfile) } catch (e) { error=codeOf(e) }
+    return { profiles, error, ...(image ? {image} : {}), accounts:[...accounts.values()].map(a=>{
+      const {profile,alias,enabled,mode,tools,effort,timeout,identity,disabled}=a.account
+      return { profile,alias,enabled,mode,tools,effort,timeout,hint:`Google · ${identity.slice(0,8)}`,updatedAt:a.updatedAt,error:a.error,
+        models:a.models.map(m=>({id:m.id,name:displayModel(m.name,mode),enabled:!disabled.includes(m.id),test:a.tests.get(m.id)})) }
+    }) }
+  }
+  async function bind(profile:string, alias:string, caller:AbortSignal) {
+    requireValid(!accounts.has(profile) && accounts.size < 16)
+    const signal = AbortSignal.any([caller,lifetime.signal,AbortSignal.timeout(120000)])
+    const release=await acquire(profile,signal)
+    try {
+      const {identity,models}=await bridge.inspect(profile,headers(),signal)
+      signal.throwIfAborted()
+      const a=live({profile,alias:alias.trim(),identity,binding:randomUUID().replaceAll('-',''),enabled:true,mode:'stream',tools:false,effort:'low',timeout:300,disabled:[]})
+      a.models=models
+      a.updatedAt=Date.now()
+      commit(profile,a)
+    } finally { release() }
+  }
+  async function update(a:Live, input:any) {
+    const prefs = {...a.account}
+    for(const key of ['mode','tools','effort','enabled','timeout']) if(key in input) prefs[key]=input[key]
+    if(input.alias) prefs.alias=input.alias.trim()
+    if(input.modelId){
+      requireValid(a.models.some(m=>m.id===input.modelId))
+      const off=new Set(prefs.disabled)
+      if(input.modelEnabled) off.delete(input.modelId)
+      else off.add(input.modelId)
+      prefs.disabled=[...off]
+    }
+    const next=live(prefs)
+    if(prefs.enabled && a.account.enabled){
+      next.models=a.models
+      next.error=a.error
+      next.updatedAt=a.updatedAt
+      if(prefs.mode===a.account.mode && prefs.effort===a.account.effort) next.tests=a.tests
+    }
+    commit(prefs.profile,next)
+    if(!prefs.enabled) await bridge.close(prefs.profile)
+    else if(!next.models.length) await refresh(next)
+  }
+  async function testModel(a:Live, id:string, signal:AbortSignal) {
+    const route=routes().find(r=>r.id===`${a.account.binding}-${id}`)
+    requireValid(route,'UNAVAILABLE')
+    let text=''
+    try {
+      for await (const part of generate(route,{text:'What is 38 plus 23? Reply with only the decimal number.',headers:headers(),signal})) {
+        text+=part.delta??''
+        requireValid(text.length<512,'FAILED')
+      }
+      a.tests.set(id,text.trim()==='61'?'PASS':'FAILED')
+    } catch (e) { a.tests.set(id,codeOf(e)) }
+  }
+  async function handle(input:any, signal:AbortSignal) {
+    signal.throwIfAborted()
+    requireValid(!storageError,'STORAGE')
+    requireValid(!lifetime.signal.aborted,'ABORTED')
+    await pictures?.start
+    if (pictures && typeof input?.action==='string' && input.action.startsWith('image-')) {
+      return status(await pictures.handle(input,signal))
+    }
+    validate(input)
+    const {action,profile}=input
+    if(action==='status') return status()
+    requireValid(!editing.has(profile),'BUSY')
+    editing.add(profile)
+    try {
+      if(action==='bind') await bind(profile,input.alias,signal)
+      else {
+        const a=accounts.get(profile)
+        requireValid(a)
+        if(action==='refresh') await refresh(a)
+        if(action==='test') {
+          requireValid((input.mode ?? 'stream') === a.account.mode,'MODE_CHANGED')
+          await testModel(a,input.modelId,signal)
+        }
+        if(action==='remove'){ commit(profile); await bridge.close(profile) }
+        if(action==='update') await update(a,input)
+      }
+    } finally { editing.delete(profile) }
+    await pictures?.reconcile()
+    return status()
+  }
+  return {backend,handle,
+    async sync() { await Promise.all([...accounts.values()].filter(a=>!editing.has(a.account.profile)).map(refresh)) },
+    async dispose() {
+      lifetime.abort()
+      accounts.clear()
+      await Promise.all([pictures?.dispose(),bridge.close()])
+    },
+  }
+}

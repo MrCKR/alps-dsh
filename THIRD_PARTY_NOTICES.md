@@ -1,5 +1,9 @@
 # Third-party notices
 
+## Gemini Web
+
+The Host bundles Ajv, fast-deep-equal, json-schema-traverse and fast-uri for tool validation. Their copyright notices and license terms are included in `docs/GEMINI-WEB-LICENSES.txt`. OpenCLI is provided by the user and is not redistributed.
+
 ## DSH Rewind by gulagala001
 
 The conversation-rewind module includes a locally adapted copy of DSH Rewind

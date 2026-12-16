@@ -6,6 +6,10 @@ import * as rewind from '../modules/rewind/client.js'
 import * as godotWeb from '../modules/godot-web/index.js'
 import * as inputHistory from '../modules/input-history/client.js'
 import * as uiPrototype from '../modules/ui-prototype/client.js'
+import * as workRecovery from '../modules/work-recovery/client.js'
+import * as sessionMessages from '../modules/session-messages/client.js'
+import * as fileOpen from '../modules/file-open/client.jsx'
+import * as gitSidebar from '../modules/git-sidebar/client.jsx'
 import * as projectPlugins from '../modules/project-plugins/client.js'
 
 /** Platform code knows module identities, not their DOM or session state. */
@@ -14,7 +18,7 @@ export function apply(ctx) {
   ctx.effect(() => ctx.locale.register(SETTINGS_NS, { zh, en }), 'my-dsh: dictionary')
   const form = ctx.configForms.get(SETTINGS_ENTRY)
   registerSettings(ctx, form)
-  const implementations = { rewind, godotWeb, inputHistory, uiPrototype, projectPlugins }
+  const implementations = { fileOpen, gitSidebar, workRecovery, sessionMessages, rewind, godotWeb, inputHistory, uiPrototype, projectPlugins }
   const runtime = createModuleManager(ctx, form, MODULES.filter(definition => definition.runtime === 'client' || definition.runtime === 'both').map(definition => ({
     ...definition,
     plugin: { name: 'my-dsh/' + definition.id, ...implementations[definition.id] },

@@ -47,18 +47,33 @@ const switches = tree => elements(tree, item => item.props.role === 'switch')
 const alerts = tree => elements(tree, item => item.props.role === 'alert')
 const ready = enabled => ({ status: 'ready', value: { sessionMessagesEnabled: enabled }, writable: true, revision: 1 })
 
-test('settings page exposes active modules and ignores the retired edge preference', () => {
+test('settings page exposes only module switches and ignores retired preferences', () => {
   const saved = ready(true)
-  const f = pageFixture({ ...saved, value: { ...saved.value, rightbarEdgeEnabled: true } })
+  const f = pageFixture({ ...saved, value: { ...saved.value, workRecoveryEnabled: true, rightbarEdgeEnabled: true, sessionTreeEnabled: true, workRecoveryAutoEnabled: true } })
   const tree = f.render()
-  assert.deepEqual(switches(tree).map(button => button.props['aria-label']), MODULES.flatMap(module => [module, ...module.switches ?? []]).map(row => row.titleKey))
-  assert.deepEqual(switches(tree).slice(1, 4).map(button => button.props['aria-checked']), [true, false, true])
+  assert.deepEqual(switches(tree).map(button => button.props['aria-label']), MODULES.map(row => row.titleKey))
   assert.equal(switches(pageFixture(ready(false)).render()).length, MODULES.length)
-  f.setSnapshot({ ...saved, value: { ...saved.value, sessionCreateEnabled: false } })
-  assert.ok(!switches(f.render()).some(button => button.props['aria-label'] === 'module.sessionInherit.title'))
   assert.ok(!switches(tree).some(button => button.props['aria-label'] === 'module.rightbarEdge.title'))
+  assert.ok(!switches(tree).some(button => button.props['aria-label'] === 'module.workRecoveryAuto.title'))
+  assert.ok(!switches(tree).some(button => button.props['aria-label'] === 'module.sessionCreate.title'))
   assert.equal(switches(tree)[0].props['aria-checked'], true)
   assert.equal(elements(tree, item => item.type === 'input' || item.type === 'select').length, 0)
+  assert.equal(elements(tree, item => item.type === 'button' && item.props.role !== 'switch').length, 0)
+})
+
+test('Gemini Web settings appear only after the opt-in is accepted', async () => {
+  const saved = []
+  const f = pageFixture(ready(false), async (key, value) => { saved.push([key, value]); return true })
+  const panels = () => elements(f.render(), item => item.props.key === 'geminiWebSettings')
+  const button = switches(f.render()).find(item => item.props['aria-label'] === 'module.geminiWeb.title')
+  assert.equal(button.props['aria-checked'], false)
+  await button.props.onClick()
+  assert.deepEqual(saved, [['geminiWebEnabled', true]])
+  assert.equal(panels().length, 0)
+  f.setSnapshot({ ...ready(false), value: { geminiWebEnabled: true } })
+  assert.equal(panels().length, 1)
+  f.setSnapshot(ready(false))
+  assert.equal(panels().length, 0)
 })
 
 test('Godot Web settings show the prior value and save new choices under the new key', async () => {

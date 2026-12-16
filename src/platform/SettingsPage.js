@@ -1,5 +1,6 @@
 import React from 'react'
 import { isModuleEnabled, MODULES, SETTINGS_ENTRY, SETTINGS_SECTION, SETTINGS_NS } from '../shared/modules.js'
+import { GeminiSettings } from '../modules/gemini-web/client/index.js'
 import { setModuleEnabled } from './preferences.js'
 import CSS from './settings.css'
 
@@ -39,17 +40,10 @@ export function SettingsPage({ usePreferences, saveSwitch, t }) {
     ready && !snapshot.writable ? h('p', { className: 'mydsh-notice' }, t('settings.readOnly')) : null,
     h('h2', null, t('settings.modules')),
     ...MODULES.flatMap(module => {
-      if (!isModuleEnabled(snapshot, module) || !module.switches) return [module]
-      const visible = module.switches.filter(option => !option.requires || (snapshot.value?.[option.requires]
-        ?? module.switches.find(item => item.configKey === option.requires)?.defaultEnabled))
-      return [module, ...visible]
-    }).map(module => {
-      const child = !MODULES.includes(module)
-      const checked = snapshot.value?.[module.configKey] === undefined && child
-        ? module.defaultEnabled : isModuleEnabled(snapshot, module)
+      const checked = isModuleEnabled(snapshot, module)
       const title = t(module.titleKey)
       const descriptionId = 'mydsh-description-' + module.id
-      return h('div', { key: module.id, className: child ? 'mydsh-module mydsh-module-option' : 'mydsh-module' },
+      const row = h('div', { key: module.id, className: 'mydsh-module' },
         h('div', { className: 'mydsh-module-copy' },
           h('div', { className: 'mydsh-module-title' }, title),
           h('p', { id: descriptionId }, t(module.descriptionKey)),
@@ -63,6 +57,8 @@ export function SettingsPage({ usePreferences, saveSwitch, t }) {
           onClick: () => save(module.configKey, !checked),
         }, h('span', { className: 'mydsh-switch-thumb' })),
       )
+      if (module.id !== 'geminiWeb' || !checked) return [row]
+      return [row, h(GeminiSettings, { key: 'geminiWebSettings', t, disabled: !ready || !snapshot.writable || busyKey === module.configKey })]
     }),
   )
 }

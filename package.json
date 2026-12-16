@@ -15,7 +15,8 @@
     "dev": "node scripts/build.mjs --watch",
     "check:build": "node scripts/build.mjs --check",
     "test": "node --test \"test/*.test.mjs\" \"src/modules/**/*.test.mjs\"",
-    "check": "pnpm run check:build && pnpm test",
+    "check:gemini-web": "tsc -p src/modules/gemini-web/tsconfig.json",
+    "check": "pnpm run check:build && pnpm run check:gemini-web && pnpm test",
     "test:rewind-host": "node scripts/test-rewind-host.mjs",
     "test:project-plugins-host": "node scripts/test-project-plugins-host.mjs"
   },
@@ -27,6 +28,7 @@
     "docs",
     "icon.svg",
     "README.md",
+    "src/modules/gemini-web/README.md",
     "THIRD_PARTY_NOTICES.md",
     "third-party/rewind/LICENSE",
     "third-party/rewind/LICENSE.DSH",
@@ -64,7 +66,10 @@
     }
   },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "@types/node": "^24.19.5",
+    "ajv": "^8.20.0",
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
   },
   "dsh": {
     "bundle": {
@@ -78,10 +83,15 @@
         "@deepseek-ai/dsh-client-ui-chat",
         "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-context-menu",
+        "@deepseek-ai/dsh-client-ui-workspace",
         "@deepseek-ai/dsh-client-ui-session",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
         "@deepseek-ai/dsh-client-connection",
         "@deepseek-ai/dsh-client-ui-commands",
         "@deepseek-ai/dsh-client-shortcuts"

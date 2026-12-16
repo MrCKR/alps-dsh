@@ -6,18 +6,21 @@ export const SETTINGS_NS = 'myDsh'
 /** Add a module here and its implementation to the client registry. */
 export const MODULES = Object.freeze([
   Object.freeze({
-    id: 'sessionMessages', runtime: 'host', configKey: 'sessionMessagesEnabled',
+    id: 'sessionMessages', runtime: 'both', configKey: 'sessionMessagesEnabled',
     titleKey: 'module.sessionMessages.title', descriptionKey: 'module.sessionMessages.description',
     defaultEnabled: true,
-    switches: Object.freeze([
-      { id: 'sessionCreate', configKey: 'sessionCreateEnabled', defaultEnabled: true, titleKey: 'module.sessionCreate.title', descriptionKey: 'module.sessionCreate.description' },
-      { id: 'sessionInherit', requires: 'sessionCreateEnabled', configKey: 'sessionInheritPermission', defaultEnabled: false, titleKey: 'module.sessionInherit.title', descriptionKey: 'module.sessionInherit.description' },
-      { id: 'sessionNotify', configKey: 'sessionNotifyEnabled', defaultEnabled: true, titleKey: 'module.sessionNotify.title', descriptionKey: 'module.sessionNotify.description' },
-    ]),
+  }),
+  Object.freeze({
+    id: 'workRecovery', runtime: 'both', configKey: 'workRecoveryEnabled', defaultEnabled: true,
+    titleKey: 'module.workRecovery.title', descriptionKey: 'module.workRecovery.description',
   }),
   Object.freeze({
     id: 'rewind', runtime: 'both', configKey: 'rewindEnabled',
     titleKey: 'module.rewind.title', descriptionKey: 'module.rewind.description', defaultEnabled: true,
+  }),
+  Object.freeze({
+    id: 'geminiWeb', runtime: 'host', configKey: 'geminiWebEnabled', defaultEnabled: false,
+    titleKey: 'module.geminiWeb.title', descriptionKey: 'module.geminiWeb.description',
   }),
   Object.freeze({
     id: 'godotWeb', runtime: 'both', configKey: 'godotWebEnabled', legacyConfigKey: 'aquariumEnabled',
@@ -35,9 +38,26 @@ export const MODULES = Object.freeze([
     id: 'projectPlugins', runtime: 'both', configKey: 'projectPluginsEnabled',
     titleKey: 'module.projectPlugins.title', descriptionKey: 'module.projectPlugins.description', defaultEnabled: true,
   }),
+  Object.freeze({
+    id: 'fileOpen', runtime: 'both', configKey: 'fileOpenEnabled', defaultEnabled: true,
+    titleKey: 'module.fileOpen.title', descriptionKey: 'module.fileOpen.description',
+  }),
+  Object.freeze({
+    id: 'gitSidebar', runtime: 'both', configKey: 'gitSidebarEnabled', defaultEnabled: true,
+    titleKey: 'module.gitSidebar.title', descriptionKey: 'module.gitSidebar.description',
+  }),
 ])
 
-export const SWITCHES = MODULES.flatMap(module => [module, ...module.switches ?? []])
+/** Retired preference keys kept accepted in Host Config so existing profiles and rollbacks preserve saved values. */
+export const RETIRED_CONFIG_KEYS = Object.freeze([
+  'rightbarEdgeEnabled',
+  'sessionCreateEnabled', 'sessionInheritPermission', 'sessionNotifyEnabled',
+  'sessionTreeEnabled', 'sessionTreeExpandEnabled', 'sessionTreeCountEnabled', 'sessionTreeStatusEnabled',
+  'workRecoveryAutoEnabled', 'workRecoveryCheckpointsEnabled', 'workRecoverySessionsEnabled',
+  'workRecoveryChildrenEnabled', 'workRecoverySubagentsEnabled', 'workRecoveryLinksEnabled', 'workRecoveryFocusEnabled',
+])
+
+export const SWITCHES = MODULES
 
 export function isModuleEnabled(snapshot, definition) {
   const value = snapshot?.value?.[definition.configKey]

@@ -1,0 +1,61 @@
+.alps-scm { --hover:color-mix(in srgb,currentColor 8%,transparent); --border:color-mix(in srgb,currentColor 15%,transparent); --blue:var(--color-accent,#1376ba); height:100%; min-width:0; overflow:auto; font:13px/1.45 'Segoe UI',system-ui,sans-serif; color:inherit; text-align:left; }
+.alps-scm * { box-sizing:border-box }
+.alps-scm button,.alps-scm summary { cursor:pointer; font:inherit; background:none; color:inherit; border:0; border-radius:3px; text-align:left; padding:2px 6px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.alps-scm button:disabled { opacity:.45; cursor:default }
+.alps-scm button:enabled:hover,.alps-scm summary:hover,.alps-scm .sc-file:hover { background:var(--hover) }
+.alps-scm button:focus-visible,.alps-scm textarea:focus,.alps-scm input:focus { outline:1px solid var(--blue); outline-offset:-1px }
+.alps-scm p { margin:8px 14px; opacity:.75 }
+.alps-scm .sc-row { display:flex; align-items:center; width:100%; min-height:22px; gap:2px; padding:0 6px }
+.alps-scm .sc-row>button:first-child,.alps-scm .sc-row>strong { flex:1; overflow:hidden; text-overflow:ellipsis }
+.alps-scm .sc-heading>button:first-child { font-weight:600; padding-left:2px }
+.alps-scm .sc-heading>button:first-child span { display:inline-block; width:17px; font-size:16px; line-height:14px }
+.alps-scm .major>.sc-heading { border-top:1px solid var(--border); font-size:12px; text-transform:uppercase; min-height:28px }
+.alps-scm .sc-row small { font-size:11px; padding:1px 6px; border-radius:10px; background:var(--hover) }
+.alps-scm .sc-repo { width:100%; padding-left:20px }
+.alps-scm .sc-repo[aria-pressed=true],.alps-scm .sc-file[data-selected=true],.alps-scm .sc-node[aria-expanded=true] { background:color-mix(in srgb,var(--blue) 19%,transparent) }
+.alps-scm .sc-toolbar { padding-left:14px; margin-bottom:4px }
+.alps-scm .sc-empty,.alps-scm .sc-commit { display:grid; gap:6px; padding:6px 12px 8px }
+.alps-scm .sc-commit>div { display:flex; align-items:start }
+.alps-scm .sc-commit>div:first-child { border:1px solid var(--border); border-radius:3px; background:var(--hover) }
+.alps-scm .sc-commit>div>textarea { flex:1; min-width:0; background:transparent; font:inherit; color:inherit; border:none; padding:5px; resize:vertical; min-height:30px }
+.alps-scm .sc-commit>div:first-child>button { font-size:18px }
+.alps-scm .primary { background:var(--blue); color:white; border-radius:3px; text-align:center }
+.alps-scm .primary button:first-child { flex:1; text-align:center; border-right:1px solid #fff5 }
+.alps-scm .primary button { padding:4px 8px }
+.alps-scm .sc-file { padding-left:20px }
+.alps-scm details { padding-left:12px }
+.alps-scm .sc-file>button:first-child { display:flex; align-items:center; gap:5px; padding:1px 2px; color:var(--mark,inherit) }
+.alps-scm .sc-file span,.alps-scm em,.alps-scm .sc-node span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.alps-scm svg { flex:none }
+.alps-scm em { opacity:.65; font-style:normal; font-size:12px; flex:1; min-width:0 }
+.alps-scm .sc-hover { display:none }
+.alps-scm .sc-file:hover .sc-hover,.alps-scm .sc-file:focus-within .sc-hover { display:flex }
+@media(hover:none){.alps-scm .sc-hover { display:flex }}
+.alps-scm [data-mark=M] { --mark:light-dark(#946112,#dfbd87) }
+.alps-scm [data-mark=A],.alps-scm [data-mark=U] { --mark:light-dark(#237242,#7fbe89) }
+.alps-scm [data-mark=D],.alps-scm [data-mark='!'] { --mark:light-dark(#ac3737,#ed8484) }
+.alps-scm [data-mark=D] span { text-decoration:line-through }
+.alps-scm .sc-file b { text-align:center; color:var(--mark); width:18px; font-size:11px }
+.alps-scm .sc-log { padding-bottom:10px }
+.alps-scm .sc-node { height:22px; gap:5px }
+.alps-scm .sc-node small { color:var(--blue); max-width:35%; overflow:hidden; text-overflow:ellipsis }
+.alps-scm .sc-node em { text-align:right; flex:1 2 auto; max-width:35%; margin-left:auto }
+.alps-scm .sc-detail { background:var(--hover); padding:6px 16px }
+.alps-scm pre { margin:4px 0; font:inherit; white-space:pre-wrap; overflow-wrap:anywhere }
+.alps-scm .sc-detail button { display:block; width:100% }
+.alps-scm .sc-error { padding:8px; color:light-dark(#a13333,#f59797); overflow-wrap:anywhere; white-space:pre-wrap; max-height:140px; overflow:auto }
+.alps-scm .sc-error button { float:right }
+.alps-scm progress { width:100%; height:3px; display:block }
+.alps-scm dialog { margin:auto; color:CanvasText; background:Canvas }
+.alps-scm dialog::backdrop { background:#0003 }
+.alps-scm .sc-dialog { border:1px solid var(--border); border-radius:6px; padding:0; width:min(390px,90vw); max-height:80vh; box-shadow:0 8px 30px #0003 }
+.alps-scm .sc-dialog.sc-context { width:min(245px,90vw) }
+.alps-scm .sc-dialog.sc-context::backdrop { background:transparent }
+.alps-scm .sc-context .sc-row,.alps-scm .sc-context input { display:none }
+.alps-scm .sc-dialog.sc-context form { padding:4px }
+.alps-scm .sc-options button:focus-visible { background:var(--blue); color:white }
+.alps-scm .sc-dialog form { padding:10px; display:grid; gap:8px; grid-template-columns:minmax(0,1fr) }
+.alps-scm .sc-dialog input { display:block; width:100%; background:var(--hover); color:inherit; font:inherit; border:1px solid var(--border); padding:6px }
+.alps-scm .sc-options { max-height:55vh; overflow:auto }
+.alps-scm .sc-options button { width:100%; display:block; padding:5px 8px }
+.alps-scm .sc-dialog footer { display:flex; gap:8px; justify-content:end }

@@ -10,7 +10,13 @@ try {
   await ctx.plugin(Loader, { baseUrl: import.meta.url })
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(Tools)
+  const routes = new Map()
   await ctx.plugin({ name: 'collaboration-fixture', apply(scope) {
+    scope.provide('profileContext', {})
+    scope.provide('connection', { fetch: { register(route) {
+      routes.set(route.path, route)
+      return () => routes.delete(route.path)
+    } } })
     for (const key of ['sessionController', 'workspaceRegistry', 'permissionPresets', 'agents', 'agentPresets', 'llm']) {
       scope.provide(key, {})
     }
@@ -19,7 +25,9 @@ try {
   await plugin
   await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(ctx.tools.definitions().map(tool => tool.name).sort(), ['session_create', 'session_list', 'session_send_message', 'session_wait'])
+  assert.ok(routes.has('/api/alps-dsh/session-tree'))
   await plugin.dispose()
+  assert.equal(routes.size, 0)
   assert.equal(ctx.tools.definitions().length, 0)
 } finally {
   await ctx.fiber.dispose()

@@ -1,0 +1,64 @@
+export const route = '/api/alps-dsh/git-sidebar'
+export const prefix = 'dsh-resource://alps-git/'
+export const address = data => prefix + encodeURIComponent(JSON.stringify(data))
+// DSH 0.2.2-rc.5 sessionFileAddress grammar. Keep native file identity
+// independent of Git's index, worktree and history views of the same path.
+export function fileAddress(sessionId, { repo, path }) {
+  if (!sessionId || !repo || !path) return null
+  const parts = (repo === '.' ? path : `${repo}/${path}`).split('/')
+  if (parts.some(part => !part || part === '.' || part === '..' || /[\\:\0]/.test(part))) return null
+  return 'dsh-resource://file/session/' + [sessionId, ...parts].map(encodeURIComponent).join('/')
+}
+export function decode(value) {
+  if (!value?.startsWith(prefix)) return null
+  try {
+    const { repo, path, staged, commit, oldPath } = JSON.parse(decodeURIComponent(value.slice(prefix.length)))
+    if (typeof repo === 'string' && typeof path === 'string' && path) return { repo, path, staged: !!staged, commit, oldPath }
+  } catch {}
+  return null
+}
+export function groups(files) {
+  const result = { conflict: [], staged: [], changes: [] }
+  for (const file of files) {
+    if (file.conflict) result.conflict.push(file)
+    else {
+      if (![' ', '?'].includes(file.x)) result.staged.push(file)
+      if (file.y !== ' ') result.changes.push(file)
+    }
+  }
+  return result
+}
+export function tree(files) {
+  const root = { dirs: new Map(), files: [] }
+  for (const file of files) {
+    let node = root
+    for (const dir of file.path.split('/').slice(0, -1)) {
+      if (!node.dirs.has(dir)) node.dirs.set(dir, { dirs: new Map(), files: [] })
+      node = node.dirs.get(dir)
+    }
+    node.files.push(file)
+  }
+  return root
+}
+// Each open lane remembers the next commit expected on that branch.
+export function lanes(commits) {
+  const active = []
+  return commits.map(commit => {
+    let lane = active.indexOf(commit.hash)
+    const incoming = lane !== -1
+    if (!incoming) lane = active.push(commit.hash) - 1
+    const before = [...active]
+    active.splice(lane, 1)
+    let cursor = lane
+    for (const parent of commit.parents) if (!active.includes(parent)) active.splice(cursor++, 0, parent)
+    const edges = []
+    before.forEach((hash, i) => {
+      if (i !== lane || incoming) edges.push([i, 0, i, 11, i])
+      for (const next of i === lane ? commit.parents : [hash]) {
+        const to = active.indexOf(next)
+        edges.push([i, 11, to, 22, to])
+      }
+    })
+    return { commit, lane, edges, width: Math.max(before.length, active.length) * 12 + 6 }
+  })
+}

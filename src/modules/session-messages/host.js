@@ -1,6 +1,7 @@
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { DELIVERY_MODES } from './send-message.js'
 import { PERMISSIONS } from './sessions.js'
+import { createTreeHost } from './tree-host.js'
 import { createCollaboration } from './collaboration.js'
 
 const text = { type: 'string' }
@@ -44,14 +45,23 @@ const definitions = [
   },
   {
     name: 'session_wait',
-    description: 'Wait for tracked messages sent by this session during this Host lifetime. turn_ended means no explicit report. Timeout returns progress. Use 0 for a snapshot.',
+    description: 'Wait for tracked messages sent by this session, including restored tasks. Reuse the original message_ids after recovery. turn_ended means no explicit report. Timeout returns progress. Use 0 for a snapshot.',
     parameters: { message_ids: { ...strings, required: true }, condition: choices(['any', 'all']), timeout_ms: { ...integer, description: '0–60000 ms, default 30000.' } },
     result: { timed_out: bool, tasks: array({ message_id: text, session_id: text, status: text, done: bool, result: text }) },
   },
 ]
 
 export function registerSessionMessages(ctx, enabled, settings) {
-  const service = createCollaboration(ctx, enabled, settings)
+  let tree
+  ctx.inject?.(['connection', 'profileContext', 'workspaceRegistry'], scope => {
+    const owner = createTreeHost(scope, enabled)
+    tree = owner
+    return () => {
+      if (tree === owner) tree = undefined
+      return owner.dispose()
+    }
+  })
+  const service = createCollaboration(ctx, enabled, { ...settings, tree: () => tree })
   let unsubscribe
   const sync = () => {
     if (enabled()) unsubscribe ??= ctx.on('session/event', service.observe)
