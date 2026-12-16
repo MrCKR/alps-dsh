@@ -21,13 +21,33 @@
 - **3 分钟内重启**：自动继续所有通过安全检查的普通会话、协作子会话和可继续的子 Agent，并在右上角轻提示结果。
 - **超过 3 分钟重新打开**（或仅有待处理项）：不自动消耗额度，只在右上角弹出轻提示，可一键继续、忽略或点「查看」跳转到原会话。遇到待审批、外部命令结果未知或后台进程未结束时，不会代替你审批或盲目重放。
 
-## Gemini Web
+## Google Web（Gemini 与 Colab）
 
-本模块默认关闭。在本机全局安装 `@jackwener/opencli@1.8.8`，连接 Chrome 扩展并在目标配置文件中登录 Gemini。用 `opencli doctor` 确认连接正常。在「设置 → alps-dsh → Gemini Web」打开开关，选择 Chrome 配置文件、填写账号别名并绑定。在 DSH 原生模型菜单中选择 Gemini Web 下对应账号的模型。模型目录会定期刷新。点「测试生成」才会提交测试问题并消耗网页额度。
+本模块默认关闭。在本机全局安装 `@jackwener/opencli@1.8.8`，连接 Chrome 扩展并在目标配置文件中登录 Google（Gemini / Colab）。用 `opencli doctor` 确认连接正常。在「设置 → alps-dsh → Google Web」打开开关，选择 Chrome 配置文件、填写账号别名并绑定。在 DSH 原生模型菜单中选择账号下对应的 Gemini 模型。模型目录会定期刷新。点「测试生成」才会提交测试问题并消耗网页额度。
 
 展开「账号设置」，在「运行模式」中选择并保存。默认的「流式对话」支持思考档位和上下文续接。「网页对话（Web Chat）」和「网页任务（Spark）」使用可见的 Chrome 专用标签，逐轮提交完整上下文并保留网页记录。Spark 等待任务卡片显示已完成后再返回正文。账号下所有模型共用运行模式，切换会中断当前请求。网页任务可能使用 Google 账号已连接的服务，停止等待后任务仍可能在 Google 端运行。
 
 使用模型会将当前上下文（可包含项目代码、系统指令、工具定义及执行结果）发至所选 Google 账号。每个账号单独设置超时和模拟工具调用。后者默认关闭，开启后工具由 DSH 按会话权限执行，建议先用只读会话验证。网页协议可能变化，临时对话也受 Google 数据政策约束。当前仅支持文本输入。遇到账号变化时先检查浏览器登录账号并刷新。需要换账号时请新开会话。解绑会删除本地绑定，不删除网页历史。
+
+### Gemini Web 生图与生视频
+
+启用 Google Web 模块并绑定账号后，会注册 `gemini_image_generate` 与 `gemini_video_generate` 两个 Agent 工具，支持与 Gemini 网页版一致的全部结果参数：
+
+- **生图 / 改图（`gemini_image_generate`）**：支持 `aspectRatio`（`auto` / `1:1` / `9:16` / `3:4` / `4:3` / `16:9`）、`format`（`image` 原图 / `gif` 动图）、`mode`（`auto` / `chat` Hydrogen / `task` Neon Spark）、1–4 张本地参考图编辑（`imagePaths`）与 `outputPath` 保存。
+- **生视频（`gemini_video_generate`）**：支持 `duration`（`10s` / `15s`）、`aspectRatio`（`16:9` 横向 / `9:16` 纵向）、`format`（`video` 原生音画 MP4 / `gif`）、1–4 张首帧/参考图（`imagePaths`）与 `outputPath` 保存。
+
+在已绑定账号下展开本机媒体服务设置并保存即可启用 HTTP 接口（默认 `http://127.0.0.1:17868/v1`）：生图兼容 `dsh-image-gen`（`/v1/images/generations`、`/v1/images/edits`），同时新增 `POST /v1/videos/generations`（模型 `gemini-web-video`，支持 JSON 文生视频与 multipart 首帧图生视频）。详细限制见[生图与生视频接入说明](../src/modules/gemini-web/README.md)。
+
+接口只监听本机，默认关闭。提交会发送提示词和参考图到 Google，可能保留网页历史。请保持专用标签可见，并允许 Chrome 下载到系统用户的 `Downloads` 目录。工作台云端超时可能早于网页完成，重试前先查看原任务。
+
+### Colab 训练与算力监控
+
+在同一账号下展开「Colab 训练与算力监控」并保存即可启用。开启后，会在聊天右侧栏注册「Google Colab」标签页，并注册 `colab_status`、`colab_logs`、`colab_template`、`colab_launch` 四个 Agent 工具：
+
+- **工作台一键启动**：在右侧栏选择目标显卡（T4/L4/A100/H100/CPU + High-RAM）、pip 依赖、Drive 断点或完成后自动下载权重、自动释放开关并编辑 Python 训练代码后，点击「一键在 Colab 启动训练」即可通过 OpenCLI 在 Colab 注入并运行；也可请 AI 通过 `colab_launch` 直接发起。
+- **算力与防空转**：通过 OpenCLI 同步 Colab 网页余额、扣速和活跃运行时，发现任务结束或 GPU 长期空转时告警，支持手动或完成后自动断开 Runtime 停止计费。
+- **硬件与训练诊断**：收集 GPU 利用率、显存、内存、`/content` 剩余空间、Loss 趋势、Google Drive Checkpoint 与 Python Traceback，支持一键将诊断报告插入当前对话交由 AI 排查。
+- **起步模板与探针**：内置通用监控探针、LoRA 微调模板与 PyTorch AMP 模板；保留 Colab 标签页时无需公网隧道即可直读输出，后台离线运行可另配本机 Webhook（仅监听 `127.0.0.1`）或关联 W&B/SwanLab 看板链接。
 
 ## 会话回退
 

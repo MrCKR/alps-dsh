@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createRequire, registerHooks } from 'node:module'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -80,6 +80,10 @@ if (process.argv[2] !== '--fixture') {
   } finally {
     await service.close()
     await ctx.fiber.dispose()
+    // The Windows attachment store makes content-addressed blobs read-only.
+    for (const entry of readdirSync(dir,{recursive:true,withFileTypes:true})) {
+      if (entry.isFile()) chmodSync(join(entry.parentPath,entry.name),0o600)
+    }
     rmSync(dir,{recursive:true,force:true})
   }
 }

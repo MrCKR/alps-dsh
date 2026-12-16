@@ -1,10 +1,15 @@
 import React from 'react'
 import {
-  accountPatch, efforts, errorKey, imageDefaults, imageModes, imageSettings, initialStatus, modes, request, validAlias,
+  accountPatch, colabDefaults, efforts, errorKey, imageDefaults, imageModes, imageSettings, initialStatus, modes, request, validAlias,
 } from './management.js'
+import { ColabSettingsSection, registerColabSidebar } from './colab.js'
 import CSS from './settings.css'
 
 export { zh, en } from './locales.js'
+export const inject = ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs']
+export function apply(ctx) {
+  registerColabSidebar(ctx)
+}
 
 const h = React.createElement
 
@@ -371,5 +376,6 @@ export function GeminiSettings({ t, disabled }) {
       busy, pending: disabled ? null : pending,
     })),
     data && h(ImageSettings, { t, image: data.image, accounts: data.accounts, run, busy, disabled }),
+    data && h(ColabSettingsSection, { t, colab: data.colab ?? colabDefaults, accounts: data.accounts, run, busy, disabled }),
   )
 }

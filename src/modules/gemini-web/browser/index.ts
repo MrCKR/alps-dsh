@@ -4,7 +4,10 @@ import { BridgeError, opencli, safeError } from './opencli.ts'
 import type { Driver, Page } from './opencli.ts'
 import { command, install } from './page.ts'
 import { makeImage } from './image.ts'
-import type { ImageCall } from '../images/types.ts'
+import { makeVideo } from './video.ts'
+import { disconnectColab, inspectColab, launchColab } from './colab.ts'
+import type { ColabLaunchInput } from './colab.ts'
+import type { ImageCall, VideoCall } from '../images/types.ts'
 import { finishWeb, webAnswer, webSession } from './web.ts'
 import type { Command, Snapshot } from './page.ts'
 
@@ -123,9 +126,24 @@ export function createBridge(driver: Driver = opencli) {
     }
     return { signal, init, finish, call: (data: Command) => evaluate(command, data),
       answer: (input: BrowserCall) => race(signal, () => webAnswer(session!, input)),
+      runColab: <T>(fn: (p: Page, s: AbortSignal) => Promise<T>) => race(signal, async () => {
+        if (!page) throw new BridgeError('STALE')
+        await evaluate(command, { op: 'release' }).catch(() => {})
+        return fn(page, signal)
+      }),
       draw: (input: ImageCall) => race(signal, async () => {
         if (!session || !page || page.getActivePage() !== target) throw new BridgeError('STALE')
         const file = await makeImage(page, key, { ...input, signal, progress(stage) {
+          if (stage === 'generating') session!.submitted = true
+          if (stage === 'downloading') session!.finished = true
+          input.progress?.(stage)
+        } })
+        if (page.getActivePage() !== target) throw new BridgeError('STALE')
+        return file
+      }),
+      film: (input: VideoCall) => race(signal, async () => {
+        if (!session || !page || page.getActivePage() !== target) throw new BridgeError('STALE')
+        const file = await makeVideo(page, key, { ...input, signal, progress(stage) {
           if (stage === 'generating') session!.submitted = true
           if (stage === 'downloading') session!.finished = true
           input.progress?.(stage)
@@ -188,8 +206,44 @@ export function createBridge(driver: Driver = opencli) {
     } catch (err) { throw tab.signal.aborted ? aborted(tab.signal) : safeError(err) }
     finally { await tab.finish() }
   }
+  async function video(input: VideoCall) {
+    const tab = lease(input.profile, input.signal, true, true, false)
+    try {
+      const {identity} = await tab.init(input.headers)
+      if (input.identity !== identity) throw new BridgeError('STALE')
+      return await tab.film(input)
+    } catch (err) { throw tab.signal.aborted ? aborted(tab.signal) : safeError(err) }
+    finally { await tab.finish() }
+  }
+  async function colabInspect(profile: string, identity: string, headers: Record<string,string>, signal?: AbortSignal, url?: string) {
+    const tab = lease(profile, signal)
+    try {
+      const snapshot = await tab.init(headers)
+      if (snapshot.identity !== identity) throw new BridgeError('STALE')
+      return await tab.runColab((p, s) => inspectColab(p, s, url))
+    } catch (err) { throw tab.signal.aborted ? aborted(tab.signal) : safeError(err) }
+    finally { await tab.finish() }
+  }
+  async function colabDisconnect(profile: string, identity: string, runtimeId: string | undefined, headers: Record<string,string>, signal?: AbortSignal, url?: string) {
+    const tab = lease(profile, signal)
+    try {
+      const snapshot = await tab.init(headers)
+      if (snapshot.identity !== identity) throw new BridgeError('STALE')
+      return await tab.runColab((p, s) => disconnectColab(p, s, runtimeId, url))
+    } catch (err) { throw tab.signal.aborted ? aborted(tab.signal) : safeError(err) }
+    finally { await tab.finish() }
+  }
+  async function colabLaunch(profile: string, identity: string, input: ColabLaunchInput, headers: Record<string,string>, signal?: AbortSignal) {
+    const tab = lease(profile, signal)
+    try {
+      const snapshot = await tab.init(headers)
+      if (snapshot.identity !== identity) throw new BridgeError('STALE')
+      return await tab.runColab((p, s) => launchColab(p, s, input))
+    } catch (err) { throw tab.signal.aborted ? aborted(tab.signal) : safeError(err) }
+    finally { await tab.finish() }
+  }
   async function close(profile?: string) {
     await Promise.all([...active].filter(item => profile === undefined || item.profile === profile).map(item => item.finish()))
   }
-  return { profiles, inspect, generate, image, close }
+  return { profiles, inspect, generate, image, video, colabInspect, colabDisconnect, colabLaunch, close }
 }

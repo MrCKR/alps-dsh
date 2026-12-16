@@ -7,6 +7,12 @@ export const imageDefaults = {
   enabled: false, profile: '', port: 17868, timeout: 600, generation: 'auto', editing: 'auto',
   running: false, baseURL: 'http://127.0.0.1:17868/v1', models: ['gemini-web-image'], queue: 0,
 }
+export const colabDefaults = {
+  enabled: false, profile: '', port: 17869, budgetUnits: 1000, staleMinutes: 3, idleMinutes: 10,
+  autoDisconnect: false, trackerUrl: '', running: false, webhookURL: 'http://127.0.0.1:17869/v1/colab/heartbeat',
+  computeUnits: 1000, unitsSource: 'estimated', totalBurnRate: 0, estimatedHoursLeft: null,
+  lastSyncedAt: 0, runs: [], alerts: [],
+}
 
 // Send only the six settings, never the snapshot or any credentials it might contain.
 export function imageSettings(image, values, accounts) {
@@ -22,6 +28,69 @@ export function imageSettings(image, values, accounts) {
   const retry = image.enabled && !image.running
   return retry || Object.keys(settings).some(key => settings[key] !== image[key])
     ? { action: 'image-settings', ...settings } : null
+}
+
+function validTrackerUrl(value) {
+  if (typeof value !== 'string' || value.length > 512) return false
+  if (value === '') return true
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'https:' || (parsed.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(parsed.hostname))
+  } catch {
+    return false
+  }
+}
+
+export function colabSettings(colab, values, accounts) {
+  const { enabled, profile, autoDisconnect } = values
+  const num = value => (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')) ? Number(value) : NaN
+  const port = num(values.port)
+  const budgetUnits = num(values.budgetUnits)
+  const staleMinutes = num(values.staleMinutes)
+  const idleMinutes = num(values.idleMinutes)
+  const trackerUrl = typeof values.trackerUrl === 'string' ? values.trackerUrl.trim() : ''
+  if (typeof enabled !== 'boolean' || typeof profile !== 'string' || typeof autoDisconnect !== 'boolean'
+    || (enabled && !accounts.some(a => a.enabled && a.profile === profile))
+    || !Number.isInteger(port) || port < 1024 || port > 65535
+    || !Number.isInteger(budgetUnits) || budgetUnits < 0 || budgetUnits > 100000
+    || !Number.isInteger(staleMinutes) || staleMinutes < 1 || staleMinutes > 60
+    || !Number.isInteger(idleMinutes) || idleMinutes < 1 || idleMinutes > 120
+    || !validTrackerUrl(trackerUrl)) return null
+  const settings = { enabled, profile, port, budgetUnits, staleMinutes, idleMinutes, autoDisconnect, trackerUrl }
+  const retry = colab.enabled && !colab.running
+  return retry || Object.keys(settings).some(key => settings[key] !== colab[key])
+    ? { action: 'colab-settings', ...settings } : null
+}
+
+export function formatColabDiagnostic(run, alerts = []) {
+  const hw = run.hardware || {}
+  const lines = [
+    `### Colab Run: ${run.name} (\`${run.id}\`)`,
+    `- **Status**: ${run.status} | **Source**: ${run.source} | **Duration**: ${Number(run.durationMinutes ?? 0).toFixed(1)} min | **Consumed**: ${Number(run.consumedUnits ?? 0).toFixed(2)} CU`,
+    `- **Accelerator**: ${hw.gpu || 'Unknown'} (~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h)`
+      + (hw.gpuUtil !== undefined ? ` | **GPU Util**: ${hw.gpuUtil}%` : '')
+      + (hw.vramUsedMB !== undefined && hw.vramTotalMB ? ` | **VRAM**: ${hw.vramUsedMB}/${hw.vramTotalMB} MB` : '')
+      + (hw.diskFreeGB !== undefined ? ` | **Disk Free**: ${Number(hw.diskFreeGB).toFixed(1)} GB` : ''),
+  ]
+  if (run.training) {
+    const tr = run.training
+    const metrics = [
+      tr.epoch !== undefined ? `epoch ${tr.epoch}${tr.totalEpochs ? `/${tr.totalEpochs}` : ''}` : undefined,
+      tr.step !== undefined ? `step ${tr.step}${tr.totalSteps ? `/${tr.totalSteps}` : ''}` : undefined,
+      tr.loss !== undefined ? `loss=${tr.loss === null ? 'NaN' : tr.loss}` : undefined,
+      tr.valLoss !== undefined ? `val_loss=${tr.valLoss === null ? 'NaN' : tr.valLoss}` : undefined,
+      tr.lr !== undefined ? `lr=${tr.lr}` : undefined,
+      tr.gradNorm !== undefined ? `grad_norm=${tr.gradNorm === null ? 'NaN' : tr.gradNorm}` : undefined,
+    ].filter(Boolean)
+    if (metrics.length) lines.push(`- **Training**: ${metrics.join(', ')}`)
+  }
+  if (run.checkpoint) {
+    lines.push(`- **Checkpoint**: \`${run.checkpoint.path || 'none'}\` (Drive ${run.checkpoint.driveMounted ? 'mounted' : 'not mounted'})`)
+  }
+  const runAlerts = alerts.filter(a => a.runId === run.id)
+  if (runAlerts.length) lines.push(`- **Alerts**: ${runAlerts.map(a => `${a.code} (${a.severity})`).join(', ')}`)
+  if (run.traceback) lines.push('', '**Traceback**:', '```python', run.traceback, '```')
+  return lines.join('\n')
 }
 
 export function errorKey(code) {
@@ -70,17 +139,34 @@ const validImage = image => typeof image?.enabled === 'boolean' && isString(imag
   && Array.isArray(image.models) && image.models.every(isString)
   && [image.error, image.stage, image.outputDir].every(value => value === undefined || isString(value))
 
+const validColab = colab => typeof colab?.enabled === 'boolean' && isString(colab.profile)
+  && Number.isInteger(colab.port) && Number.isInteger(colab.budgetUnits)
+  && Number.isInteger(colab.staleMinutes) && Number.isInteger(colab.idleMinutes)
+  && typeof colab.autoDisconnect === 'boolean' && isString(colab.trackerUrl)
+  && typeof colab.running === 'boolean' && isString(colab.webhookURL)
+  && typeof colab.computeUnits === 'number' && ['browser', 'estimated'].includes(colab.unitsSource)
+  && typeof colab.totalBurnRate === 'number'
+  && (colab.estimatedHoursLeft === null || typeof colab.estimatedHoursLeft === 'number')
+  && Number.isFinite(colab.lastSyncedAt) && Array.isArray(colab.runs) && Array.isArray(colab.alerts)
+  && [colab.error].every(value => value === undefined || isString(value))
+
 export async function request(body, signal, onImageKey) {
   const url = new URL('api/alps-dsh/gemini-web', document.baseURI)
   const response = await fetch(url, {
     method: 'POST', mode: 'same-origin', credentials: 'same-origin', redirect: 'error', cache: 'no-store', signal,
-    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    headers: {
+      'Content-Type': 'application/json',
+      ...(body?.action === 'colab-launch' ? { 'X-Alps-Colab-Launch': '1' } : {}),
+    },
+    body: JSON.stringify(body),
   })
   const data = await response.json().catch(() => null)
   if (!response.ok || !Array.isArray(data?.profiles) || !data.profiles.every(isString)
     || !Array.isArray(data.accounts) || !data.accounts.every(validAccount)
     || ((body.action.startsWith('image-') || data.image !== undefined) && !validImage(data.image))
-    || (body.action === 'image-key' && (!isString(data.image?.key) || !data.image.key))) {
+    || (body.action === 'image-key' && (!isString(data.image?.key) || !data.image.key))
+    || ((body.action.startsWith('colab-') || data.colab !== undefined) && !validColab(data.colab))
+    || (body.action === 'colab-key' && (!isString(data.colab?.key) || !data.colab.key))) {
     const fallback = response.status === 403 ? 'FORBIDDEN' : response.ok ? 'PROTOCOL' : 'FAILED'
     throw Object.assign(new Error('Gemini Web request failed'), { code: data?.error || fallback, status: response.status })
   }
@@ -89,6 +175,11 @@ export async function request(body, signal, onImageKey) {
     const key = data.image.key
     delete data.image.key
     if (body.action === 'image-key' && !signal.aborted) await onImageKey?.(key, signal)
+  }
+  if (data.colab) {
+    const key = data.colab.key
+    delete data.colab.key
+    if (body.action === 'colab-key' && !signal.aborted) await onImageKey?.(key, signal)
   }
   return data
 }

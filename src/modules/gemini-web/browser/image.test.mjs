@@ -208,3 +208,139 @@ test('reject unrelated downloads and interrupted downloads',async()=>{
     await assert.rejects(f.run(),{code:'DOWNLOAD'}); assert.equal(f.submitted,1)
   }
 })
+
+test('Hydrogen selects GIF format menu when format=gif and Spark falls back to DragEvent drop upload', async () => {
+  const actions = [], ctrl = new AbortController()
+  const gifFilename = 'C:\\Downloads\\Gemini_Generated_Image_anim.gif'
+  const f = {
+    mode: 'chat', model: neon, menu: '', target: 'owned', thumbs: [], submitted: 0, done: true,
+    ratio: '宽高比', format: '格式', armed: false, download: { downloaded: true, state: 'complete', filename: gifFilename },
+  }
+  const box = { ...element(), contains: e => e === box }
+  const input = { mode: 'chat', model: hydrogen, ratio: '16:9', format: 'gif', images: [], prompt: 'wave', signal: ctrl.signal }
+  const location = { origin: 'https://gemini.google.com', pathname: '/app' }
+  const window = {}; window.top = window; window[Symbol.for('test')] = () => ({ ok: true })
+  const root = {
+    querySelectorAll(selector) {
+      if (selector === '[aria-label]') return [element('', { 'aria-label': '已完成' })]
+      if (selector === 'generated-image img') return [{ complete: true, naturalWidth: 512, naturalHeight: 512 }]
+      return []
+    },
+    querySelector: () => null,
+  }
+  let s
+  const marked = new Map()
+  const choices = (selector, labels) => labels.map((x, i) => ({
+    ...element(x),
+    setAttribute(a, b) { if (a === 'data-alps-image-action') marked.set(`${selector}:${b}`, i) },
+  }))
+  const document = {
+    visibilityState: 'visible',
+    querySelector(selector) { return this.querySelectorAll(selector)[0] },
+    querySelectorAll(selector) {
+      const segments = ['对话', '任务'].map((x, i) => element(x, { 'aria-pressed': String(i === Number(f.mode === 'task')) }))
+      if (selector === s.segment + '[aria-pressed=true]') return [segments[Number(f.mode === 'task')]]
+      if (selector === s.segment) return segments
+      if (selector === s.editor) return [box]
+      if (selector === s.picker) return [element(f.model.name.slice(2))]
+      if (selector === s.option && f.menu === 'model') return [neon, hydrogen].map(m => ({
+        ...element(m.name, { 'aria-checked': String(m === f.model) }), dataset: { modeId: m.id },
+      }))
+      if (selector === s.tools) return [element()]
+      if (selector === s.tool && f.menu === 'tools') return choices(selector, ['授权', '制作图片'])
+      if (selector === s.ratio && f.selected) return choices(selector, [f.ratio, f.format])
+      if (selector.includes('取消选择') && f.selected) return [element()]
+      if (selector === s.menu && f.menu === 'ratio') return choices(selector, ['1:1', '16:9'])
+      if (selector === s.menu && f.menu === 'format') return choices(selector, ['图片', 'GIF'])
+      if (selector === 'user-query' && f.submitted) return [element()]
+      if (selector === 'model-response' && f.submitted) return [root]
+      if (selector === s.download && f.submitted) return [element('', { 'aria-label': '下载完整尺寸的图片' })]
+      return []
+    },
+  }
+  const context = { window, location, document }
+  let verified = false
+  const consume = () => { assert.equal(verified, true); verified = false }
+  const page = {
+    getActivePage: () => f.target,
+    async evaluate(fn, ...args) {
+      if (fn === command) { verified = true; return { ok: true } }
+      consume(); s = args[1]
+      return runInNewContext(`(${fn})(...${JSON.stringify(args)})`, context)
+    },
+    async click(selector, opts) {
+      consume(); actions.push(selector)
+      const m = /\[data-alps-image-action="([^"]+)"\]$/.exec(selector)
+      if (m) { selector = selector.slice(0, -m[0].length); opts = { nth: marked.get(`${selector}:${m[1]}`) } }
+      if (selector === s.picker) f.menu = 'model'
+      else if (selector.startsWith(s.option)) { f.model = hydrogen; f.menu = '' }
+      else if (selector === s.tools) f.menu = 'tools'
+      else if (selector === s.tool) { f.selected = true; f.menu = ''; location.pathname = '/image' }
+      else if (selector === s.ratio) f.menu = opts.nth === 0 ? 'ratio' : 'format'
+      else if (selector === s.menu && f.menu === 'ratio') { f.ratio = '16:9'; f.menu = '' }
+      else if (selector === s.menu && f.menu === 'format') { f.format = 'GIF'; f.menu = '' }
+      else if (selector === s.download) { assert.ok(f.armed); f.menu = '' }
+      else assert.fail(selector)
+      return { match_level: 'exact' }
+    },
+    async fillText(selector, text) {
+      consume(); assert.equal(selector, s.editor); box.innerText = text; document.activeElement = box
+      return { verified: true, match_level: 'stable' }
+    },
+    async pressKey(key) {
+      consume(); if (key === 'Escape') { f.menu = ''; return }
+      assert.equal(key, 'Enter'); f.submitted++; box.innerText = ''; location.pathname = '/app/new'
+    },
+    async waitForDownload(pattern) { consume(); assert.equal(pattern, 'Gemini_Generated_Image'); f.armed = true; return f.download },
+  }
+  const out = await makeImage(page, 'test', input)
+  assert.equal(out.path, gifFilename)
+  assert.equal(f.format, 'GIF')
+  assert.equal(f.ratio, '16:9')
+
+  // Verify DragEvent drop upload fallback when <input type="file"> is absent.
+  const dropEvents = []
+  let dropThumbs = []
+  const dropArea = {
+    dispatchEvent(evt) {
+      dropEvents.push(evt.type)
+      if (evt.type === 'drop') {
+        assert.equal(evt.dataTransfer.files.length, 1)
+        dropThumbs = [{ naturalWidth: 256, naturalHeight: 256, complete: true, color: 7 }]
+      }
+    },
+  }
+  const dropDoc = {
+    visibilityState: 'visible',
+    querySelector(sel) { return sel === 'input-area-v2' ? dropArea : this.querySelectorAll(sel)[0] },
+    querySelectorAll(sel) {
+      const segments = ['对话', '任务'].map((x, i) => element(x, { 'aria-pressed': String(i === 1) }))
+      if (sel === s.segment + '[aria-pressed=true]') return [segments[1]]
+      if (sel === s.segment) return segments
+      if (sel === s.editor) return [box]
+      if (sel === s.picker) return [element('Neon')]
+      if (sel === s.files) return []
+      if (sel === s.thumbs) return dropThumbs
+      if (sel === s.remove) return dropThumbs.map(() => element())
+      return []
+    },
+  }
+  class DragEvent { constructor(type, init) { this.type = type; this.dataTransfer = init.dataTransfer } }
+  class DataTransfer { files = []; items = { add: file => this.files.push(file) } }
+  class OffscreenCanvas { getContext() { return this } drawImage() {} getImageData() { return { data: new Uint8ClampedArray([7]) } } }
+  const dropCtx = {
+    window: { top: null, [Symbol.for('test')]: () => ({ ok: true }) },
+    location: { origin: 'https://gemini.google.com', pathname: '/app' },
+    document: dropDoc, File, DragEvent, DataTransfer, OffscreenCanvas,
+    createImageBitmap: async () => ({ width: 256, height: 256, close() {} }), atob,
+  }
+  dropCtx.window.top = dropCtx.window
+  const { transfer } = await import('./media.ts')
+  const part = { size: 4, type: 'image/png', name: 'reference-1.png' }
+  const b64 = Buffer.from([7, 7, 7, 7]).toString('base64')
+  const runTransfer = (...args) => runInNewContext(`(${transfer})(...${JSON.stringify(args)})`, dropCtx)
+  assert.equal((await runTransfer('test', s, [part], { index: 0, offset: 0, base64: b64 }, 'image')).ok, true)
+  assert.equal((await runTransfer('test', s, [part], undefined, 'image')).ok, true)
+  assert.deepEqual(dropEvents, ['dragenter', 'dragover', 'drop'])
+  assert.equal(dropThumbs.length, 1)
+})

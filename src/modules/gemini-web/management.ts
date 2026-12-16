@@ -16,6 +16,8 @@ export async function manage(request:Request, runtime:Pick<ReturnType<typeof cre
     return reply({error:'FORBIDDEN'},403)
   }
   if (!/^application\/json(?:;|$)/i.test(request.headers.get('content-type') ?? '') || !request.body) return reply({error:'INVALID'},415)
+  const isColabLaunch = request.headers.get('x-alps-colab-launch') === '1'
+  const maxBytes = isColabLaunch ? 128 * 1024 : 4096
   const reader=request.body.getReader()
   const chunks:Uint8Array[]=[]
   const abort=()=>{ void reader.cancel().catch(()=>{}) }
@@ -29,13 +31,14 @@ export async function manage(request:Request, runtime:Pick<ReturnType<typeof cre
       const {value,done}=await reader.read()
       if(done) break
       size+=value.byteLength
-      if(size>4096){abort();return reply({error:'INVALID'},413)}
+      if(size>maxBytes){abort();return reply({error:'INVALID'},413)}
       chunks.push(value)
     }
     if(signal.aborted) throw failure('ABORTED')
     body=JSON.parse(Buffer.concat(chunks).toString('utf8'))
   } catch {return reply({error:'INVALID'},400)}
   finally {signal.removeEventListener('abort',abort); reader.releaseLock()}
+  if (isColabLaunch && (body as any)?.action !== 'colab-launch') return reply({error:'INVALID'},400)
   try {return reply(await runtime.handle(body,request.signal))}
   catch(e){
     const error=codeOf(e)

@@ -1,21 +1,28 @@
 import { randomUUID } from 'node:crypto'
+import { closeSync, fsyncSync, lstatSync, mkdirSync, openSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { dirname, extname, isAbsolute } from 'node:path'
 import { codeOf, failure, isAlias, isEffort, isMode, isModelId, isProfile, isTimeout, requireValid } from './accounts.ts'
 import type { Account, AccountStore } from './accounts.ts'
 import type { Backend, Generation, Route } from './contracts.ts'
 import type { createBridge, RemoteModel } from './browser/index.ts'
+import { createImages } from './images/service.ts'
+import { checkReferences, loadReferenceFiles, readOriginal, readOriginalVideo } from './images/files.ts'
+import type { ImageFormat, ImageStage, Reference, VideoAspectRatio, VideoDuration, VideoFormat } from './images/types.ts'
+import { createColab } from './colab/service.ts'
 
 type Bridge = ReturnType<typeof createBridge>
 type Live = {
   account: Account, version: number, models: RemoteModel[], updatedAt: number, error?: string,
   tests: Map<string, string>, lifetime: AbortController
 }
-import { createImages } from './images/service.ts'
-import { checkReferences, readOriginal } from './images/files.ts'
+type Stage = ImageStage | 'opening' | 'verifying'
 
 type Options = {
   bridge: Bridge, store: AccountStore, headers: () => Record<string,string>, changed: () => void,
   images?: Parameters<typeof createImages>[1],
-  imageIO?: { check: typeof checkReferences, read: typeof readOriginal }
+  imageIO?: { check: typeof checkReferences, read: typeof readOriginal },
+  videoIO?: { check: typeof checkReferences, read: typeof readOriginalVideo, load?: typeof loadReferenceFiles },
+  colab?: Parameters<typeof createColab>[1],
 }
 const fields = {
   status: [], bind: ['profile','alias'], remove: ['profile'], refresh: ['profile'], test: ['profile','modelId','mode'],
@@ -36,6 +43,22 @@ function validate(input: any) {
   for (const k of ['tools','enabled','modelEnabled']) if (k in input) requireValid(typeof input[k] === 'boolean')
   if (input.action === 'test' || 'modelId' in input || 'modelEnabled' in input) {
     requireValid(isModelId(input.modelId) && (input.action === 'test' || typeof input.modelEnabled === 'boolean'))
+  }
+}
+
+function saveAtomicOutput(outputPath: string, bytes: Uint8Array) {
+  requireValid(typeof outputPath === 'string' && isAbsolute(outputPath))
+  mkdirSync(dirname(outputPath), { recursive: true })
+  const temp = `${outputPath}.${randomUUID()}.tmp`
+  const fd = openSync(temp, 'wx', 0o600)
+  try {
+    try { writeFileSync(fd, bytes); fsyncSync(fd) } finally { closeSync(fd) }
+    const existing = lstatSync(outputPath, { throwIfNoEntry: false })
+    requireValid(!existing || (existing.isFile() && !existing.isSymbolicLink()))
+    renameSync(temp, outputPath)
+  } catch (e) {
+    try { unlinkSync(temp) } catch {}
+    throw e
   }
 }
 
@@ -62,7 +85,7 @@ function queue() {
   }
 }
 
-export function createRuntime({bridge,store,headers,changed,images,imageIO}: Options) {
+export function createRuntime({bridge,store,headers,changed,images,imageIO,videoIO,colab}: Options) {
   const accounts = new Map<string,Live>()
   const acquire = queue()
   const lifetime = new AbortController()
@@ -150,6 +173,88 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO}: Opt
       throw failure(code)
     } finally { release?.() }
   }
+  async function runImageTask(
+    a: Live,
+    mode: 'chat' | 'task',
+    request: { prompt: string; ratio: string; format?: ImageFormat; images: Reference[] },
+    timeoutSec: number,
+    callerSignal: AbortSignal,
+    progress?: (stage: Stage) => void,
+  ) {
+    const signal = AbortSignal.any([lifetime.signal, a.lifetime.signal, callerSignal, AbortSignal.timeout(timeoutSec * 1000)])
+    let release: (() => void) | undefined
+    try {
+      release = await acquire(a.account.profile, signal)
+      signal.throwIfAborted()
+      const name = mode === 'task' ? '4 Neon' : '4 Hydrogen'
+      const model = a.models.find(m => m.name === name && !a.account.disabled.includes(m.id))
+      requireValid(model && active(a), 'UNAVAILABLE')
+      progress?.('opening')
+      await (imageIO?.check ?? checkReferences)(request.images)
+      signal.throwIfAborted()
+      const result = await bridge.image({
+        profile: a.account.profile,
+        identity: a.account.identity,
+        model,
+        mode,
+        prompt: request.prompt,
+        ratio: request.ratio,
+        ...(request.format ? { format: request.format } : {}),
+        images: request.images,
+        headers: headers(),
+        signal,
+        progress,
+      })
+      signal.throwIfAborted()
+      progress?.('verifying')
+      const bytes = await (imageIO?.read ?? readOriginal)(result)
+      signal.throwIfAborted()
+      return { result, bytes }
+    } catch (err) {
+      const code = codeOf(signal.aborted ? signal.reason : err)
+      if (code === 'AUTH' || code === 'STALE') invalidate(a, code)
+      throw failure(code)
+    } finally { release?.() }
+  }
+  async function runVideoTask(
+    a: Live,
+    request: { prompt: string; duration: VideoDuration; ratio: VideoAspectRatio; format: VideoFormat; images: Reference[] },
+    timeoutSec: number,
+    callerSignal: AbortSignal,
+    progress?: (stage: Stage) => void,
+  ) {
+    const signal = AbortSignal.any([lifetime.signal, a.lifetime.signal, callerSignal, AbortSignal.timeout(timeoutSec * 1000)])
+    let release: (() => void) | undefined
+    try {
+      release = await acquire(a.account.profile, signal)
+      signal.throwIfAborted()
+      requireValid(active(a), 'UNAVAILABLE')
+      progress?.('opening')
+      await (videoIO?.check ?? imageIO?.check ?? checkReferences)(request.images)
+      signal.throwIfAborted()
+      const result = await bridge.video({
+        profile: a.account.profile,
+        identity: a.account.identity,
+        prompt: request.prompt,
+        duration: request.duration,
+        ratio: request.ratio,
+        format: request.format,
+        images: request.images,
+        headers: headers(),
+        signal,
+        progress,
+      })
+      signal.throwIfAborted()
+      progress?.('verifying')
+      const bytes = await (videoIO?.read ?? readOriginalVideo)(result)
+      signal.throwIfAborted()
+      return { result, bytes }
+    } catch (err) {
+      const code = codeOf(signal.aborted ? signal.reason : err)
+      if (code === 'AUTH' || code === 'STALE') invalidate(a, code)
+      throw failure(code)
+    } finally { release?.() }
+  }
   const backend:Backend = {routes,generate}
   const pictures = images && createImages({
     binding(profile) {
@@ -161,37 +266,191 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO}: Opt
       return !!row && active(row) && row.models.some(m => m.name === (mode==='task' ? '4 Neon' : '4 Hydrogen') && !row.account.disabled.includes(m.id))
     },
     async run(route, request, progress) {
-      const a=accounts.get(route.profile)
-      requireValid(a && active(a) && a.account.binding===route.binding, 'STALE')
-      const signal=AbortSignal.any([lifetime.signal,a.lifetime.signal,request.signal,AbortSignal.timeout(route.timeout*1000)])
-      let release: (()=>void) | undefined
+      const a = accounts.get(route.profile)
+      requireValid(a && active(a) && a.account.binding === route.binding, 'STALE')
+      return (await runImageTask(a, route.mode, request, route.timeout, request.signal, progress)).bytes
+    },
+    async runVideo(route, request, progress) {
+      const a = accounts.get(route.profile)
+      requireValid(a && active(a) && a.account.binding === route.binding, 'STALE')
+      return (await runVideoTask(a, request, Math.max(route.timeout, 600), request.signal, progress)).bytes
+    },
+  }, images)
+  function resolveMediaAccount(requestedProfile?: string): Live {
+    if (requestedProfile !== undefined) {
+      requireValid(isProfile(requestedProfile))
+      const a = accounts.get(requestedProfile)
+      requireValid(a && active(a), 'UNAVAILABLE')
+      return a
+    }
+    const preferred = pictures?.snapshot().profile
+    if (preferred) {
+      const a = accounts.get(preferred)
+      if (a && active(a)) return a
+    }
+    const fallback = [...accounts.values()].find(active)
+    requireValid(fallback, 'UNAVAILABLE')
+    return fallback
+  }
+  async function generateImage(input: {
+    profile?: string
+    prompt: string
+    aspectRatio?: string
+    format?: ImageFormat
+    mode?: 'auto' | 'chat' | 'task'
+    imagePaths?: string[]
+    outputPath?: string
+  }, callerSignal: AbortSignal = new AbortController().signal) {
+    callerSignal.throwIfAborted()
+    requireValid(!storageError, 'STORAGE')
+    requireValid(!lifetime.signal.aborted, 'ABORTED')
+    requireValid(input && typeof input.prompt === 'string' && input.prompt.trim().length > 0 && input.prompt.length <= 32000)
+    const aspectRatio = input.aspectRatio ?? 'auto'
+    requireValid(['auto', '1:1', '9:16', '3:4', '4:3', '16:9'].includes(aspectRatio))
+    const format = input.format ?? 'image'
+    requireValid(['image', 'gif'].includes(format))
+    const requestedMode = input.mode ?? 'auto'
+    requireValid(['auto', 'chat', 'task'].includes(requestedMode))
+    const imagePaths = input.imagePaths ?? []
+    requireValid(Array.isArray(imagePaths) && imagePaths.length <= 4)
+    if (input.outputPath !== undefined) requireValid(typeof input.outputPath === 'string' && isAbsolute(input.outputPath))
+    let effectiveMode: 'chat' | 'task'
+    if (imagePaths.length > 0) {
+      if (requestedMode === 'chat') throw failure('UNSUPPORTED')
+      effectiveMode = 'task'
+    } else {
+      effectiveMode = requestedMode === 'auto' ? (pictures?.snapshot().generation === 'task' ? 'task' : 'chat') : requestedMode
+    }
+    const refs = imagePaths.length
+      ? await (videoIO?.load ?? loadReferenceFiles)(imagePaths, imageIO?.check ?? checkReferences)
+      : []
+    const a = resolveMediaAccount(input.profile)
+    const timeoutSec = Math.max(a.account.timeout, pictures?.snapshot().timeout ?? 600)
+    const { result, bytes } = await runImageTask(a, effectiveMode, {
+      prompt: input.prompt, ratio: aspectRatio, format, images: refs,
+    }, timeoutSec, callerSignal)
+    let savedPath = result.path
+    if (input.outputPath) {
+      saveAtomicOutput(input.outputPath, bytes)
+      savedPath = input.outputPath
+    }
+    const ext = extname(result.path).toLowerCase().replace('.', '') || (format === 'gif' ? 'gif' : 'png')
+    return {
+      path: savedPath,
+      downloadedPath: result.path,
+      width: result.width,
+      height: result.height,
+      format: ext === 'jpg' ? 'jpeg' : ext,
+      mode: effectiveMode,
+      aspectRatio,
+      bytes: bytes.length,
+    }
+  }
+  async function generateVideo(input: {
+    profile?: string
+    prompt: string
+    duration?: VideoDuration
+    aspectRatio?: VideoAspectRatio
+    format?: VideoFormat
+    imagePaths?: string[]
+    outputPath?: string
+  }, callerSignal: AbortSignal = new AbortController().signal) {
+    callerSignal.throwIfAborted()
+    requireValid(!storageError, 'STORAGE')
+    requireValid(!lifetime.signal.aborted, 'ABORTED')
+    requireValid(input && typeof input.prompt === 'string' && input.prompt.trim().length > 0 && input.prompt.length <= 32000)
+    const duration = input.duration ?? '10s'
+    requireValid(['10s', '15s'].includes(duration))
+    const aspectRatio = input.aspectRatio ?? '16:9'
+    requireValid(['16:9', '9:16'].includes(aspectRatio))
+    const format = input.format ?? 'video'
+    requireValid(['video', 'gif'].includes(format))
+    const imagePaths = input.imagePaths ?? []
+    requireValid(Array.isArray(imagePaths) && imagePaths.length <= 4)
+    if (input.outputPath !== undefined) requireValid(typeof input.outputPath === 'string' && isAbsolute(input.outputPath))
+    const refs = imagePaths.length
+      ? await (videoIO?.load ?? loadReferenceFiles)(imagePaths, videoIO?.check ?? imageIO?.check ?? checkReferences)
+      : []
+    const a = resolveMediaAccount(input.profile)
+    const timeoutSec = Math.max(a.account.timeout, pictures?.snapshot().timeout ?? 600, 600)
+    const { result, bytes } = await runVideoTask(a, {
+      prompt: input.prompt, duration, ratio: aspectRatio, format, images: refs,
+    }, timeoutSec, callerSignal)
+    let savedPath = result.path
+    if (input.outputPath) {
+      saveAtomicOutput(input.outputPath, bytes)
+      savedPath = input.outputPath
+    }
+    return {
+      path: savedPath,
+      downloadedPath: result.path,
+      width: result.width,
+      height: result.height,
+      ...(result.duration !== undefined ? { durationSec: result.duration } : {}),
+      duration,
+      aspectRatio,
+      format: result.format,
+      bytes: bytes.length,
+    }
+  }
+  const colabService = colab && createColab({
+    binding(profile) {
+      const row = accounts.get(profile)
+      return row && active(row) ? row.account.binding : undefined
+    },
+    async inspect(profile, caller) {
+      const a = accounts.get(profile)
+      requireValid(a && active(a), 'UNAVAILABLE')
+      const signal = AbortSignal.any([lifetime.signal, a.lifetime.signal, caller, AbortSignal.timeout(45000)])
+      let release: (() => void) | undefined
       try {
-        release=await acquire(route.profile,signal)
+        release = await acquire(profile, signal)
         signal.throwIfAborted()
-        const name=route.mode==='task' ? '4 Neon' : '4 Hydrogen'
-        const model=a.models.find(m=>m.name===name && !a.account.disabled.includes(m.id))
-        requireValid(model && active(a),'UNAVAILABLE')
-        progress('opening')
-        await (imageIO?.check ?? checkReferences)(request.images)
-        signal.throwIfAborted()
-        const result=await bridge.image({profile:route.profile,identity:a.account.identity,model,mode:route.mode,
-          prompt:request.prompt,ratio:request.ratio,images:request.images,headers:headers(),signal,progress})
-        signal.throwIfAborted()
-        progress('verifying')
-        const bytes=await (imageIO?.read ?? readOriginal)(result)
-        signal.throwIfAborted()
-        return bytes
+        requireValid(active(a), 'STALE')
+        return await bridge.colabInspect(profile, a.account.identity, headers(), signal)
       } catch (err) {
-        const code=codeOf(signal.aborted ? signal.reason : err)
-        if (code==='AUTH' || code==='STALE') invalidate(a,code)
+        const code = codeOf(signal.aborted ? signal.reason : err)
+        if (code === 'AUTH' || code === 'STALE') invalidate(a, code)
         throw failure(code)
       } finally { release?.() }
     },
-  }, images)
-  async function status(image = pictures?.snapshot()) {
+    async disconnect(profile, runtimeId, caller) {
+      const a = accounts.get(profile)
+      requireValid(a && active(a), 'UNAVAILABLE')
+      const signal = AbortSignal.any([lifetime.signal, a.lifetime.signal, ...(caller ? [caller] : []), AbortSignal.timeout(45000)])
+      let release: (() => void) | undefined
+      try {
+        release = await acquire(profile, signal)
+        signal.throwIfAborted()
+        requireValid(active(a), 'STALE')
+        return await bridge.colabDisconnect(profile, a.account.identity, runtimeId, headers(), signal)
+      } catch (err) {
+        const code = codeOf(signal.aborted ? signal.reason : err)
+        if (code === 'AUTH' || code === 'STALE') invalidate(a, code)
+        throw failure(code)
+      } finally { release?.() }
+    },
+    async launch(profile, input, caller) {
+      const a = accounts.get(profile)
+      requireValid(a && active(a), 'UNAVAILABLE')
+      const signal = AbortSignal.any([lifetime.signal, a.lifetime.signal, caller, AbortSignal.timeout(90000)])
+      let release: (() => void) | undefined
+      try {
+        release = await acquire(profile, signal)
+        signal.throwIfAborted()
+        requireValid(active(a), 'STALE')
+        return await bridge.colabLaunch(profile, a.account.identity, input, headers(), signal)
+      } catch (err) {
+        const code = codeOf(signal.aborted ? signal.reason : err)
+        if (code === 'AUTH' || code === 'STALE') invalidate(a, code)
+        throw failure(code)
+      } finally { release?.() }
+    },
+  }, colab)
+  async function status(image = pictures?.snapshot(), colabState = colabService?.snapshot()) {
     let profiles:string[] = [], error:string|undefined
     try { profiles = (await bridge.profiles()).filter(isProfile) } catch (e) { error=codeOf(e) }
-    return { profiles, error, ...(image ? {image} : {}), accounts:[...accounts.values()].map(a=>{
+    return { profiles, error, ...(image ? {image} : {}), ...(colabState ? {colab: colabState} : {}), accounts:[...accounts.values()].map(a=>{
       const {profile,alias,enabled,mode,tools,effort,timeout,identity,disabled}=a.account
       return { profile,alias,enabled,mode,tools,effort,timeout,hint:`Google · ${identity.slice(0,8)}`,updatedAt:a.updatedAt,error:a.error,
         models:a.models.map(m=>({id:m.id,name:displayModel(m.name,mode),enabled:!disabled.includes(m.id),test:a.tests.get(m.id)})) }
@@ -249,8 +508,12 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO}: Opt
     requireValid(!storageError,'STORAGE')
     requireValid(!lifetime.signal.aborted,'ABORTED')
     await pictures?.start
+    await colabService?.start
     if (pictures && typeof input?.action==='string' && input.action.startsWith('image-')) {
       return status(await pictures.handle(input,signal))
+    }
+    if (colabService && typeof input?.action==='string' && input.action.startsWith('colab-')) {
+      return status(undefined, await colabService.handle(input,signal))
     }
     validate(input)
     const {action,profile}=input
@@ -272,14 +535,15 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO}: Opt
       }
     } finally { editing.delete(profile) }
     await pictures?.reconcile()
+    await colabService?.reconcile()
     return status()
   }
-  return {backend,handle,
+  return {backend,handle,colab: colabService, generateImage, generateVideo,
     async sync() { await Promise.all([...accounts.values()].filter(a=>!editing.has(a.account.profile)).map(refresh)) },
     async dispose() {
       lifetime.abort()
       accounts.clear()
-      await Promise.all([pictures?.dispose(),bridge.close()])
+      await Promise.all([pictures?.dispose(),colabService?.dispose(),bridge.close()])
     },
   }
 }

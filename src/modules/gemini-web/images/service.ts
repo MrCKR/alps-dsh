@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from 'node:crypto'
 import { isProfile, profileStore, requireValid, failure, codeOf } from '../accounts.ts'
 import { listenImages } from './server.ts'
-import type { ImageRequest, ImageStage } from './types.ts'
+import type { ImageRequest, ImageStage, VideoRequest } from './types.ts'
 import { downloads } from './files.ts'
 
 type Settings = {
@@ -14,9 +14,11 @@ export type ImageOwner = {
   binding(profile: string): string | undefined
   ready(profile: string, mode: 'task'|'chat'): boolean
   run(route: ImageRoute, input: ImageRequest, progress: (stage:Stage)=>void): Promise<Uint8Array>
+  runVideo?(route: ImageRoute, input: VideoRequest, progress: (stage:Stage)=>void): Promise<Uint8Array>
 }
 const defaults: Settings = { enabled:false, profile:'', binding:'', port:17868, timeout:600, generation:'auto', editing:'auto' }
 const aliases = ['gemini-web-image','gemini-web-hydrogen','gemini-web-spark']
+const videoAlias = 'gemini-web-video'
 const scope = 'alps-dsh/gemini-web-images'
 function validate(value: any): Settings {
   const {enabled, profile, binding, port, timeout, generation, editing} = value
@@ -60,33 +62,39 @@ export function createImages(owner:ImageOwner, {store,key,listen=listenImages}:D
   const seen=new Map<string,number>()
   try { settings=store.read() } catch { error='STORAGE';failedRead=true }
   const bound=(s:Settings)=>s.enabled && s.binding===owner.binding(s.profile)
+  const listModels=()=>owner.runVideo?[...aliases,videoAlias]:[...aliases]
   function snapshot() {
     const {binding,...publicSettings}=settings
     const running = !!listener && !stopped && bound(settings)
     return {...publicSettings, running, error, queue:jobs.size,
       generationReady:running && owner.ready(settings.profile,settings.generation==='task'?'task':'chat'),
       editingReady:running && owner.ready(settings.profile,'task'),
-      stage:[...jobs.values()].find(Boolean), models:[...aliases], outputDir:downloads(),
+      ...(owner.runVideo?{videoReady:running}:{}),
+      stage:[...jobs.values()].find(Boolean), models:listModels(), outputDir:downloads(),
       baseURL:`http://127.0.0.1:${settings.port}/v1`}
   }
-  async function run(input:ImageRequest, version:number) {
+  function reserveIdempotency(idempotencyKey?: string) {
+    // Hold keys even after a disconnect: Google may have accepted the original.
+    if (!idempotencyKey) return
+    const now=Date.now()
+    for (const [id,until] of seen) if (until<=now) seen.delete(id)
+    requireValid(!seen.has(idempotencyKey) && seen.size<1024,'BUSY')
+    seen.set(idempotencyKey,now+30*60000)
+  }
+  async function executeJob(
+    version: number,
+    idempotencyKey: string | undefined,
+    validateInput: () => void,
+    taskFn: (s: Settings, progress: (stage: Stage) => void) => Promise<Uint8Array>,
+  ) {
     const s=settings
     requireValid(!stopped && version===epoch && !!listener && bound(s),'UNAVAILABLE')
-    requireValid(aliases.includes(input.model),'INVALID')
-    const edit=input.images.length>0
-    requireValid(!(edit && input.model===aliases[1]),'UNSUPPORTED')
-    const mode=edit || input.model===aliases[2] || (input.model===aliases[0] && s.generation==='task') ? 'task' : 'chat'
-    // Hold keys even after a disconnect: Google may have accepted the original.
-    if (input.idempotencyKey) {
-      const now=Date.now()
-      for (const [id,until] of seen) if (until<=now) seen.delete(id)
-      requireValid(!seen.has(input.idempotencyKey) && seen.size<1024,'BUSY')
-      seen.set(input.idempotencyKey,now+30*60000)
-    }
+    validateInput()
+    reserveIdempotency(idempotencyKey)
     const ticket=Symbol()
     jobs.set(ticket,undefined)
     try {
-      const data=await owner.run({profile:s.profile,binding:s.binding,mode,timeout:s.timeout},input,stage=>{
+      const data=await taskFn(s, stage=>{
         if (version===epoch && jobs.has(ticket)) jobs.set(ticket,stage)
       })
       requireValid(!stopped && version===epoch && bound(s),'ABORTED')
@@ -96,6 +104,24 @@ export function createImages(owner:ImageOwner, {store,key,listen=listenImages}:D
       if (version===epoch) error=codeOf(e)
       throw e
     } finally { jobs.delete(ticket) }
+  }
+  async function run(input:ImageRequest, version:number) {
+    return executeJob(version, input.idempotencyKey, () => {
+      requireValid(aliases.includes(input.model),'INVALID')
+      const edit=input.images.length>0
+      requireValid(!(edit && input.model===aliases[1]),'UNSUPPORTED')
+    }, (s, progress) => {
+      const edit=input.images.length>0
+      const mode=edit || input.model===aliases[2] || (input.model===aliases[0] && s.generation==='task') ? 'task' : 'chat'
+      return owner.run({profile:s.profile,binding:s.binding,mode,timeout:s.timeout},input,progress)
+    })
+  }
+  async function runVideo(input:VideoRequest, version:number) {
+    return executeJob(version, input.idempotencyKey, () => {
+      requireValid(owner.runVideo,'UNAVAILABLE')
+      requireValid(input.model===videoAlias,'INVALID')
+    }, (s, progress) =>
+      owner.runVideo!({profile:s.profile,binding:s.binding,mode:'task',timeout:s.timeout},input,progress))
   }
   async function stop() {
     epoch++
@@ -114,7 +140,11 @@ export function createImages(owner:ImageOwner, {store,key,listen=listenImages}:D
     try {
       const secret=await key(settings.binding,rotate)
       if (stopped || !bound(settings)) return
-      const opened=await listen({port:settings.port,key:secret,models:()=>[...aliases],run:req=>run(req,version)})
+      const opened=await listen({
+        port:settings.port, key:secret, models:listModels,
+        run:req=>run(req,version),
+        ...(owner.runVideo?{runVideo:req=>runVideo(req,version)}:{}),
+      })
       if (stopped || !bound(settings)) { await opened.close();return }
       listener=opened
       currentKey=secret

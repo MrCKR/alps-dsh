@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { setImmediate as settled } from 'node:timers/promises'
-import { accountPatch, errorKey, imageDefaults, imageSettings, validAlias } from './management.js'
+import { accountPatch, colabDefaults, colabSettings, errorKey, imageDefaults, imageSettings, validAlias } from './management.js'
 
 // The desktop supplies React and loads CSS as text. Keep the package tests independent of both.
 const hook = registerHooks({
@@ -18,6 +18,7 @@ const hook = registerHooks({
 const { default: React } = await import('react')
 React.createElement = (...args) => React.node(...args)
 const { GeminiSettings, zh, en } = await import('./index.js')
+const { ColabWorkbenchTab } = await import('./colab.js')
 hook.deregister()
 
 const account = {
@@ -551,4 +552,194 @@ test('a key reply after closing or unmounting never touches the clipboard', asyn
     assert.deepEqual(copies, [])
     assert.ok(!JSON.stringify([...f.hooks.values()]).includes(secret))
   }
+})
+
+const colabService = { ...colabDefaults, enabled: true, profile: 'A', running: true }
+const colabSecret = 'synthetic-colab-webhook-key'
+
+test('colab settings validate bounds and require an enabled binding', () => {
+  const build = changes => colabSettings(colabDefaults, { ...colabService, key: colabSecret, ...changes }, [account])
+  for (const port of [1023, 65536, 1024.5, '']) assert.equal(build({ port }), null)
+  for (const budgetUnits of [-1, 100001, 10.5, '']) assert.equal(build({ budgetUnits }), null)
+  for (const staleMinutes of [0, 61, 1.5, '']) assert.equal(build({ staleMinutes }), null)
+  for (const idleMinutes of [0, 121, 1.5, '']) assert.equal(build({ idleMinutes }), null)
+  for (const trackerUrl of ['javascript:alert(1)', 'http://remote.example/x', 'ftp://127.0.0.1']) {
+    assert.equal(build({ trackerUrl }), null)
+  }
+  assert.equal(build({ profile: 'B' }), null)
+  assert.deepEqual(build({
+    port: '17870', budgetUnits: '2000', staleMinutes: '5', idleMinutes: '15',
+    autoDisconnect: true, trackerUrl: ' https://wandb.ai/team/proj ',
+  }), {
+    action: 'colab-settings', enabled: true, profile: 'A', port: 17870, budgetUnits: 2000,
+    staleMinutes: 5, idleMinutes: 15, autoDisconnect: true, trackerUrl: 'https://wandb.ai/team/proj',
+  })
+  assert.equal(colabSettings(colabService, { ...colabService, enabled: false }, []).enabled, false)
+})
+
+test('Colab settings section isolates secrets, handles clipboard failures and saves independently', async ctx => {
+  const copies = []
+  clipboard(ctx, async value => copies.push(value))
+  const f = fixture(ctx, ({ body }) => Response.json({
+    ...snapshot,
+    colab: body.action === 'colab-key' ? { ...colabService, key: colabSecret } : colabService,
+  }))
+  f.view()
+  await settled()
+  const colabPanel = () => f.view().find(x => x.type === 'details' && x.children[0].children.includes(en['geminiWeb.colab.title']))
+  assert.ok(!colabPanel().props.open)
+  await f.click('Copy Colab Key')
+  assert.deepEqual(copies, [colabSecret])
+  assert.ok(f.find(en['geminiWeb.colab.copied']))
+  assert.ok(!JSON.stringify([...f.hooks.values()]).includes(colabSecret))
+  await f.click('Rotate Colab Key')
+  await f.click('Confirm Colab rotation')
+  assert.ok(f.find(en['geminiWeb.colab.rotated']))
+  assert.deepEqual(f.calls.map(c => c.body), [{ action: 'status' }, { action: 'colab-key' }, { action: 'colab-rotate' }])
+
+  const colabField = name => f.view().find(x => x.type === 'label' && x.children.includes(en[`geminiWeb.colab.${name}`]))?.children.at(-1)
+  colabField('port').props.onChange({ target: { value: '18000' } })
+  assert.ok(f.find(en['geminiWeb.colab.pendingChannel']))
+  assert.ok(f.find('Copy Colab Key').disabled)
+  assert.ok(f.find('Copy webhook URL').disabled)
+  await f.click('Save Colab settings')
+  assert.deepEqual(f.calls.at(-1).body, {
+    action: 'colab-settings', enabled: true, profile: 'A', port: 18000, budgetUnits: 1000,
+    staleMinutes: 3, idleMinutes: 10, autoDisconnect: false, trackerUrl: '',
+  })
+})
+
+test('Colab workbench tab renders runs, alerts, diagnostic insertion and template generator', async ctx => {
+  const inserted = []
+  const copies = []
+  clipboard(ctx, async value => copies.push(value))
+  globalThis.document = { baseURI: 'https://example.invalid/desktop/' }
+  ctx.after(() => { delete globalThis.document })
+
+  const sampleColab = {
+    ...colabService,
+    computeUnits: 1620,
+    unitsSource: 'browser',
+    totalBurnRate: 7.5,
+    estimatedHoursLeft: 216,
+    lastSyncedAt: 1765000000000,
+    trackerUrl: 'https://wandb.ai/demo/run',
+    runs: [{
+      id: 'run-a100', name: 'Qwen LoRA', source: 'webhook', status: 'crashed',
+      startedAt: 1765000000000, updatedAt: 1765000600000, durationMinutes: 10, consumedUnits: 1.25,
+      hardware: { gpu: 'A100', gpuUtil: 0, vramUsedMB: 38000, vramTotalMB: 40960, diskFreeGB: 4.2, burnRatePerHour: 7.5 },
+      training: { epoch: 1, totalEpochs: 3, step: 42, totalSteps: 100, loss: null, lossHistory: [0.8, 0.4] },
+      checkpoint: { path: '/content/drive/MyDrive/ckpt', savedAt: 1765000500000, driveMounted: true },
+      traceback: 'Traceback (most recent call last):\nRuntimeError: CUDA out of memory',
+    }],
+    alerts: [{ code: 'IDLE_BURN', severity: 'error', runId: 'run-a100', runName: 'Qwen LoRA' }],
+  }
+  const calls = []
+  ctx.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const body = JSON.parse(init.body)
+    calls.push(body)
+    if (body.action === 'colab-template') {
+      return Response.json({ ...snapshot, colab: { ...sampleColab, template: { title: 'LoRA', code: 'print("ok")' } } })
+    }
+    return Response.json({ ...snapshot, colab: sampleColab })
+  })
+
+  const hooks = new Map()
+  let id, index, elements, effects
+  const prevNode = React.node
+  const prevState = React.useState
+  const prevRef = React.useRef
+  const prevEffect = React.useEffect
+  ctx.after(() => {
+    React.node = prevNode
+    React.useState = prevState
+    React.useRef = prevRef
+    React.useEffect = prevEffect
+  })
+  function renderTab(type, props) {
+    const previous = [id, index]
+    id = `${type.name}:${props.key ?? ''}`
+    index = 0
+    const res = type(props)
+    ;[id, index] = previous
+    return res
+  }
+  Object.assign(React, {
+    node(type, props, ...children) {
+      if (typeof type === 'function') return renderTab(type, props)
+      const node = { type, props: props || {}, children: children.flat() }
+      elements.push(node)
+      return node
+    },
+    useState(initial) {
+      const key = id + '/' + index++
+      if (!hooks.has(key)) hooks.set(key, initial)
+      return [hooks.get(key), v => hooks.set(key, typeof v === 'function' ? v(hooks.get(key)) : v)]
+    },
+    useRef(initial) { return React.useState({ current: initial })[0] },
+    useEffect(start, [dep]) {
+      const [effect] = React.useState({})
+      if (!Object.hasOwn(effect, 'last') || effect.last !== dep) effects.push(() => {
+        effect.stop?.()
+        effect.last = dep
+        effect.stop = start()
+      })
+    },
+  })
+  const ac = new AbortController()
+  const t = (key, args) => en[key].replace(/\{(\w+)\}/g, (_, p) => args[p])
+  const view = () => {
+    elements = []
+    effects = []
+    renderTab(ColabWorkbenchTab, {
+      useTabInfo: () => ({ tab: { visible: true, signal: ac.signal } }),
+      t,
+      useInput: sel => sel({ phase: 'plain' }),
+      inputActions: {
+        captureInsertion: () => ({ start: 0, end: 0 }),
+        insertText: text => { inserted.push(text); return true },
+      },
+    })
+    effects.forEach(fn => fn())
+    return elements
+  }
+  ctx.after(() => { for (const eff of hooks.values()) eff?.stop?.(); ac.abort() })
+  const findBtn = label => view().find(x => x.children.includes(label))?.props
+
+  view()
+  await settled()
+  const dump = JSON.stringify(view())
+  assert.ok(dump.includes('1620 CU'))
+  assert.ok(dump.includes('Qwen LoRA'))
+  assert.ok(dump.includes('CUDA out of memory'))
+  assert.ok(dump.includes(en['geminiWeb.colab.alert.IDLE_BURN']))
+
+  await findBtn(en['geminiWeb.colab.sendDiagnostic']).onClick()
+  assert.equal(inserted.length, 1)
+  assert.match(inserted[0], /CUDA out of memory/)
+
+  await findBtn(en['geminiWeb.colab.generateTemplate']).onClick()
+  await findBtn(en['geminiWeb.colab.copyTemplate']).onClick()
+  assert.deepEqual(copies, ['print("ok")'])
+  assert.ok(calls.some(c => c.action === 'colab-template'))
+
+  const colabInput = key => view().find(x => x.type === 'label' && x.children.includes(en[`geminiWeb.colab.${key}`]))?.children.at(-1)
+  colabInput('runName').props.onChange({ target: { value: 'My Finetune' } })
+  colabInput('gpu').props.onChange({ target: { value: 'A100' } })
+  colabInput('packages').props.onChange({ target: { value: 'trl peft' } })
+  await findBtn(en['geminiWeb.colab.launchButton']).onClick()
+  const launchCall = calls.find(c => c.action === 'colab-launch')
+  assert.deepEqual(launchCall, {
+    action: 'colab-launch',
+    name: 'My Finetune',
+    gpu: 'A100',
+    highRam: false,
+    packages: 'trl peft',
+    code: 'print("ok")',
+    kind: 'lora',
+    autoDisconnect: true,
+    mountDrive: true,
+    downloadOutput: false,
+  })
+  assert.ok(JSON.stringify(view()).includes(en['geminiWeb.colab.launchedNotice']))
 })

@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { createRuntime } from '../runtime.ts'
 import { accountStore } from '../accounts.ts'
 import { imageStore, imageKeys } from './service.ts'
-import { readOriginal } from './files.ts'
+import { readOriginal, readOriginalVideo, loadReferenceFiles } from './files.ts'
+import { mediaToolDefinitions } from './tools.ts'
 
 const modelNames=['4 Neon','4 Hydrogen']
 const settings={enabled:true,profile:'a',generation:'auto',editing:'auto',port:17868,timeout:600}
@@ -130,4 +131,100 @@ test('download guard checks directory, filename, freshness, pixels and decodabil
   await assert.rejects(readOriginal({...result,path:other},root,decode),{code:'DOWNLOAD'})
   utimesSync(result.path,new Date(0),new Date(0))
   await assert.rejects(readOriginal(result,root,decode),{code:'DOWNLOAD'})
+})
+
+test('readOriginalVideo, loadReferenceFiles and media tools support web-consistent image and video options', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'gw-video-dl-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const mp4Path = join(root, 'gemini_generated_video_clip1.mp4')
+  const mp4Bytes = Buffer.concat([Buffer.from('00000018667479706d703432', 'hex'), Buffer.from('video-payload')])
+  writeFileSync(mp4Path, mp4Bytes)
+  assert.deepEqual(
+    await readOriginalVideo({ path: mp4Path, width: 1280, height: 720, duration: 10, format: 'mp4', startedAt: Date.now() - 50 }, root),
+    mp4Bytes,
+  )
+  const gifPath = join(root, 'Gemini_Generated_Image_loop.gif')
+  const gifBytes = Buffer.from('GIF89a\x01\x00\x01\x00\x00\x00\x00;', 'binary')
+  writeFileSync(gifPath, gifBytes)
+  assert.deepEqual(
+    await readOriginalVideo({ path: gifPath, width: 720, height: 720, format: 'gif', startedAt: Date.now() - 50 }, root),
+    gifBytes,
+  )
+  const badMp4 = join(root, 'gemini_generated_video_bad.mp4')
+  writeFileSync(badMp4, 'not-an-mp4')
+  await assert.rejects(
+    readOriginalVideo({ path: badMp4, width: 1280, height: 720, format: 'mp4', startedAt: Date.now() - 50 }, root),
+    { code: 'DOWNLOAD' },
+  )
+
+  const pngPath = join(root, 'ref.png')
+  const pngBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64')
+  writeFileSync(pngPath, pngBytes)
+  const loaded = await loadReferenceFiles([pngPath], async () => {})
+  assert.equal(loaded.length, 1)
+  assert.equal(loaded[0].mediaType, 'image/png')
+
+  const videoCalls = []
+  const imageCalls = []
+  let listenerOpts
+  const runtime = createRuntime({
+    bridge: {
+      profiles: async () => ['a'],
+      inspect: async () => ({ identity: 'a'.repeat(64), models: modelNames.map((name, id) => ({ name, id: String(id) })) }),
+      async image(call) { imageCalls.push(call); return { path: gifPath, width: 1024, height: 1024, startedAt: Date.now() } },
+      async video(call) { videoCalls.push(call); return { path: mp4Path, width: 1280, height: 720, duration: 15, format: 'mp4', startedAt: Date.now() } },
+      async *generate() { yield { delta: 'ok' } },
+      async close() {},
+    },
+    store: accountStore(root),
+    headers: () => ({}),
+    changed() {},
+    images: {
+      store: imageStore(root),
+      key: imageKeys(() => ({ async modifyRecord(_k, fn) { return fn(undefined) } })),
+      async listen(opts) { listenerOpts = opts; return { port: opts.port, async close() {} } },
+    },
+    imageIO: { async check() {}, async read() { return gifBytes } },
+    videoIO: { async check() {}, async read() { return mp4Bytes }, load: async paths => loadReferenceFiles(paths, async () => {}) },
+  })
+  t.after(() => runtime.dispose())
+  await runtime.handle({ action: 'bind', profile: 'a', alias: 'Main' }, new AbortController().signal)
+  await runtime.handle({ action: 'image-settings', ...settings }, new AbortController().signal)
+  assert.ok(listenerOpts.models().includes('gemini-web-video'))
+
+  const tools = Object.fromEntries(mediaToolDefinitions(runtime).map(t => [t.name, t]))
+  const outImgPath = join(root, 'out', 'result.gif')
+  const imgOut = await tools.gemini_image_generate.execute({
+    prompt: 'animated sticker',
+    aspectRatio: '16:9',
+    format: 'gif',
+    mode: 'task',
+    imagePaths: [pngPath],
+    outputPath: outImgPath,
+  }, {})
+  assert.equal(imgOut.path, outImgPath)
+  assert.equal(imgOut.format, 'gif')
+  assert.equal(imageCalls[0].format, 'gif')
+  assert.equal(imageCalls[0].ratio, '16:9')
+  assert.equal(imageCalls[0].images.length, 1)
+  assert.deepEqual(readFileSync(outImgPath), gifBytes)
+
+  const outVidPath = join(root, 'out', 'result.mp4')
+  const vidOut = await tools.gemini_video_generate.execute({
+    prompt: 'seasonal timelapse',
+    duration: '15s',
+    aspectRatio: '9:16',
+    format: 'video',
+    imagePaths: [pngPath],
+    outputPath: outVidPath,
+  }, {})
+  assert.equal(vidOut.path, outVidPath)
+  assert.equal(vidOut.duration, '15s')
+  assert.equal(vidOut.aspectRatio, '9:16')
+  assert.equal(vidOut.format, 'mp4')
+  assert.equal(videoCalls[0].duration, '15s')
+  assert.equal(videoCalls[0].ratio, '9:16')
+  assert.equal(videoCalls[0].format, 'video')
+  assert.equal(videoCalls[0].images.length, 1)
+  assert.deepEqual(readFileSync(outVidPath), mp4Bytes)
 })

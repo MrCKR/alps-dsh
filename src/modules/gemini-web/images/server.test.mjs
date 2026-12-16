@@ -220,3 +220,63 @@ test('deadline returns a safe error and cancels the runner', {timeout: 5000}, as
   assert.equal(signal.aborted, true)
   await expectFailure(await pending, 504, 'TIMEOUT')
 })
+
+test('POST /v1/videos/generations supports JSON, multipart reference upload and web parameter validation', async t => {
+  const mp4 = Buffer.from('00000018667479706d703432', 'hex')
+  const videoCalls = []
+  const srv = await listenImages({
+    port: 0,
+    key,
+    models: () => [model, 'gemini-web-video'],
+    run: async () => png,
+    runVideo: async input => { videoCalls.push(input); return mp4 },
+  })
+  t.after(() => srv.close())
+  const origin = `http://127.0.0.1:${srv.port}`
+
+  const jsonRes = await fetch(origin + '/v1/videos/generations', {
+    method: 'POST',
+    headers: jsonHeaders,
+    body: JSON.stringify({ prompt: 'sunrise crane', duration: '15s', aspect_ratio: '9:16', format: 'gif' }),
+  })
+  assert.equal(jsonRes.status, 200)
+  assert.equal(jsonRes.headers.get('x-gemini-web-duration'), '15s')
+  assert.equal(jsonRes.headers.get('x-gemini-web-ratio'), '9:16')
+  assert.equal(jsonRes.headers.get('x-gemini-web-format'), 'gif')
+  const jsonData = await jsonRes.json()
+  assert.equal(jsonData.data[0].b64_json, mp4.toString('base64'))
+  assert.equal(jsonData.data[0].format, 'gif')
+  assert.equal(videoCalls.at(-1).duration, '15s')
+  assert.equal(videoCalls.at(-1).ratio, '9:16')
+  assert.equal(videoCalls.at(-1).format, 'gif')
+  assert.deepEqual(videoCalls.at(-1).images, [])
+
+  const form = new FormData()
+  form.append('prompt', 'animate water pavilion')
+  form.append('duration', '10s')
+  form.append('aspect_ratio', '16:9')
+  form.append('image', new Blob([png], { type: 'image/png' }), 'first-frame.png')
+  const multiRes = await fetch(origin + '/v1/videos/generations', {
+    method: 'POST',
+    headers: { authorization },
+    body: form,
+  })
+  assert.equal(multiRes.status, 200)
+  assert.equal(videoCalls.at(-1).images.length, 1)
+  assert.equal(videoCalls.at(-1).images[0].mediaType, 'image/png')
+
+  for (const bad of [
+    { prompt: 'x', duration: '5s' },
+    { prompt: 'x', aspect_ratio: '1:1' },
+    { prompt: 'x', format: 'webp' },
+    { prompt: 'x', model: 'gemini-web-image' },
+    { prompt: 'x', unknown_flag: true },
+  ]) {
+    const r = await fetch(origin + '/v1/videos/generations', {
+      method: 'POST',
+      headers: jsonHeaders,
+      body: JSON.stringify(bad),
+    })
+    await expectFailure(r, 400, 'INVALID')
+  }
+})

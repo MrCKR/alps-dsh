@@ -19,7 +19,7 @@ export const MODULES = Object.freeze([
     titleKey: 'module.rewind.title', descriptionKey: 'module.rewind.description', defaultEnabled: true,
   }),
   Object.freeze({
-    id: 'geminiWeb', runtime: 'host', configKey: 'geminiWebEnabled', defaultEnabled: false,
+    id: 'geminiWeb', runtime: 'both', configKey: 'geminiWebEnabled', defaultEnabled: false,
     titleKey: 'module.geminiWeb.title', descriptionKey: 'module.geminiWeb.description',
   }),
   Object.freeze({

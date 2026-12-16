@@ -36,7 +36,7 @@ export function safeError(err: unknown) {
 }
 
 export type Page = {
-  goto(url: string, options?: { waitUntil: 'none' }): Promise<void>
+  goto(url: string, options?: { waitUntil?: 'none'; settleMs?: number }): Promise<void>
   waitForApp?(signal:AbortSignal, web:boolean, path?:string): Promise<void>
   getActivePage(): string | undefined
   evaluate(fn: Function, ...args: any[]): Promise<any>

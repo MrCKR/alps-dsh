@@ -49,7 +49,7 @@ export function accountStore(root: string): AccountStore {
   return profileStore(root, 'gemini-web.json', 'accounts', preferences, [])
 }
 
-export function profileStore<T>(root: string, name: 'gemini-web.json' | 'gemini-web-images.json', field: string,
+export function profileStore<T>(root: string, name: 'gemini-web.json' | 'gemini-web-images.json' | 'gemini-web-colab.json', field: string,
   validate: (value: any) => T, empty: T) {
   const cap = 384 * 1024
   function paths(create: boolean) {

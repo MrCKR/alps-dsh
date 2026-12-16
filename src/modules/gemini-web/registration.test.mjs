@@ -24,6 +24,8 @@ if (process.argv[2] !== '--fixture') {
   const { Context } = await import('@deepseek-ai/cordis')
   const { default: Loader } = await import('@deepseek-ai/cordis-plugin-loader')
   const { default: LlmRuntime } = await import('@deepseek-ai/dsh-llm')
+  const { default: SystemPrompt } = await import('@deepseek-ai/dsh-system-prompt')
+  const { default: Tools } = await import('@deepseek-ai/dsh-tools')
   const Alps = await import('../../../index.js')
   const ctx = new Context()
   const dir = mkdtempSync(join(tmpdir(), 'alps-gemini-host-'))
@@ -32,6 +34,8 @@ if (process.argv[2] !== '--fixture') {
   try {
     await ctx.plugin(Loader, { baseUrl: import.meta.url })
     await ctx.plugin(LlmRuntime)
+    await ctx.plugin(SystemPrompt)
+    await ctx.plugin(Tools)
     await ctx.plugin({ name: 'test-local-gemini', apply(scope) {
       scope.provide('profileContext', {dir})
       scope.provide('connection', {fetch:{register(route) {
@@ -46,21 +50,31 @@ if (process.argv[2] !== '--fixture') {
       await new Promise(resolve=>setImmediate(resolve))
       assert.equal(routes.has(api), !!config.geminiWebEnabled)
       assert.equal(ctx.llm.listProviders().length, config.geminiWebEnabled?1:0)
+      assert.deepEqual(
+        ctx.tools.definitions().map(t => t.name).sort(),
+        config.geminiWebEnabled
+          ? ['colab_launch', 'colab_logs', 'colab_status', 'colab_template', 'gemini_image_generate', 'gemini_video_generate']
+          : [],
+      )
       if (config.geminiWebEnabled) {
         assert.deepEqual(await ctx.llm.listModels('gemini-web'),[])
         const origin='http://127.0.0.1:60510'
         const result=await routes.get(api).fetch(new Request(origin+api,{
           method:'POST',headers:{origin,'content-type':'application/json'},body:'{"action":"status"}',
         }))
-        const {image, ...snapshot}=await result.json()
+        const {image, colab, ...snapshot}=await result.json()
         assert.deepEqual(snapshot,{profiles:[],error:'OFFLINE',accounts:[]})
         assert.equal(image.enabled,false)
         assert.equal(image.running,false)
         assert.ok(!Object.hasOwn(image,'key'))
+        assert.equal(colab.enabled,false)
+        assert.equal(colab.running,false)
+        assert.ok(!Object.hasOwn(colab,'key'))
       }
       await plugin.dispose()
       assert.equal(routes.has(api),false)
       assert.equal(ctx.llm.listProviders().length,0)
+      assert.equal(ctx.tools.definitions().length,0)
     }
   } finally {
     await ctx.fiber.dispose()

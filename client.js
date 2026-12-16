@@ -31,8 +31,8 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/client/index.js
 var index_exports = {};
 __export(index_exports, {
-  apply: () => apply10,
-  inject: () => inject10
+  apply: () => apply11,
+  inject: () => inject11
 });
 module.exports = __toCommonJS(index_exports);
 
@@ -67,7 +67,7 @@ var MODULES = Object.freeze([
   }),
   Object.freeze({
     id: "geminiWeb",
-    runtime: "host",
+    runtime: "both",
     configKey: "geminiWebEnabled",
     defaultEnabled: false,
     titleKey: "module.geminiWeb.title",
@@ -149,8 +149,8 @@ function isModuleEnabled(snapshot, definition) {
 
 // src/modules/gemini-web/client/locales.js
 var zh = {
-  "module.geminiWeb.title": "Gemini Web",
-  "module.geminiWeb.description": "\u901A\u8FC7 OpenCLI \u8FDE\u63A5\u5DF2\u767B\u5F55 Gemini \u7684 Chrome\uFF0C\u5728 DSH \u6A21\u578B\u5217\u8868\u4E2D\u4F7F\u7528\u7F51\u9875\u7248\u6A21\u578B\u3002",
+  "module.geminiWeb.title": "Google Web",
+  "module.geminiWeb.description": "\u901A\u8FC7 OpenCLI \u8FDE\u63A5\u5DF2\u767B\u5F55 Google \u7684 Chrome\uFF0C\u7EDF\u4E00\u63D0\u4F9B Gemini \u7F51\u9875\u6587\u672C\u6A21\u578B\u3001\u672C\u673A\u751F\u56FE\u63A5\u53E3\u548C Colab \u8BAD\u7EC3\u7B97\u529B\u76D1\u63A7\u3002",
   "geminiWeb.privacy": "\u4F7F\u7528\u6A21\u578B\u65F6\uFF0C\u63D0\u793A\u8BCD\u3001\u9879\u76EE\u5185\u5BB9\u548C\u5DE5\u5177\u7ED3\u679C\u4F1A\u53D1\u9001\u7ED9 Google\uFF0C\u53EF\u80FD\u4FDD\u5B58\u5728\u6240\u9009\u8D26\u53F7\u4E0B\u3002\u767B\u5F55\u51ED\u636E\u7559\u5728\u6D4F\u89C8\u5668\u4E2D\uFF0C\u4E0D\u4F1A\u5BFC\u51FA\u3002",
   "geminiWeb.profiles": "\u5DF2\u8FDE\u63A5\u7684 Chrome \u914D\u7F6E\u6587\u4EF6\uFF1A{count}",
   "geminiWeb.status": "\u91CD\u65B0\u68C0\u6D4B\u8FDE\u63A5",
@@ -268,11 +268,124 @@ var zh = {
   "geminiWeb.error.DRAFT": "\u68C0\u6D4B\u5230\u7F51\u9875\u5DF2\u6709\u8349\u7A3F\uFF0C\u672A\u63D0\u4EA4\u3002\u8BF7\u5148\u5728 Gemini \u7F51\u9875\u4FDD\u5B58\u6216\u6E05\u7A7A\u8349\u7A3F\u3002",
   "geminiWeb.error.MODE_CHANGED": "\u8D26\u53F7\u6A21\u5F0F\u5DF2\u7ECF\u66F4\u6539\uFF0C\u672A\u542F\u52A8\u6D4B\u8BD5\u3002\u8BF7\u91CD\u65B0\u68C0\u6D4B\u8FDE\u63A5\u540E\u518D\u8BD5\u3002",
   "geminiWeb.switchNote": "\u4FDD\u5B58\u540E\u8BE5\u8D26\u53F7\u7684\u6240\u6709\u6A21\u578B\u90FD\u4F1A\u5207\u6362\u6A21\u5F0F\uFF0C\u5E76\u4E2D\u65AD\u5F53\u524D\u8BF7\u6C42\u3002\u5DF2\u63D0\u4EA4\u7684\u7F51\u9875\u4EFB\u52A1\u53EF\u80FD\u7EE7\u7EED\u8FD0\u884C\u3002",
-  "geminiWeb.error.FAILED": "\u64CD\u4F5C\u5931\u8D25\uFF0C\u8BF7\u91CD\u65B0\u68C0\u6D4B\u8FDE\u63A5\u5E76\u6838\u5BF9\u8D26\u53F7\u72B6\u6001\u3002"
+  "geminiWeb.error.FAILED": "\u64CD\u4F5C\u5931\u8D25\uFF0C\u8BF7\u91CD\u65B0\u68C0\u6D4B\u8FDE\u63A5\u5E76\u6838\u5BF9\u8D26\u53F7\u72B6\u6001\u3002",
+  "geminiWeb.colab.tabTitle": "Google Colab",
+  "geminiWeb.colab.tabDescription": "\u76D1\u63A7 Colab \u7B97\u529B\u4F59\u989D\u3001\u9632\u7A7A\u8F6C\u65AD\u5F00\u3001\u786C\u4EF6\u74F6\u9888\u3001\u8BAD\u7EC3\u6307\u6807\u4E0E\u6A21\u677F\u811A\u624B\u67B6",
+  "geminiWeb.colab.title": "Colab \u8BAD\u7EC3\u4E0E\u7B97\u529B\u76D1\u63A7",
+  "geminiWeb.colab.running": "\u76D1\u63A7\u63A5\u6536\u4E2D",
+  "geminiWeb.colab.stopped": "\u5DF2\u6682\u505C\uFF0C\u7AEF\u53E3\u672A\u76D1\u542C",
+  "geminiWeb.colab.summaryLine": "\u5269\u4F59\u7EA6 {units} CU \xB7 \u8FD0\u884C {runs} \xB7 \u544A\u8B66 {alerts}",
+  "geminiWeb.colab.sync": "\u540C\u6B65\u6D4F\u89C8\u5668",
+  "geminiWeb.colab.check": "\u91CD\u65B0\u68C0\u6D4B",
+  "geminiWeb.colab.refresh": "\u5237\u65B0",
+  "geminiWeb.colab.clear": "\u6E05\u7406\u5DF2\u7ED3\u675F",
+  "geminiWeb.colab.retryNote": "\u6838\u5BF9\u8D26\u53F7\u548C\u7AEF\u53E3\u540E\uFF0C\u53EF\u76F4\u63A5\u91CD\u65B0\u4FDD\u5B58\u4EE5\u542F\u52A8\u672C\u673A\u63A5\u6536\u670D\u52A1\u3002",
+  "geminiWeb.colab.enabled": "\u542F\u7528 Colab \u76D1\u63A7\u4E0E\u672C\u673A\u63A5\u6536\u670D\u52A1",
+  "geminiWeb.colab.profile": "Colab \u8D26\u53F7",
+  "geminiWeb.colab.choose": "\u8BF7\u9009\u62E9\u8D26\u53F7",
+  "geminiWeb.colab.accountNote": "\u8BF7\u5148\u7ED1\u5B9A\u5E76\u542F\u7528\u8D26\u53F7\uFF0C\u518D\u9009\u62E9 Colab \u76D1\u63A7\u8D26\u53F7\u3002",
+  "geminiWeb.colab.port": "Webhook \u7AEF\u53E3\uFF081024\u201365535\uFF09",
+  "geminiWeb.colab.budgetUnits": "\u6708\u5EA6\u9884\u7B97\uFF08CU\uFF09",
+  "geminiWeb.colab.staleMinutes": "\u65AD\u8FDE\u544A\u8B66\uFF08\u5206\u949F\uFF09",
+  "geminiWeb.colab.idleMinutes": "\u7A7A\u8F6C\u544A\u8B66\uFF08\u5206\u949F\uFF09",
+  "geminiWeb.colab.trackerUrl": "W&B / SwanLab \u770B\u677F\u94FE\u63A5\uFF08\u53EF\u9009\uFF09",
+  "geminiWeb.colab.autoDisconnect": "\u8BAD\u7EC3\u5B8C\u6210\u81EA\u52A8\u65AD\u5F00 Runtime",
+  "geminiWeb.colab.autoDisconnectNote": "\u68C0\u6D4B\u5230\u4EFB\u52A1\u72B6\u6001\u53D8\u4E3A completed \u65F6\uFF0C\u81EA\u52A8\u901A\u8FC7\u6240\u9009\u6D4F\u89C8\u5668\u8D26\u53F7\u5C1D\u8BD5\u91CA\u653E Colab \u8FD0\u884C\u65F6\uFF0C\u9632\u6B62\u7EE7\u7EED\u6263\u8D39\u3002",
+  "geminiWeb.colab.restartNote": "\u4FDD\u5B58\u4F1A\u91CD\u542F\u672C\u673A\u63A5\u6536\u76D1\u542C\uFF1B\u5207\u6362\u8D26\u53F7\u6216\u8F6E\u6362\u4F1A\u66F4\u6362 Bearer Key\u3002",
+  "geminiWeb.colab.pendingChannel": "\u8D26\u53F7\u6216\u7AEF\u53E3\u5C1A\u672A\u4FDD\u5B58\u3002\u8BF7\u5148\u4FDD\u5B58\u6216\u53D6\u6D88\u66F4\u6539\uFF0C\u518D\u590D\u5236\u5730\u5740\u548C Key\u3002",
+  "geminiWeb.colab.save": "\u4FDD\u5B58 Colab \u8BBE\u7F6E",
+  "geminiWeb.colab.saved": "Colab \u8BBE\u7F6E\u5DF2\u4FDD\u5B58\u3002",
+  "geminiWeb.colab.savedBinding": "Colab \u8BBE\u7F6E\u5DF2\u4FDD\u5B58\u3002\u82E5\u8D26\u53F7\u6216\u7ED1\u5B9A\u53D1\u751F\u53D8\u5316\uFF0C\u8BF7\u66F4\u65B0\u811A\u672C\u91CC\u7684 Key\u3002",
+  "geminiWeb.colab.savedPaused": "\u8BBE\u7F6E\u5DF2\u4FDD\u5B58\uFF0C\u4F46\u76D1\u542C\u672A\u542F\u52A8\u3002\u8BF7\u5904\u7406\u4E0A\u65B9\u9519\u8BEF\u540E\u91CD\u8BD5\u3002",
+  "geminiWeb.colab.saveFailed": "\u672A\u80FD\u786E\u8BA4\u4FDD\u5B58\u6210\u529F\u3002\u5DF2\u4FDD\u7559\u8349\u7A3F\uFF0C\u8BF7\u91CD\u65B0\u68C0\u6D4B\u3002",
+  "geminiWeb.colab.webhookURL": "\u672C\u673A\u63A5\u6536\u5730\u5740",
+  "geminiWeb.colab.copyURL": "\u590D\u5236\u63A5\u6536\u5730\u5740",
+  "geminiWeb.colab.copy": "\u590D\u5236 Colab Key",
+  "geminiWeb.colab.copied": "\u5DF2\u590D\u5236 Colab API Key\u3002",
+  "geminiWeb.colab.valueCopied": "\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F\u3002",
+  "geminiWeb.colab.copyFailed": "\u526A\u8D34\u677F\u4E0D\u53EF\u7528\uFF0C\u8BF7\u9009\u4E2D\u6587\u672C\u624B\u52A8\u590D\u5236\u3002",
+  "geminiWeb.colab.blocked": "\u672A\u80FD\u590D\u5236\u3002\u8BF7\u786E\u8BA4\u5468\u56F4\u65E0\u4EBA\u53EF\u89C1\uFF0C\u518D\u663E\u793A Colab Key \u624B\u52A8\u590D\u5236\u3002",
+  "geminiWeb.colab.show": "\u663E\u793A Colab Key\uFF0815 \u79D2\uFF09",
+  "geminiWeb.colab.manual": "\u8BF7\u624B\u52A8\u590D\u5236 Colab Key\u300215 \u79D2\u540E\u9690\u85CF\u3002",
+  "geminiWeb.colab.hide": "\u9690\u85CF Colab Key",
+  "geminiWeb.colab.rotate": "\u8F6E\u6362 Colab Key",
+  "geminiWeb.colab.confirm": "\u8F6E\u6362\u540E\u65E7 Colab Key \u7ACB\u5373\u5931\u6548\uFF0C\u786E\u5B9A\u8F6E\u6362\uFF1F",
+  "geminiWeb.colab.rotateNow": "\u786E\u8BA4\u8F6E\u6362 Colab Key",
+  "geminiWeb.colab.rotated": "\u5DF2\u751F\u6210\u65B0 Colab Key\uFF0C\u65E7 Key \u5DF2\u5931\u6548\u3002",
+  "geminiWeb.colab.privacy": "\u63A5\u6536\u670D\u52A1\u4EC5\u76D1\u542C 127.0.0.1\u3002\u5F00\u7740 Colab \u6807\u7B7E\u9875\u65F6\u53EF\u901A\u8FC7\u6D4F\u89C8\u5668\u76F4\u63A5\u91C7\u96C6\u7B97\u529B\u4E0E\u8F93\u51FA\uFF0C\u65E0\u9700\u516C\u7F51\u7A7F\u900F\u3002",
+  "geminiWeb.colab.enableHint": "\u8BF7\u5148\u5728\u300C\u8BBE\u7F6E \u2192 alps-dsh \u2192 Google Web\u300D\u7ED1\u5B9A\u8D26\u53F7\u5E76\u542F\u7528 Colab \u76D1\u63A7\u3002",
+  "geminiWeb.colab.remainingUnits": "\u5F53\u524D\u53EF\u7528\u7B97\u529B",
+  "geminiWeb.colab.sourceBrowser": "\u6765\u81EA\u6D4F\u89C8\u5668\u5B9E\u65F6\u8BFB\u53D6",
+  "geminiWeb.colab.sourceEstimated": "\u6309\u9884\u7B97\u4E0E\u8FD0\u884C\u65F6\u4F30\u7B97",
+  "geminiWeb.colab.burnRate": "\u5F53\u524D\u603B\u6D88\u8017\u901F\u7387",
+  "geminiWeb.colab.hoursLeft": "\u9884\u8BA1\u8FD8\u53EF\u8DD1 {hours} \u5C0F\u65F6",
+  "geminiWeb.colab.idleNoBurn": "\u5F53\u524D\u65E0\u4ED8\u8D39 GPU \u70E7\u5361",
+  "geminiWeb.colab.lastSynced": "\u4E0A\u6B21\u540C\u6B65\uFF1A{time}",
+  "geminiWeb.colab.openTracker": "\u6253\u5F00\u5916\u90E8\u8BAD\u7EC3\u770B\u677F (W&B / SwanLab)",
+  "geminiWeb.colab.alertsTitle": "\u5F02\u5E38\u4E0E\u9632\u70E7\u94B1\u544A\u8B66",
+  "geminiWeb.colab.emptyRuns": "\u6682\u65E0\u76D1\u63A7\u4E2D\u7684 Colab \u4EFB\u52A1\u3002\u6253\u5F00 Colab \u9875\u9762\u70B9\u300C\u540C\u6B65\u6D4F\u89C8\u5668\u300D\uFF0C\u6216\u5728\u7B14\u8BB0\u672C\u5185\u8FD0\u884C\u4E0B\u65B9\u63A2\u9488\u4EE3\u7801\u3002",
+  "geminiWeb.colab.runMeta": "\u5DF2\u8DD1 {minutes} \u5206\u949F \xB7 \u672C\u6B21\u4F30\u7B97\u6D88\u8017 {units} CU",
+  "geminiWeb.colab.gpuUtil": "GPU \u5229\u7528\u7387",
+  "geminiWeb.colab.vram": "\u663E\u5B58 (VRAM)",
+  "geminiWeb.colab.ram": "\u5185\u5B58 (RAM)",
+  "geminiWeb.colab.diskFree": "/content \u5269\u4F59\u78C1\u76D8\uFF1A{gb} GB",
+  "geminiWeb.colab.lossTrend": "\u8FD1\u671F Loss",
+  "geminiWeb.colab.checkpoint": "Checkpoint",
+  "geminiWeb.colab.driveOk": "\u5DF2\u6302\u8F7D Drive",
+  "geminiWeb.colab.driveMissing": "\u672A\u6302\u8F7D Drive\uFF08\u65AD\u8FDE\u53EF\u80FD\u4E22\u76D8\uFF09",
+  "geminiWeb.colab.sendDiagnostic": "\u53D1\u8BCA\u65AD\u7ED9 AI",
+  "geminiWeb.colab.diagInserted": "\u5DF2\u5C06\u8BCA\u65AD\u62A5\u544A\u4E0E\u62A5\u9519\u63D2\u5165\u5F53\u524D\u5BF9\u8BDD\u8F93\u5165\u6846\u3002",
+  "geminiWeb.colab.diagCopied": "\u5DF2\u590D\u5236\u8BCA\u65AD\u62A5\u544A\u5230\u526A\u8D34\u677F\uFF0C\u53EF\u7C98\u8D34\u53D1\u9001\u7ED9 AI\u3002",
+  "geminiWeb.colab.disconnect": "\u65AD\u5F00 Runtime",
+  "geminiWeb.colab.disconnectConfirm": "\u5C06\u901A\u8FC7\u6D4F\u89C8\u5668\u65AD\u5F00\u5E76\u5220\u9664\u8BE5 Colab \u8FD0\u884C\u65F6\u4EE5\u505C\u6B62\u6263\u8D39\uFF0C\u672A\u5B58 Drive \u7684\u4E34\u65F6\u6587\u4EF6\u4F1A\u4E22\u5931\uFF0C\u786E\u5B9A\u7EE7\u7EED\uFF1F",
+  "geminiWeb.colab.disconnectNow": "\u786E\u8BA4\u65AD\u5F00",
+  "geminiWeb.colab.templatesTitle": "\u4E00\u952E\u53D1\u8D77\u8BAD\u7EC3\u4E0E\u8D77\u6B65\u6A21\u677F",
+  "geminiWeb.colab.runName": "\u8BAD\u7EC3\u540D\u79F0",
+  "geminiWeb.colab.gpu": "\u76EE\u6807\u663E\u5361 / \u52A0\u901F\u5668",
+  "geminiWeb.colab.highRam": "\u7533\u8BF7\u9AD8\u5185\u5B58\uFF08High-RAM\uFF09",
+  "geminiWeb.colab.packages": "\u81EA\u52A8\u5B89\u88C5\u4F9D\u8D56\uFF08pip \u5305\uFF0C\u7A7A\u683C\u5206\u9694\uFF09",
+  "geminiWeb.colab.notebookUrl": "\u5DF2\u6709\u7B14\u8BB0\u672C\u94FE\u63A5\uFF08\u7559\u7A7A\u81EA\u52A8\u65B0\u5EFA\uFF09",
+  "geminiWeb.colab.templateKind": "\u6A21\u677F\u8D77\u70B9",
+  "geminiWeb.colab.template.probe": "\u901A\u7528\u76D1\u63A7\u63A2\u9488\uFF08\u63A5\u5165\u73B0\u6709\u8BAD\u7EC3\u4EE3\u7801\uFF09",
+  "geminiWeb.colab.template.lora": "LoRA / Unsloth \u5FAE\u8C03\u6A21\u677F\uFF08\u9632 Drive I/O \u5361\u987F\uFF09",
+  "geminiWeb.colab.template.pytorch": "PyTorch AMP \u901A\u7528\u8BAD\u7EC3\u6A21\u677F\uFF08\u65AD\u70B9\u7EED\u8BAD\uFF09",
+  "geminiWeb.colab.templateAutoDisconnect": "\u7ED3\u675F\u6216\u5D29\u6E83\u540E\u81EA\u52A8\u8C03\u7528 runtime.unassign() \u91CA\u653E\u7B97\u529B",
+  "geminiWeb.colab.templateMountDrive": "\u81EA\u52A8\u6302\u8F7D Google Drive \u5E76\u5C06\u65AD\u70B9\u5B58\u5230 MyDrive",
+  "geminiWeb.colab.templateDownloadOutput": "\u8BAD\u7EC3\u5B8C\u6210\u540E\u6253\u5305\u4E0B\u8F7D\u6743\u91CD\u5230 Chrome \u4E0B\u8F7D\u76EE\u5F55",
+  "geminiWeb.colab.launchButton": "\u4E00\u952E\u5728 Colab \u542F\u52A8\u8BAD\u7EC3",
+  "geminiWeb.colab.launchedNotice": "\u5DF2\u6253\u5F00 Colab\u3001\u6CE8\u5165\u8BAD\u7EC3\u811A\u672C\u5E76\u89E6\u53D1\u8FD0\u884C\uFF0C\u53EF\u7A0D\u540E\u70B9\u300C\u540C\u6B65\u6D4F\u89C8\u5668\u300D\u67E5\u770B\u6307\u6807\u3002",
+  "geminiWeb.colab.scriptCode": "\u8BAD\u7EC3 Python \u811A\u672C\uFF08\u7559\u7A7A\u5C06\u76F4\u63A5\u6309\u4E0A\u65B9\u6A21\u677F\u542F\u52A8\uFF09",
+  "geminiWeb.colab.scriptPlaceholder": "\u7C98\u8D34\u4F60\u7684 Python \u8BAD\u7EC3\u811A\u672C\uFF0C\u6216\u70B9\u51FB\u300C\u8F7D\u5165\u6A21\u677F\u4EE3\u7801\u300D\u518D\u4FEE\u6539\u2026",
+  "geminiWeb.colab.generateTemplate": "\u8F7D\u5165\u6A21\u677F\u4EE3\u7801",
+  "geminiWeb.colab.copyTemplate": "\u590D\u5236\u4EE3\u7801",
+  "geminiWeb.colab.insertTemplate": "\u53D1\u5230\u5BF9\u8BDD\u8BA9 AI \u5B9A\u5236",
+  "geminiWeb.colab.templateCopied": "\u5DF2\u590D\u5236 Python \u6A21\u677F\u4EE3\u7801\u3002",
+  "geminiWeb.colab.templateInserted": "\u5DF2\u5C06 Python \u6A21\u677F\u63D2\u5165\u5BF9\u8BDD\u8F93\u5165\u6846\u3002",
+  "geminiWeb.colab.runStatus.running": "\u8BAD\u7EC3\u4E2D",
+  "geminiWeb.colab.runStatus.idle": "\u6302\u673A\u7A7A\u8F6C",
+  "geminiWeb.colab.runStatus.completed": "\u5DF2\u5B8C\u6210",
+  "geminiWeb.colab.runStatus.crashed": "\u5DF2\u5D29\u6E83",
+  "geminiWeb.colab.runStatus.disconnected": "\u5DF2\u91CA\u653E",
+  "geminiWeb.colab.alert.HEARTBEAT_LOST": "\u5FC3\u8DF3\u4E22\u5931\uFF08\u7591\u4F3C\u65AD\u8FDE\uFF09",
+  "geminiWeb.colab.alertHint.HEARTBEAT_LOST": "\u8D85\u8FC7\u9608\u503C\u672A\u6536\u5230\u6C47\u62A5\uFF0C\u8BF7\u70B9\u300C\u540C\u6B65\u6D4F\u89C8\u5668\u300D\u786E\u8BA4\u662F\u5426\u5DF2\u88AB Colab \u540E\u53F0\u56DE\u6536\u3002",
+  "geminiWeb.colab.alert.IDLE_BURN": "\u6302\u673A\u767D\u70E7\u7B97\u529B\u544A\u8B66",
+  "geminiWeb.colab.alertHint.IDLE_BURN": "\u68C0\u6D4B\u5230 GPU \u7A7A\u8F6C\u6216\u4EFB\u52A1\u5DF2\u7ED3\u675F\u4F46\u8FD0\u884C\u65F6\u672A\u65AD\u5F00\uFF0C\u5EFA\u8BAE\u7ACB\u5373\u70B9\u300C\u65AD\u5F00 Runtime\u300D\u3002",
+  "geminiWeb.colab.alert.RUNTIME_LIMIT": "\u63A5\u8FD1 24 \u5C0F\u65F6\u8FD0\u884C\u65F6\u4E0A\u9650",
+  "geminiWeb.colab.alertHint.RUNTIME_LIMIT": "\u8BF7\u786E\u8BA4\u6700\u65B0 Checkpoint \u5DF2\u5199\u5165 Google Drive\uFF0C\u51C6\u5907\u65AD\u70B9\u7EED\u8BAD\u3002",
+  "geminiWeb.colab.alert.IO_BOTTLENECK": "\u7591\u4F3C I/O \u74F6\u9888\uFF08\u9AD8\u914D\u5361\u5229\u7528\u7387\u504F\u4F4E\uFF09",
+  "geminiWeb.colab.alertHint.IO_BOTTLENECK": "A100/H100/L4 \u5229\u7528\u7387\u4F4E\u4E8E 25%\uFF0C\u5EFA\u8BAE\u5148\u628A\u6570\u636E\u96C6\u590D\u5236\u5230 /content/ \u672C\u5730\u78C1\u76D8\u518D\u8BAD\u7EC3\u3002",
+  "geminiWeb.colab.alert.VRAM_HIGH": "\u663E\u5B58\u63A5\u8FD1\u7206\u6EE1\uFF08OOM \u98CE\u9669\uFF09",
+  "geminiWeb.colab.alertHint.VRAM_HIGH": "VRAM \u5360\u7528\u8D85\u8FC7 92%\uFF0C\u53EF\u9002\u5F53\u51CF\u5C0F batch size \u6216\u5F00\u542F\u68AF\u5EA6\u7D2F\u79EF\u3002",
+  "geminiWeb.colab.alert.DISK_LOW": "\u672C\u5730\u78C1\u76D8\u7A7A\u95F4\u4E0D\u8DB3",
+  "geminiWeb.colab.alertHint.DISK_LOW": "/content \u5269\u4F59\u7A7A\u95F4\u4E0D\u8DB3 5 GB\uFF0C\u7EE7\u7EED\u5199\u65E5\u5FD7\u6216\u6743\u91CD\u53EF\u80FD\u5BFC\u81F4\u8FDB\u7A0B\u88AB\u9759\u9ED8\u6740\u6389\u3002",
+  "geminiWeb.colab.alert.NAN_LOSS": "Loss / \u68AF\u5EA6\u51FA\u73B0 NaN \u6216\u65E0\u7A77\u5927",
+  "geminiWeb.colab.alertHint.NAN_LOSS": "\u8BAD\u7EC3\u5DF2\u53D1\u6563\uFF0C\u8BF7\u7ACB\u5373\u68C0\u67E5\u5B66\u4E60\u7387\u3001\u6570\u636E\u810F\u6837\u672C\u6216\u6DF7\u5408\u7CBE\u5EA6\u914D\u7F6E\u5E76\u65AD\u5F00\u91CD\u6765\u3002",
+  "geminiWeb.colab.alert.NO_DRIVE_CHECKPOINT": "\u5C1A\u672A\u68C0\u6D4B\u5230 Google Drive \u65AD\u70B9",
+  "geminiWeb.colab.alertHint.NO_DRIVE_CHECKPOINT": "\u8FD0\u884C\u8D85\u8FC7 15 \u5206\u949F\u4F46\u672A\u68C0\u6D4B\u5230\u6302\u8F7D Drive\uFF0C\u4E00\u65E6\u65AD\u8FDE\u4E34\u65F6\u76D8\u6570\u636E\u5C06\u4E22\u5931\u3002"
 };
 var en = {
-  "module.geminiWeb.title": "Gemini Web",
-  "module.geminiWeb.description": "Connect a Chrome profile signed in to Gemini through OpenCLI to use web models in the DSH model picker.",
+  "module.geminiWeb.title": "Google Web",
+  "module.geminiWeb.description": "Connect a Chrome profile signed in to Google through OpenCLI for Gemini web models, local image generation, and Colab training & compute monitoring.",
   "geminiWeb.privacy": "Using a model sends prompts, project content and tool results to Google. Google may save them under the selected account. Sign-in credentials stay in the browser and are never exported.",
   "geminiWeb.profiles": "Connected Chrome profiles: {count}",
   "geminiWeb.status": "Check connection",
@@ -390,7 +503,120 @@ var en = {
   "geminiWeb.error.DRAFT": "Gemini restored a draft. Save or clear it on the website. Nothing was submitted.",
   "geminiWeb.error.MODE_CHANGED": "The mode changed. Refresh the connection before testing again.",
   "geminiWeb.switchNote": "Saving switches all models on this account and stops current requests. Submitted tasks may continue on Google.",
-  "geminiWeb.error.FAILED": "Action failed. Check the connection and account status."
+  "geminiWeb.error.FAILED": "Action failed. Check the connection and account status.",
+  "geminiWeb.colab.tabTitle": "Google Colab",
+  "geminiWeb.colab.tabDescription": "Monitor Colab Compute Units, idle burn alerts, hardware bottlenecks, training metrics and starter templates",
+  "geminiWeb.colab.title": "Colab training & compute monitor",
+  "geminiWeb.colab.running": "Listening on local port",
+  "geminiWeb.colab.stopped": "Paused, port not listening",
+  "geminiWeb.colab.summaryLine": "Est. {units} CU left \xB7 Runs {runs} \xB7 Alerts {alerts}",
+  "geminiWeb.colab.sync": "Sync browser",
+  "geminiWeb.colab.check": "Check status",
+  "geminiWeb.colab.refresh": "Refresh",
+  "geminiWeb.colab.clear": "Clear finished",
+  "geminiWeb.colab.retryNote": "Check the account and port, then save again to start the local receiver.",
+  "geminiWeb.colab.enabled": "Enable Colab monitor & local webhook",
+  "geminiWeb.colab.profile": "Colab account",
+  "geminiWeb.colab.choose": "Choose an account",
+  "geminiWeb.colab.accountNote": "Bind and enable an account, then select it here.",
+  "geminiWeb.colab.port": "Webhook port (1024\u201365535)",
+  "geminiWeb.colab.budgetUnits": "Monthly budget (CU)",
+  "geminiWeb.colab.staleMinutes": "Stale heartbeat (min)",
+  "geminiWeb.colab.idleMinutes": "Idle burn alert (min)",
+  "geminiWeb.colab.trackerUrl": "W&B / SwanLab URL (optional)",
+  "geminiWeb.colab.autoDisconnect": "Auto-disconnect runtime on completion",
+  "geminiWeb.colab.autoDisconnectNote": "When a run reaches completed status, try disconnecting the Colab runtime via the bound browser to stop Compute Units billing.",
+  "geminiWeb.colab.restartNote": "Saving restarts the local webhook listener. Switching accounts or rotating rotates the Bearer Key.",
+  "geminiWeb.colab.pendingChannel": "Save or discard account and port changes before copying the URL and API Key.",
+  "geminiWeb.colab.save": "Save Colab settings",
+  "geminiWeb.colab.saved": "Colab settings saved.",
+  "geminiWeb.colab.savedBinding": "Colab settings saved. Update the API Key in your notebook if the binding changed.",
+  "geminiWeb.colab.savedPaused": "Settings saved, but the listener could not start. Resolve the error above and save again.",
+  "geminiWeb.colab.saveFailed": "Could not confirm the save. Your draft is still here. Check status and review settings.",
+  "geminiWeb.colab.webhookURL": "Local webhook URL",
+  "geminiWeb.colab.copyURL": "Copy webhook URL",
+  "geminiWeb.colab.copy": "Copy Colab Key",
+  "geminiWeb.colab.copied": "Colab API Key copied.",
+  "geminiWeb.colab.valueCopied": "Copied to clipboard.",
+  "geminiWeb.colab.copyFailed": "Clipboard unavailable. Select the text and copy manually.",
+  "geminiWeb.colab.blocked": "Copy failed. Ensure your screen is private before revealing the Colab Key.",
+  "geminiWeb.colab.show": "Show Colab Key for 15 seconds",
+  "geminiWeb.colab.manual": "Copy the Colab Key manually within 15 seconds.",
+  "geminiWeb.colab.hide": "Hide Colab Key",
+  "geminiWeb.colab.rotate": "Rotate Colab Key",
+  "geminiWeb.colab.confirm": "Rotation immediately invalidates the old Colab Key. Continue?",
+  "geminiWeb.colab.rotateNow": "Confirm Colab rotation",
+  "geminiWeb.colab.rotated": "Old Colab Key invalidated. Copy the new key.",
+  "geminiWeb.colab.privacy": "Webhook listens on 127.0.0.1 only. While a Colab tab is open, browser sync reads units and outputs directly with zero tunneling.",
+  "geminiWeb.colab.enableHint": "Bind an account and enable Colab monitoring in Settings \u2192 alps-dsh \u2192 Google Web.",
+  "geminiWeb.colab.remainingUnits": "Available compute",
+  "geminiWeb.colab.sourceBrowser": "Synced from browser",
+  "geminiWeb.colab.sourceEstimated": "Estimated from budget",
+  "geminiWeb.colab.burnRate": "Current burn rate",
+  "geminiWeb.colab.hoursLeft": "~{hours} h remaining at current rate",
+  "geminiWeb.colab.idleNoBurn": "No active GPU billing",
+  "geminiWeb.colab.lastSynced": "Last synced: {time}",
+  "geminiWeb.colab.openTracker": "Open external tracker (W&B / SwanLab)",
+  "geminiWeb.colab.alertsTitle": "Anomalies & burn alerts",
+  "geminiWeb.colab.emptyRuns": "No Colab runs tracked yet. Click Sync browser with a Colab tab open, or paste a probe template below.",
+  "geminiWeb.colab.runMeta": "Duration {minutes} min \xB7 Est. consumed {units} CU",
+  "geminiWeb.colab.gpuUtil": "GPU Utilization",
+  "geminiWeb.colab.vram": "VRAM",
+  "geminiWeb.colab.ram": "System RAM",
+  "geminiWeb.colab.diskFree": "/content free disk: {gb} GB",
+  "geminiWeb.colab.lossTrend": "Recent loss",
+  "geminiWeb.colab.checkpoint": "Checkpoint",
+  "geminiWeb.colab.driveOk": "Drive mounted",
+  "geminiWeb.colab.driveMissing": "Drive not mounted (ephemeral disk risk)",
+  "geminiWeb.colab.sendDiagnostic": "Send diagnostic to AI",
+  "geminiWeb.colab.diagInserted": "Inserted diagnostic report into chat input.",
+  "geminiWeb.colab.diagCopied": "Copied diagnostic report to clipboard.",
+  "geminiWeb.colab.disconnect": "Disconnect runtime",
+  "geminiWeb.colab.disconnectConfirm": "Disconnect and delete this Colab runtime via Chrome? Unsaved /content files not on Drive will be lost.",
+  "geminiWeb.colab.disconnectNow": "Confirm disconnect",
+  "geminiWeb.colab.templatesTitle": "One-click training launcher & templates",
+  "geminiWeb.colab.runName": "Run name",
+  "geminiWeb.colab.gpu": "Target GPU / accelerator",
+  "geminiWeb.colab.highRam": "Request High-RAM runtime",
+  "geminiWeb.colab.packages": "Auto-install pip packages (space-separated)",
+  "geminiWeb.colab.notebookUrl": "Existing notebook URL (blank creates a new one)",
+  "geminiWeb.colab.templateKind": "Starter template",
+  "geminiWeb.colab.template.probe": "Telemetry probe (attach to existing training loop)",
+  "geminiWeb.colab.template.lora": "LoRA / Unsloth fine-tuning (local data staging + Drive resume)",
+  "geminiWeb.colab.template.pytorch": "PyTorch AMP training (atomic checkpoints + monitor)",
+  "geminiWeb.colab.templateAutoDisconnect": "Auto-call runtime.unassign() when finished or crashed",
+  "geminiWeb.colab.templateMountDrive": "Mount Google Drive for /MyDrive/colab_checkpoints",
+  "geminiWeb.colab.templateDownloadOutput": "Zip checkpoints and download to Chrome Downloads on completion",
+  "geminiWeb.colab.launchButton": "Launch training on Colab",
+  "geminiWeb.colab.launchedNotice": "Opened Colab, injected the script, and triggered execution. Use Sync browser to track progress.",
+  "geminiWeb.colab.scriptCode": "Training Python script (blank uses selected starter template)",
+  "geminiWeb.colab.scriptPlaceholder": "Paste your Python training script, or click Load template code first\u2026",
+  "geminiWeb.colab.generateTemplate": "Load template code",
+  "geminiWeb.colab.copyTemplate": "Copy code",
+  "geminiWeb.colab.insertTemplate": "Send to chat for AI help",
+  "geminiWeb.colab.templateCopied": "Python template copied.",
+  "geminiWeb.colab.templateInserted": "Inserted Python template into chat input.",
+  "geminiWeb.colab.runStatus.running": "Running",
+  "geminiWeb.colab.runStatus.idle": "Idle",
+  "geminiWeb.colab.runStatus.completed": "Completed",
+  "geminiWeb.colab.runStatus.crashed": "Crashed",
+  "geminiWeb.colab.runStatus.disconnected": "Disconnected",
+  "geminiWeb.colab.alert.HEARTBEAT_LOST": "Heartbeat lost",
+  "geminiWeb.colab.alertHint.HEARTBEAT_LOST": "No update received within threshold. Click Sync browser to check whether Colab reclaimed the runtime.",
+  "geminiWeb.colab.alert.IDLE_BURN": "Idle GPU burn warning",
+  "geminiWeb.colab.alertHint.IDLE_BURN": "GPU is idle or job ended while runtime remains active. Disconnect runtime to save Compute Units.",
+  "geminiWeb.colab.alert.RUNTIME_LIMIT": "Approaching 24h runtime cap",
+  "geminiWeb.colab.alertHint.RUNTIME_LIMIT": "Verify the latest checkpoint is saved on Google Drive before Colab resets the VM.",
+  "geminiWeb.colab.alert.IO_BOTTLENECK": "Likely Drive I/O bottleneck",
+  "geminiWeb.colab.alertHint.IO_BOTTLENECK": "High-tier GPU utilization is below 25%. Copy your dataset to /content before training.",
+  "geminiWeb.colab.alert.VRAM_HIGH": "VRAM critically high (OOM risk)",
+  "geminiWeb.colab.alertHint.VRAM_HIGH": "VRAM usage exceeds 92%. Consider lowering batch size or increasing gradient accumulation.",
+  "geminiWeb.colab.alert.DISK_LOW": "Local /content disk low",
+  "geminiWeb.colab.alertHint.DISK_LOW": "Less than 5 GB free on /content. Checkpoints or logs may fail silently.",
+  "geminiWeb.colab.alert.NAN_LOSS": "Non-finite loss or grad norm",
+  "geminiWeb.colab.alertHint.NAN_LOSS": "Training diverged (NaN/Inf). Inspect learning rate, data batch or AMP scaler and disconnect runtime.",
+  "geminiWeb.colab.alert.NO_DRIVE_CHECKPOINT": "No Drive checkpoint detected",
+  "geminiWeb.colab.alertHint.NO_DRIVE_CHECKPOINT": "Running over 15 min without Google Drive mounted; disconnecting will lose weights."
 };
 
 // src/platform/locales.js
@@ -456,10 +682,18 @@ var en2 = {
 };
 
 // src/platform/SettingsPage.js
-var import_react2 = __toESM(require("react"), 1);
+var import_react3 = __toESM(require("react"), 1);
 
 // src/modules/gemini-web/client/index.js
-var import_react = __toESM(require("react"), 1);
+var client_exports = {};
+__export(client_exports, {
+  GeminiSettings: () => GeminiSettings,
+  apply: () => apply,
+  en: () => en,
+  inject: () => inject,
+  zh: () => zh
+});
+var import_react2 = __toESM(require("react"), 1);
 
 // src/modules/gemini-web/client/management.js
 var modes = ["stream", "chat", "task"];
@@ -477,6 +711,25 @@ var imageDefaults = {
   models: ["gemini-web-image"],
   queue: 0
 };
+var colabDefaults = {
+  enabled: false,
+  profile: "",
+  port: 17869,
+  budgetUnits: 1e3,
+  staleMinutes: 3,
+  idleMinutes: 10,
+  autoDisconnect: false,
+  trackerUrl: "",
+  running: false,
+  webhookURL: "http://127.0.0.1:17869/v1/colab/heartbeat",
+  computeUnits: 1e3,
+  unitsSource: "estimated",
+  totalBurnRate: 0,
+  estimatedHoursLeft: null,
+  lastSyncedAt: 0,
+  runs: [],
+  alerts: []
+};
 function imageSettings(image, values, accounts) {
   const { enabled, profile, generation, editing } = values;
   const port = Number(values.port);
@@ -485,6 +738,56 @@ function imageSettings(image, values, accounts) {
   const settings = { enabled, profile, port, timeout, generation, editing };
   const retry = image.enabled && !image.running;
   return retry || Object.keys(settings).some((key2) => settings[key2] !== image[key2]) ? { action: "image-settings", ...settings } : null;
+}
+function validTrackerUrl(value) {
+  if (typeof value !== "string" || value.length > 512) return false;
+  if (value === "") return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" && ["127.0.0.1", "localhost"].includes(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+function colabSettings(colab, values, accounts) {
+  const { enabled, profile, autoDisconnect } = values;
+  const num = (value) => typeof value === "number" || typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
+  const port = num(values.port);
+  const budgetUnits = num(values.budgetUnits);
+  const staleMinutes = num(values.staleMinutes);
+  const idleMinutes = num(values.idleMinutes);
+  const trackerUrl = typeof values.trackerUrl === "string" ? values.trackerUrl.trim() : "";
+  if (typeof enabled !== "boolean" || typeof profile !== "string" || typeof autoDisconnect !== "boolean" || enabled && !accounts.some((a) => a.enabled && a.profile === profile) || !Number.isInteger(port) || port < 1024 || port > 65535 || !Number.isInteger(budgetUnits) || budgetUnits < 0 || budgetUnits > 1e5 || !Number.isInteger(staleMinutes) || staleMinutes < 1 || staleMinutes > 60 || !Number.isInteger(idleMinutes) || idleMinutes < 1 || idleMinutes > 120 || !validTrackerUrl(trackerUrl)) return null;
+  const settings = { enabled, profile, port, budgetUnits, staleMinutes, idleMinutes, autoDisconnect, trackerUrl };
+  const retry = colab.enabled && !colab.running;
+  return retry || Object.keys(settings).some((key2) => settings[key2] !== colab[key2]) ? { action: "colab-settings", ...settings } : null;
+}
+function formatColabDiagnostic(run, alerts = []) {
+  const hw = run.hardware || {};
+  const lines = [
+    `### Colab Run: ${run.name} (\`${run.id}\`)`,
+    `- **Status**: ${run.status} | **Source**: ${run.source} | **Duration**: ${Number(run.durationMinutes ?? 0).toFixed(1)} min | **Consumed**: ${Number(run.consumedUnits ?? 0).toFixed(2)} CU`,
+    `- **Accelerator**: ${hw.gpu || "Unknown"} (~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h)` + (hw.gpuUtil !== void 0 ? ` | **GPU Util**: ${hw.gpuUtil}%` : "") + (hw.vramUsedMB !== void 0 && hw.vramTotalMB ? ` | **VRAM**: ${hw.vramUsedMB}/${hw.vramTotalMB} MB` : "") + (hw.diskFreeGB !== void 0 ? ` | **Disk Free**: ${Number(hw.diskFreeGB).toFixed(1)} GB` : "")
+  ];
+  if (run.training) {
+    const tr = run.training;
+    const metrics = [
+      tr.epoch !== void 0 ? `epoch ${tr.epoch}${tr.totalEpochs ? `/${tr.totalEpochs}` : ""}` : void 0,
+      tr.step !== void 0 ? `step ${tr.step}${tr.totalSteps ? `/${tr.totalSteps}` : ""}` : void 0,
+      tr.loss !== void 0 ? `loss=${tr.loss === null ? "NaN" : tr.loss}` : void 0,
+      tr.valLoss !== void 0 ? `val_loss=${tr.valLoss === null ? "NaN" : tr.valLoss}` : void 0,
+      tr.lr !== void 0 ? `lr=${tr.lr}` : void 0,
+      tr.gradNorm !== void 0 ? `grad_norm=${tr.gradNorm === null ? "NaN" : tr.gradNorm}` : void 0
+    ].filter(Boolean);
+    if (metrics.length) lines.push(`- **Training**: ${metrics.join(", ")}`);
+  }
+  if (run.checkpoint) {
+    lines.push(`- **Checkpoint**: \`${run.checkpoint.path || "none"}\` (Drive ${run.checkpoint.driveMounted ? "mounted" : "not mounted"})`);
+  }
+  const runAlerts = alerts.filter((a) => a.runId === run.id);
+  if (runAlerts.length) lines.push(`- **Alerts**: ${runAlerts.map((a) => `${a.code} (${a.severity})`).join(", ")}`);
+  if (run.traceback) lines.push("", "**Traceback**:", "```python", run.traceback, "```");
+  return lines.join("\n");
 }
 function errorKey(code) {
   const key2 = `geminiWeb.error.${code}`;
@@ -496,22 +799,22 @@ function validAlias(value) {
 }
 function accountPatch(account, draft) {
   const patch = {};
-  for (const field2 of ["alias", "mode", "effort", "timeout", "tools"]) {
-    if (!Object.hasOwn(draft, field2)) continue;
-    if (field2 === "effort" && (draft.mode ?? account.mode) !== "stream") continue;
-    let value = draft[field2];
-    if (field2 === "mode" && !modes.includes(value)) return null;
-    if (field2 === "alias") {
+  for (const field3 of ["alias", "mode", "effort", "timeout", "tools"]) {
+    if (!Object.hasOwn(draft, field3)) continue;
+    if (field3 === "effort" && (draft.mode ?? account.mode) !== "stream") continue;
+    let value = draft[field3];
+    if (field3 === "mode" && !modes.includes(value)) return null;
+    if (field3 === "alias") {
       if (!validAlias(value)) return null;
       value = value.trim();
     }
-    if (field2 === "timeout") {
+    if (field3 === "timeout") {
       value = Number(value);
       if (!Number.isInteger(value) || value < 30 || value > 600) return null;
     }
-    if (field2 === "effort" && !efforts.includes(value)) return null;
-    if (field2 === "tools" && typeof value !== "boolean") return null;
-    if (value !== account[field2]) patch[field2] = value;
+    if (field3 === "effort" && !efforts.includes(value)) return null;
+    if (field3 === "tools" && typeof value !== "boolean") return null;
+    if (value !== account[field3]) patch[field3] = value;
   }
   return Object.keys(patch).length ? { action: "update", profile: account.profile, ...patch } : null;
 }
@@ -519,6 +822,7 @@ var isString = (value) => typeof value === "string";
 var validModel = (m) => isString(m?.id) && isString(m.name) && typeof m.enabled === "boolean";
 var validAccount = (a) => isString(a?.profile) && isString(a.alias) && isString(a.hint) && typeof a.enabled === "boolean" && typeof a.tools === "boolean" && modes.includes(a.mode) && efforts.includes(a.effort) && Number.isFinite(a.timeout) && Array.isArray(a.models) && a.models.every(validModel);
 var validImage = (image) => typeof image?.enabled === "boolean" && isString(image.profile) && Number.isInteger(image.port) && Number.isInteger(image.timeout) && imageModes.generation.includes(image.generation) && imageModes.generation.includes(image.editing) && typeof image.running === "boolean" && isString(image.baseURL) && Number.isInteger(image.queue) && [image.generationReady, image.editingReady].every((value) => value === void 0 || typeof value === "boolean") && Array.isArray(image.models) && image.models.every(isString) && [image.error, image.stage, image.outputDir].every((value) => value === void 0 || isString(value));
+var validColab = (colab) => typeof colab?.enabled === "boolean" && isString(colab.profile) && Number.isInteger(colab.port) && Number.isInteger(colab.budgetUnits) && Number.isInteger(colab.staleMinutes) && Number.isInteger(colab.idleMinutes) && typeof colab.autoDisconnect === "boolean" && isString(colab.trackerUrl) && typeof colab.running === "boolean" && isString(colab.webhookURL) && typeof colab.computeUnits === "number" && ["browser", "estimated"].includes(colab.unitsSource) && typeof colab.totalBurnRate === "number" && (colab.estimatedHoursLeft === null || typeof colab.estimatedHoursLeft === "number") && Number.isFinite(colab.lastSyncedAt) && Array.isArray(colab.runs) && Array.isArray(colab.alerts) && [colab.error].every((value) => value === void 0 || isString(value));
 async function request(body, signal, onImageKey) {
   const url = new URL("api/alps-dsh/gemini-web", document.baseURI);
   const response = await fetch(url, {
@@ -528,11 +832,14 @@ async function request(body, signal, onImageKey) {
     redirect: "error",
     cache: "no-store",
     signal,
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...body?.action === "colab-launch" ? { "X-Alps-Colab-Launch": "1" } : {}
+    },
     body: JSON.stringify(body)
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok || !Array.isArray(data?.profiles) || !data.profiles.every(isString) || !Array.isArray(data.accounts) || !data.accounts.every(validAccount) || (body.action.startsWith("image-") || data.image !== void 0) && !validImage(data.image) || body.action === "image-key" && (!isString(data.image?.key) || !data.image.key)) {
+  if (!response.ok || !Array.isArray(data?.profiles) || !data.profiles.every(isString) || !Array.isArray(data.accounts) || !data.accounts.every(validAccount) || (body.action.startsWith("image-") || data.image !== void 0) && !validImage(data.image) || body.action === "image-key" && (!isString(data.image?.key) || !data.image.key) || (body.action.startsWith("colab-") || data.colab !== void 0) && !validColab(data.colab) || body.action === "colab-key" && (!isString(data.colab?.key) || !data.colab.key)) {
     const fallback = response.status === 403 ? "FORBIDDEN" : response.ok ? "PROTOCOL" : "FAILED";
     throw Object.assign(new Error("Gemini Web request failed"), { code: data?.error || fallback, status: response.status });
   }
@@ -540,6 +847,11 @@ async function request(body, signal, onImageKey) {
     const key2 = data.image.key;
     delete data.image.key;
     if (body.action === "image-key" && !signal.aborted) await onImageKey?.(key2, signal);
+  }
+  if (data.colab) {
+    const key2 = data.colab.key;
+    delete data.colab.key;
+    if (body.action === "colab-key" && !signal.aborted) await onImageKey?.(key2, signal);
   }
   return data;
 }
@@ -565,11 +877,18 @@ async function initialStatus(signal) {
   }
 }
 
-// src/modules/gemini-web/client/settings.css
-var settings_default = ".alps-gemini {\n  min-width: 0;\n  padding: 14px 0 18px 20px;\n  border-bottom: .5px solid var(--dsw-alias-border-l2);\n  font-size: 13px;\n  line-height: 20px;\n  overflow-wrap: anywhere;\n  container-type: inline-size;\n}\n.alps-gemini *, .alps-gemini { box-sizing: border-box; }\n.alps-gemini strong { font-weight: 500; font-size: 14px; }\n.alps-gemini .gw-muted, .alps-gemini .gw-error, .alps-gemini .gw-pass {\n  font-size: 12px;\n  color: var(--dsw-alias-label-tertiary);\n}\n.alps-gemini .gw-error, .alps-gemini .gw-button.gw-error { color: var(--dsw-alias-state-error-primary); }\n.alps-gemini .gw-pass { color: var(--dsw-alias-state-business-primary); }\n.alps-gemini .gw-row, .alps-gemini .gw-fields {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 12px;\n  align-items: center;\n  margin: 10px 0;\n}\n.alps-gemini .gw-grow { flex: 1 1 120px; min-width: 0; }\n.alps-gemini .gw-account {\n  border-top: .5px solid var(--dsw-alias-border-l2);\n  margin-top: 16px;\n  padding-top: 4px;\n}\n.alps-gemini .gw-model { margin: 0; padding-top: 10px; }\n.alps-gemini .gw-fields { align-items: end; }\n.alps-gemini .gw-field {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  flex: 1 1 150px;\n  min-width: 0;\n  gap: 4px;\n  font-size: 12px;\n}\n.alps-gemini .gw-button, .alps-gemini .gw-field :is(input, select) {\n  min-width: 0;\n  max-width: 100%;\n  min-height: 32px;\n  padding: 5px 10px;\n  font: inherit;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-3);\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: var(--dsw-radius-md, 8px);\n}\n.alps-gemini .gw-field :is(input, select) { width: 100%; font-size: 13px; }\n.alps-gemini .gw-button { font-size: 12px; cursor: pointer; white-space: normal; }\n.alps-gemini .gw-primary { color: var(--dsw-alias-state-business-primary); }\n.alps-gemini .gw-button:hover:enabled { border-color: var(--dsw-alias-border-selected); }\n.alps-gemini :is(.gw-button, input, select):disabled { cursor: default; opacity: .55; }\n.alps-gemini :is(button, input, select, summary):focus-visible {\n  outline: 2px solid var(--dsw-alias-border-selected);\n  outline-offset: 2px;\n}\n.alps-gemini .gw-check { display: flex; align-items: center; gap: 6px; }\n.alps-gemini .gw-check input { margin: 0; accent-color: var(--dsw-alias-state-business-primary); }\n.alps-gemini .gw-options summary { cursor: pointer; padding: 4px 0; }\n.alps-gemini .gw-confirm, .alps-gemini .gw-options[open] {\n  border-inline-start: 2px solid var(--dsw-alias-border-l2);\n  padding-inline-start: 12px;\n}\n@container (max-width: 380px) {\n  .alps-gemini .gw-grow, .alps-gemini .gw-field { flex-basis: 100%; }\n  .alps-gemini .gw-model, .alps-gemini .gw-account > .gw-row { justify-content: space-between; }\n  .alps-gemini .gw-model { padding-top: 14px; gap: 5px; }\n}\n@media (max-width: 600px) {\n  .alps-gemini { padding-inline-start: 0; }\n}\n";
+// src/modules/gemini-web/client/colab.js
+var import_react = __toESM(require("react"), 1);
 
-// src/modules/gemini-web/client/index.js
+// src/modules/gemini-web/client/settings.css
+var settings_default = ".alps-gemini {\n  min-width: 0;\n  padding: 14px 0 18px 20px;\n  border-bottom: .5px solid var(--dsw-alias-border-l2);\n  font-size: 13px;\n  line-height: 20px;\n  overflow-wrap: anywhere;\n  container-type: inline-size;\n  color: var(--dsw-alias-label-primary);\n}\n.alps-gemini *, .alps-gemini *::before, .alps-gemini *::after { box-sizing: border-box; }\n.alps-gemini strong { font-weight: 600; font-size: 14px; }\n.alps-gemini code {\n  padding: 2px 6px;\n  border-radius: 5px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 11px;\n}\n.alps-gemini .gw-muted, .alps-gemini .gw-error, .alps-gemini .gw-pass {\n  font-size: 12px;\n  color: var(--dsw-alias-label-tertiary);\n}\n.alps-gemini .gw-error, .alps-gemini .gw-button.gw-error { color: var(--dsw-alias-state-error-primary); }\n.alps-gemini .gw-pass { color: var(--dsw-alias-state-business-primary); }\n.alps-gemini .gw-row, .alps-gemini .gw-fields {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 10px;\n  align-items: center;\n  margin: 8px 0;\n}\n.alps-gemini .gw-grow { flex: 1 1 120px; min-width: 0; }\n.alps-gemini .gw-account {\n  background: var(--dsw-alias-bg-layer-2);\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 10px;\n  padding: 12px 14px;\n  margin-top: 10px;\n}\n.alps-gemini .gw-account > :first-child { margin-top: 0; }\n.alps-gemini .gw-account > :last-child { margin-bottom: 0; }\n.alps-gemini .gw-model {\n  margin: 0;\n  padding-top: 10px;\n  border-top: .5px solid var(--dsw-alias-border-l2);\n}\n.alps-gemini .gw-fields { align-items: end; }\n.alps-gemini .gw-field {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  flex: 1 1 150px;\n  min-width: 0;\n  gap: 5px;\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-gemini .gw-field :is(input, select, textarea) {\n  width: 100%;\n  min-width: 0;\n  max-width: 100%;\n  min-height: 32px;\n  padding: 5px 10px;\n  font: inherit;\n  font-size: 13px;\n  font-weight: 400;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-1);\n  border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 6px;\n}\n.alps-gemini .gw-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-width: 0;\n  max-width: 100%;\n  min-height: 30px;\n  padding: 5px 12px;\n  font: inherit;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 18px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-2);\n  border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 6px;\n  cursor: pointer;\n  white-space: normal;\n  text-align: center;\n  transition: background 120ms ease, border-color 120ms ease;\n}\n.alps-gemini .gw-account .gw-button:not(.gw-primary):not(.gw-error) {\n  background: var(--dsw-alias-bg-layer-1);\n}\n.alps-gemini .gw-button:hover:enabled {\n  background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-3));\n  border-color: var(--dsw-alias-border-selected);\n}\n.alps-gemini .gw-button.gw-primary {\n  background: var(--dsw-alias-state-business-primary);\n  border-color: var(--dsw-alias-state-business-primary);\n  color: var(--dsw-alias-interactive-fg-primary, var(--dsw-alias-label-inverse, #fff));\n  font-weight: 600;\n}\n.alps-gemini .gw-button.gw-primary:hover:enabled {\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 88%, var(--dsw-alias-label-primary));\n  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 88%, var(--dsw-alias-label-primary));\n}\n.alps-gemini .gw-button.gw-error {\n  color: var(--dsw-alias-state-error-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 40%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);\n}\n.alps-gemini .gw-button.gw-error:hover:enabled {\n  border-color: var(--dsw-alias-state-error-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 16%, transparent);\n}\n.alps-gemini .gw-button.gw-launch-cta {\n  width: 100%;\n  min-height: 34px;\n  font-size: 13px;\n  margin-top: 4px;\n}\n.alps-gemini :is(.gw-button, input, select, textarea):disabled { cursor: default; opacity: .55; }\n.alps-gemini :is(button, input, select, textarea, summary):focus-visible {\n  outline: 2px solid var(--dsw-alias-border-selected);\n  outline-offset: 2px;\n}\n.alps-gemini .gw-check { display: flex; align-items: center; gap: 6px; margin: 6px 0; cursor: pointer; }\n.alps-gemini .gw-check input { margin: 0; accent-color: var(--dsw-alias-state-business-primary); }\n.alps-gemini .gw-options summary { cursor: pointer; padding: 4px 0; font-weight: 500; user-select: none; }\n.alps-gemini details.gw-account > summary {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-weight: 600;\n  font-size: 13px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  padding: 2px 0;\n  user-select: none;\n  list-style: none;\n}\n.alps-gemini details.gw-account > summary::-webkit-details-marker { display: none; }\n.alps-gemini details.gw-account > summary::after {\n  content: '';\n  flex: none;\n  width: 6px;\n  height: 6px;\n  margin-inline-end: 4px;\n  border-right: 1.5px solid var(--dsw-alias-label-tertiary);\n  border-bottom: 1.5px solid var(--dsw-alias-label-tertiary);\n  transform: rotate(-45deg);\n  transition: transform 120ms ease;\n}\n.alps-gemini details.gw-account[open] > summary {\n  padding-bottom: 10px;\n  margin-bottom: 10px;\n  border-bottom: 1px solid var(--dsw-alias-border-l2);\n}\n.alps-gemini details.gw-account[open] > summary::after {\n  transform: rotate(45deg);\n}\n.alps-gemini .gw-confirm, .alps-gemini .gw-options:not(.gw-account)[open] {\n  border-inline-start: 2px solid var(--dsw-alias-border-l2);\n  padding-inline-start: 12px;\n}\n@container (max-width: 380px) {\n  .alps-gemini .gw-grow, .alps-gemini .gw-field { flex-basis: 100%; }\n  .alps-gemini .gw-model, .alps-gemini .gw-account > .gw-row { justify-content: space-between; }\n  .alps-gemini .gw-model { padding-top: 10px; gap: 6px; }\n}\n@media (max-width: 600px) {\n  .alps-gemini:not(.alps-colab) { padding-inline-start: 0; }\n}\n\n.alps-gemini.alps-colab {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 12px 14px;\n  border-bottom: 0;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n}\n.alps-colab .gw-account { margin-top: 0; }\n.alps-colab .gw-colab-header {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n.alps-colab .gw-colab-header .gw-row { margin: 0; }\n.alps-colab .gw-colab-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));\n  gap: 8px;\n  margin: 0;\n}\n.alps-colab .gw-stat {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 10px 12px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n.alps-colab .gw-stat strong {\n  font-size: 18px;\n  line-height: 22px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-primary);\n}\n.alps-colab .gw-stat .gw-bar { margin-top: 4px; }\n.alps-colab .gw-callout {\n  padding: 10px 12px;\n  border-radius: 8px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-2));\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-colab .gw-empty {\n  padding: 20px 14px;\n  text-align: center;\n  border: 1px dashed var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 55%, transparent);\n}\n.alps-colab .gw-badge {\n  flex: none;\n  font-size: 11px;\n  font-weight: 500;\n  line-height: 16px;\n  padding: 2px 8px;\n  border-radius: 999px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-colab .gw-badge-ok, .alps-colab .gw-status-running {\n  color: var(--dsw-alias-state-business-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, var(--dsw-alias-bg-layer-1));\n}\n.alps-colab .gw-status-idle, .alps-colab .gw-status-crashed {\n  color: var(--dsw-alias-state-error-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, var(--dsw-alias-bg-layer-1));\n}\n.alps-colab .gw-alerts { display: grid; gap: 6px; margin: 0; }\n.alps-colab .gw-alert {\n  padding: 8px 10px;\n  border-radius: 8px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-2);\n}\n.alps-colab .gw-alert-err { border-inline-start: 3px solid var(--dsw-alias-state-error-primary); }\n.alps-colab .gw-alert-warn { border-inline-start: 3px solid var(--dsw-alias-border-selected); }\n.alps-colab .gw-meter { margin: 6px 0; }\n.alps-colab .gw-meter .gw-row { margin: 2px 0; }\n.alps-colab .gw-bar {\n  height: 5px;\n  border-radius: 999px;\n  background: var(--dsw-alias-bg-layer-1);\n  overflow: hidden;\n  border: .5px solid var(--dsw-alias-border-l2);\n}\n.alps-colab .gw-bar-fill { height: 100%; background: var(--dsw-alias-state-business-primary); }\n.alps-colab .gw-bar-warn { background: var(--dsw-alias-state-error-primary); }\n.alps-colab .gw-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }\n.alps-colab .gw-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 8px;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  font-size: 11px;\n  font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-colab .gw-pill-warn {\n  color: var(--dsw-alias-state-error-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 40%, var(--dsw-alias-border-l2));\n}\n.alps-colab .gw-grid-2 {\n  display: grid;\n  grid-template-columns: minmax(0, 1.4fr) minmax(90px, 0.8fr);\n  gap: 8px;\n  margin: 8px 0;\n  align-items: end;\n}\n.alps-colab .gw-check-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));\n  gap: 6px;\n  margin: 8px 0;\n}\n.alps-colab .gw-check-chip {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin: 0;\n  padding: 7px 10px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  font-size: 12px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  user-select: none;\n  transition: border-color 120ms ease, background 120ms ease;\n}\n.alps-colab .gw-check-chip:has(input:checked) {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 55%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, var(--dsw-alias-bg-layer-1));\n}\n.alps-colab .gw-check-chip:has(input:disabled) {\n  opacity: .55;\n  cursor: default;\n}\n.alps-colab .gw-code {\n  margin: 8px 0;\n  padding: 8px 10px;\n  max-height: 220px;\n  overflow: auto;\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 11px;\n  line-height: 1.45;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n.alps-colab .gw-link {\n  display: inline-flex;\n  align-items: center;\n  min-height: 30px;\n  padding: 4px 8px;\n  border-radius: 6px;\n  color: var(--dsw-alias-state-business-primary);\n  font-size: 12px;\n  font-weight: 500;\n  text-decoration: none;\n}\n.alps-colab .gw-link:hover {\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent);\n}\n.alps-gemini .gw-field .gw-code-editor {\n  width: 100%;\n  min-height: 160px;\n  padding: 10px 12px;\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 12px !important;\n  line-height: 1.5 !important;\n  background: var(--dsw-alias-bg-layer-1);\n  border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 8px;\n  resize: vertical;\n}\n@media (prefers-reduced-motion: reduce) {\n  .alps-gemini .gw-button,\n  .alps-gemini details.gw-account > summary::after,\n  .alps-colab .gw-check-chip { transition: none; }\n}\n";
+
+// src/modules/gemini-web/client/colab.js
 var h = import_react.default.createElement;
+var SLOT = "sidebar.right.pane.tab";
+var TAB_ID = "@local/alps-dsh/google-colab";
+var KIND = "alps-google-colab";
+var plainPhase = () => "plain";
 function button(label, onClick, disabled, kind = "", ariaLabel) {
   return h("button", { type: "button", disabled, onClick, className: `gw-button ${kind}`, "aria-label": ariaLabel }, label);
 }
@@ -587,209 +906,41 @@ function toggle(label, checked, onClick, disabled) {
 function field(label, control) {
   return h("label", { className: "gw-field" }, label, control);
 }
-function aliasField(t, value, onChange, disabled) {
-  return field(t("geminiWeb.alias"), h("input", {
-    type: "text",
-    value,
-    required: true,
-    maxLength: 32,
-    autoComplete: "off",
-    disabled,
-    "aria-invalid": !!value && !validAlias(value),
-    onChange: (e) => onChange(e.target.value)
-  }));
-}
 function problem(t, code) {
   return code ? h("div", { role: "alert", className: "gw-error" }, t(errorKey(code))) : null;
 }
-function BindAccount({ t, profiles, run, busy }) {
-  const [profile, setProfile] = import_react.default.useState("");
-  const [alias, setAlias] = import_react.default.useState("");
-  const selected = profiles.includes(profile) ? profile : "";
-  const bind = async () => {
-    if (!selected || !validAlias(alias)) return;
-    if (await run({ action: "bind", profile: selected, alias: alias.trim() })) {
-      setProfile("");
-      setAlias("");
-    }
-  };
-  return h(
-    "div",
-    { className: "gw-fields" },
-    field(t("geminiWeb.profile"), h(
-      "select",
-      {
-        value: selected,
-        disabled: busy,
-        onChange: (e) => {
-          setProfile(e.target.value);
-          setAlias("");
-        }
-      },
-      h("option", { value: "", disabled: true }, t("geminiWeb.choose")),
-      profiles.map((id2) => h("option", { value: id2, key: id2 }, id2))
-    )),
-    aliasField(t, alias, setAlias, busy || !selected),
-    button(t("geminiWeb.bind"), bind, busy || !selected || !validAlias(alias), "gw-primary")
-  );
+function safeTrackerUrl(value) {
+  if (typeof value !== "string" || !value) return "";
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" && ["127.0.0.1", "localhost"].includes(parsed.hostname) ? parsed.href : "";
+  } catch {
+    return "";
+  }
 }
-function AccountOptions({ t, account, run, busy, draft, setDraft }) {
-  const mode = draft.mode ?? account.mode;
-  const patch = accountPatch(account, draft);
-  const edit = (key2, value) => setDraft((previous) => ({ ...previous, [key2]: value }));
-  const save = async () => {
-    if (patch && await run(patch)) setDraft({});
-  };
-  return h(
-    "details",
-    { className: "gw-options" },
-    h("summary", null, t("geminiWeb.options"), " \xB7 ", t(`geminiWeb.${account.mode}`)),
-    h(
-      "div",
-      { className: "gw-fields" },
-      field(t("geminiWeb.mode"), h("select", {
-        value: mode,
-        disabled: busy,
-        onChange: (e) => edit("mode", e.target.value)
-      }, modes.map((id2) => h("option", { key: id2, value: id2 }, t(`geminiWeb.${id2}`))))),
-      aliasField(t, draft.alias ?? account.alias, (value) => edit("alias", value), busy),
-      mode === "stream" && field(t("geminiWeb.effort"), h("select", {
-        value: draft.effort ?? account.effort,
-        disabled: busy,
-        onChange: (e) => edit("effort", e.target.value)
-      }, efforts.map((id2) => h("option", { key: id2, value: id2 }, t(`geminiWeb.${id2}`))))),
-      field(t("geminiWeb.timeout"), h("input", {
-        type: "number",
-        min: 30,
-        max: 600,
-        step: 1,
-        required: true,
-        disabled: busy,
-        value: draft.timeout ?? account.timeout,
-        onChange: (e) => edit("timeout", e.target.value)
-      }))
-    ),
-    h("div", { className: "gw-muted" }, t(`geminiWeb.${mode}Note`)),
-    mode !== account.mode && h("div", { role: "status", className: "gw-muted" }, t("geminiWeb.switchNote")),
-    mode !== "stream" && h("div", { className: "gw-muted" }, t("geminiWeb.webNote")),
-    h("label", { className: "gw-check" }, h("input", {
-      type: "checkbox",
-      checked: draft.tools ?? account.tools,
-      disabled: busy,
-      onChange: (e) => edit("tools", e.target.checked)
-    }), t("geminiWeb.tools")),
-    h("div", { className: "gw-muted" }, t("geminiWeb.toolsNote")),
-    h(
-      "div",
-      { className: "gw-row" },
-      button(t("geminiWeb.save"), save, busy || !patch, "gw-primary"),
-      Object.keys(draft).length > 0 && button(t("geminiWeb.cancel"), () => setDraft({}), busy)
-    )
-  );
+function insertIntoChat(inputActions, phase, text) {
+  if (phase !== "plain" || typeof inputActions?.captureInsertion !== "function" || typeof inputActions.insertText !== "function") return false;
+  const span = inputActions.captureInsertion();
+  if (!span || !Number.isSafeInteger(span.start) || !Number.isSafeInteger(span.end)) return false;
+  return inputActions.insertText(`
+${text}
+`, { ...span, start: span.end });
 }
-function Account({ t, account, connected, run, busy, pending }) {
-  const { profile, alias, hint, enabled, updatedAt, models } = account;
-  const [confirm, setConfirm] = import_react.default.useState(false);
-  const [draft, setDraft] = import_react.default.useState({});
-  const switching = draft.mode !== void 0 && draft.mode !== account.mode;
-  const [failures, setFailures] = import_react.default.useState({});
-  const testModel = async (modelId) => {
-    const record = (code) => setFailures((previous) => ({ ...previous, [modelId]: code }));
-    const ok = await run({ action: "test", profile, modelId, mode: account.mode }, { onFailure: record });
-    if (ok) record(null);
-    return ok;
-  };
-  const remove = () => {
-    setConfirm(false);
-    return run({ action: "remove", profile });
-  };
-  const testable = connected && enabled && !["AUTH", "STALE", "FORBIDDEN"].includes(account.error);
-  return h(
-    "section",
-    { className: "gw-account", "aria-label": alias },
-    h(
-      "div",
-      { className: "gw-row" },
-      h(
-        "div",
-        { className: "gw-grow" },
-        h("strong", null, alias),
-        h("div", { className: "gw-muted" }, [profile, hint].filter(Boolean).join(" \xB7 "))
-      ),
-      button(t("geminiWeb.remove"), () => setConfirm(true), busy || confirm),
-      toggle(
-        `${t("geminiWeb.enabled")} \xB7 ${alias}`,
-        enabled,
-        () => run({ action: "update", profile, enabled: !enabled }),
-        busy
-      )
-    ),
-    confirm && h(
-      "div",
-      { className: "gw-row gw-confirm", role: "group", onKeyDown: (event) => {
-        if (event.key === "Escape") setConfirm(false);
-      } },
-      h("span", { className: "gw-grow" }, t("geminiWeb.confirm", { alias })),
-      button(t("geminiWeb.cancel"), () => setConfirm(false), busy),
-      button(t("geminiWeb.removeNow"), remove, busy, "gw-error")
-    ),
-    problem(t, account.error || !connected && "OFFLINE"),
-    h(AccountOptions, { t, account, run, busy, draft, setDraft }),
-    h(
-      "div",
-      { className: "gw-row" },
-      h("strong", null, t("geminiWeb.models")),
-      h("span", { className: "gw-muted gw-grow" }, updatedAt > 0 ? t("geminiWeb.synced", { time: new Date(updatedAt).toLocaleString() }) : t("geminiWeb.never")),
-      button(t("geminiWeb.refresh"), () => run({ action: "refresh", profile }), busy || !enabled || !connected)
-    ),
-    h("div", { className: "gw-muted" }, t(!models.length ? "geminiWeb.noModels" : switching ? "geminiWeb.saveMode" : "geminiWeb.testNote")),
-    account.mode === "task" && !switching && models.length > 0 && h("div", { className: "gw-muted" }, t("geminiWeb.taskTest")),
-    models.map((model) => {
-      const { id: modelId, name: name2 } = model;
-      const test = Object.hasOwn(failures, modelId) ? failures[modelId] ?? model.test : model.test;
-      const testing = pending?.action === "test" && pending.profile === profile && pending.modelId === modelId;
-      return h(
-        "div",
-        { className: "gw-row gw-model", key: modelId },
-        h(
-          "div",
-          { className: "gw-grow" },
-          name2,
-          !testing && (test === "PASS" ? h("div", { role: "status", className: "gw-pass" }, t("geminiWeb.pass")) : problem(t, test))
-        ),
-        button(
-          t(testing ? "geminiWeb.testing" : "geminiWeb.test"),
-          () => testModel(modelId),
-          busy || switching || !testable || !model.enabled,
-          "",
-          `${t("geminiWeb.test")} \xB7 ${name2}`
-        ),
-        toggle(
-          `${alias} \xB7 ${name2}`,
-          model.enabled,
-          () => run({ action: "update", profile, modelId, modelEnabled: !model.enabled }),
-          busy
-        )
-      );
-    })
-  );
-}
-function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled }) {
+function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, disabled }) {
   const [draft, setDraft] = import_react.default.useState({});
   const [error, setError] = import_react.default.useState(null);
   const [notice, setNotice] = import_react.default.useState(null);
   const [confirm, setConfirm] = import_react.default.useState(false);
+  const [saveResult, setSaveResult] = import_react.default.useState(null);
   const copying = import_react.default.useRef(false);
   const enabledAccounts = accounts.filter((account) => account.enabled);
-  const values = { ...image, ...draft };
-  if (values.editing === "chat") values.editing = "auto";
+  const values = { ...colab, ...draft };
   const selected = enabledAccounts.some((a) => a.profile === values.profile);
-  const settings = imageSettings(image, values, accounts);
-  const text = (name2) => t(`geminiWeb.image.${name2}`);
-  const [saveResult, setSaveResult] = import_react.default.useState(null);
-  const pendingChannel = values.profile !== image.profile || Number(values.port) !== image.port;
-  const keyAvailable = image.running && !pendingChannel && !disabled;
-  const paused = image.enabled && !image.running;
+  const settings = colabSettings(colab, values, accounts);
+  const text = (name2) => t(`geminiWeb.colab.${name2}`);
+  const pendingChannel = values.profile !== colab.profile || Number(values.port) !== colab.port;
+  const keyAvailable = colab.running && !pendingChannel && !disabled;
+  const paused = colab.enabled && !colab.running;
   const reset = () => {
     copying.current = false;
     setNotice(null);
@@ -808,6 +959,835 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
   }, [keyAvailable]);
   const revealing = notice?.message === "manual";
   import_react.default.useEffect(() => {
+    if (!revealing) return;
+    const timer = setTimeout(() => setNotice(null), 15e3);
+    return () => clearTimeout(timer);
+  }, [revealing]);
+  const edit = (key2, value) => {
+    reset();
+    setDraft((previous) => ({ ...previous, [key2]: value }));
+  };
+  const save = async () => {
+    reset();
+    const onFailure = (code) => {
+      setError(code);
+      setSaveResult("saveFailed");
+    };
+    if (settings && await run(settings, { onFailure })) {
+      setDraft({});
+      setSaveResult(values.profile !== colab.profile || paused ? "savedBinding" : "saved");
+    }
+  };
+  const copyValue = async (value) => {
+    reset();
+    try {
+      await navigator.clipboard.writeText(value);
+      setNotice({ message: "valueCopied" });
+    } catch {
+      setNotice({ message: "copyFailed" });
+    }
+  };
+  const readKey = async (reveal) => {
+    if (!keyAvailable || copying.current) return;
+    reset();
+    copying.current = true;
+    const onColabKey = async (key2, signal) => {
+      const current = () => !signal.aborted && copying.current;
+      if (!current()) return;
+      if (reveal) return setNotice({ message: "manual", key: key2 });
+      try {
+        await navigator.clipboard.writeText(key2);
+        if (current()) setNotice({ message: "copied" });
+      } catch {
+        if (current()) setNotice({ message: "blocked" });
+      }
+    };
+    await run({ action: "colab-key" }, { onFailure: setError, onImageKey: onColabKey });
+    copying.current = false;
+  };
+  const rotate = async () => {
+    reset();
+    if (await run({ action: "colab-rotate" }, { onFailure: setError })) setNotice({ message: "rotated" });
+  };
+  const number = (key2, min, max) => field(text(key2), h("input", {
+    type: "number",
+    min,
+    max,
+    step: 1,
+    required: true,
+    disabled: busy,
+    value: values[key2],
+    onChange: (e) => edit(key2, e.target.value)
+  }));
+  const onToggle = (event) => {
+    if (!event.currentTarget.open) reset();
+  };
+  const status = colab.running ? text("running") : colab.enabled ? text("stopped") : t("geminiWeb.off");
+  return h(
+    "details",
+    { className: "gw-account gw-options", onToggle },
+    h("summary", null, text("title"), " \xB7 ", status),
+    h(
+      "div",
+      { className: "gw-row" },
+      h(
+        "span",
+        { className: "gw-grow", role: "status" },
+        t("geminiWeb.colab.summaryLine", { units: colab.computeUnits, runs: colab.runs.length, alerts: colab.alerts.length })
+      ),
+      button(text("sync"), () => {
+        reset();
+        return run({ action: "colab-sync" }, { onFailure: setError });
+      }, busy || !colab.enabled || !selected),
+      button(text("check"), () => {
+        reset();
+        return run({ action: "status" }, { onFailure: setError });
+      }, busy)
+    ),
+    problem(t, error || colab.error),
+    paused && h("div", { className: "gw-muted" }, text("retryNote")),
+    h(
+      "div",
+      { className: "gw-row" },
+      h("strong", { className: "gw-grow" }, text("enabled")),
+      toggle(
+        text("enabled"),
+        values.enabled,
+        () => edit("enabled", !values.enabled),
+        busy || !values.enabled && !enabledAccounts.length
+      )
+    ),
+    h(
+      "div",
+      { className: "gw-fields" },
+      field(text("profile"), h(
+        "select",
+        {
+          disabled: busy || !enabledAccounts.length,
+          value: selected ? values.profile : "",
+          onChange: (e) => edit("profile", e.target.value)
+        },
+        h("option", { value: "", disabled: true }, text("choose")),
+        enabledAccounts.map((a) => h("option", { key: a.profile, value: a.profile }, `${a.alias} \xB7 ${a.profile}`))
+      )),
+      number("port", 1024, 65535),
+      number("budgetUnits", 0, 1e5)
+    ),
+    !selected && h("div", { className: "gw-muted" }, text("accountNote")),
+    h(
+      "div",
+      { className: "gw-fields" },
+      number("staleMinutes", 1, 60),
+      number("idleMinutes", 1, 120),
+      field(text("trackerUrl"), h("input", {
+        type: "url",
+        maxLength: 512,
+        placeholder: "https://wandb.ai/...",
+        disabled: busy,
+        value: values.trackerUrl,
+        onChange: (e) => edit("trackerUrl", e.target.value)
+      }))
+    ),
+    h("label", { className: "gw-check" }, h("input", {
+      type: "checkbox",
+      checked: values.autoDisconnect,
+      disabled: busy,
+      onChange: (e) => edit("autoDisconnect", e.target.checked)
+    }), text("autoDisconnect")),
+    h("div", { className: "gw-muted" }, text("autoDisconnectNote")),
+    h("div", { className: "gw-muted" }, text("restartNote")),
+    pendingChannel && h("div", { className: "gw-muted", role: "status" }, text("pendingChannel")),
+    h(
+      "div",
+      { className: "gw-row" },
+      button(text("save"), save, busy || !settings, "gw-primary"),
+      Object.keys(draft).length > 0 && button(t("geminiWeb.cancel"), () => {
+        reset();
+        setDraft({});
+      }, busy)
+    ),
+    saveResult && h(
+      "div",
+      { role: "status", className: saveResult === "saveFailed" || paused ? "gw-error" : "gw-pass" },
+      text(saveResult === "saveFailed" || !paused ? saveResult : "savedPaused")
+    ),
+    h(
+      "div",
+      { className: "gw-row" },
+      text("webhookURL"),
+      h("code", { className: "gw-grow" }, colab.webhookURL),
+      button(text("copyURL"), () => copyValue(colab.webhookURL), busy || pendingChannel)
+    ),
+    h(
+      "div",
+      { className: "gw-row" },
+      button(text("copy"), () => readKey(false), busy || !keyAvailable || confirm),
+      button(text("rotate"), () => {
+        reset();
+        setConfirm(true);
+      }, busy || !keyAvailable || confirm)
+    ),
+    keyAvailable && confirm && h(
+      "div",
+      { className: "gw-row gw-confirm", role: "group", onKeyDown: (event) => {
+        if (event.key === "Escape") setConfirm(false);
+      } },
+      h("span", { className: "gw-grow" }, text("confirm")),
+      button(t("geminiWeb.cancel"), () => setConfirm(false), busy),
+      button(text("rotateNow"), rotate, busy, "gw-error")
+    ),
+    notice && h(
+      "div",
+      { className: "gw-row" },
+      h("span", { role: "status" }, text(notice.message)),
+      keyAvailable && notice.message === "blocked" && button(text("show"), () => readKey(true), busy),
+      keyAvailable && notice.key && h("code", { className: "gw-grow" }, notice.key),
+      keyAvailable && notice.key && button(text("hide"), reset, false)
+    ),
+    h("div", { className: "gw-muted" }, text("privacy"))
+  );
+}
+function MeterBar({ label, value, max, unit, warnAt = 0.9 }) {
+  if (value === void 0 || !max) return null;
+  const pct = Math.max(0, Math.min(100, Math.round(value / max * 100)));
+  const warn = value / max >= warnAt;
+  return h(
+    "div",
+    { className: "gw-meter" },
+    h(
+      "div",
+      { className: "gw-row" },
+      h("span", { className: "gw-muted gw-grow" }, label),
+      h("span", { className: warn ? "gw-error" : "gw-muted" }, `${value}/${max}${unit} (${pct}%)`)
+    ),
+    h("div", { className: "gw-bar" }, h("div", { className: `gw-bar-fill${warn ? " gw-bar-warn" : ""}`, style: { width: `${pct}%` } }))
+  );
+}
+function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
+  const { tab } = useTabInfo();
+  const phase = (useInput ?? plainPhase)((state) => state.phase);
+  const [data, setData] = import_react.default.useState(null);
+  const [pending, setPending] = import_react.default.useState(false);
+  const [error, setError] = import_react.default.useState(null);
+  const [notice, setNotice] = import_react.default.useState(null);
+  const [confirmDisconnect, setConfirmDisconnect] = import_react.default.useState(null);
+  const [templateKind, setTemplateKind] = import_react.default.useState("lora");
+  const [runName, setRunName] = import_react.default.useState("");
+  const [gpu, setGpu] = import_react.default.useState("T4");
+  const [highRam, setHighRam] = import_react.default.useState(false);
+  const [packages, setPackages] = import_react.default.useState("");
+  const [notebookUrl, setNotebookUrl] = import_react.default.useState("");
+  const [autoDisconnect, setAutoDisconnect] = import_react.default.useState(true);
+  const [mountDrive, setMountDrive] = import_react.default.useState(true);
+  const [downloadOutput, setDownloadOutput] = import_react.default.useState(false);
+  const [scriptCode, setScriptCode] = import_react.default.useState("");
+  const [templateTitle, setTemplateTitle] = import_react.default.useState("");
+  const active = import_react.default.useRef(null);
+  const text = (name2) => t(`geminiWeb.colab.${name2}`);
+  const run = async (body, { initial = false } = {}) => {
+    if (active.current || tab.signal.aborted) return null;
+    const controller = AbortController ? new AbortController() : void 0;
+    const signal = controller ? AbortSignal.any([controller.signal, tab.signal]) : tab.signal;
+    active.current = controller || true;
+    setPending(true);
+    setError(null);
+    try {
+      const result = initial && body.action === "status" ? await initialStatus(signal) : await request(body, signal);
+      if (!signal.aborted) {
+        setData(result);
+        if (result.colab?.template) {
+          setScriptCode(result.colab.template.code);
+          setTemplateTitle(result.colab.template.title);
+        }
+        return result;
+      }
+      return null;
+    } catch (failure) {
+      if (!signal.aborted) setError(failure?.code || "FAILED");
+      return null;
+    } finally {
+      if (active.current === (controller || true)) {
+        active.current = null;
+        setPending(false);
+      }
+    }
+  };
+  import_react.default.useEffect(() => {
+    if (!tab.visible) return;
+    void run({ action: "status" }, { initial: true });
+    const timer = setInterval(() => {
+      if (tab.visible && !active.current) void run({ action: "status" });
+    }, 15e3);
+    return () => {
+      clearInterval(timer);
+      if (active.current && typeof active.current.abort === "function") active.current.abort();
+      active.current = null;
+    };
+  }, [tab.visible]);
+  const colab = data?.colab ?? colabDefaults;
+  const busy = pending || tab.signal.aborted;
+  const sendText = async (content, insertedKey, copiedKey) => {
+    if (insertIntoChat(inputActions, phase, content)) {
+      setNotice(text(insertedKey));
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(content);
+      setNotice(text(copiedKey));
+    } catch {
+      setNotice(text("copyFailed"));
+    }
+  };
+  const loadTemplate = async () => {
+    const result = await run({
+      action: "colab-template",
+      kind: templateKind,
+      autoDisconnect,
+      mountDrive,
+      downloadOutput,
+      ...packages.trim() ? { packages: packages.trim() } : {}
+    });
+    if (result?.colab?.template) {
+      setScriptCode(result.colab.template.code);
+      setTemplateTitle(result.colab.template.title);
+    }
+  };
+  const launchTraining = async () => {
+    setNotice(null);
+    const result = await run({
+      action: "colab-launch",
+      ...runName.trim() ? { name: runName.trim() } : {},
+      ...notebookUrl.trim() ? { notebookUrl: notebookUrl.trim() } : {},
+      gpu,
+      highRam,
+      ...packages.trim() ? { packages: packages.trim() } : {},
+      ...scriptCode.trim() ? { code: scriptCode } : {},
+      kind: templateKind,
+      autoDisconnect,
+      mountDrive,
+      downloadOutput
+    });
+    if (result) setNotice(text("launchedNotice"));
+  };
+  const budgetPct = colab.budgetUnits > 0 ? Math.max(0, Math.min(100, Math.round(colab.computeUnits / colab.budgetUnits * 100))) : null;
+  const trackerHref = safeTrackerUrl(colab.trackerUrl);
+  return h(
+    "section",
+    { className: "alps-gemini alps-colab", "aria-label": text("tabTitle") },
+    h("style", null, settings_default),
+    h(
+      "div",
+      { className: "gw-colab-header" },
+      h(
+        "div",
+        { className: "gw-row" },
+        h("strong", { className: "gw-grow" }, text("tabTitle")),
+        h(
+          "span",
+          { className: `gw-badge ${colab.running ? "gw-badge-ok" : ""}` },
+          colab.running ? text("running") : colab.enabled ? text("stopped") : t("geminiWeb.off")
+        )
+      ),
+      h(
+        "div",
+        { className: "gw-row" },
+        button(text("sync"), () => run({ action: "colab-sync" }), busy || !colab.enabled, "gw-primary"),
+        button(text("refresh"), () => run({ action: "status" }), busy),
+        colab.runs.some((r) => ["completed", "crashed", "disconnected"].includes(r.status)) && button(text("clear"), () => run({ action: "colab-clear" }), busy),
+        trackerHref && h("a", { href: trackerHref, target: "_blank", rel: "noopener noreferrer", className: "gw-link" }, text("openTracker"))
+      ),
+      colab.lastSyncedAt > 0 && h(
+        "div",
+        { className: "gw-muted" },
+        t("geminiWeb.colab.lastSynced", { time: new Date(colab.lastSyncedAt).toLocaleString() })
+      )
+    ),
+    !colab.enabled && h("div", { className: "gw-callout" }, text("enableHint")),
+    h(
+      "div",
+      { className: "gw-colab-grid" },
+      h(
+        "div",
+        { className: "gw-stat" },
+        h("div", { className: "gw-muted" }, text("remainingUnits")),
+        h("strong", null, `${colab.computeUnits} CU`),
+        h("div", { className: "gw-muted" }, text(colab.unitsSource === "browser" ? "sourceBrowser" : "sourceEstimated")),
+        budgetPct !== null && h(
+          "div",
+          { className: "gw-bar" },
+          h("div", { className: `gw-bar-fill${budgetPct <= 10 ? " gw-bar-warn" : ""}`, style: { width: `${budgetPct}%` } })
+        )
+      ),
+      h(
+        "div",
+        { className: "gw-stat" },
+        h("div", { className: "gw-muted" }, text("burnRate")),
+        h("strong", null, `${colab.totalBurnRate} CU/h`),
+        h("div", { className: "gw-muted" }, colab.estimatedHoursLeft !== null ? t("geminiWeb.colab.hoursLeft", { hours: colab.estimatedHoursLeft }) : text("idleNoBurn"))
+      )
+    ),
+    problem(t, error || colab.error),
+    notice && h("div", { role: "status", className: "gw-pass" }, notice),
+    colab.alerts.length > 0 && h(
+      "div",
+      { className: "gw-alerts", role: "region", "aria-label": text("alertsTitle") },
+      colab.alerts.map((alert, index) => h(
+        "div",
+        {
+          key: `${alert.runId}:${alert.code}:${index}`,
+          className: `gw-alert ${alert.severity === "error" ? "gw-alert-err" : "gw-alert-warn"}`
+        },
+        h("strong", null, `${alert.runName} \xB7 ${text(`alert.${alert.code}`)}`),
+        h("div", { className: "gw-muted" }, text(`alertHint.${alert.code}`))
+      ))
+    ),
+    !colab.runs.length ? h("div", { className: "gw-muted gw-empty" }, text("emptyRuns")) : colab.runs.map((item) => {
+      const hw = item.hardware || {};
+      const tr = item.training;
+      const confirming = confirmDisconnect === item.id;
+      const pills = [
+        hw.diskFreeGB !== void 0 && {
+          key: "disk",
+          label: t("geminiWeb.colab.diskFree", { gb: Number(hw.diskFreeGB).toFixed(1) }),
+          warn: hw.diskFreeGB < 5
+        },
+        tr?.epoch !== void 0 && { key: "epoch", label: `Epoch ${tr.epoch}${tr.totalEpochs ? `/${tr.totalEpochs}` : ""}` },
+        tr?.step !== void 0 && { key: "step", label: `Step ${tr.step}${tr.totalSteps ? `/${tr.totalSteps}` : ""}` },
+        tr?.loss !== void 0 && { key: "loss", label: `Loss ${tr.loss === null ? "NaN" : tr.loss}`, warn: tr.loss === null },
+        tr?.valLoss !== void 0 && { key: "val", label: `Val ${tr.valLoss === null ? "NaN" : tr.valLoss}`, warn: tr.valLoss === null },
+        tr?.lr !== void 0 && { key: "lr", label: `LR ${tr.lr}` }
+      ].filter(Boolean);
+      return h(
+        "article",
+        { key: item.id, className: "gw-account gw-run-card" },
+        h(
+          "div",
+          { className: "gw-row" },
+          h(
+            "div",
+            { className: "gw-grow" },
+            h("strong", null, item.name),
+            h("div", { className: "gw-muted" }, `${hw.gpu || "Unknown"} \xB7 ~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h \xB7 ${t("geminiWeb.colab.runMeta", {
+              minutes: Number(item.durationMinutes ?? 0).toFixed(1),
+              units: Number(item.consumedUnits ?? 0).toFixed(2)
+            })}`)
+          ),
+          h("span", { className: `gw-badge gw-status-${item.status}` }, text(`runStatus.${item.status}`))
+        ),
+        h(MeterBar, { label: text("gpuUtil"), value: hw.gpuUtil, max: 100, unit: "%", warnAt: 1.1 }),
+        h(MeterBar, { label: text("vram"), value: hw.vramUsedMB, max: hw.vramTotalMB, unit: " MB", warnAt: 0.92 }),
+        h(MeterBar, { label: text("ram"), value: hw.ramUsedMB, max: hw.ramTotalMB, unit: " MB", warnAt: 0.92 }),
+        pills.length > 0 && h(
+          "div",
+          { className: "gw-pills" },
+          pills.map((pill) => h("span", { key: pill.key, className: `gw-pill${pill.warn ? " gw-pill-warn" : ""}` }, pill.label))
+        ),
+        tr?.lossHistory?.length > 1 && h(
+          "div",
+          { className: "gw-muted" },
+          `${text("lossTrend")}: ${tr.lossHistory.slice(-6).join(" \u2192 ")}`
+        ),
+        item.checkpoint && h(
+          "div",
+          { className: item.checkpoint.driveMounted ? "gw-muted" : "gw-error" },
+          `${text("checkpoint")}: ${item.checkpoint.path || "-"} (${item.checkpoint.driveMounted ? text("driveOk") : text("driveMissing")})`
+        ),
+        item.traceback && h("pre", { className: "gw-code" }, item.traceback),
+        h(
+          "div",
+          { className: "gw-row" },
+          button(text("sendDiagnostic"), () => sendText(formatColabDiagnostic(item, colab.alerts), "diagInserted", "diagCopied"), busy),
+          item.status !== "disconnected" && button(text("disconnect"), () => setConfirmDisconnect(item.id), busy || confirming, "gw-error")
+        ),
+        confirming && h(
+          "div",
+          { className: "gw-row gw-confirm", role: "group" },
+          h("span", { className: "gw-grow" }, text("disconnectConfirm")),
+          button(t("geminiWeb.cancel"), () => setConfirmDisconnect(null), busy),
+          button(text("disconnectNow"), async () => {
+            setConfirmDisconnect(null);
+            await run({ action: "colab-disconnect", runId: item.id });
+          }, busy, "gw-error")
+        )
+      );
+    }),
+    h(
+      "details",
+      { className: "gw-account gw-options", open: true },
+      h("summary", null, text("templatesTitle")),
+      h(
+        "div",
+        { className: "gw-grid-2" },
+        field(text("runName"), h("input", {
+          type: "text",
+          maxLength: 120,
+          placeholder: "Qwen-LoRA-Run",
+          disabled: busy,
+          value: runName,
+          onChange: (e) => setRunName(e.target.value)
+        })),
+        field(text("gpu"), h("select", {
+          value: gpu,
+          disabled: busy,
+          onChange: (e) => setGpu(e.target.value)
+        }, ["T4", "L4", "A100", "H100", "CPU"].map((item) => h("option", { key: item, value: item }, item))))
+      ),
+      h(
+        "div",
+        { className: "gw-fields" },
+        field(text("templateKind"), h("select", {
+          value: templateKind,
+          disabled: busy,
+          onChange: (e) => setTemplateKind(e.target.value)
+        }, ["probe", "lora", "pytorch"].map((kind) => h("option", { key: kind, value: kind }, text(`template.${kind}`)))))
+      ),
+      h(
+        "div",
+        { className: "gw-check-grid" },
+        h("label", { className: "gw-check gw-check-chip" }, h("input", {
+          type: "checkbox",
+          checked: highRam,
+          disabled: busy,
+          onChange: (e) => setHighRam(e.target.checked)
+        }), text("highRam")),
+        h("label", { className: "gw-check gw-check-chip" }, h("input", {
+          type: "checkbox",
+          checked: autoDisconnect,
+          disabled: busy,
+          onChange: (e) => setAutoDisconnect(e.target.checked)
+        }), text("templateAutoDisconnect")),
+        h("label", { className: "gw-check gw-check-chip" }, h("input", {
+          type: "checkbox",
+          checked: mountDrive,
+          disabled: busy,
+          onChange: (e) => setMountDrive(e.target.checked)
+        }), text("templateMountDrive")),
+        h("label", { className: "gw-check gw-check-chip" }, h("input", {
+          type: "checkbox",
+          checked: downloadOutput,
+          disabled: busy,
+          onChange: (e) => setDownloadOutput(e.target.checked)
+        }), text("templateDownloadOutput"))
+      ),
+      h(
+        "div",
+        { className: "gw-fields" },
+        field(text("packages"), h("input", {
+          type: "text",
+          maxLength: 512,
+          placeholder: "transformers peft accelerate datasets",
+          disabled: busy,
+          value: packages,
+          onChange: (e) => setPackages(e.target.value)
+        })),
+        field(text("notebookUrl"), h("input", {
+          type: "url",
+          maxLength: 512,
+          placeholder: "https://colab.research.google.com/...",
+          disabled: busy,
+          value: notebookUrl,
+          onChange: (e) => setNotebookUrl(e.target.value)
+        }))
+      ),
+      h(
+        "div",
+        { className: "gw-row" },
+        button(text("generateTemplate"), loadTemplate, busy),
+        scriptCode && button(text("copyTemplate"), () => copyValue(scriptCode, "templateCopied"), busy),
+        scriptCode && button(text("insertTemplate"), () => sendText(`\`\`\`python
+${scriptCode}
+\`\`\``, "templateInserted", "templateCopied"), busy)
+      ),
+      templateTitle && h("div", { className: "gw-muted" }, templateTitle),
+      field(text("scriptCode"), h("textarea", {
+        className: "gw-code-editor",
+        rows: 8,
+        disabled: busy,
+        placeholder: text("scriptPlaceholder"),
+        value: scriptCode,
+        onChange: (e) => setScriptCode(e.target.value)
+      })),
+      h(
+        "div",
+        { className: "gw-row" },
+        button(text("launchButton"), launchTraining, busy || !colab.enabled, "gw-primary gw-launch-cta")
+      )
+    )
+  );
+  async function copyValue(value, okKey) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setNotice(text(okKey));
+    } catch {
+      setNotice(text("copyFailed"));
+    }
+  }
+}
+function registerColabSidebar(ctx) {
+  const t = ctx.locale.bind(SETTINGS_NS);
+  ctx.effect(() => ctx.sidebarRightTabs.register({
+    id: TAB_ID,
+    kind: KIND,
+    title: () => t("geminiWeb.colab.tabTitle"),
+    keepMounted: true,
+    guide: [{
+      id: "google-colab",
+      order: 40,
+      title: () => t("geminiWeb.colab.tabTitle"),
+      description: () => t("geminiWeb.colab.tabDescription")
+    }]
+  }), "gemini-web: colab sidebar tab");
+  ctx.effect(() => ctx.slots.inject(SLOT, () => ctx.slots.register({
+    name: SLOT,
+    key: TAB_ID,
+    locale: SETTINGS_NS
+  }, ColabWorkbenchTab)), "gemini-web: colab sidebar body");
+}
+
+// src/modules/gemini-web/client/index.js
+var inject = ["slots", "locale", "sidebarRight", "sidebarRightTabs"];
+function apply(ctx) {
+  registerColabSidebar(ctx);
+}
+var h2 = import_react2.default.createElement;
+function button2(label, onClick, disabled, kind = "", ariaLabel) {
+  return h2("button", { type: "button", disabled, onClick, className: `gw-button ${kind}`, "aria-label": ariaLabel }, label);
+}
+function toggle2(label, checked, onClick, disabled) {
+  return h2("button", {
+    type: "button",
+    role: "switch",
+    "aria-label": label,
+    "aria-checked": checked,
+    className: "mydsh-switch",
+    onClick,
+    disabled
+  }, h2("span", { className: "mydsh-switch-thumb" }));
+}
+function field2(label, control) {
+  return h2("label", { className: "gw-field" }, label, control);
+}
+function aliasField(t, value, onChange, disabled) {
+  return field2(t("geminiWeb.alias"), h2("input", {
+    type: "text",
+    value,
+    required: true,
+    maxLength: 32,
+    autoComplete: "off",
+    disabled,
+    "aria-invalid": !!value && !validAlias(value),
+    onChange: (e) => onChange(e.target.value)
+  }));
+}
+function problem2(t, code) {
+  return code ? h2("div", { role: "alert", className: "gw-error" }, t(errorKey(code))) : null;
+}
+function BindAccount({ t, profiles, run, busy }) {
+  const [profile, setProfile] = import_react2.default.useState("");
+  const [alias, setAlias] = import_react2.default.useState("");
+  const selected = profiles.includes(profile) ? profile : "";
+  const bind = async () => {
+    if (!selected || !validAlias(alias)) return;
+    if (await run({ action: "bind", profile: selected, alias: alias.trim() })) {
+      setProfile("");
+      setAlias("");
+    }
+  };
+  return h2(
+    "div",
+    { className: "gw-fields" },
+    field2(t("geminiWeb.profile"), h2(
+      "select",
+      {
+        value: selected,
+        disabled: busy,
+        onChange: (e) => {
+          setProfile(e.target.value);
+          setAlias("");
+        }
+      },
+      h2("option", { value: "", disabled: true }, t("geminiWeb.choose")),
+      profiles.map((id2) => h2("option", { value: id2, key: id2 }, id2))
+    )),
+    aliasField(t, alias, setAlias, busy || !selected),
+    button2(t("geminiWeb.bind"), bind, busy || !selected || !validAlias(alias), "gw-primary")
+  );
+}
+function AccountOptions({ t, account, run, busy, draft, setDraft }) {
+  const mode = draft.mode ?? account.mode;
+  const patch = accountPatch(account, draft);
+  const edit = (key2, value) => setDraft((previous) => ({ ...previous, [key2]: value }));
+  const save = async () => {
+    if (patch && await run(patch)) setDraft({});
+  };
+  return h2(
+    "details",
+    { className: "gw-options" },
+    h2("summary", null, t("geminiWeb.options"), " \xB7 ", t(`geminiWeb.${account.mode}`)),
+    h2(
+      "div",
+      { className: "gw-fields" },
+      field2(t("geminiWeb.mode"), h2("select", {
+        value: mode,
+        disabled: busy,
+        onChange: (e) => edit("mode", e.target.value)
+      }, modes.map((id2) => h2("option", { key: id2, value: id2 }, t(`geminiWeb.${id2}`))))),
+      aliasField(t, draft.alias ?? account.alias, (value) => edit("alias", value), busy),
+      mode === "stream" && field2(t("geminiWeb.effort"), h2("select", {
+        value: draft.effort ?? account.effort,
+        disabled: busy,
+        onChange: (e) => edit("effort", e.target.value)
+      }, efforts.map((id2) => h2("option", { key: id2, value: id2 }, t(`geminiWeb.${id2}`))))),
+      field2(t("geminiWeb.timeout"), h2("input", {
+        type: "number",
+        min: 30,
+        max: 600,
+        step: 1,
+        required: true,
+        disabled: busy,
+        value: draft.timeout ?? account.timeout,
+        onChange: (e) => edit("timeout", e.target.value)
+      }))
+    ),
+    h2("div", { className: "gw-muted" }, t(`geminiWeb.${mode}Note`)),
+    mode !== account.mode && h2("div", { role: "status", className: "gw-muted" }, t("geminiWeb.switchNote")),
+    mode !== "stream" && h2("div", { className: "gw-muted" }, t("geminiWeb.webNote")),
+    h2("label", { className: "gw-check" }, h2("input", {
+      type: "checkbox",
+      checked: draft.tools ?? account.tools,
+      disabled: busy,
+      onChange: (e) => edit("tools", e.target.checked)
+    }), t("geminiWeb.tools")),
+    h2("div", { className: "gw-muted" }, t("geminiWeb.toolsNote")),
+    h2(
+      "div",
+      { className: "gw-row" },
+      button2(t("geminiWeb.save"), save, busy || !patch, "gw-primary"),
+      Object.keys(draft).length > 0 && button2(t("geminiWeb.cancel"), () => setDraft({}), busy)
+    )
+  );
+}
+function Account({ t, account, connected, run, busy, pending }) {
+  const { profile, alias, hint, enabled, updatedAt, models } = account;
+  const [confirm, setConfirm] = import_react2.default.useState(false);
+  const [draft, setDraft] = import_react2.default.useState({});
+  const switching = draft.mode !== void 0 && draft.mode !== account.mode;
+  const [failures, setFailures] = import_react2.default.useState({});
+  const testModel = async (modelId) => {
+    const record = (code) => setFailures((previous) => ({ ...previous, [modelId]: code }));
+    const ok = await run({ action: "test", profile, modelId, mode: account.mode }, { onFailure: record });
+    if (ok) record(null);
+    return ok;
+  };
+  const remove = () => {
+    setConfirm(false);
+    return run({ action: "remove", profile });
+  };
+  const testable = connected && enabled && !["AUTH", "STALE", "FORBIDDEN"].includes(account.error);
+  return h2(
+    "section",
+    { className: "gw-account", "aria-label": alias },
+    h2(
+      "div",
+      { className: "gw-row" },
+      h2(
+        "div",
+        { className: "gw-grow" },
+        h2("strong", null, alias),
+        h2("div", { className: "gw-muted" }, [profile, hint].filter(Boolean).join(" \xB7 "))
+      ),
+      button2(t("geminiWeb.remove"), () => setConfirm(true), busy || confirm),
+      toggle2(
+        `${t("geminiWeb.enabled")} \xB7 ${alias}`,
+        enabled,
+        () => run({ action: "update", profile, enabled: !enabled }),
+        busy
+      )
+    ),
+    confirm && h2(
+      "div",
+      { className: "gw-row gw-confirm", role: "group", onKeyDown: (event) => {
+        if (event.key === "Escape") setConfirm(false);
+      } },
+      h2("span", { className: "gw-grow" }, t("geminiWeb.confirm", { alias })),
+      button2(t("geminiWeb.cancel"), () => setConfirm(false), busy),
+      button2(t("geminiWeb.removeNow"), remove, busy, "gw-error")
+    ),
+    problem2(t, account.error || !connected && "OFFLINE"),
+    h2(AccountOptions, { t, account, run, busy, draft, setDraft }),
+    h2(
+      "div",
+      { className: "gw-row" },
+      h2("strong", null, t("geminiWeb.models")),
+      h2("span", { className: "gw-muted gw-grow" }, updatedAt > 0 ? t("geminiWeb.synced", { time: new Date(updatedAt).toLocaleString() }) : t("geminiWeb.never")),
+      button2(t("geminiWeb.refresh"), () => run({ action: "refresh", profile }), busy || !enabled || !connected)
+    ),
+    h2("div", { className: "gw-muted" }, t(!models.length ? "geminiWeb.noModels" : switching ? "geminiWeb.saveMode" : "geminiWeb.testNote")),
+    account.mode === "task" && !switching && models.length > 0 && h2("div", { className: "gw-muted" }, t("geminiWeb.taskTest")),
+    models.map((model) => {
+      const { id: modelId, name: name2 } = model;
+      const test = Object.hasOwn(failures, modelId) ? failures[modelId] ?? model.test : model.test;
+      const testing = pending?.action === "test" && pending.profile === profile && pending.modelId === modelId;
+      return h2(
+        "div",
+        { className: "gw-row gw-model", key: modelId },
+        h2(
+          "div",
+          { className: "gw-grow" },
+          name2,
+          !testing && (test === "PASS" ? h2("div", { role: "status", className: "gw-pass" }, t("geminiWeb.pass")) : problem2(t, test))
+        ),
+        button2(
+          t(testing ? "geminiWeb.testing" : "geminiWeb.test"),
+          () => testModel(modelId),
+          busy || switching || !testable || !model.enabled,
+          "",
+          `${t("geminiWeb.test")} \xB7 ${name2}`
+        ),
+        toggle2(
+          `${alias} \xB7 ${name2}`,
+          model.enabled,
+          () => run({ action: "update", profile, modelId, modelEnabled: !model.enabled }),
+          busy
+        )
+      );
+    })
+  );
+}
+function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled }) {
+  const [draft, setDraft] = import_react2.default.useState({});
+  const [error, setError] = import_react2.default.useState(null);
+  const [notice, setNotice] = import_react2.default.useState(null);
+  const [confirm, setConfirm] = import_react2.default.useState(false);
+  const copying = import_react2.default.useRef(false);
+  const enabledAccounts = accounts.filter((account) => account.enabled);
+  const values = { ...image, ...draft };
+  if (values.editing === "chat") values.editing = "auto";
+  const selected = enabledAccounts.some((a) => a.profile === values.profile);
+  const settings = imageSettings(image, values, accounts);
+  const text = (name2) => t(`geminiWeb.image.${name2}`);
+  const [saveResult, setSaveResult] = import_react2.default.useState(null);
+  const pendingChannel = values.profile !== image.profile || Number(values.port) !== image.port;
+  const keyAvailable = image.running && !pendingChannel && !disabled;
+  const paused = image.enabled && !image.running;
+  const reset = () => {
+    copying.current = false;
+    setNotice(null);
+    setConfirm(false);
+    setError(null);
+    setSaveResult(null);
+  };
+  import_react2.default.useEffect(() => {
+    if (!keyAvailable) {
+      setNotice(null);
+      setConfirm(false);
+    }
+    return () => {
+      copying.current = false;
+    };
+  }, [keyAvailable]);
+  const revealing = notice?.message === "manual";
+  import_react2.default.useEffect(() => {
     if (!revealing) return;
     const timer = setTimeout(() => setNotice(null), 15e3);
     return () => clearTimeout(timer);
@@ -858,7 +1838,7 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
     reset();
     if (await run({ action: "image-rotate" }, { onFailure: setError })) setNotice({ message: "rotated" });
   };
-  const number = (key2, min, max) => field(text(key2), h("input", {
+  const number = (key2, min, max) => field2(text(key2), h2("input", {
     type: "number",
     min,
     max,
@@ -868,11 +1848,11 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
     value: values[key2],
     onChange: (e) => edit(key2, e.target.value)
   }));
-  const mode = (key2) => field(text(key2), h("select", {
+  const mode = (key2) => field2(text(key2), h2("select", {
     disabled: busy,
     value: values[key2],
     onChange: (e) => edit(key2, e.target.value)
-  }, imageModes[key2].map((id2) => h("option", { key: id2, value: id2 }, text(id2)))));
+  }, imageModes[key2].map((id2) => h2("option", { key: id2, value: id2 }, text(id2)))));
   const stage = ["opening", "uploading", "submitting", "generating", "downloading", "verifying"].includes(image.stage) ? text(image.stage) : "";
   const onToggle = (event) => {
     if (!event.currentTarget.open) reset();
@@ -882,122 +1862,122 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
     return run({ action: "status" }, { onFailure: setError });
   };
   const status = image.running ? text("running") : image.enabled ? text("stopped") : t("geminiWeb.off");
-  return h(
+  return h2(
     "details",
     { className: "gw-account gw-options", onToggle },
-    h("summary", null, text("title"), " \xB7 ", status),
-    h(
+    h2("summary", null, text("title"), " \xB7 ", status),
+    h2(
       "div",
       { className: "gw-row" },
-      h("span", { className: "gw-grow", role: "status" }, t("geminiWeb.image.queue", { count: image.queue }), stage && ` \xB7 ${stage}`),
-      button(text("check"), check, busy)
+      h2("span", { className: "gw-grow", role: "status" }, t("geminiWeb.image.queue", { count: image.queue }), stage && ` \xB7 ${stage}`),
+      button2(text("check"), check, busy)
     ),
-    problem(t, error || image.error),
-    image.enabled && image.generationReady === false && h(
+    problem2(t, error || image.error),
+    image.enabled && image.generationReady === false && h2(
       "div",
       { className: "gw-error" },
       t("geminiWeb.image.generationPaused", { model: image.generation === "task" ? "4 Neon" : "4 Hydrogen" })
     ),
-    image.enabled && image.editingReady === false && h("div", { className: "gw-error" }, text("editingPaused")),
-    paused && h("div", { className: "gw-muted" }, text("retryNote")),
-    h(
+    image.enabled && image.editingReady === false && h2("div", { className: "gw-error" }, text("editingPaused")),
+    paused && h2("div", { className: "gw-muted" }, text("retryNote")),
+    h2(
       "div",
       { className: "gw-row" },
-      h("strong", { className: "gw-grow" }, text("enabled")),
-      toggle(
+      h2("strong", { className: "gw-grow" }, text("enabled")),
+      toggle2(
         text("enabled"),
         values.enabled,
         () => edit("enabled", !values.enabled),
         busy || !values.enabled && !enabledAccounts.length
       )
     ),
-    h(
+    h2(
       "div",
       { className: "gw-fields" },
-      field(text("profile"), h(
+      field2(text("profile"), h2(
         "select",
         {
           disabled: busy || !enabledAccounts.length,
           value: selected ? values.profile : "",
           onChange: (e) => edit("profile", e.target.value)
         },
-        h("option", { value: "", disabled: true }, text("choose")),
-        enabledAccounts.map((a) => h("option", { key: a.profile, value: a.profile }, `${a.alias} \xB7 ${a.profile}`))
+        h2("option", { value: "", disabled: true }, text("choose")),
+        enabledAccounts.map((a) => h2("option", { key: a.profile, value: a.profile }, `${a.alias} \xB7 ${a.profile}`))
       )),
       number("port", 1024, 65535),
       number("timeout", 60, 1200)
     ),
-    !selected && h("div", { className: "gw-muted" }, text("accountNote")),
-    h("div", { className: "gw-fields" }, mode("generation"), mode("editing")),
-    h("div", { className: "gw-muted" }, text("modeNote")),
-    h("div", { className: "gw-muted" }, text("restartNote")),
-    pendingChannel && h("div", { className: "gw-muted", role: "status" }, text("pendingChannel")),
-    h(
+    !selected && h2("div", { className: "gw-muted" }, text("accountNote")),
+    h2("div", { className: "gw-fields" }, mode("generation"), mode("editing")),
+    h2("div", { className: "gw-muted" }, text("modeNote")),
+    h2("div", { className: "gw-muted" }, text("restartNote")),
+    pendingChannel && h2("div", { className: "gw-muted", role: "status" }, text("pendingChannel")),
+    h2(
       "div",
       { className: "gw-row" },
-      button(text("save"), save, busy || !settings, "gw-primary"),
-      Object.keys(draft).length > 0 && button(t("geminiWeb.cancel"), () => {
+      button2(text("save"), save, busy || !settings, "gw-primary"),
+      Object.keys(draft).length > 0 && button2(t("geminiWeb.cancel"), () => {
         reset();
         setDraft({});
       }, busy)
     ),
-    saveResult && h(
+    saveResult && h2(
       "div",
       { role: "status", className: saveResult === "saveFailed" || paused ? "gw-error" : "gw-pass" },
       text(saveResult === "saveFailed" || !paused ? saveResult : "savedPaused")
     ),
-    h("strong", null, text("channel")),
-    h("div", { className: "gw-muted" }, text("guide")),
-    h("div", { className: "gw-muted" }, text("timeoutNote")),
-    h(
+    h2("strong", null, text("channel")),
+    h2("div", { className: "gw-muted" }, text("guide")),
+    h2("div", { className: "gw-muted" }, text("timeoutNote")),
+    h2(
       "div",
       { className: "gw-row" },
       text("baseURL"),
-      h("code", { className: "gw-grow" }, image.baseURL),
-      button(text("copyURL"), () => copyValue(image.baseURL), busy || pendingChannel)
+      h2("code", { className: "gw-grow" }, image.baseURL),
+      button2(text("copyURL"), () => copyValue(image.baseURL), busy || pendingChannel)
     ),
-    (image.models.length ? image.models : imageDefaults.models).map((model) => h(
+    (image.models.length ? image.models : imageDefaults.models).map((model) => h2(
       "div",
       { className: "gw-row", key: model },
-      h("code", { className: "gw-grow" }, model),
-      button(text("copyModel"), () => copyValue(model), busy, "", `${text("copyModel")} \xB7 ${model}`)
+      h2("code", { className: "gw-grow" }, model),
+      button2(text("copyModel"), () => copyValue(model), busy, "", `${text("copyModel")} \xB7 ${model}`)
     )),
-    h("div", { className: "gw-muted" }, text("modelNote")),
-    h(
+    h2("div", { className: "gw-muted" }, text("modelNote")),
+    h2(
       "div",
       { className: "gw-row" },
-      button(text("copy"), () => readKey(false), busy || !keyAvailable || confirm),
-      button(text("rotate"), () => {
+      button2(text("copy"), () => readKey(false), busy || !keyAvailable || confirm),
+      button2(text("rotate"), () => {
         reset();
         setConfirm(true);
       }, busy || !keyAvailable || confirm)
     ),
-    keyAvailable && confirm && h(
+    keyAvailable && confirm && h2(
       "div",
       { className: "gw-row gw-confirm", role: "group", onKeyDown: (event) => {
         if (event.key === "Escape") setConfirm(false);
       } },
-      h("span", { className: "gw-grow" }, text("confirm")),
-      button(t("geminiWeb.cancel"), () => setConfirm(false), busy),
-      button(text("rotateNow"), rotate, busy, "gw-error")
+      h2("span", { className: "gw-grow" }, text("confirm")),
+      button2(t("geminiWeb.cancel"), () => setConfirm(false), busy),
+      button2(text("rotateNow"), rotate, busy, "gw-error")
     ),
-    notice && h(
+    notice && h2(
       "div",
       { className: "gw-row" },
-      h("span", { role: "status" }, text(notice.message)),
-      keyAvailable && notice.message === "blocked" && button(text("show"), () => readKey(true), busy),
-      keyAvailable && notice.key && h("code", { className: "gw-grow" }, notice.key),
-      keyAvailable && notice.key && button(text("hide"), reset, false)
+      h2("span", { role: "status" }, text(notice.message)),
+      keyAvailable && notice.message === "blocked" && button2(text("show"), () => readKey(true), busy),
+      keyAvailable && notice.key && h2("code", { className: "gw-grow" }, notice.key),
+      keyAvailable && notice.key && button2(text("hide"), reset, false)
     ),
-    h("div", { className: "gw-muted" }, text("privacy")),
-    h("div", { className: "gw-muted" }, text("downloads"), image.outputDir && ` \xB7 ${image.outputDir}`)
+    h2("div", { className: "gw-muted" }, text("privacy")),
+    h2("div", { className: "gw-muted" }, text("downloads"), image.outputDir && ` \xB7 ${image.outputDir}`)
   );
 }
 function GeminiSettings({ t, disabled }) {
-  const [data, setData] = import_react.default.useState(null);
-  const [pending, setPending] = import_react.default.useState(null);
-  const [error, setError] = import_react.default.useState(null);
-  const active = import_react.default.useRef(null);
+  const [data, setData] = import_react2.default.useState(null);
+  const [pending, setPending] = import_react2.default.useState(null);
+  const [error, setError] = import_react2.default.useState(null);
+  const active = import_react2.default.useRef(null);
   const run = async (body, { initial, onFailure = setError, onImageKey } = {}) => {
     if (disabled || active.current) return false;
     const controller = new AbortController();
@@ -1019,7 +1999,7 @@ function GeminiSettings({ t, disabled }) {
       }
     }
   };
-  import_react.default.useEffect(() => {
+  import_react2.default.useEffect(() => {
     if (!disabled) void run({ action: "status" }, { initial: true });
     return () => {
       active.current?.abort();
@@ -1028,21 +2008,21 @@ function GeminiSettings({ t, disabled }) {
   }, [disabled]);
   const available = data?.profiles.filter((id2) => !data.accounts.some((account) => account.profile === id2)) ?? [];
   const busy = disabled || !!pending;
-  return h(
+  return h2(
     "section",
     { className: "alps-gemini", "aria-label": t("module.geminiWeb.title"), "aria-busy": !!pending && !disabled },
-    h("style", null, settings_default),
-    h("div", { className: "gw-muted" }, t("geminiWeb.privacy")),
-    h(
+    h2("style", null, settings_default),
+    h2("div", { className: "gw-muted" }, t("geminiWeb.privacy")),
+    h2(
       "div",
       { className: "gw-row" },
-      h("span", { className: "gw-grow", role: "status" }, pending && !disabled ? t("geminiWeb.pending") : data && t("geminiWeb.profiles", { count: data.profiles.length })),
-      button(t("geminiWeb.status"), () => run({ action: "status" }), busy)
+      h2("span", { className: "gw-grow", role: "status" }, pending && !disabled ? t("geminiWeb.pending") : data && t("geminiWeb.profiles", { count: data.profiles.length })),
+      button2(t("geminiWeb.status"), () => run({ action: "status" }), busy)
     ),
-    problem(t, error || data?.error),
-    data && !data.profiles.length && h("div", { className: "gw-muted" }, t("geminiWeb.noProfiles")),
-    available.length > 0 && h(BindAccount, { key: `bind:${available.join("|")}`, t, profiles: available, run, busy }),
-    data?.accounts.map((account) => h(Account, {
+    problem2(t, error || data?.error),
+    data && !data.profiles.length && h2("div", { className: "gw-muted" }, t("geminiWeb.noProfiles")),
+    available.length > 0 && h2(BindAccount, { key: `bind:${available.join("|")}`, t, profiles: available, run, busy }),
+    data?.accounts.map((account) => h2(Account, {
       key: `account:${account.profile}:${account.hint}:${account.mode}`,
       t,
       account,
@@ -1051,7 +2031,8 @@ function GeminiSettings({ t, disabled }) {
       busy,
       pending: disabled ? null : pending
     })),
-    data && h(ImageSettings, { t, image: data.image, accounts: data.accounts, run, busy, disabled })
+    data && h2(ImageSettings, { t, image: data.image, accounts: data.accounts, run, busy, disabled }),
+    data && h2(ColabSettingsSection, { t, colab: data.colab ?? colabDefaults, accounts: data.accounts, run, busy, disabled })
   );
 }
 
@@ -1067,13 +2048,13 @@ async function setModuleEnabled(form, key2, enabled) {
 var settings_default2 = ".mydsh-settings{box-sizing:border-box;max-width:780px;margin:0 auto;padding:28px 28px 48px;color:var(--dsw-alias-label-primary)}\n.mydsh-settings h1{margin:0 0 10px;font-size:22px;line-height:30px;font-weight:600}\n.mydsh-settings h2{margin:30px 0 4px;font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-tertiary)}\n.mydsh-description{margin:0;font-size:13px;line-height:21px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2)}\n.mydsh-module-option{padding-block:12px;padding-inline-start:20px}\n.mydsh-module-copy{min-width:0}\n.mydsh-module-title{font-size:14px;line-height:22px;font-weight:500}\n.mydsh-module-copy p{margin:4px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-switch{display:flex;align-items:center;flex:none;width:36px;height:22px;padding:2px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-3);cursor:pointer;transition:background 120ms ease}\n.mydsh-switch-thumb{display:block;width:18px;height:18px;border-radius:50%;background:var(--dsw-alias-switch-thumb);transform:translateX(0);transition:transform 120ms ease}\n.mydsh-switch[aria-checked=true]{background:var(--dsw-alias-state-business-primary)}\n.mydsh-switch[aria-checked=true] .mydsh-switch-thumb{transform:translateX(14px)}\n.mydsh-switch:disabled{opacity:.5;cursor:default}\n.mydsh-switch:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:3px}\n.mydsh-notice,.mydsh-error{margin:14px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module-copy .mydsh-error{color:var(--dsw-alias-state-error-primary)}\n@media(max-width:600px){.mydsh-settings{padding:20px 16px 32px}.mydsh-module{gap:16px}}\n@media(prefers-reduced-motion:reduce){.mydsh-switch,.mydsh-switch-thumb{transition:none}}\n";
 
 // src/platform/SettingsPage.js
-var h2 = import_react2.default.createElement;
+var h3 = import_react3.default.createElement;
 function SettingsPage({ usePreferences, saveSwitch, t }) {
   const snapshot = usePreferences((value) => value);
-  const [busyKey, setBusyKey] = import_react2.default.useState(null);
-  const [noticeKey, setNoticeKey] = import_react2.default.useState(null);
-  const [error, setError] = import_react2.default.useState("");
-  const pending = import_react2.default.useRef(false);
+  const [busyKey, setBusyKey] = import_react3.default.useState(null);
+  const [noticeKey, setNoticeKey] = import_react3.default.useState(null);
+  const [error, setError] = import_react3.default.useState("");
+  const pending = import_react3.default.useRef(false);
   const ready = snapshot.status === "ready";
   const save = async (key2, enabled) => {
     if (pending.current || !ready || !snapshot.writable) return;
@@ -1091,35 +2072,35 @@ function SettingsPage({ usePreferences, saveSwitch, t }) {
       setBusyKey(null);
     }
   };
-  return h2(
+  return h3(
     "section",
     { className: "mydsh-settings" },
-    h2("style", null, settings_default2),
-    h2("h1", null, t("settings.title")),
-    h2("p", { className: "mydsh-description" }, t("settings.description")),
-    !ready ? h2(
+    h3("style", null, settings_default2),
+    h3("h1", null, t("settings.title")),
+    h3("p", { className: "mydsh-description" }, t("settings.description")),
+    !ready ? h3(
       "p",
       { role: "status", className: "mydsh-notice" },
       t(snapshot.status === "loading" ? "settings.loading" : "settings.unavailable")
     ) : null,
-    ready && !snapshot.writable ? h2("p", { className: "mydsh-notice" }, t("settings.readOnly")) : null,
-    h2("h2", null, t("settings.modules")),
+    ready && !snapshot.writable ? h3("p", { className: "mydsh-notice" }, t("settings.readOnly")) : null,
+    h3("h2", null, t("settings.modules")),
     ...MODULES.flatMap((module2) => {
       const checked = isModuleEnabled(snapshot, module2);
       const title = t(module2.titleKey);
       const descriptionId = "mydsh-description-" + module2.id;
-      const row = h2(
+      const row = h3(
         "div",
         { key: module2.id, className: "mydsh-module" },
-        h2(
+        h3(
           "div",
           { className: "mydsh-module-copy" },
-          h2("div", { className: "mydsh-module-title" }, title),
-          h2("p", { id: descriptionId }, t(module2.descriptionKey)),
-          busyKey === module2.configKey ? h2("p", { role: "status" }, t("settings.saving")) : null,
-          error && noticeKey === module2.configKey ? h2("p", { className: "mydsh-error", role: "alert" }, error) : null
+          h3("div", { className: "mydsh-module-title" }, title),
+          h3("p", { id: descriptionId }, t(module2.descriptionKey)),
+          busyKey === module2.configKey ? h3("p", { role: "status" }, t("settings.saving")) : null,
+          error && noticeKey === module2.configKey ? h3("p", { className: "mydsh-error", role: "alert" }, error) : null
         ),
-        h2("button", {
+        h3("button", {
           type: "button",
           role: "switch",
           className: "mydsh-switch",
@@ -1129,10 +2110,10 @@ function SettingsPage({ usePreferences, saveSwitch, t }) {
           "aria-busy": busyKey === module2.configKey,
           disabled: !ready || !snapshot.writable || busyKey !== null,
           onClick: () => save(module2.configKey, !checked)
-        }, h2("span", { className: "mydsh-switch-thumb" }))
+        }, h3("span", { className: "mydsh-switch-thumb" }))
       );
       if (module2.id !== "geminiWeb" || !checked) return [row];
-      return [row, h2(GeminiSettings, { key: "geminiWebSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
+      return [row, h3(GeminiSettings, { key: "geminiWebSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
     })
   );
 }
@@ -1207,27 +2188,27 @@ function createModuleManager(ctx, preferences2, definitions) {
 }
 
 // src/modules/rewind/client.js
-var client_exports = {};
-__export(client_exports, {
+var client_exports2 = {};
+__export(client_exports2, {
   HEADER_ACTIONS: () => HEADER_ACTIONS,
-  apply: () => apply,
+  apply: () => apply2,
   createInstallContext: () => createInstallContext,
-  inject: () => inject,
+  inject: () => inject2,
   name: () => name
 });
 
 // third-party/rewind/src/client/index.jsx
-var import_react5 = __toESM(require("react"), 1);
+var import_react6 = __toESM(require("react"), 1);
 var import_react_dom2 = require("react-dom");
 
 // src/modules/rewind/primitives.jsx
-var import_react3 = __toESM(require("react"), 1);
+var import_react4 = __toESM(require("react"), 1);
 var import_react_dom = require("react-dom");
 function Button({ size = "md", variant = "default", className = "", children, ...props }) {
-  return /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", ...props, className: `my-dsh-rewind-button my-dsh-rewind-button--${size} my-dsh-rewind-button--${variant} ${className}` }, children);
+  return /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", ...props, className: `my-dsh-rewind-button my-dsh-rewind-button--${size} my-dsh-rewind-button--${variant} ${className}` }, children);
 }
 function Tooltip({ label, children }) {
-  return import_react3.default.isValidElement(children) ? import_react3.default.cloneElement(children, { title: children.props.title ?? label }) : /* @__PURE__ */ import_react3.default.createElement("span", { title: label }, children);
+  return import_react4.default.isValidElement(children) ? import_react4.default.cloneElement(children, { title: children.props.title ?? label }) : /* @__PURE__ */ import_react4.default.createElement("span", { title: label }, children);
 }
 var modalStack = [];
 var focusableSelector = 'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -1276,23 +2257,23 @@ function manageModalFocus(dialog, close, doc = document) {
   };
 }
 function Modal({ open, title, closeLabel = "\u5173\u95ED", onClose, footer, children }) {
-  const titleId = (0, import_react3.useId)(), dialogRef = (0, import_react3.useRef)(null), closeRef = (0, import_react3.useRef)(onClose);
+  const titleId = (0, import_react4.useId)(), dialogRef = (0, import_react4.useRef)(null), closeRef = (0, import_react4.useRef)(onClose);
   closeRef.current = onClose;
-  (0, import_react3.useLayoutEffect)(() => {
+  (0, import_react4.useLayoutEffect)(() => {
     if (!open || !dialogRef.current) return;
     return manageModalFocus(dialogRef.current, () => closeRef.current?.());
   }, [open]);
   if (!open || typeof document === "undefined") return null;
   return (0, import_react_dom.createPortal)(
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "my-dsh-rewind-backdrop", onClick: (event) => {
+    /* @__PURE__ */ import_react4.default.createElement("div", { className: "my-dsh-rewind-backdrop", onClick: (event) => {
       if (event.target === event.currentTarget) closeRef.current?.();
-    } }, /* @__PURE__ */ import_react3.default.createElement("section", { ref: dialogRef, className: "my-dsh-rewind-modal", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, tabIndex: -1 }, /* @__PURE__ */ import_react3.default.createElement("header", { className: "my-dsh-rewind-modal-header" }, /* @__PURE__ */ import_react3.default.createElement("h2", { id: titleId }, title), /* @__PURE__ */ import_react3.default.createElement(Button, { variant: "ghost", "aria-label": closeLabel, onClick: () => closeRef.current?.() }, "\xD7")), /* @__PURE__ */ import_react3.default.createElement("div", { className: "my-dsh-rewind-modal-body" }, children), footer && /* @__PURE__ */ import_react3.default.createElement("footer", { className: "my-dsh-rewind-modal-footer" }, footer))),
+    } }, /* @__PURE__ */ import_react4.default.createElement("section", { ref: dialogRef, className: "my-dsh-rewind-modal", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, tabIndex: -1 }, /* @__PURE__ */ import_react4.default.createElement("header", { className: "my-dsh-rewind-modal-header" }, /* @__PURE__ */ import_react4.default.createElement("h2", { id: titleId }, title), /* @__PURE__ */ import_react4.default.createElement(Button, { variant: "ghost", "aria-label": closeLabel, onClick: () => closeRef.current?.() }, "\xD7")), /* @__PURE__ */ import_react4.default.createElement("div", { className: "my-dsh-rewind-modal-body" }, children), footer && /* @__PURE__ */ import_react4.default.createElement("footer", { className: "my-dsh-rewind-modal-footer" }, footer))),
     document.body
   );
 }
 
 // third-party/rewind/src/client/slot-decoration.mjs
-var import_react4 = require("react");
+var import_react5 = require("react");
 var decoration = Symbol.for("opencu.slot-decoration.v1");
 var componentDecoration = Symbol.for("opencu.slot-component-decoration.v1");
 var refreshEntry = Symbol.for("opencu.slot-refresh.v1");
@@ -1341,7 +2322,7 @@ function decorateSlotComponent(slots, name2, accepts, decorate) {
         let changed2 = false;
         for (const entry of entries) {
           let Decorated = function(props) {
-            return (0, import_react4.createElement)(state.active ? component : unwrapInactive(state.previous), props);
+            return (0, import_react5.createElement)(state.active ? component : unwrapInactive(state.previous), props);
           };
           if (!accepts(entry.options.key, entry) || entry.component?.[refreshEntry] || installed.has(entry)) continue;
           const previous = entry.component, component = decorate(entry);
@@ -1536,7 +2517,7 @@ function install(ctx) {
     return () => listeners.delete(fn);
   };
   installEntryPoints(ctx, { api, handlers, subscribe, states: states2 });
-  const useStateOf = (id2) => (0, import_react5.useSyncExternalStore)(subscribe, () => states2.get(id2) || EMPTY);
+  const useStateOf = (id2) => (0, import_react6.useSyncExternalStore)(subscribe, () => states2.get(id2) || EMPTY);
   const load = async (id2) => {
     try {
       update(id2, await api("state", { sessionId: id2 }));
@@ -1560,8 +2541,8 @@ function install(ctx) {
   ctx.slots.inject("conversation.view", () => decorateSlotComponent(ctx.slots, "conversation.view", () => true, (original) => {
     const Original = original.component;
     return function RewindView(props) {
-      const state = useStateOf(props.sessionId), useProjection = (0, import_react5.useMemo)(() => projectionAdapter(props, state), [props.useProjection, state]);
-      const transform = (0, import_react5.useMemo)(() => {
+      const state = useStateOf(props.sessionId), useProjection = (0, import_react6.useMemo)(() => projectionAdapter(props, state), [props.useProjection, state]);
+      const transform = (0, import_react6.useMemo)(() => {
         const cache = /* @__PURE__ */ new WeakMap();
         return (snapshot) => ({ ...snapshot, navigation: { ...snapshot.navigation, items: () => {
           const items = snapshot.navigation.items();
@@ -1570,14 +2551,14 @@ function install(ctx) {
         } } });
       }, [state]);
       const useChat = (selector) => props.useChat((snapshot) => selector(transform(snapshot)));
-      return /* @__PURE__ */ import_react5.default.createElement(Original, { ...props, useProjection, useChat });
+      return /* @__PURE__ */ import_react6.default.createElement(Original, { ...props, useProjection, useChat });
     };
   }));
   ctx.slots.inject("conversation.composer.dock", () => decorateSlotComponent(ctx.slots, "conversation.composer.dock", () => true, (original) => {
     const Original = original.component;
     return function RewindStats(props) {
-      const state = useStateOf(props.sessionId), useProjection = (0, import_react5.useMemo)(() => props.useProjection ? projectionAdapter(props, state) : void 0, [props.useProjection, state]);
-      return /* @__PURE__ */ import_react5.default.createElement(Original, { ...props, ...useProjection ? { useProjection } : {} });
+      const state = useStateOf(props.sessionId), useProjection = (0, import_react6.useMemo)(() => props.useProjection ? projectionAdapter(props, state) : void 0, [props.useProjection, state]);
+      return /* @__PURE__ */ import_react6.default.createElement(Original, { ...props, ...useProjection ? { useProjection } : {} });
     };
   }));
   ctx.slots.inject("conversation.chat.flow", () => decorateSlotComponent(ctx.slots, "conversation.chat.flow", () => true, (original) => {
@@ -1588,17 +2569,17 @@ function install(ctx) {
         return selector(visibleGroup(group, nodes, state));
       });
       const entries = ranges.length ? props.entries.filter((e) => e.kind !== "node" || !hiddenNode(nodes.get(e.key), state)) : props.entries;
-      return /* @__PURE__ */ import_react5.default.createElement(Original, { ...props, entries, useChatGroup });
+      return /* @__PURE__ */ import_react6.default.createElement(Original, { ...props, entries, useChatGroup });
     };
   }));
   function Controls2(props) {
-    const id2 = props.sessionId, state = useStateOf(id2), nodesRef = (0, import_react5.useRef)();
+    const id2 = props.sessionId, state = useStateOf(id2), nodesRef = (0, import_react6.useRef)();
     nodesRef.current = props.useChat((s) => s.nodes);
-    const [targets, setTargets] = (0, import_react5.useState)([]), [dialog, setDialog] = (0, import_react5.useState)(null), [plan, setPlan] = (0, import_react5.useState)(null), [error, setError] = (0, import_react5.useState)(""), [busy, setBusy] = (0, import_react5.useState)(false), [pendingDraft, setPendingDraft] = (0, import_react5.useState)(null);
-    (0, import_react5.useEffect)(() => {
+    const [targets, setTargets] = (0, import_react6.useState)([]), [dialog, setDialog] = (0, import_react6.useState)(null), [plan, setPlan] = (0, import_react6.useState)(null), [error, setError] = (0, import_react6.useState)(""), [busy, setBusy] = (0, import_react6.useState)(false), [pendingDraft, setPendingDraft] = (0, import_react6.useState)(null);
+    (0, import_react6.useEffect)(() => {
       setPendingDraft(state.pendingDraft?.draft || null);
     }, [state.pendingDraft]);
-    (0, import_react5.useEffect)(() => {
+    (0, import_react6.useEffect)(() => {
       void load(id2);
       let timer;
       const source = ctx.sessions.binding(id2).eventSource;
@@ -1622,7 +2603,7 @@ function install(ctx) {
         unsub();
       };
     }, [id2]);
-    (0, import_react5.useLayoutEffect)(() => {
+    (0, import_react6.useLayoutEffect)(() => {
       let queued = false, disposed = false;
       const scan = () => {
         queued = false;
@@ -1662,9 +2643,9 @@ function install(ctx) {
         setBusy(false);
       }
     };
-    const actionsRef = (0, import_react5.useRef)();
+    const actionsRef = (0, import_react6.useRef)();
     actionsRef.current = { inspect, blocked: () => !!dialog || busy };
-    (0, import_react5.useEffect)(() => {
+    (0, import_react6.useEffect)(() => {
       const handler = { inspect: (next) => actionsRef.current.inspect(next), blocked: () => actionsRef.current.blocked() };
       handlers.set(id2, handler);
       return () => {
@@ -1730,16 +2711,16 @@ function install(ctx) {
         setBusy(false);
       }
     };
-    const action = /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement("span", { "data-rewind-plus-status": true }, state.undoAvailable && /* @__PURE__ */ import_react5.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => inspect({ undo: true }) }, "\u64A4\u9500\u64A4\u56DE"), pendingDraft && /* @__PURE__ */ import_react5.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
+    const action = /* @__PURE__ */ import_react6.default.createElement(import_react6.default.Fragment, null, /* @__PURE__ */ import_react6.default.createElement("span", { "data-rewind-plus-status": true }, state.undoAvailable && /* @__PURE__ */ import_react6.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => inspect({ undo: true }) }, "\u64A4\u9500\u64A4\u56DE"), pendingDraft && /* @__PURE__ */ import_react6.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
       void restore(pendingDraft, input(id2).state.getSnapshot().draftRev).catch((e) => setError(e.message));
-    } }, "\u56DE\u586B\u64A4\u56DE\u5185\u5BB9"), state.warning && /* @__PURE__ */ import_react5.default.createElement("span", { role: "status", style: { fontSize: 12 } }, state.warning), state.error && /* @__PURE__ */ import_react5.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
+    } }, "\u56DE\u586B\u64A4\u56DE\u5185\u5BB9"), state.warning && /* @__PURE__ */ import_react6.default.createElement("span", { role: "status", style: { fontSize: 12 } }, state.warning), state.error && /* @__PURE__ */ import_react6.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
       void api("recover", { sessionId: id2 }).then((result) => update(id2, result.state)).catch(() => load(id2));
-    }, title: state.error }, "\u6062\u590D\u4E2D\u65AD\u64CD\u4F5C \xB7 \u91CD\u8BD5"), !dialog && error && /* @__PURE__ */ import_react5.default.createElement("span", { role: "alert" }, error)), targets.map(({ container: container2, seq }) => (0, import_react_dom2.createPortal)(/* @__PURE__ */ import_react5.default.createElement(Tooltip, { label: "\u64A4\u56DE\u5230\u53D1\u9001\u6B64\u6D88\u606F\u4E4B\u524D", side: "bottom" }, /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: container2.querySelector("button")?.className, "aria-label": "\u64A4\u56DE", "data-rewind-plus-action": true, onClick: () => inspect({ seq }) }, /* @__PURE__ */ import_react5.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.7", "aria-hidden": "true" }, /* @__PURE__ */ import_react5.default.createElement("path", { d: "M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12", transform: "translate(0 -2)" })))), container2, `${id2}:${seq}`)), /* @__PURE__ */ import_react5.default.createElement(Modal, { open: !!dialog, title: dialog?.undo ? "\u786E\u5B9A\u64A4\u9500\u4E0A\u6B21\u64A4\u56DE\uFF1F" : "\u786E\u5B9A\u64A4\u56DE\u5230\u8FD9\u6761\u6D88\u606F\u4E4B\u524D\uFF1F", closeLabel: "\u53D6\u6D88", onClose: () => {
+    }, title: state.error }, "\u6062\u590D\u4E2D\u65AD\u64CD\u4F5C \xB7 \u91CD\u8BD5"), !dialog && error && /* @__PURE__ */ import_react6.default.createElement("span", { role: "alert" }, error)), targets.map(({ container: container2, seq }) => (0, import_react_dom2.createPortal)(/* @__PURE__ */ import_react6.default.createElement(Tooltip, { label: "\u64A4\u56DE\u5230\u53D1\u9001\u6B64\u6D88\u606F\u4E4B\u524D", side: "bottom" }, /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: container2.querySelector("button")?.className, "aria-label": "\u64A4\u56DE", "data-rewind-plus-action": true, onClick: () => inspect({ seq }) }, /* @__PURE__ */ import_react6.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.7", "aria-hidden": "true" }, /* @__PURE__ */ import_react6.default.createElement("path", { d: "M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12", transform: "translate(0 -2)" })))), container2, `${id2}:${seq}`)), /* @__PURE__ */ import_react6.default.createElement(Modal, { open: !!dialog, title: dialog?.undo ? "\u786E\u5B9A\u64A4\u9500\u4E0A\u6B21\u64A4\u56DE\uFF1F" : "\u786E\u5B9A\u64A4\u56DE\u5230\u8FD9\u6761\u6D88\u606F\u4E4B\u524D\uFF1F", closeLabel: "\u53D6\u6D88", onClose: () => {
       if (!busy) setDialog(null);
-    }, footer: /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement(Button, { variant: "ghost", disabled: busy, onClick: () => setDialog(null) }, "\u53D6\u6D88"), /* @__PURE__ */ import_react5.default.createElement(Button, { variant: "primary", disabled: busy || !plan?.canApply, onClick: confirm }, busy ? "\u5904\u7406\u4E2D\u2026" : dialog?.undo ? "\u786E\u8BA4\u6062\u590D" : "\u786E\u8BA4\u64A4\u56DE")) }, plan?.reason && /* @__PURE__ */ import_react5.default.createElement("p", { role: "alert" }, plan.reason), plan && !plan.canApply && /* @__PURE__ */ import_react5.default.createElement(Button, { disabled: busy, onClick: () => inspect() }, "\u91CD\u65B0\u68C0\u67E5"), error && /* @__PURE__ */ import_react5.default.createElement("p", { role: "alert" }, error)));
+    }, footer: /* @__PURE__ */ import_react6.default.createElement(import_react6.default.Fragment, null, /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "ghost", disabled: busy, onClick: () => setDialog(null) }, "\u53D6\u6D88"), /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "primary", disabled: busy || !plan?.canApply, onClick: confirm }, busy ? "\u5904\u7406\u4E2D\u2026" : dialog?.undo ? "\u786E\u8BA4\u6062\u590D" : "\u786E\u8BA4\u64A4\u56DE")) }, plan?.reason && /* @__PURE__ */ import_react6.default.createElement("p", { role: "alert" }, plan.reason), plan && !plan.canApply && /* @__PURE__ */ import_react6.default.createElement(Button, { disabled: busy, onClick: () => inspect() }, "\u91CD\u65B0\u68C0\u67E5"), error && /* @__PURE__ */ import_react6.default.createElement("p", { role: "alert" }, error)));
     return action;
   }
-  ctx.slots.register({ name: "conversation.session.header.actions", id: "my-dsh-rewind-controls", order: 95 }, (props) => /* @__PURE__ */ import_react5.default.createElement(Controls2, { key: props.sessionId, ...props }));
+  ctx.slots.register({ name: "conversation.session.header.actions", id: "my-dsh-rewind-controls", order: 95 }, (props) => /* @__PURE__ */ import_react6.default.createElement(Controls2, { key: props.sessionId, ...props }));
 }
 
 // src/modules/rewind/styles.css
@@ -1747,7 +2728,7 @@ var styles_default = ".my-dsh-rewind-button {\n  appearance: none;\n  display: i
 
 // src/modules/rewind/client.js
 var name = "my-dsh-rewind-client";
-var inject = ["slots", "sessions", "conversation"];
+var inject2 = ["slots", "sessions", "conversation"];
 var HEADER_ACTIONS = "conversation.session.header.actions";
 function createInstallContext(ctx) {
   const slots = new Proxy(ctx.slots, {
@@ -1770,7 +2751,7 @@ function createInstallContext(ctx) {
     }
   });
 }
-function apply(ctx) {
+function apply2(ctx) {
   ctx.effect(() => {
     const style = document.createElement("style");
     style.dataset.myDshRewind = "";
@@ -1784,10 +2765,10 @@ function apply(ctx) {
 // src/modules/godot-web/index.js
 var godot_web_exports = {};
 __export(godot_web_exports, {
-  apply: () => apply2,
-  inject: () => inject2
+  apply: () => apply3,
+  inject: () => inject3
 });
-var import_react7 = __toESM(require("react"), 1);
+var import_react8 = __toESM(require("react"), 1);
 var import_react_dom3 = require("react-dom");
 
 // src/modules/godot-web/mount.js
@@ -1869,8 +2850,8 @@ function settingsPosition(anchor2, viewportWidth, maxWidth = 240) {
 }
 
 // src/modules/godot-web/web-frame.js
-var import_react6 = __toESM(require("react"), 1);
-var { createElement: h3, useRef: useRef3, useLayoutEffect: useLayoutEffect3 } = import_react6.default;
+var import_react7 = __toESM(require("react"), 1);
+var { createElement: h4, useRef: useRef3, useLayoutEffect: useLayoutEffect3 } = import_react7.default;
 function GodotWebFrame({ url, active, title, onReady, onExit }) {
   const frame = useRef3(null);
   useLayoutEffect3(() => {
@@ -1880,10 +2861,10 @@ function GodotWebFrame({ url, active, title, onReady, onExit }) {
       observer?.disconnect();
       onReady(false, true);
     }, 35e3);
-    const report = (ready, problem2) => {
+    const report = (ready, problem3) => {
       observer?.disconnect();
       clearTimeout(timer);
-      onReady(ready, problem2);
+      onReady(ready, problem3);
     };
     function loaded() {
       observer?.disconnect();
@@ -1934,10 +2915,10 @@ function GodotWebFrame({ url, active, title, onReady, onExit }) {
       keyboardTarget?.removeEventListener("keydown", handleKey, true);
     };
   }, [active, onExit]);
-  return h3(
+  return h4(
     "div",
     { className: "alps-godot-web-stage" },
-    h3("iframe", {
+    h4("iframe", {
       ref: frame,
       src: url,
       title,
@@ -1989,7 +2970,7 @@ function writeWallpaperStrength(storage, strength) {
 var godot_web_default = "/* DSH 0.2.2 (verified rc.3 and rc.5): only the main Conversation in Hero or Chat opts in. */\r\n.alps-godot-seat, .alps-godot-scope { display: none; }\r\n@scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],\r\n        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))\r\n        to ([data-conversation-content]) {\r\n  .alps-godot-scope {\r\n    display: block; position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px;\r\n    visibility: hidden; pointer-events: none;\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\r\n  /* AppFrame paints its theme ground below the positioned underlay. The\r\n     overlay, controls and columns keep their native order above it. These\r\n     paint-only rules never apply to a different view or an opaque modal. */\r\n  @scope (:has(> [data-shell-overlay]):not([data-rightbar-fullscreen]):has(> .alps-godot-seat[data-godot-wallpaper][open])) {\r\n    :scope { isolation: isolate; }\r\n\r\n    :scope > .alps-godot-seat[data-godot-wallpaper][open] {\r\n      display: block; position: absolute; inset: 0; z-index: -1;\r\n      width: auto; height: auto; max-width: none; max-height: none;\r\n      margin: 0; padding: 0; border: 0; overflow: clip;\r\n      background: transparent; pointer-events: none; -webkit-app-region: initial;\r\n    }\r\n    :scope > .alps-godot-seat > .alps-godot-web-stage {\r\n      opacity: clamp(0, var(--godot-strength, .55), 1);\r\n    }\r\n\r\n    /* These frames paint above the underlay. The opacity control blends the\r\n       program once against the shell's theme background. Drawer chrome and\r\n       independent panels have their own backgrounds. */\r\n    :scope > :has(> div > [data-slot='main']),\r\n    :scope > [data-rightbar-col],\r\n    :scope > [data-shell-bottom],\r\n    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope),\r\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']),\r\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] > *,\r\n    :scope > [data-rightbar-col] [data-sidebar-right-panel='push'][data-sidebar-right-open]\r\n      [data-dockkit-host='dock'][data-dockkit-pane],\r\n    html[data-windows-titlebar] :scope::before {\r\n      background: transparent;\r\n    }\r\n  }\r\n}\r\n\r\n/* One iframe stays mounted when the dialog is promoted to the top layer. */\r\n.alps-godot-web-stage { position: absolute; inset: 0; }\r\n.alps-godot-web-stage > iframe {\r\n  position: absolute; inset: 0;\r\n  width: 100%; height: 100%;\r\n  border: 0; display: block;\r\n}\r\n.alps-godot-seat:not([data-godot-full]) .alps-godot-web-stage,\r\n.alps-godot-web-stage > iframe[data-active='false'] { pointer-events: none; }\r\n.alps-godot-entry-icon { display: none; }\r\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-label { display: none; }\r\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-icon { display: inline; }\r\n.alps-godot-entry[data-godot-compact] > .alps-godot-entry-trigger { width: 34px; padding-inline: 0; }\r\n.alps-godot-entry button:disabled { opacity: .55; cursor: default; }\r\n.alps-godot-seat[data-godot-full][open] {\r\n  display: block; position: fixed; inset: 0; margin: 0; border: 0; padding: 0;\r\n  width: 100%; height: 100%; max-width: none; max-height: none; overflow: clip;\r\n  background: #000; color: var(--dsw-alias-label-primary); outline: none;\r\n}\r\n.alps-godot-seat[data-godot-full]::backdrop { background: #000; }\r\n.alps-godot-exit {\r\n  position: absolute; inset-block-start: 12px; inset-inline-start: 50%;\r\n  translate: -50% 0; z-index: 1; padding: 7px 12px;\r\n  border: 1px solid var(--dsw-alias-border-l3); border-radius: 8px;\r\n  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);\r\n  font: inherit; cursor: pointer; -webkit-app-region: no-drag;\r\n}\r\n.alps-godot-exit:hover { background: var(--dsw-alias-bg-layer-2); }\r\n.alps-godot-entry { display: inline-flex; gap: 4px; align-items: center; z-index: 0; white-space: nowrap; }\r\n.alps-godot-entry-hero { position: absolute; inset-block-start: 9px; inset-inline-end: 12px; }\r\n.alps-godot-entry button {\r\n  box-sizing: border-box; min-height: 28px; padding: 3px 8px; border-radius: 6px;\r\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\r\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); font: inherit; font-size: 12px; cursor: pointer;\r\n  -webkit-app-region: no-drag;\r\n}\r\n.alps-godot-entry button:hover { background: var(--dsw-alias-bg-layer-2, #ecefed); }\r\n.alps-godot-settings {\r\n  position: fixed; inset: var(--godot-settings-top, 40px) var(--godot-settings-right, 12px) auto auto; margin: 0;\r\n  box-sizing: border-box; width: min(240px, calc(100vw - 16px)); padding: 12px; border-radius: 8px;\r\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\r\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); box-shadow: 0 6px 22px #0003;\r\n  font-size: 13px; white-space: normal;\r\n  max-height: max(0px, calc(100dvh - var(--godot-settings-top, 40px) - 8px));\r\n  overflow-y: auto; overscroll-behavior: contain;\r\n}\r\n.alps-godot-entry-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }\r\n.alps-godot-settings .alps-godot-enter { width: 100%; margin-block-end: 10px; }\r\n.alps-godot-settings label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; }\r\n.alps-godot-settings input { grid-column: 1 / -1; width: 100%; margin: 0; }\r\n.alps-godot-strength-value { font-variant-numeric: tabular-nums; }\r\n.alps-godot-settings p { margin: 6px 0 0; }\r\n@media (pointer: coarse) { .alps-godot-entry button { min-height: 36px; } }\r\n";
 
 // src/modules/godot-web/index.js
-var { createElement: h4, useCallback, useId: useId2, useLayoutEffect: useLayoutEffect4, useMemo: useMemo2, useRef: useRef4, useState: useState2, useSyncExternalStore: useSyncExternalStore2 } = import_react7.default;
+var { createElement: h5, useCallback, useId: useId2, useLayoutEffect: useLayoutEffect4, useMemo: useMemo2, useRef: useRef4, useState: useState2, useSyncExternalStore: useSyncExternalStore2 } = import_react8.default;
 var INS = "alpsGodotWeb";
 var FRAME = "conversation.hero.frame";
 var HEADER = "conversation.session.header.utilities";
@@ -2047,7 +3028,7 @@ function Controls({ anchor: anchor2, t, hero }) {
   const popover = useRef4(null), opener = useRef4(null);
   const popoverId = useId2();
   const [isOpen, setOpen] = useState2(false);
-  const toggle2 = (event) => {
+  const toggle3 = (event) => {
     const panel = popover.current;
     if (panel.matches(":popover-open")) {
       panel.hidePopover();
@@ -2063,26 +3044,26 @@ function Controls({ anchor: anchor2, t, hero }) {
     popover.current.hidePopover();
     anchor2.enter(opener.current);
   };
-  return h4(
+  return h5(
     "div",
     { className: `alps-godot-entry${hero ? " alps-godot-entry-hero" : ""}`, "data-godot-compact": anchor2.compact ? "" : void 0 },
-    h4(
+    h5(
       "button",
       {
         ref: opener,
         type: "button",
         className: "alps-godot-entry-trigger",
-        onClick: toggle2,
+        onClick: toggle3,
         "aria-label": t("background"),
         title: t("background"),
         "aria-expanded": isOpen,
         "aria-controls": popoverId
       },
-      h4("span", { className: "alps-godot-entry-label" }, t("background")),
-      h4("span", { className: "alps-godot-entry-icon", "aria-hidden": true }, "\u25A7"),
-      h4("span", { "aria-hidden": true }, "\u25BE")
+      h5("span", { className: "alps-godot-entry-label" }, t("background")),
+      h5("span", { className: "alps-godot-entry-icon", "aria-hidden": true }, "\u25A7"),
+      h5("span", { "aria-hidden": true }, "\u25BE")
     ),
-    h4(
+    h5(
       "div",
       {
         id: popoverId,
@@ -2093,19 +3074,19 @@ function Controls({ anchor: anchor2, t, hero }) {
         "data-window-drag-exclude": "",
         onToggle: (event) => setOpen(event.nativeEvent.newState === "open")
       },
-      h4("button", {
+      h5("button", {
         type: "button",
         className: "alps-godot-enter",
         onClick: enter,
         disabled: !anchor2.ready,
         title: t(anchor2.ready ? "enter" : anchor2.failed ? "unavailable" : "loading")
       }, t("enter")),
-      h4(
+      h5(
         "label",
         null,
-        h4("span", null, t("strength")),
-        h4("span", { className: "alps-godot-strength-value", "aria-hidden": true }, `${anchor2.strength}%`),
-        h4("input", {
+        h5("span", null, t("strength")),
+        h5("span", { className: "alps-godot-strength-value", "aria-hidden": true }, `${anchor2.strength}%`),
+        h5("input", {
           type: "range",
           min: 0,
           max: 100,
@@ -2115,9 +3096,9 @@ function Controls({ anchor: anchor2, t, hero }) {
           onChange: (event) => anchor2.change(Number(event.target.value))
         })
       ),
-      !anchor2.ready && h4("p", { role: "status" }, t(anchor2.failed ? "unavailable" : "loading")),
-      anchor2.failed && h4("button", { type: "button", onClick: anchor2.retry }, t("retry")),
-      anchor2.warning && h4("p", { role: "status" }, t("preferenceFailed"))
+      !anchor2.ready && h5("p", { role: "status" }, t(anchor2.failed ? "unavailable" : "loading")),
+      anchor2.failed && h5("button", { type: "button", onClick: anchor2.retry }, t("retry")),
+      anchor2.warning && h5("p", { role: "status" }, t("preferenceFailed"))
     )
   );
 }
@@ -2137,9 +3118,9 @@ function GodotWeb({ t, access, mount }) {
     setFull(true);
   }, []);
   const exit = useCallback(() => setFull(false), []);
-  const onReady = useCallback((working, problem2 = false) => {
+  const onReady = useCallback((working, problem3 = false) => {
     setReady(working);
-    setFailed(problem2);
+    setFailed(problem3);
   }, []);
   const change = useCallback((next) => {
     setStrength(next);
@@ -2192,7 +3173,7 @@ function GodotWeb({ t, access, mount }) {
     if (eligible) return access.register(anchor2);
   }, [access, anchor2, eligible]);
   const wallpaper = frame && showsGodotWebWallpaper({ eligible, ready, compact, full, strength });
-  const game = h4(
+  const game = h5(
     "dialog",
     {
       ref: dialog,
@@ -2212,14 +3193,14 @@ function GodotWeb({ t, access, mount }) {
       onKeyDownCapture: full ? (event) => exitGodotWebOnEscape(event, exit) : void 0,
       style: { "--godot-strength": strength / 100 }
     },
-    url && h4(GodotWebFrame, { key: attempt, url, active: full, title: t("roomTitle"), onReady, onExit: exit }),
-    full && h4("button", { type: "button", className: "alps-godot-exit", onClick: exit }, t("exit"))
+    url && h5(GodotWebFrame, { key: attempt, url, active: full, title: t("roomTitle"), onReady, onExit: exit }),
+    full && h5("button", { type: "button", className: "alps-godot-exit", onClick: exit }, t("exit"))
   );
-  return h4(
-    import_react7.default.Fragment,
+  return h5(
+    import_react8.default.Fragment,
     null,
-    h4("style", null, godot_web_default),
-    h4("span", { ref: shellAnchor, hidden: true }),
+    h5("style", null, godot_web_default),
+    h5("span", { ref: shellAnchor, hidden: true }),
     frame ? (0, import_react_dom3.createPortal)(game, frame) : game
   );
 }
@@ -2249,43 +3230,43 @@ function ChatAnchor({ children, hero, t, access, mount }) {
       registration?.dispose();
     };
   }, [mount]);
-  return h4(
-    import_react7.default.Fragment,
+  return h5(
+    import_react8.default.Fragment,
     null,
-    h4("span", { ref: probe, className: "alps-godot-scope", "aria-hidden": true }),
+    h5("span", { ref: probe, className: "alps-godot-scope", "aria-hidden": true }),
     children,
-    hero && anchor2 && h4(Controls, { anchor: anchor2, t, hero: true })
+    hero && anchor2 && h5(Controls, { anchor: anchor2, t, hero: true })
   );
 }
-var inject2 = ["slots", "locale"];
-function apply2(ctx) {
+var inject3 = ["slots", "locale"];
+function apply3(ctx) {
   const access = createAccess();
   const mount = createGodotWebAnchors();
   ctx.effect(() => ctx.locale.register(INS, { zh: zh3, en: en3 }), "godot-web: dictionary");
   ctx.slots.inject("shell.overlay", () => ctx.slots.register(
     { name: "shell.overlay", id: "alps-godot-web-runtime", locale: INS },
-    (props) => h4(GodotWeb, { ...props, access, mount })
+    (props) => h5(GodotWeb, { ...props, access, mount })
   ));
   ctx.slots.inject(FRAME, () => ctx.slots.register(
     { name: FRAME, id: "alps-godot-web", order: -60, locale: INS },
-    (props) => h4(ChatAnchor, { ...props, access, mount })
+    (props) => h5(ChatAnchor, { ...props, access, mount })
   ));
   ctx.slots.inject(HEADER, () => ctx.slots.register(
     { name: HEADER, id: "alps-godot-web-edit", order: 50, locale: INS },
     function HeaderEdit({ t }) {
       const anchor2 = useSyncExternalStore2(access.subscribe, access.snapshot, access.snapshot);
-      return anchor2 ? h4(Controls, { anchor: anchor2, t }) : null;
+      return anchor2 ? h5(Controls, { anchor: anchor2, t }) : null;
     }
   ));
 }
 
 // src/modules/input-history/client.js
-var client_exports2 = {};
-__export(client_exports2, {
-  apply: () => apply3,
-  inject: () => inject3
+var client_exports3 = {};
+__export(client_exports3, {
+  apply: () => apply4,
+  inject: () => inject4
 });
-var import_react8 = __toESM(require("react"), 1);
+var import_react9 = __toESM(require("react"), 1);
 
 // src/modules/input-history/history.js
 function sentMessages(chat) {
@@ -2334,18 +3315,18 @@ function createHistoryCursor() {
 }
 
 // src/modules/input-history/client.js
-var SLOT = "conversation.composer.dock";
+var SLOT2 = "conversation.composer.dock";
 var COMPOSER = "[data-composer-seat]";
 var EDITOR = '[data-composer-input][contenteditable="true"][data-phase="plain"]';
 function HistoryKeys({ useChat, useInput, inputActions, cursors }) {
-  const marker = (0, import_react8.useRef)(null);
-  const latest = (0, import_react8.useRef)(null);
+  const marker = (0, import_react9.useRef)(null);
+  const latest = (0, import_react9.useRef)(null);
   const chat = useChat((snapshot) => snapshot);
   const input = useInput((snapshot) => snapshot);
-  (0, import_react8.useLayoutEffect)(() => {
+  (0, import_react9.useLayoutEffect)(() => {
     latest.current = { chat, input };
   }, [chat, input]);
-  (0, import_react8.useLayoutEffect)(() => {
+  (0, import_react9.useLayoutEffect)(() => {
     const seat = marker.current?.closest(COMPOSER);
     if (!seat || typeof inputActions?.captureInsertion !== "function" || typeof inputActions.setDraft !== "function") return;
     let cursor = cursors.get(inputActions);
@@ -2384,31 +3365,31 @@ function HistoryKeys({ useChat, useInput, inputActions, cursors }) {
       seat.removeEventListener("beforeinput", onInput);
     };
   }, [inputActions, cursors]);
-  return import_react8.default.createElement("span", { ref: marker, hidden: true });
+  return import_react9.default.createElement("span", { ref: marker, hidden: true });
 }
 function ComposerHistory(props) {
   if (!props.sessionId || typeof props.useChat !== "function" || typeof props.useInput !== "function") return null;
-  return import_react8.default.createElement(HistoryKeys, { ...props, key: props.sessionId });
+  return import_react9.default.createElement(HistoryKeys, { ...props, key: props.sessionId });
 }
-var inject3 = ["slots"];
-function apply3(ctx) {
+var inject4 = ["slots"];
+function apply4(ctx) {
   const cursors = /* @__PURE__ */ new WeakMap();
-  ctx.slots.inject(SLOT, () => ctx.slots.register(
-    { name: SLOT, id: "alps-dsh-input-history" },
-    (props) => import_react8.default.createElement(ComposerHistory, { ...props, cursors })
+  ctx.slots.inject(SLOT2, () => ctx.slots.register(
+    { name: SLOT2, id: "alps-dsh-input-history" },
+    (props) => import_react9.default.createElement(ComposerHistory, { ...props, cursors })
   ));
 }
 
 // src/modules/ui-prototype/client.js
-var client_exports3 = {};
-__export(client_exports3, {
-  apply: () => apply4,
-  inject: () => inject4
+var client_exports4 = {};
+__export(client_exports4, {
+  apply: () => apply5,
+  inject: () => inject5
 });
-var import_react10 = __toESM(require("react"), 1);
+var import_react11 = __toESM(require("react"), 1);
 
 // src/modules/ui-prototype/Editor.jsx
-var import_react9 = __toESM(require("react"), 1);
+var import_react10 = __toESM(require("react"), 1);
 
 // src/modules/ui-prototype/model.js
 var CANVAS_WIDTH = 800;
@@ -2791,9 +3772,9 @@ var integer = (value, min, max) => Math.min(max, Math.max(min, Math.round(value)
 var changed = (object, patch) => Object.keys(patch).some((key2) => object[key2] !== patch[key2]);
 var updateNode = (page, id2, patch) => ({ ...page, nodes: page.nodes.map((node) => node.id === id2 ? { ...node, ...patch } : node) });
 function InlineName({ label, value, onCommit, onEditState, ...props }) {
-  const draft = (0, import_react9.useRef)(null);
-  const [text, setText] = (0, import_react9.useState)(null);
-  return /* @__PURE__ */ import_react9.default.createElement(
+  const draft = (0, import_react10.useRef)(null);
+  const [text, setText] = (0, import_react10.useState)(null);
+  return /* @__PURE__ */ import_react10.default.createElement(
     "input",
     {
       ...props,
@@ -2833,7 +3814,7 @@ function containerName(node, label, page) {
 function Hierarchy({ page, parentId = "", selectedId, onSelect, label, depth = 0 }) {
   const children = childrenOf(page, parentId);
   if (!children.length) return null;
-  return /* @__PURE__ */ import_react9.default.createElement("ul", { className: "ap-editor__tree" }, children.map((node) => /* @__PURE__ */ import_react9.default.createElement("li", { key: node.id }, /* @__PURE__ */ import_react9.default.createElement(
+  return /* @__PURE__ */ import_react10.default.createElement("ul", { className: "ap-editor__tree" }, children.map((node) => /* @__PURE__ */ import_react10.default.createElement("li", { key: node.id }, /* @__PURE__ */ import_react10.default.createElement(
     "button",
     {
       type: "button",
@@ -2843,7 +3824,7 @@ function Hierarchy({ page, parentId = "", selectedId, onSelect, label, depth = 0
       onClick: () => onSelect(node.id)
     },
     containerName(node, label, page)
-  ), /* @__PURE__ */ import_react9.default.createElement(Hierarchy, { ...{ page, selectedId, onSelect, label }, parentId: node.id, depth: depth + 1 }))));
+  ), /* @__PURE__ */ import_react10.default.createElement(Hierarchy, { ...{ page, selectedId, onSelect, label }, parentId: node.id, depth: depth + 1 }))));
 }
 function viewportStyle(box, scroll) {
   if (!scroll) return { overflow: "clip" };
@@ -2858,13 +3839,13 @@ function viewportStyle(box, scroll) {
 }
 function InsertionMarker({ drop }) {
   if (!drop?.marker) return null;
-  return /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__insertion", "data-free": drop.free, style: drop.marker, "aria-hidden": "true" });
+  return /* @__PURE__ */ import_react10.default.createElement("span", { className: "ap-editor__insertion", "data-free": drop.free, style: drop.marker, "aria-hidden": "true" });
 }
 function SnapGuides({ guide, scale }) {
   if (!guide) return null;
   const { lines, bounds, stretch } = guide;
   const thickness = 1 / scale;
-  return /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, lines.x >= 0 && lines.x <= bounds.width && /* @__PURE__ */ import_react9.default.createElement(
+  return /* @__PURE__ */ import_react10.default.createElement(import_react10.default.Fragment, null, lines.x >= 0 && lines.x <= bounds.width && /* @__PURE__ */ import_react10.default.createElement(
     "span",
     {
       className: "ap-editor__snap-guide",
@@ -2876,7 +3857,7 @@ function SnapGuides({ guide, scale }) {
         width: thickness
       }
     }
-  ), lines.y >= 0 && lines.y <= bounds.height && /* @__PURE__ */ import_react9.default.createElement(
+  ), lines.y >= 0 && lines.y <= bounds.height && /* @__PURE__ */ import_react10.default.createElement(
     "span",
     {
       className: "ap-editor__snap-guide",
@@ -2888,7 +3869,7 @@ function SnapGuides({ guide, scale }) {
         height: thickness
       }
     }
-  ), stretch && /* @__PURE__ */ import_react9.default.createElement(
+  ), stretch && /* @__PURE__ */ import_react10.default.createElement(
     "span",
     {
       className: "ap-editor__snap-label",
@@ -2902,21 +3883,21 @@ var ANCHOR_PRESET_AXES = ["free", "start", "center", "end", "stretch"];
 var ANCHOR_NAMES_X = { start: "dockLeft", center: "dockCenterX", end: "dockRight", stretch: "dockStretchX" };
 var ANCHOR_NAMES_Y = { start: "dockTop", center: "dockCenterY", end: "dockBottom", stretch: "dockStretchY" };
 function AnchorGlyph({ x, y }) {
-  return /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-glyph", "data-x": x ?? "free", "data-y": y ?? "free", "aria-hidden": "true" }, /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-outline" }), /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-shape" }), x === "stretch" && /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-stretch-x" }), y === "stretch" && /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-stretch-y" }), x !== "stretch" && y !== "stretch" && /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__anchor-point" }));
+  return /* @__PURE__ */ import_react10.default.createElement("span", { className: "ap-editor__anchor-glyph", "data-x": x ?? "free", "data-y": y ?? "free", "aria-hidden": "true" }, /* @__PURE__ */ import_react10.default.createElement("span", { className: "ap-editor__anchor-outline" }), /* @__PURE__ */ import_react10.default.createElement("span", { className: "ap-editor__anchor-shape" }), x === "stretch" && /* @__PURE__ */ import_react10.default.createElement("span", { className: "ap-editor__anchor-stretch-x" }), y === "stretch" && /* @__PURE__ */ import_react10.default.createElement("span", { className: "ap-editor__anchor-stretch-y" }), x !== "stretch" && y !== "stretch" && /* @__PURE__ */ import_react10.default.createElement("span", { className: "ap-editor__anchor-point" }));
 }
 function DockPresets({ node, label, onPick }) {
   function onGridKey(event) {
     const movement = ARROWS[event.key];
     if (!movement) return;
-    const button2 = event.target.closest("[data-anchor-cell]");
-    if (!button2 || !event.currentTarget.contains(button2)) return;
-    const [column, row] = button2.dataset.anchorCell.split(",").map(Number);
+    const button3 = event.target.closest("[data-anchor-cell]");
+    if (!button3 || !event.currentTarget.contains(button3)) return;
+    const [column, row] = button3.dataset.anchorCell.split(",").map(Number);
     const next = event.currentTarget.querySelector(`[data-anchor-cell="${column + movement[0]},${row + movement[1]}"]`);
     event.preventDefault();
     event.stopPropagation();
     next?.focus();
   }
-  return /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__dock-grid", role: "group", "aria-label": label("dock"), onKeyDown: onGridKey }, ANCHOR_PRESET_AXES.flatMap((y, row) => ANCHOR_PRESET_AXES.map((x, column) => {
+  return /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__dock-grid", role: "group", "aria-label": label("dock"), onKeyDown: onGridKey }, ANCHOR_PRESET_AXES.flatMap((y, row) => ANCHOR_PRESET_AXES.map((x, column) => {
     const reset = x === "free" && y === "free";
     const combined = x !== "free" && y !== "free";
     const selected = reset ? !node.dockX && !node.dockY : (x === "free" || node.dockX === x) && (y === "free" || node.dockY === y);
@@ -2932,7 +3913,7 @@ function DockPresets({ node, label, onPick }) {
       if (y !== "free") axes.dockY = !combined && selected ? void 0 : y;
       onPick(axes);
     }
-    return /* @__PURE__ */ import_react9.default.createElement(
+    return /* @__PURE__ */ import_react10.default.createElement(
       "button",
       {
         key: `${x}:${y}`,
@@ -2947,7 +3928,7 @@ function DockPresets({ node, label, onPick }) {
         "data-axis-only": !reset && !combined,
         onClick: applyPreset
       },
-      /* @__PURE__ */ import_react9.default.createElement(AnchorGlyph, { x, y })
+      /* @__PURE__ */ import_react10.default.createElement(AnchorGlyph, { x, y })
     );
   })));
 }
@@ -2962,7 +3943,7 @@ function Dividers({ page, parentId, geometry, label, onSplit, onSplitKey }) {
     const after = geometry.containers.get(next.id);
     const style = vertical ? { top: (before.y + before.height + after.y) / 2, left: before.x, width: Math.min(before.width, after.width) } : { left: (before.x + before.width + after.x) / 2, top: before.y, height: Math.min(before.height, after.height) };
     const size = vertical ? "height" : "width";
-    return /* @__PURE__ */ import_react9.default.createElement(
+    return /* @__PURE__ */ import_react10.default.createElement(
       "div",
       {
         key: `${node.id}:${next.id}`,
@@ -2990,7 +3971,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
     const candidate = drop?.parentId === node.id;
     const handles = layoutOf(page, parentId).mode === "free" ? HANDLES : ["e", "se", "s"];
     const scrollable = preview && node.scroll === true;
-    return /* @__PURE__ */ import_react9.default.createElement(
+    return /* @__PURE__ */ import_react10.default.createElement(
       "div",
       {
         key: node.id,
@@ -3000,7 +3981,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
         "data-drop": candidate,
         style: { left: box.x, top: box.y, width: box.width, height: box.height }
       },
-      /* @__PURE__ */ import_react9.default.createElement(
+      /* @__PURE__ */ import_react10.default.createElement(
         "div",
         {
           className: "ap-editor__frame-viewport",
@@ -3017,10 +3998,10 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
             onNote(event, node.id);
           }
         },
-        /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: box.scrollWidth, height: box.scrollHeight } }, /* @__PURE__ */ import_react9.default.createElement(Containers, { ...{ page, geometry, selectedId, onSelect, onGesture, onSplit, onSplitKey, onNote, preview, drop, label }, parentId: node.id }), !preview && /* @__PURE__ */ import_react9.default.createElement(Dividers, { ...{ page, geometry, label, onSplit, onSplitKey }, parentId: node.id }), candidate && /* @__PURE__ */ import_react9.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === node.id && /* @__PURE__ */ import_react9.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
+        /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: box.scrollWidth, height: box.scrollHeight } }, /* @__PURE__ */ import_react10.default.createElement(Containers, { ...{ page, geometry, selectedId, onSelect, onGesture, onSplit, onSplitKey, onNote, preview, drop, label }, parentId: node.id }), !preview && /* @__PURE__ */ import_react10.default.createElement(Dividers, { ...{ page, geometry, label, onSplit, onSplitKey }, parentId: node.id }), candidate && /* @__PURE__ */ import_react10.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === node.id && /* @__PURE__ */ import_react10.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
       ),
-      node.note.trim() && /* @__PURE__ */ import_react9.default.createElement("span", { className: "ap-editor__frame-note", title: node.note }, node.note),
-      !preview && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement(
+      node.note.trim() && /* @__PURE__ */ import_react10.default.createElement("span", { className: "ap-editor__frame-note", title: node.note }, node.note),
+      !preview && /* @__PURE__ */ import_react10.default.createElement(import_react10.default.Fragment, null, /* @__PURE__ */ import_react10.default.createElement(
         "button",
         {
           type: "button",
@@ -3038,7 +4019,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
           onPointerDown: (event) => onGesture(event, node)
         },
         "\u283F"
-      ), selected && node.sizing === "fixed" && handles.map((handle) => /* @__PURE__ */ import_react9.default.createElement(
+      ), selected && node.sizing === "fixed" && handles.map((handle) => /* @__PURE__ */ import_react10.default.createElement(
         "span",
         {
           key: handle,
@@ -3053,7 +4034,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
   });
 }
 function CompactButton({ label, danger, children, ...props }) {
-  return /* @__PURE__ */ import_react9.default.createElement(
+  return /* @__PURE__ */ import_react10.default.createElement(
     "button",
     {
       type: "button",
@@ -3066,19 +4047,19 @@ function CompactButton({ label, danger, children, ...props }) {
   );
 }
 function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditState, readOnly }) {
-  const [dropdown, setDropdown] = (0, import_react9.useState)(null);
-  const trigger = (0, import_react9.useRef)(null);
+  const [dropdown, setDropdown] = (0, import_react10.useState)(null);
+  const trigger = (0, import_react10.useRef)(null);
   function close(restoreFocus = false) {
     setDropdown(null);
     if (restoreFocus) trigger.current?.focus({ preventScroll: true });
   }
   const dropdownLabel = t(`uiPrototype.editor.${toolbar.dropdownAttention ? "draftsAttention" : "drafts"}`);
-  return /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__title-row", onKeyDown: (event) => {
+  return /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__title-row", onKeyDown: (event) => {
     if (event.key !== "Escape" || event.defaultPrevented || !dropdown) return;
     event.preventDefault();
     event.stopPropagation();
     close(true);
-  } }, /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__name-switch" }, title === void 0 ? /* @__PURE__ */ import_react9.default.createElement("strong", { className: "ap-editor__empty-title" }, t("title")) : /* @__PURE__ */ import_react9.default.createElement(
+  } }, /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__name-switch" }, title === void 0 ? /* @__PURE__ */ import_react10.default.createElement("strong", { className: "ap-editor__empty-title" }, t("title")) : /* @__PURE__ */ import_react10.default.createElement(
     InlineName,
     {
       label: t("uiPrototype.editor.title"),
@@ -3088,7 +4069,7 @@ function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditStat
       onEditState,
       readOnly
     }
-  ), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react9.default.createElement(
+  ), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react10.default.createElement(
     "button",
     {
       type: "button",
@@ -3109,13 +4090,13 @@ function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditStat
       }
     },
     dropdownLabel
-  ))), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react9.default.createElement(CompactButton, { label: t("sharedNew"), onClick: toolbar.onNew, disabled: toolbar.newDisabled }, "+"), /* @__PURE__ */ import_react9.default.createElement(CompactButton, { label: t("sharedReference"), onClick: toolbar.onReference, disabled: toolbar.referenceDisabled }, "@"), /* @__PURE__ */ import_react9.default.createElement(CompactButton, { label: t("sharedDelete"), onClick: toolbar.onDelete, disabled: toolbar.deleteDisabled, danger: true }, "\xD7")), dropdown && /* @__PURE__ */ import_react9.default.createElement(CanvasPopup, { popup: dropdown, editor, onClose: close, title: t("uiPrototype.editor.drafts") }, /* @__PURE__ */ import_react9.default.createElement("div", { onClick: (event) => {
+  ))), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react10.default.createElement(CompactButton, { label: t("sharedNew"), onClick: toolbar.onNew, disabled: toolbar.newDisabled }, "+"), /* @__PURE__ */ import_react10.default.createElement(CompactButton, { label: t("sharedReference"), onClick: toolbar.onReference, disabled: toolbar.referenceDisabled }, "@"), /* @__PURE__ */ import_react10.default.createElement(CompactButton, { label: t("sharedDelete"), onClick: toolbar.onDelete, disabled: toolbar.deleteDisabled, danger: true }, "\xD7")), dropdown && /* @__PURE__ */ import_react10.default.createElement(CanvasPopup, { popup: dropdown, editor, onClose: close, title: t("uiPrototype.editor.drafts") }, /* @__PURE__ */ import_react10.default.createElement("div", { onClick: (event) => {
     const action = event.target.closest("[data-ap-close-dropdown]");
     if (action && !action.disabled) close(action.dataset.apCloseDropdown === "focus");
   } }, toolbar.dropdown)));
 }
 function WorkspaceStatus({ t, status }) {
-  const [copyResult, setCopyResult2] = (0, import_react9.useState)(null);
+  const [copyResult, setCopyResult2] = (0, import_react10.useState)(null);
   const label = (key2) => t(`uiPrototype.editor.${key2}`);
   if (!status) return null;
   async function copyReference(mention) {
@@ -3127,11 +4108,11 @@ function WorkspaceStatus({ t, status }) {
     }
   }
   const content = status.code ?? status.mention;
-  return /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__status", "data-kind": status.kind }, /* @__PURE__ */ import_react9.default.createElement("p", { title: status.text, role: status.kind === "error" ? "alert" : "status" }, status.text), content && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", onClick: () => copyReference(content) }, label(status.code ? "copyHtml" : "copy")), copyResult?.mention === content && /* @__PURE__ */ import_react9.default.createElement("small", { role: "status" }, label(status.code ? `${copyResult.key}Html` : copyResult.key))), /* @__PURE__ */ import_react9.default.createElement("details", null, /* @__PURE__ */ import_react9.default.createElement("summary", null, label(status.code ? "showHtml" : "showReference")), status.code ? /* @__PURE__ */ import_react9.default.createElement("pre", null, /* @__PURE__ */ import_react9.default.createElement("code", null, content)) : /* @__PURE__ */ import_react9.default.createElement("code", null, content))));
+  return /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__status", "data-kind": status.kind }, /* @__PURE__ */ import_react10.default.createElement("p", { title: status.text, role: status.kind === "error" ? "alert" : "status" }, status.text), content && /* @__PURE__ */ import_react10.default.createElement(import_react10.default.Fragment, null, /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react10.default.createElement("button", { type: "button", onClick: () => copyReference(content) }, label(status.code ? "copyHtml" : "copy")), copyResult?.mention === content && /* @__PURE__ */ import_react10.default.createElement("small", { role: "status" }, label(status.code ? `${copyResult.key}Html` : copyResult.key))), /* @__PURE__ */ import_react10.default.createElement("details", null, /* @__PURE__ */ import_react10.default.createElement("summary", null, label(status.code ? "showHtml" : "showReference")), status.code ? /* @__PURE__ */ import_react10.default.createElement("pre", null, /* @__PURE__ */ import_react10.default.createElement("code", null, content)) : /* @__PURE__ */ import_react10.default.createElement("code", null, content))));
 }
 function EmptyWorkspace({ t, toolbar, status }) {
-  const editor = (0, import_react9.useRef)(null);
-  return /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor", ref: editor }, /* @__PURE__ */ import_react9.default.createElement("style", null, styles_default2), /* @__PURE__ */ import_react9.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react9.default.createElement(WorkspaceToolbar, { ...{ t, toolbar, editor } })), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__feedback ap-editor__section" }, toolbar.messages(), /* @__PURE__ */ import_react9.default.createElement(WorkspaceStatus, { ...{ t, status } })));
+  const editor = (0, import_react10.useRef)(null);
+  return /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor", ref: editor }, /* @__PURE__ */ import_react10.default.createElement("style", null, styles_default2), /* @__PURE__ */ import_react10.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react10.default.createElement(WorkspaceToolbar, { ...{ t, toolbar, editor } })), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__feedback ap-editor__section" }, toolbar.messages(), /* @__PURE__ */ import_react10.default.createElement(WorkspaceStatus, { ...{ t, status } })));
 }
 function Editor({
   t,
@@ -3150,50 +4131,50 @@ function Editor({
   initialPageId
 }) {
   const label = (key2) => t(`uiPrototype.editor.${key2}`);
-  const [pageId, setPageId] = (0, import_react9.useState)(initialPageId ?? document2.pages[0].id);
-  const [selectedId, setSelectedId] = (0, import_react9.useState)("");
-  const [previewing, setPreview] = (0, import_react9.useState)(false);
+  const [pageId, setPageId] = (0, import_react10.useState)(initialPageId ?? document2.pages[0].id);
+  const [selectedId, setSelectedId] = (0, import_react10.useState)("");
+  const [previewing, setPreview] = (0, import_react10.useState)(false);
   const preview = previewing || readOnly;
-  const [available, setAvailable] = (0, import_react9.useState)({ width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
-  const [confirmation, setConfirmation] = (0, import_react9.useState)(null);
-  const [history, setHistory] = (0, import_react9.useState)({ past: [], future: [] });
-  const [gestureDraw, setGestureDraw] = (0, import_react9.useState)(null);
-  const [editingField, setEditingField] = (0, import_react9.useState)(false);
-  const [popup, setPopup] = (0, import_react9.useState)(null);
-  const editor = (0, import_react9.useRef)(null);
-  const commandButton = (0, import_react9.useRef)(null);
-  const workspace = (0, import_react9.useRef)(null);
-  const rootViewport = (0, import_react9.useRef)(null);
-  const activeGesture = (0, import_react9.useRef)(null);
-  const swallowClick = (0, import_react9.useRef)(false);
-  const previewToggle = (0, import_react9.useRef)(null);
-  const pageSwitcher = (0, import_react9.useRef)(null);
+  const [available, setAvailable] = (0, import_react10.useState)({ width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
+  const [confirmation, setConfirmation] = (0, import_react10.useState)(null);
+  const [history, setHistory] = (0, import_react10.useState)({ past: [], future: [] });
+  const [gestureDraw, setGestureDraw] = (0, import_react10.useState)(null);
+  const [editingField, setEditingField] = (0, import_react10.useState)(false);
+  const [popup, setPopup] = (0, import_react10.useState)(null);
+  const editor = (0, import_react10.useRef)(null);
+  const commandButton = (0, import_react10.useRef)(null);
+  const workspace = (0, import_react10.useRef)(null);
+  const rootViewport = (0, import_react10.useRef)(null);
+  const activeGesture = (0, import_react10.useRef)(null);
+  const swallowClick = (0, import_react10.useRef)(false);
+  const previewToggle = (0, import_react10.useRef)(null);
+  const pageSwitcher = (0, import_react10.useRef)(null);
   const page = document2.pages.find((item) => item.id === pageId) ?? document2.pages[0];
   const selected = page.nodes.find((node) => node.id === selectedId);
   const pageLayout = page.layout ?? DEFAULT_PAGE_LAYOUT;
-  const actualLayout = (0, import_react9.useMemo)(() => computeLayout(page), [page]);
+  const actualLayout = (0, import_react10.useMemo)(() => computeLayout(page), [page]);
   const drawnPage = gestureDraw?.page ?? page;
-  const geometry = (0, import_react9.useMemo)(() => computeLayout(drawnPage), [drawnPage]);
+  const geometry = (0, import_react10.useMemo)(() => computeLayout(drawnPage), [drawnPage]);
   const scale = Math.max(1e-3, Math.min(available.width / geometry.width, available.height / geometry.height));
   const interacting = Boolean(gestureDraw || popup?.kind === "note" || editingField);
-  (0, import_react9.useLayoutEffect)(() => {
+  (0, import_react10.useLayoutEffect)(() => {
     setInteracting?.(interacting);
     return () => setInteracting?.(false);
   }, [setInteracting, interacting]);
-  (0, import_react9.useLayoutEffect)(() => {
+  (0, import_react10.useLayoutEffect)(() => {
     endGesture();
     setHistory({ past: [], future: [] });
     setConfirmation(null);
     setPopup(null);
     setSelectedId("");
   }, [remoteEdit, setInteracting]);
-  (0, import_react9.useLayoutEffect)(() => {
+  (0, import_react10.useLayoutEffect)(() => {
     if (!readOnly) return;
     endGesture();
     setPopup(null);
     setConfirmation(null);
   }, [readOnly]);
-  (0, import_react9.useLayoutEffect)(() => {
+  (0, import_react10.useLayoutEffect)(() => {
     const element = workspace.current;
     const measure = () => {
       const width = element.clientWidth;
@@ -3300,12 +4281,12 @@ function Editor({
     const offset = 20 + childrenOf(page, parentId).length % 12 * 14;
     const { width, height } = parentBounds(parentId);
     const w = integer(width, MIN_NODE_SIZE, 240);
-    const h11 = integer(height, MIN_NODE_SIZE, 140);
+    const h12 = integer(height, MIN_NODE_SIZE, 140);
     const node = makeContainer(id2, parentId, {
       x: integer(offset, 0, Math.max(0, width - w)),
-      y: integer(offset, 0, Math.max(0, height - h11)),
+      y: integer(offset, 0, Math.max(0, height - h12)),
       w,
-      h: h11
+      h: h12
     });
     updatePage({ ...page, nodes: [...page.nodes, node] });
     select(id2);
@@ -3452,13 +4433,13 @@ function Editor({
     const widthLimit = left && free ? Math.min(MAX_NODE_SIZE, startX + box.width) : MAX_NODE_SIZE;
     const heightLimit = top && free ? Math.min(MAX_NODE_SIZE, startY + box.height) : MAX_NODE_SIZE;
     const w = horizontal ? integer(box.width + (left ? -dx : dx), MIN_NODE_SIZE, widthLimit) : node.w;
-    const h11 = vertical ? integer(box.height + (top ? -dy : dy), MIN_NODE_SIZE, heightLimit) : node.h;
-    if (!free) return { page: changed(node, { w, h: h11 }) ? updateNode(page, node.id, { w, h: h11 }) : page };
+    const h12 = vertical ? integer(box.height + (top ? -dy : dy), MIN_NODE_SIZE, heightLimit) : node.h;
+    if (!free) return { page: changed(node, { w, h: h12 }) ? updateNode(page, node.id, { w, h: h12 }) : page };
     const rect = {
       x: left ? Math.max(0, startX + box.width - w) : startX,
-      y: top ? Math.max(0, startY + box.height - h11) : startY,
+      y: top ? Math.max(0, startY + box.height - h12) : startY,
       w: horizontal ? w : box.width,
-      h: vertical ? h11 : box.height
+      h: vertical ? h12 : box.height
     };
     const snapped = snapInParent(rect, node.parentId, active, event, handle);
     const { x, y, w: width, h: height } = snapped.box;
@@ -3575,13 +4556,13 @@ function Editor({
       setGestureDraw({ page: next, drop: { guide, scale } });
     } else setGestureDraw({ drop: locateDrop(active, event) });
   }
-  function endGesture(event, apply11 = false) {
+  function endGesture(event, apply12 = false) {
     const active = activeGesture.current;
     if (!active || event && event.pointerId !== active.id) return;
     activeGesture.current = null;
     setGestureDraw(null);
     if (active.target.hasPointerCapture(active.id)) active.target.releasePointerCapture(active.id);
-    if (!apply11 || !active.moved) return;
+    if (!apply12 || !active.moved) return;
     swallowClick.current = true;
     if (active.kind === "split") {
       const delta = active.vertical ? event.clientY - active.clientY : event.clientX - active.clientX;
@@ -3671,7 +4652,7 @@ function Editor({
     closePopup(restoreFocus);
     action();
   };
-  return /* @__PURE__ */ import_react9.default.createElement(
+  return /* @__PURE__ */ import_react10.default.createElement(
     "div",
     {
       className: "ap-editor",
@@ -3687,8 +4668,8 @@ function Editor({
         event.preventDefault();
       }
     },
-    /* @__PURE__ */ import_react9.default.createElement("style", null, styles_default2),
-    /* @__PURE__ */ import_react9.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react9.default.createElement(
+    /* @__PURE__ */ import_react10.default.createElement("style", null, styles_default2),
+    /* @__PURE__ */ import_react10.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react10.default.createElement(
       WorkspaceToolbar,
       {
         ...{ t, toolbar, editor },
@@ -3700,7 +4681,7 @@ function Editor({
           if (title && title !== document2.title) save({ ...document2, title });
         }
       }
-    ), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__page-row" }, /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react9.default.createElement(
+    ), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__page-row" }, /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react10.default.createElement(
       "select",
       {
         "aria-label": label("aspectRatio"),
@@ -3712,8 +4693,8 @@ function Editor({
           if (aspectRatio !== (page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO)) updatePage({ ...page, aspectRatio });
         }
       },
-      PAGE_ASPECT_RATIOS.map((ratio) => /* @__PURE__ */ import_react9.default.createElement("option", { key: ratio, value: ratio }, ratio))
-    )), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__name-switch" }, /* @__PURE__ */ import_react9.default.createElement(
+      PAGE_ASPECT_RATIOS.map((ratio) => /* @__PURE__ */ import_react10.default.createElement("option", { key: ratio, value: ratio }, ratio))
+    )), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__name-switch" }, /* @__PURE__ */ import_react10.default.createElement(
       InlineName,
       {
         key: page.id,
@@ -3727,7 +4708,7 @@ function Editor({
           if (name2 && name2 !== page.name) updatePage({ ...page, name: name2 });
         }
       }
-    ), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react9.default.createElement("select", { ref: pageSwitcher, "aria-label": label("switchPage"), title: label("switchPage"), value: page.id, onChange: (event) => navigate(event.target.value) }, document2.pages.map((item) => /* @__PURE__ */ import_react9.default.createElement("option", { key: item.id, value: item.id }, item.name))))), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react9.default.createElement(CompactButton, { label: label("addPage"), disabled: preview || document2.pages.length >= MAX_PAGES, onClick: addPage }, "+"), /* @__PURE__ */ import_react9.default.createElement(
+    ), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react10.default.createElement("select", { ref: pageSwitcher, "aria-label": label("switchPage"), title: label("switchPage"), value: page.id, onChange: (event) => navigate(event.target.value) }, document2.pages.map((item) => /* @__PURE__ */ import_react10.default.createElement("option", { key: item.id, value: item.id }, item.name))))), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react10.default.createElement(CompactButton, { label: label("addPage"), disabled: preview || document2.pages.length >= MAX_PAGES, onClick: addPage }, "+"), /* @__PURE__ */ import_react10.default.createElement(
       CompactButton,
       {
         label: label("referencePage"),
@@ -3735,7 +4716,7 @@ function Editor({
         onClick: () => onReferencePage?.(page)
       },
       "@"
-    ), /* @__PURE__ */ import_react9.default.createElement(
+    ), /* @__PURE__ */ import_react10.default.createElement(
       CompactButton,
       {
         label: label("deletePage"),
@@ -3744,7 +4725,7 @@ function Editor({
         onClick: () => setConfirmation({ pageId: page.id })
       },
       "\xD7"
-    ))), confirmation?.pageId === page.id && /* @__PURE__ */ import_react9.default.createElement(
+    ))), confirmation?.pageId === page.id && /* @__PURE__ */ import_react10.default.createElement(
       Confirm,
       {
         ...{ label },
@@ -3758,11 +4739,11 @@ function Editor({
           pageSwitcher.current?.focus();
         }
       }
-    ), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__feedback" }, toolbar.messages(page.id, (id2) => {
+    ), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__feedback" }, toolbar.messages(page.id, (id2) => {
       navigate(id2);
       pageSwitcher.current?.focus({ preventScroll: true });
     }))),
-    /* @__PURE__ */ import_react9.default.createElement("section", { className: "ap-editor__section ap-editor__drawing", "aria-label": label("canvas") }, /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__row" }, !preview && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", disabled: page.nodes.length >= MAX_NODES, onClick: () => addContainer() }, label("addContainer")), /* @__PURE__ */ import_react9.default.createElement(
+    /* @__PURE__ */ import_react10.default.createElement("section", { className: "ap-editor__section ap-editor__drawing", "aria-label": label("canvas") }, /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__row" }, !preview && /* @__PURE__ */ import_react10.default.createElement(import_react10.default.Fragment, null, /* @__PURE__ */ import_react10.default.createElement("button", { type: "button", disabled: page.nodes.length >= MAX_NODES, onClick: () => addContainer() }, label("addContainer")), /* @__PURE__ */ import_react10.default.createElement(
       "button",
       {
         ref: commandButton,
@@ -3772,7 +4753,7 @@ function Editor({
         onClick: (event) => openPopup("menu", selected?.id ?? "", event)
       },
       label("canvasCommands")
-    ), /* @__PURE__ */ import_react9.default.createElement(
+    ), /* @__PURE__ */ import_react10.default.createElement(
       "button",
       {
         type: "button",
@@ -3781,7 +4762,7 @@ function Editor({
         onClick: () => deleteContainer(selected)
       },
       label("deleteContainer")
-    ), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", disabled: !history.past.length || !!gestureDraw, onClick: undo }, label("undo")), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", disabled: !history.future.length || !!gestureDraw, onClick: redo }, label("redo")), /* @__PURE__ */ import_react9.default.createElement(
+    ), /* @__PURE__ */ import_react10.default.createElement("button", { type: "button", disabled: !history.past.length || !!gestureDraw, onClick: undo }, label("undo")), /* @__PURE__ */ import_react10.default.createElement("button", { type: "button", disabled: !history.future.length || !!gestureDraw, onClick: redo }, label("redo")), /* @__PURE__ */ import_react10.default.createElement(
       "button",
       {
         type: "button",
@@ -3790,7 +4771,7 @@ function Editor({
         onClick: (event) => openPopup("hierarchy", "", event)
       },
       label("hierarchy")
-    )), !readOnly && /* @__PURE__ */ import_react9.default.createElement("button", { ref: previewToggle, type: "button", className: "ap-editor__push", onClick: togglePreview }, label(preview ? "edit" : "preview"))), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__workspace", ref: workspace, onContextMenu: onCanvasContext }, /* @__PURE__ */ import_react9.default.createElement(
+    )), !readOnly && /* @__PURE__ */ import_react10.default.createElement("button", { ref: previewToggle, type: "button", className: "ap-editor__push", onClick: togglePreview }, label(preview ? "edit" : "preview"))), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__workspace", ref: workspace, onContextMenu: onCanvasContext }, /* @__PURE__ */ import_react10.default.createElement(
       "div",
       {
         className: "ap-editor__canvas",
@@ -3799,7 +4780,7 @@ function Editor({
         "data-preview": preview,
         "data-drop": drop?.parentId === ""
       },
-      /* @__PURE__ */ import_react9.default.createElement(
+      /* @__PURE__ */ import_react10.default.createElement(
         "div",
         {
           className: "ap-editor__frame-viewport ap-editor__page-viewport",
@@ -3814,7 +4795,7 @@ function Editor({
           onPointerCancel: (event) => endGesture(event),
           onLostPointerCapture: (event) => endGesture(event)
         },
-        /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: root.scrollWidth, height: root.scrollHeight } }, !preview && !page.nodes.length && /* @__PURE__ */ import_react9.default.createElement("p", { className: "ap-editor__empty" }, label("addHint")), /* @__PURE__ */ import_react9.default.createElement(
+        /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: root.scrollWidth, height: root.scrollHeight } }, !preview && !page.nodes.length && /* @__PURE__ */ import_react10.default.createElement("p", { className: "ap-editor__empty" }, label("addHint")), /* @__PURE__ */ import_react10.default.createElement(
           Containers,
           {
             page: drawnPage,
@@ -3826,10 +4807,10 @@ function Editor({
             onGesture: startGesture,
             onNote: (event, id2) => openPopup("note", id2, event, true)
           }
-        ), !preview && /* @__PURE__ */ import_react9.default.createElement(Dividers, { page: drawnPage, parentId: "", ...{ geometry, label }, onSplit: startSplit, onSplitKey: splitKey }), drop?.parentId === "" && /* @__PURE__ */ import_react9.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === "" && /* @__PURE__ */ import_react9.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
+        ), !preview && /* @__PURE__ */ import_react10.default.createElement(Dividers, { page: drawnPage, parentId: "", ...{ geometry, label }, onSplit: startSplit, onSplitKey: splitKey }), drop?.parentId === "" && /* @__PURE__ */ import_react10.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === "" && /* @__PURE__ */ import_react10.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
       )
     ))),
-    popup && /* @__PURE__ */ import_react9.default.createElement(
+    popup && /* @__PURE__ */ import_react10.default.createElement(
       CanvasPopup,
       {
         popup,
@@ -3837,11 +4818,11 @@ function Editor({
         onClose: closePopup,
         title: popup.kind === "menu" ? popupTitle : label({ note: "note", hierarchy: "hierarchy" }[popup.kind])
       },
-      popup.kind === "hierarchy" && (page.nodes.length ? /* @__PURE__ */ import_react9.default.createElement(Hierarchy, { ...{ page, selectedId, label }, onSelect: (id2) => {
+      popup.kind === "hierarchy" && (page.nodes.length ? /* @__PURE__ */ import_react10.default.createElement(Hierarchy, { ...{ page, selectedId, label }, onSelect: (id2) => {
         select(id2);
         closePopup(true);
-      } }) : /* @__PURE__ */ import_react9.default.createElement("p", { className: "ap-editor__popup-empty" }, label("addHint"))),
-      popup.kind === "note" && popupNode && /* @__PURE__ */ import_react9.default.createElement(
+      } }) : /* @__PURE__ */ import_react10.default.createElement("p", { className: "ap-editor__popup-empty" }, label("addHint"))),
+      popup.kind === "note" && popupNode && /* @__PURE__ */ import_react10.default.createElement(
         NoteEditor,
         {
           key: popupNode.id,
@@ -3853,18 +4834,18 @@ function Editor({
           })
         }
       ),
-      popup.kind === "menu" && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement(
+      popup.kind === "menu" && /* @__PURE__ */ import_react10.default.createElement(import_react10.default.Fragment, null, /* @__PURE__ */ import_react10.default.createElement(
         Command,
         {
           disabled: page.nodes.length >= MAX_NODES || depthOf(popup.id) >= MAX_DEPTH,
           onClick: () => runCommand(() => addContainer(popup.id))
         },
         label(popup.id ? "addChild" : "addContainer")
-      ), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("layout")), /* @__PURE__ */ import_react9.default.createElement("div", { role: "group", "aria-label": label("layout") }, PAGE_LAYOUT_MODES.map((mode) => /* @__PURE__ */ import_react9.default.createElement(Command, { key: mode, checked: mode === popupLayout.mode, onClick: () => runCommand(() => {
+      ), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("layout")), /* @__PURE__ */ import_react10.default.createElement("div", { role: "group", "aria-label": label("layout") }, PAGE_LAYOUT_MODES.map((mode) => /* @__PURE__ */ import_react10.default.createElement(Command, { key: mode, checked: mode === popupLayout.mode, onClick: () => runCommand(() => {
         if (mode === popupLayout.mode) return;
         const layout = { ...popupLayout, mode };
         updatePage(popupNode ? updateNode(page, popupNode.id, { layout }) : { ...page, layout });
-      }) }, label(LAYOUT_LABELS[mode])))), popupNode && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, layoutOf(page, popupNode.parentId).mode === "free" && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("dock")), /* @__PURE__ */ import_react9.default.createElement(DockPresets, { node: popupNode, label, onPick: (axes) => runCommand(() => setDock(popupNode, axes)) })), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("sizing")), /* @__PURE__ */ import_react9.default.createElement("div", { role: "group", "aria-label": label("sizing") }, ["fixed", "content", "fill"].map((sizing) => /* @__PURE__ */ import_react9.default.createElement(
+      }) }, label(LAYOUT_LABELS[mode])))), popupNode && /* @__PURE__ */ import_react10.default.createElement(import_react10.default.Fragment, null, layoutOf(page, popupNode.parentId).mode === "free" && /* @__PURE__ */ import_react10.default.createElement(import_react10.default.Fragment, null, /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("dock")), /* @__PURE__ */ import_react10.default.createElement(DockPresets, { node: popupNode, label, onPick: (axes) => runCommand(() => setDock(popupNode, axes)) })), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("sizing")), /* @__PURE__ */ import_react10.default.createElement("div", { role: "group", "aria-label": label("sizing") }, ["fixed", "content", "fill"].map((sizing) => /* @__PURE__ */ import_react10.default.createElement(
         Command,
         {
           key: sizing,
@@ -3874,12 +4855,12 @@ function Editor({
           })
         },
         label({ fixed: "sizingProportional", content: "sizingContent", fill: "sizingFill" }[sizing])
-      ))), /* @__PURE__ */ import_react9.default.createElement(Command, { checked: popupNode.scroll !== false, checkbox: true, onClick: () => runCommand(() => updatePage(updateNode(page, popupNode.id, { scroll: popupNode.scroll === false }))) }, label("scrolling")), /* @__PURE__ */ import_react9.default.createElement(Command, { onClick: () => setPopup({ ...popup, kind: "note" }) }, label("editNotes")), /* @__PURE__ */ import_react9.default.createElement(Command, { disabled: popupIndex <= 0, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, -1))) }, label("moveUp")), /* @__PURE__ */ import_react9.default.createElement(Command, { disabled: popupIndex >= popupSiblings.length - 1, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, 1))) }, label("moveDown")), /* @__PURE__ */ import_react9.default.createElement(Command, { disabled: !popupNode.parentId, onClick: () => runCommand(() => {
+      ))), /* @__PURE__ */ import_react10.default.createElement(Command, { checked: popupNode.scroll !== false, checkbox: true, onClick: () => runCommand(() => updatePage(updateNode(page, popupNode.id, { scroll: popupNode.scroll === false }))) }, label("scrolling")), /* @__PURE__ */ import_react10.default.createElement(Command, { onClick: () => setPopup({ ...popup, kind: "note" }) }, label("editNotes")), /* @__PURE__ */ import_react10.default.createElement(Command, { disabled: popupIndex <= 0, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, -1))) }, label("moveUp")), /* @__PURE__ */ import_react10.default.createElement(Command, { disabled: popupIndex >= popupSiblings.length - 1, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, 1))) }, label("moveDown")), /* @__PURE__ */ import_react10.default.createElement(Command, { disabled: !popupNode.parentId, onClick: () => runCommand(() => {
         const grandparent = page.nodes.find((node) => node.id === popupNode.parentId)?.parentId ?? "";
         updatePage(reparentContainer(page, popupNode.id, grandparent));
-      }) }, label("lift")), /* @__PURE__ */ import_react9.default.createElement(Command, { danger: true, onClick: () => deleteContainer(popupNode) }, label("deleteContainer"))))
+      }) }, label("lift")), /* @__PURE__ */ import_react10.default.createElement(Command, { danger: true, onClick: () => deleteContainer(popupNode) }, label("deleteContainer"))))
     ),
-    /* @__PURE__ */ import_react9.default.createElement("footer", { className: "ap-editor__section ap-editor__publish" }, /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react9.default.createElement(
+    /* @__PURE__ */ import_react10.default.createElement("footer", { className: "ap-editor__section ap-editor__publish" }, /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react10.default.createElement(
       "button",
       {
         type: "button",
@@ -3888,7 +4869,7 @@ function Editor({
         onClick: () => publish(page.id)
       },
       label(publishing ? "publishing" : "publishPage")
-    ), /* @__PURE__ */ import_react9.default.createElement(
+    ), /* @__PURE__ */ import_react10.default.createElement(
       "button",
       {
         type: "button",
@@ -3896,14 +4877,14 @@ function Editor({
         onClick: () => publish()
       },
       label("publishPrototype")
-    )), /* @__PURE__ */ import_react9.default.createElement(WorkspaceStatus, { ...{ t, status } }))
+    )), /* @__PURE__ */ import_react10.default.createElement(WorkspaceStatus, { ...{ t, status } }))
   );
 }
 function CanvasPopup({ popup, editor, onClose, title, children }) {
-  const panel = (0, import_react9.useRef)(null);
-  const close = (0, import_react9.useRef)(onClose);
+  const panel = (0, import_react10.useRef)(null);
+  const close = (0, import_react10.useRef)(onClose);
   close.current = onClose;
-  (0, import_react9.useLayoutEffect)(() => {
+  (0, import_react10.useLayoutEffect)(() => {
     const surface = editor.current;
     const element = panel.current;
     const win = surface.ownerDocument.defaultView;
@@ -3934,7 +4915,7 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
       observer?.disconnect();
     };
   }, [editor, popup]);
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     const element = panel.current;
     function outside(event) {
       if (!element.contains(event.target) && !(popup.kind === "drafts" && popup.anchor?.contains(event.target))) close.current();
@@ -3956,7 +4937,7 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
     const index = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (current + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
     items[index].focus();
   }
-  return /* @__PURE__ */ import_react9.default.createElement(
+  return /* @__PURE__ */ import_react10.default.createElement(
     "div",
     {
       ref: panel,
@@ -3966,23 +4947,23 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
       "aria-label": title,
       onKeyDown
     },
-    /* @__PURE__ */ import_react9.default.createElement("strong", { className: "ap-editor__popup-title" }, title),
+    /* @__PURE__ */ import_react10.default.createElement("strong", { className: "ap-editor__popup-title" }, title),
     children
   );
 }
 function Command({ checked, checkbox, danger, children, ...props }) {
   const role = checked === void 0 ? "menuitem" : checkbox ? "menuitemcheckbox" : "menuitemradio";
-  return /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: `ap-editor__command${danger ? " ap-editor__danger" : ""}`, role, "aria-checked": checked, tabIndex: -1, ...props }, /* @__PURE__ */ import_react9.default.createElement("span", { "aria-hidden": "true" }, checked ? "\u2713" : ""), children);
+  return /* @__PURE__ */ import_react10.default.createElement("button", { type: "button", className: `ap-editor__command${danger ? " ap-editor__danger" : ""}`, role, "aria-checked": checked, tabIndex: -1, ...props }, /* @__PURE__ */ import_react10.default.createElement("span", { "aria-hidden": "true" }, checked ? "\u2713" : ""), children);
 }
 function NoteEditor({ node, label, onCancel, onSave }) {
-  const [note, setNote] = (0, import_react9.useState)(node.note);
-  return /* @__PURE__ */ import_react9.default.createElement("form", { className: "ap-editor__note-editor", onSubmit: (event) => {
+  const [note, setNote] = (0, import_react10.useState)(node.note);
+  return /* @__PURE__ */ import_react10.default.createElement("form", { className: "ap-editor__note-editor", onSubmit: (event) => {
     event.preventDefault();
     onSave(note);
-  } }, /* @__PURE__ */ import_react9.default.createElement("textarea", { rows: 5, "aria-label": label("note"), maxLength: MAX_NOTE_LENGTH, value: note, onChange: (event) => setNote(event.target.value.replace(/\0/g, "")) }), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react9.default.createElement("button", { type: "submit" }, label("saveNote")), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", onClick: onCancel }, label("cancel"))));
+  } }, /* @__PURE__ */ import_react10.default.createElement("textarea", { rows: 5, "aria-label": label("note"), maxLength: MAX_NOTE_LENGTH, value: note, onChange: (event) => setNote(event.target.value.replace(/\0/g, "")) }), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react10.default.createElement("button", { type: "submit" }, label("saveNote")), /* @__PURE__ */ import_react10.default.createElement("button", { type: "button", onClick: onCancel }, label("cancel"))));
 }
 function Confirm({ label, prompt, onConfirm, onCancel }) {
-  return /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__confirm", role: "group", "aria-label": label(prompt) }, /* @__PURE__ */ import_react9.default.createElement("span", null, label(prompt)), /* @__PURE__ */ import_react9.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", autoFocus: true, onClick: onCancel }, label("cancel")), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: "ap-editor__danger", onClick: onConfirm }, label("confirm"))));
+  return /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__confirm", role: "group", "aria-label": label(prompt) }, /* @__PURE__ */ import_react10.default.createElement("span", null, label(prompt)), /* @__PURE__ */ import_react10.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react10.default.createElement("button", { type: "button", autoFocus: true, onClick: onCancel }, label("cancel")), /* @__PURE__ */ import_react10.default.createElement("button", { type: "button", className: "ap-editor__danger", onClick: onConfirm }, label("confirm"))));
 }
 
 // src/modules/ui-prototype/html.js
@@ -4483,44 +5464,44 @@ var en4 = dictionary(0);
 var zh4 = dictionary(1);
 
 // src/modules/ui-prototype/client.js
-var SLOT2 = "sidebar.right.pane.tab";
-var TAB_ID = "@local/alps-dsh/ui-prototype";
+var SLOT3 = "sidebar.right.pane.tab";
+var TAB_ID2 = "@local/alps-dsh/ui-prototype";
 var NS = "alps-dsh.ui-prototype";
-var h5 = import_react10.default.createElement;
-var plainPhase = () => "plain";
+var h6 = import_react11.default.createElement;
+var plainPhase2 = () => "plain";
 var emptySnapshot = () => void 0;
 var emptySubscription = () => () => {
 };
 var browserStorage = () => globalThis.localStorage;
-var inject4 = ["slots", "locale", "sidebarRight", "sidebarRightTabs", "remote"];
+var inject5 = ["slots", "locale", "sidebarRight", "sidebarRightTabs", "remote"];
 function PrototypeBody(props) {
   const cwd = props.useSessions((sessions) => sessions.byId[props.sessionId]?.cwd);
-  return h5(WorkspacePrototype, { ...props, key: JSON.stringify([props.sessionId, cwd]), cwd });
+  return h6(WorkspacePrototype, { ...props, key: JSON.stringify([props.sessionId, cwd]), cwd });
 }
 function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActions, draft, watch, isActive }) {
   const { tab } = useTabInfo();
-  const phase = (useInput ?? plainPhase)((state) => state.phase);
-  const [legacy, setLegacy] = (0, import_react10.useState)(() => readLegacyCanvas(
+  const phase = (useInput ?? plainPhase2)((state) => state.phase);
+  const [legacy, setLegacy] = (0, import_react11.useState)(() => readLegacyCanvas(
     browserStorage,
     sessionId,
     [en4.title, zh4.title],
     [en4.firstPage, zh4.firstPage]
   ));
-  const [shared, setShared] = (0, import_react10.useState)();
-  const [catalog, setCatalog] = (0, import_react10.useState)([]);
-  const [listed, setListed] = (0, import_react10.useState)(false);
-  const [pendingDelete, setPendingDelete] = (0, import_react10.useState)();
-  const [busy, setBusy] = (0, import_react10.useState)(false);
-  const [saving, setSaving] = (0, import_react10.useState)(false);
-  const [notice, setNotice] = (0, import_react10.useState)();
-  const [status, setStatus] = (0, import_react10.useState)();
-  const catalogGeneration = (0, import_react10.useRef)(0);
-  const lock = (0, import_react10.useRef)(false);
-  const autoSelected = (0, import_react10.useRef)(false);
-  const current = (0, import_react10.useSyncExternalStore)(shared?.subscribe ?? emptySubscription, shared?.getSnapshot ?? emptySnapshot);
-  const request2 = (0, import_react10.useCallback)((input, signal = tab.signal) => draft(sessionId, input, signal), [draft, sessionId, tab.signal]);
-  (0, import_react10.useEffect)(() => () => shared?.dispose(), [shared]);
-  const run = (0, import_react10.useCallback)(async (action, done) => {
+  const [shared, setShared] = (0, import_react11.useState)();
+  const [catalog, setCatalog] = (0, import_react11.useState)([]);
+  const [listed, setListed] = (0, import_react11.useState)(false);
+  const [pendingDelete, setPendingDelete] = (0, import_react11.useState)();
+  const [busy, setBusy] = (0, import_react11.useState)(false);
+  const [saving, setSaving] = (0, import_react11.useState)(false);
+  const [notice, setNotice] = (0, import_react11.useState)();
+  const [status, setStatus] = (0, import_react11.useState)();
+  const catalogGeneration = (0, import_react11.useRef)(0);
+  const lock = (0, import_react11.useRef)(false);
+  const autoSelected = (0, import_react11.useRef)(false);
+  const current = (0, import_react11.useSyncExternalStore)(shared?.subscribe ?? emptySubscription, shared?.getSnapshot ?? emptySnapshot);
+  const request2 = (0, import_react11.useCallback)((input, signal = tab.signal) => draft(sessionId, input, signal), [draft, sessionId, tab.signal]);
+  (0, import_react11.useEffect)(() => () => shared?.dispose(), [shared]);
+  const run = (0, import_react11.useCallback)(async (action, done) => {
     if (lock.current || tab.signal.aborted) return;
     lock.current = true;
     setBusy(true);
@@ -4535,7 +5516,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       if (!tab.signal.aborted) setBusy(false);
     }
   }, [t, tab.signal]);
-  const rememberDraft = (0, import_react10.useCallback)((next) => {
+  const rememberDraft = (0, import_react11.useCallback)((next) => {
     setCatalog((previous) => {
       const present = previous.find((item) => item.id === next.id);
       if (present?.revision >= next.revision) return previous;
@@ -4543,13 +5524,13 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       return present ? previous.map((item) => item.id === entry.id ? entry : item) : [entry, ...previous];
     });
   }, []);
-  const adopt = (0, import_react10.useCallback)((result) => {
+  const adopt = (0, import_react11.useCallback)((result) => {
     const next = checkedDraft(result);
     catalogGeneration.current++;
     setShared(createSharedDraft(next, request2, tab.signal));
     rememberDraft(next);
   }, [rememberDraft, request2, tab.signal]);
-  const refreshList = (0, import_react10.useCallback)(async (signal = tab.signal, report = false) => {
+  const refreshList = (0, import_react11.useCallback)(async (signal = tab.signal, report = false) => {
     if (signal.aborted) return;
     const generation = ++catalogGeneration.current;
     try {
@@ -4575,7 +5556,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       }
     }
   }, [request2, t, tab.signal]);
-  (0, import_react10.useEffect)(() => {
+  (0, import_react11.useEffect)(() => {
     if (!cwd || !tab.visible) return;
     const abort = new AbortController();
     const signal = AbortSignal.any([abort.signal, tab.signal]);
@@ -4616,13 +5597,13 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       clearTimeout(retry);
     };
   }, [cwd, tab.visible, tab.signal, refreshList, sessionId, watch]);
-  (0, import_react10.useEffect)(() => {
+  (0, import_react11.useEffect)(() => {
     const first = catalog.find((item) => item.round) ?? catalog.find((item) => !item.archived) ?? catalog[0];
     if (shared || !cwd || !tab.visible || autoSelected.current || lock.current || !first) return;
     autoSelected.current = true;
     void run(() => request2({ action: "read", id: first.id }), (result) => adopt(checkedDraft(result, first.id)));
   }, [catalog, cwd, tab.visible, busy, shared, adopt, request2, run]);
-  (0, import_react10.useEffect)(() => {
+  (0, import_react11.useEffect)(() => {
     if (!shared || !tab.visible) return;
     const abort = new AbortController();
     const signal = AbortSignal.any([abort.signal, tab.signal]);
@@ -4638,7 +5619,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       abort.abort();
     };
   }, [shared, sessionId, watch, tab.signal, tab.visible]);
-  (0, import_react10.useEffect)(() => {
+  (0, import_react11.useEffect)(() => {
     if (!current) return;
     if (current.deleted) {
       catalogGeneration.current++;
@@ -4651,7 +5632,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
   const referenceBlocked = busy || saving || Boolean(current?.dirty && !current.round);
   const readOnly = Boolean(current?.deleted || current?.archived || current?.round || current?.failure);
   const publishDisabled = controlsLocked || readOnly || !cwd;
-  const button2 = (key2, onClick, disabled = false) => h5("button", { key: key2, type: "button", disabled, onClick }, t(key2));
+  const button3 = (key2, onClick, disabled = false) => h6("button", { key: key2, type: "button", disabled, onClick }, t(key2));
   async function publish(pageId) {
     const snapshot = shared?.getSnapshot();
     if (!snapshot || lock.current || !tab.visible || tab.signal.aborted || !isActive(sessionId) || !cwd || snapshot.dirty || snapshot.archived || snapshot.deleted || snapshot.round) return;
@@ -4776,20 +5757,20 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
     });
   }
   const draftOptions = draftOptionLabels(catalog, t("title"));
-  const dropdown = h5(
+  const dropdown = h6(
     "div",
     { className: "ap-editor__collab" },
-    catalog.length ? h5(
+    catalog.length ? h6(
       "ul",
       { className: "ap-editor__draft-list", "aria-label": t("sharedLabel") },
       catalog.map((item, index) => {
         const markers = [item.archived && t("sharedArchived"), item.round && t(item.round.status === "pending" ? "sharedRoundPending" : "sharedRoundEditing")];
         const title = [draftOptions[index], ...markers].filter(Boolean).join(" \xB7 ");
         const active = item.id === current?.id && !current.deleted;
-        return h5(
+        return h6(
           "li",
           { key: item.id, className: "ap-editor__draft-row" },
-          h5("button", {
+          h6("button", {
             type: "button",
             className: "ap-editor__draft-open",
             title,
@@ -4798,7 +5779,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
             disabled: controlsLocked || !cwd,
             onClick: () => choose(item.id)
           }, title),
-          h5("button", {
+          h6("button", {
             type: "button",
             className: "ap-editor__compact",
             title: t("sharedReference"),
@@ -4807,7 +5788,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
             disabled: referenceBlocked || !cwd,
             onClick: () => referenceDraft(item)
           }, "@"),
-          h5("button", {
+          h6("button", {
             type: "button",
             className: "ap-editor__compact ap-editor__danger",
             title: t("sharedDelete"),
@@ -4819,73 +5800,73 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
         );
       })
     ) : void 0,
-    h5(
+    h6(
       "div",
       { className: "ap-editor__row" },
-      button2("sharedRefresh", reload, busy || saving || !cwd),
-      current?.canUndo && !readOnly && button2("sharedUndo", () => updateDraft("undo"), controlsLocked)
+      button3("sharedRefresh", reload, busy || saving || !cwd),
+      current?.canUndo && !readOnly && button3("sharedUndo", () => updateDraft("undo"), controlsLocked)
     )
   );
   const roundBlocked = busy || saving || Boolean(current?.dirty && !current.failure);
   const roundPage = current?.document.pages.find((page) => page.id === current.round?.pageId);
   function messages(viewedPageId, reviewPage) {
-    return h5(
-      import_react10.default.Fragment,
+    return h6(
+      import_react11.default.Fragment,
       null,
-      !current && h5("p", null, t(!cwd ? "noWorkspace" : !listed && !catalog.length ? "sharedLoading" : "sharedEmpty")),
-      legacy.document && !legacy.imported && button2("sharedImport", importLegacy, controlsLocked || !cwd),
-      legacy.warning && h5("p", { role: "status", className: "ap-editor__warning" }, t(legacy.warning)),
-      current?.round && h5(
+      !current && h6("p", null, t(!cwd ? "noWorkspace" : !listed && !catalog.length ? "sharedLoading" : "sharedEmpty")),
+      legacy.document && !legacy.imported && button3("sharedImport", importLegacy, controlsLocked || !cwd),
+      legacy.warning && h6("p", { role: "status", className: "ap-editor__warning" }, t(legacy.warning)),
+      current?.round && h6(
         "div",
         { className: "ap-editor__round" },
-        h5(
+        h6(
           "p",
           { role: "status" },
           t(current.round.status === "pending" ? "sharedRoundPending" : "sharedRoundEditing"),
-          roundPage?.name && h5("span", null, ` \xB7 ${roundPage.name}`)
+          roundPage?.name && h6("span", null, ` \xB7 ${roundPage.name}`)
         ),
-        h5(
+        h6(
           "div",
           { className: "ap-editor__row" },
-          reviewPage && viewedPageId !== current.round.pageId && button2("sharedRoundReview", () => reviewPage(current.round.pageId)),
-          current.round.status === "pending" && button2(
+          reviewPage && viewedPageId !== current.round.pageId && button3("sharedRoundReview", () => reviewPage(current.round.pageId)),
+          current.round.status === "pending" && button3(
             "sharedRoundApply",
             () => updateDraft("apply", viewedPageId),
             roundBlocked || viewedPageId !== current.round.pageId
           ),
-          button2("sharedRoundWithdraw", () => updateDraft("withdraw"), roundBlocked)
+          button3("sharedRoundWithdraw", () => updateDraft("withdraw"), roundBlocked)
         )
       ),
-      current?.deleted && h5("p", { role: "status" }, t("sharedDeletedRemote")),
-      current?.archived && h5("p", { role: "status" }, t("sharedArchivedRemote")),
-      current?.dirty && !current.failure && h5("small", { role: "status" }, t("sharedSaving")),
-      current?.failure && h5(
+      current?.deleted && h6("p", { role: "status" }, t("sharedDeletedRemote")),
+      current?.archived && h6("p", { role: "status" }, t("sharedArchivedRemote")),
+      current?.dirty && !current.failure && h6("small", { role: "status" }, t("sharedSaving")),
+      current?.failure && h6(
         "div",
         { role: "alert", className: "ap-editor__warning" },
         current.failure.kind === "deleted" ? t("sharedDeletedPending") : current.failure.kind === "conflict" ? t("sharedConflict") : `${t("sharedUnavailable")} ${current.failure.message}`,
-        h5(
+        h6(
           "div",
           { className: "ap-editor__row" },
-          !current.archived && !current.deleted && !current.round && current.failure.kind === "error" && button2("sharedRetry", () => shared.retry(), busy || saving),
-          button2("sharedCopy", () => {
+          !current.archived && !current.deleted && !current.round && current.failure.kind === "error" && button3("sharedRetry", () => shared.retry(), busy || saving),
+          button3("sharedCopy", () => {
             const snapshot = shared.getSnapshot();
             create(snapshot.pendingDocument ?? snapshot.document, true);
           }, busy || saving || !cwd)
         )
       ),
-      pendingDelete && h5(
+      pendingDelete && h6(
         "div",
         { className: "ap-editor__confirm", role: "group", "aria-label": t("sharedDeleteConfirm") },
-        h5("strong", null, pendingDelete.title || t("title")),
-        h5("span", null, t("sharedDeleteConfirm")),
-        h5(
+        h6("strong", null, pendingDelete.title || t("title")),
+        h6("span", null, t("sharedDeleteConfirm")),
+        h6(
           "div",
           { className: "ap-editor__row" },
-          h5("button", { type: "button", autoFocus: true, onClick: () => setPendingDelete(void 0) }, t("uiPrototype.editor.cancel")),
-          h5("button", { type: "button", className: "ap-editor__danger", disabled: !mayDeleteDraft(pendingDelete), onClick: deleteDraft }, t("sharedDeleteSubmit"))
+          h6("button", { type: "button", autoFocus: true, onClick: () => setPendingDelete(void 0) }, t("uiPrototype.editor.cancel")),
+          h6("button", { type: "button", className: "ap-editor__danger", disabled: !mayDeleteDraft(pendingDelete), onClick: deleteDraft }, t("sharedDeleteSubmit"))
         )
       ),
-      notice && h5("small", { role: notice.error ? "alert" : "status" }, notice.text)
+      notice && h6("small", { role: notice.error ? "alert" : "status" }, notice.text)
     );
   }
   const toolbar = {
@@ -4900,8 +5881,8 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
     dropdownDisabled: !cwd,
     dropdownAttention: Boolean(current?.failure || notice?.error)
   };
-  if (!current) return h5(EmptyWorkspace, { t, toolbar, status });
-  return h5(Editor, {
+  if (!current) return h6(EmptyWorkspace, { t, toolbar, status });
+  return h6(Editor, {
     key: current.id,
     t,
     document: current.document,
@@ -4922,7 +5903,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
     setInteracting: shared.setInteracting
   });
 }
-function apply4(ctx) {
+function apply5(ctx) {
   ctx.effect(() => ctx.locale.register(NS, { zh: zh4, en: en4 }), "ui-prototype: dictionary");
   const t = ctx.locale.bind(NS);
   const face = {
@@ -4931,27 +5912,27 @@ function apply4(ctx) {
     isActive: (sessionId) => ctx.sidebarRight.mounted.getSnapshot() === sessionId
   };
   ctx.effect(() => ctx.sidebarRightTabs.register({
-    id: TAB_ID,
+    id: TAB_ID2,
     kind: "alps-ui-prototype",
     title: () => t("title"),
     keepMounted: true,
     guide: [{ id: "wireframe", order: 35, title: () => t("title"), description: () => t("guideDescription") }]
   }), "ui-prototype: sidebar tool");
-  ctx.effect(() => ctx.slots.inject(SLOT2, () => ctx.slots.register({
-    name: SLOT2,
-    key: TAB_ID,
+  ctx.effect(() => ctx.slots.inject(SLOT3, () => ctx.slots.register({
+    name: SLOT3,
+    key: TAB_ID2,
     locale: NS,
     inject: () => face
   }, PrototypeBody)), "ui-prototype: sidebar tab body");
 }
 
 // src/modules/work-recovery/client.js
-var client_exports4 = {};
-__export(client_exports4, {
-  apply: () => apply5,
-  inject: () => inject5
+var client_exports5 = {};
+__export(client_exports5, {
+  apply: () => apply6,
+  inject: () => inject6
 });
-var import_react11 = require("react");
+var import_react12 = require("react");
 
 // src/modules/work-recovery/client-runtime.js
 var phases = ["live", "review", "restoring", "done"];
@@ -5031,7 +6012,7 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
     const next = delay ?? (model.data?.phase === "restoring" ? 1500 : 0);
     if (next) timer = later(() => void status(), next);
   }
-  function apply11(data, action) {
+  function apply12(data, action) {
     const key2 = `${data.phase}/${data.ticket ?? ""}`;
     const fresh = data.phase !== "live" && !seen.has(key2);
     if (data.phase !== "live") seen.add(key2);
@@ -5060,7 +6041,7 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
       const value = validate(await request2(body, signal));
       if (stopped || signal.aborted) throw new Error("Interrupted request");
       failureCount = 0;
-      apply11(value, action);
+      apply12(value, action);
     } catch {
       if (stopped) return;
       set({ error: "failed", notice: !model.open && model.data?.phase !== "live" });
@@ -5185,7 +6166,7 @@ var client_default = ".awr-dialog,.awr-toast{pointer-events:auto;-webkit-app-reg
 
 // src/modules/work-recovery/client.js
 var locale = "alpsRecovery";
-var icon = (path) => (0, import_react11.createElement)("svg", {
+var icon = (path) => (0, import_react12.createElement)("svg", {
   "aria-hidden": true,
   viewBox: "0 0 16 16",
   fill: "none",
@@ -5195,8 +6176,8 @@ var icon = (path) => (0, import_react11.createElement)("svg", {
   strokeWidth: 1.5,
   strokeLinecap: "round",
   strokeLinejoin: "round"
-}, (0, import_react11.createElement)("path", { d: path }));
-var btn = (label, onClick, disabled, kind = "") => (0, import_react11.createElement)("button", {
+}, (0, import_react12.createElement)("path", { d: path }));
+var btn = (label, onClick, disabled, kind = "") => (0, import_react12.createElement)("button", {
   type: "button",
   onClick,
   disabled,
@@ -5229,12 +6210,12 @@ function toastMessage(data, error, t) {
   return t("doneEmpty");
 }
 function RecoveryDetails({ store, state, t }) {
-  const ref = (0, import_react11.useRef)(null);
-  const heading = (0, import_react11.useId)();
+  const ref = (0, import_react12.useRef)(null);
+  const heading = (0, import_react12.useId)();
   const { data, busy, error } = state;
   const c = counts(data.items);
   const locked = Boolean(busy && busy !== "status");
-  (0, import_react11.useLayoutEffect)(() => {
+  (0, import_react12.useLayoutEffect)(() => {
     const dialog = ref.current;
     const previous = dialog.ownerDocument.activeElement;
     dialog.showModal();
@@ -5243,7 +6224,7 @@ function RecoveryDetails({ store, state, t }) {
       if (previous?.isConnected) previous.focus?.({ preventScroll: true });
     };
   }, []);
-  return (0, import_react11.createElement)("dialog", {
+  return (0, import_react12.createElement)("dialog", {
     ref,
     className: "awr-dialog",
     "aria-labelledby": heading,
@@ -5254,28 +6235,28 @@ function RecoveryDetails({ store, state, t }) {
     onClick: (event) => {
       if (event.target === ref.current && !locked) store.close();
     }
-  }, (0, import_react11.createElement)(
+  }, (0, import_react12.createElement)(
     "section",
     { "aria-busy": Boolean(busy) },
-    (0, import_react11.createElement)(
+    (0, import_react12.createElement)(
       "header",
       null,
-      (0, import_react11.createElement)("h2", { id: heading }, t(data.phase)),
-      (0, import_react11.createElement)("button", { type: "button", disabled: locked, className: "awr-icon", onClick: store.close, "aria-label": t("close") }, icon("M4 4l8 8 M12 4 4 12"))
+      (0, import_react12.createElement)("h2", { id: heading }, t(data.phase)),
+      (0, import_react12.createElement)("button", { type: "button", disabled: locked, className: "awr-icon", onClick: store.close, "aria-label": t("close") }, icon("M4 4l8 8 M12 4 4 12"))
     ),
-    (0, import_react11.createElement)("ul", { className: "awr-list" }, orderedRows(data.items).map(({ item, level }) => {
+    (0, import_react12.createElement)("ul", { className: "awr-list" }, orderedRows(data.items).map(({ item, level }) => {
       const title = item.title || item.id;
-      return (0, import_react11.createElement)(
+      return (0, import_react12.createElement)(
         "li",
         { key: item.id, style: { "--awr-level": Math.min(3, level) } },
-        (0, import_react11.createElement)(
+        (0, import_react12.createElement)(
           "span",
           { className: "awr-meta" },
-          (0, import_react11.createElement)("span", { className: "awr-name", title }, title),
-          (0, import_react11.createElement)("span", { className: "awr-detail" }, t(item.kind), item.reason ? " \xB7 " + item.reason : "")
+          (0, import_react12.createElement)("span", { className: "awr-name", title }, title),
+          (0, import_react12.createElement)("span", { className: "awr-detail" }, t(item.kind), item.reason ? " \xB7 " + item.reason : "")
         ),
-        (0, import_react11.createElement)("span", { className: "awr-state", "data-state": item.state }, t(item.state)),
-        (0, import_react11.createElement)("button", {
+        (0, import_react12.createElement)("span", { className: "awr-state", "data-state": item.state }, t(item.state)),
+        (0, import_react12.createElement)("button", {
           type: "button",
           className: "awr-icon",
           title: t("inspect"),
@@ -5285,16 +6266,16 @@ function RecoveryDetails({ store, state, t }) {
         }, icon("M4.5 11.5 11.5 4.5 M5.5 4.5h6v6"))
       );
     })),
-    error && (0, import_react11.createElement)("p", { className: "awr-error", role: "alert" }, t(error === "navigationError" ? "navigationError" : "failedAction")),
-    (0, import_react11.createElement)(
+    error && (0, import_react12.createElement)("p", { className: "awr-error", role: "alert" }, t(error === "navigationError" ? "navigationError" : "failedAction")),
+    (0, import_react12.createElement)(
       "footer",
       null,
-      data.phase === "review" && c.eligible > 0 ? (0, import_react11.createElement)(import_react11.Fragment, null, btn(t("ignore"), store.dismiss, locked), btn(t("resumeAll"), store.resume, locked, "awr-primary")) : btn(t("gotIt"), store.dismiss, locked, "awr-primary")
+      data.phase === "review" && c.eligible > 0 ? (0, import_react12.createElement)(import_react12.Fragment, null, btn(t("ignore"), store.dismiss, locked), btn(t("resumeAll"), store.resume, locked, "awr-primary")) : btn(t("gotIt"), store.dismiss, locked, "awr-primary")
     )
   ));
 }
-var inject5 = ["slots", "locale", "sessions", "uiWorkspace"];
-function apply5(ctx) {
+var inject6 = ["slots", "locale", "sessions", "uiWorkspace"];
+function apply6(ctx) {
   const browser = globalThis.window;
   if (!browser?.document) return;
   const list = () => ctx.sessions.list.getSnapshot();
@@ -5307,19 +6288,19 @@ function apply5(ctx) {
     }
   });
   function Overlay({ t }) {
-    const state = (0, import_react11.useSyncExternalStore)(store.subscribe, store.getSnapshot);
+    const state = (0, import_react12.useSyncExternalStore)(store.subscribe, store.getSnapshot);
     const { data, open, notice, busy, error } = state;
     if (!data || data.phase === "live" || !open && !notice) return null;
     const c = counts(data.items);
     const locked = Boolean(busy && busy !== "status");
     const showDetails = data.phase === "review" || c.attention + c.failed > 0;
-    return (0, import_react11.createElement)(import_react11.Fragment, null, (0, import_react11.createElement)("style", null, client_default), open ? (0, import_react11.createElement)(RecoveryDetails, { store, state, t, key: data.ticket ?? "details" }) : (0, import_react11.createElement)(
+    return (0, import_react12.createElement)(import_react12.Fragment, null, (0, import_react12.createElement)("style", null, client_default), open ? (0, import_react12.createElement)(RecoveryDetails, { store, state, t, key: data.ticket ?? "details" }) : (0, import_react12.createElement)(
       "aside",
       { className: "awr-toast", role: "status" },
-      (0, import_react11.createElement)("span", null, toastMessage(data, error, t)),
+      (0, import_react12.createElement)("span", null, toastMessage(data, error, t)),
       data.phase === "review" && c.eligible > 0 && btn(t("resumeAll"), store.resume, locked, "awr-primary"),
       showDetails && btn(t("details"), store.open, locked, "awr-link"),
-      (0, import_react11.createElement)("button", { type: "button", className: "awr-icon", disabled: locked, "aria-label": t("close"), onClick: store.dismiss }, icon("M4 4l8 8 M12 4 4 12"))
+      (0, import_react12.createElement)("button", { type: "button", className: "awr-icon", disabled: locked, "aria-label": t("close"), onClick: store.dismiss }, icon("M4 4l8 8 M12 4 4 12"))
     ));
   }
   ctx.effect(() => ctx.slots.inject("shell.overlay", () => ctx.slots.register({ name: "shell.overlay", id: "alps-work-recovery", locale, order: 65 }, Overlay)), "work recovery: shell.overlay");
@@ -5334,12 +6315,12 @@ function apply5(ctx) {
 }
 
 // src/modules/session-messages/client.js
-var client_exports5 = {};
-__export(client_exports5, {
-  apply: () => apply6,
-  inject: () => inject6
+var client_exports6 = {};
+__export(client_exports6, {
+  apply: () => apply7,
+  inject: () => inject7
 });
-var import_react12 = __toESM(require("react"), 1);
+var import_react13 = __toESM(require("react"), 1);
 var import_react_dom4 = require("react-dom");
 
 // src/modules/session-messages/tree-model.js
@@ -5743,11 +6724,11 @@ function controls(node, state, store, t) {
   const folded = node.size && node.collapsed;
   const activity = folded && state.status && node.summary;
   const label = [t(folded ? "expand" : "collapse"), t("count", { n: node.size }), activity ? t(activityKeys[activity]) : ""].filter(Boolean).join(" \xB7 ");
-  return (0, import_react12.createElement)(
-    import_react12.default.Fragment,
+  return (0, import_react13.createElement)(
+    import_react13.default.Fragment,
     null,
-    node.depth ? (0, import_react12.createElement)("span", { className: "alps-tree-guide", "aria-hidden": true }) : null,
-    node.size ? (0, import_react12.createElement)("button", {
+    node.depth ? (0, import_react13.createElement)("span", { className: "alps-tree-guide", "aria-hidden": true }) : null,
+    node.size ? (0, import_react13.createElement)("button", {
       type: "button",
       className: "alps-tree-toggle",
       title: label,
@@ -5764,18 +6745,18 @@ function controls(node, state, store, t) {
         stop(event);
         void store.change(node.id, { collapsed: !node.collapsed });
       }
-    }, (0, import_react12.createElement)(
+    }, (0, import_react13.createElement)(
       "svg",
       { width: 14, height: 14, viewBox: "0 0 16 16", "aria-hidden": true },
-      (0, import_react12.createElement)("path", { d: folded ? "M6 3.5 10.5 8 6 12.5" : "M3.5 6 8 10.5 12.5 6", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" })
+      (0, import_react13.createElement)("path", { d: folded ? "M6 3.5 10.5 8 6 12.5" : "M3.5 6 8 10.5 12.5 6", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" })
     )) : null,
-    folded && (state.count || activity) ? (0, import_react12.createElement)(
+    folded && (state.count || activity) ? (0, import_react13.createElement)(
       "span",
       { className: "alps-tree-count", title: label },
-      activity ? (0, import_react12.createElement)("i", { "data-activity": activityKeys[activity] }) : null,
+      activity ? (0, import_react13.createElement)("i", { "data-activity": activityKeys[activity] }) : null,
       state.count ? node.size : null
     ) : null,
-    state.saveFailed === node.id ? (0, import_react12.createElement)("span", { className: "alps-tree-error", role: "alert", title: t("failed"), "aria-label": t("failed") }, "!") : null
+    state.saveFailed === node.id ? (0, import_react13.createElement)("span", { className: "alps-tree-error", role: "alert", title: t("failed"), "aria-label": t("failed") }, "!") : null
   );
 }
 function companion({ node, index }, state, store, t) {
@@ -5786,7 +6767,7 @@ function companion({ node, index }, state, store, t) {
     const box = event.currentTarget.getBoundingClientRect();
     store.menu(node.id, title, event.type === "contextmenu" ? { x: event.clientX, y: event.clientY } : { x: box.right, y: box.bottom });
   };
-  return (0, import_react12.createElement)(
+  return (0, import_react13.createElement)(
     "div",
     {
       key: node.id,
@@ -5803,17 +6784,17 @@ function companion({ node, index }, state, store, t) {
       }
     },
     controls(node, state, store, t),
-    (0, import_react12.createElement)(
+    (0, import_react13.createElement)(
       "button",
       { type: "button", className: "alps-tree-open", title, onClick: () => store.open(node.id) },
-      (0, import_react12.createElement)("span", { className: "alps-tree-dot" }, node.activity ? (0, import_react12.createElement)("i", { "data-activity": activityKeys[node.activity], title: t(activityKeys[node.activity]) }) : null),
-      (0, import_react12.createElement)("span", null, title)
+      (0, import_react13.createElement)("span", { className: "alps-tree-dot" }, node.activity ? (0, import_react13.createElement)("i", { "data-activity": activityKeys[node.activity], title: t(activityKeys[node.activity]) }) : null),
+      (0, import_react13.createElement)("span", null, title)
     ),
-    !node.session.blank && (0, import_react12.createElement)("button", { type: "button", className: "alps-tree-more", "aria-label": t("more"), onClick: showMenu }, "\u2026")
+    !node.session.blank && (0, import_react13.createElement)("button", { type: "button", className: "alps-tree-more", "aria-label": t("more"), onClick: showMenu }, "\u2026")
   );
 }
-var inject6 = ["slots", "configForms", "locale", "sessions", "uiSession", "workspaces", "uiWorkspace", "contextMenus"];
-function apply6(ctx) {
+var inject7 = ["slots", "configForms", "locale", "sessions", "uiSession", "workspaces", "uiWorkspace", "contextMenus"];
+function apply7(ctx) {
   const form = ctx.configForms.get(SETTINGS_ENTRY);
   ctx.effect(() => ctx.locale.register(locale2, dictionaries), "session tree: translations");
   const translate = ctx.locale.bind(locale2);
@@ -5826,23 +6807,23 @@ function apply6(ctx) {
     store.dispose();
   }, "session tree: rows and subscriptions");
   function Row({ sessionId, t }) {
-    const marker = (0, import_react12.useRef)(null);
-    const [state, render] = (0, import_react12.useState)(null);
-    (0, import_react12.useLayoutEffect)(() => adapter.mount(marker.current, sessionId, render), [sessionId]);
-    return (0, import_react12.createElement)(
-      import_react12.default.Fragment,
+    const marker = (0, import_react13.useRef)(null);
+    const [state, render] = (0, import_react13.useState)(null);
+    (0, import_react13.useLayoutEffect)(() => adapter.mount(marker.current, sessionId, render), [sessionId]);
+    return (0, import_react13.createElement)(
+      import_react13.default.Fragment,
       null,
-      (0, import_react12.createElement)("span", { hidden: true, ref: marker }),
+      (0, import_react13.createElement)("span", { hidden: true, ref: marker }),
       state?.node ? (0, import_react_dom4.createPortal)(controls(state.node, state, store, t), state.row) : null,
-      state?.extras ? (0, import_react12.createElement)("style", null, tree_default) : null,
+      state?.extras ? (0, import_react13.createElement)("style", null, tree_default) : null,
       state?.extras?.length ? (0, import_react_dom4.createPortal)(state.extras.map((extra) => companion(extra, state, store, t)), state.group) : null
     );
   }
   function Menu({ sessionId, useMenuOpenState, t }) {
     const [, setOpen] = useMenuOpenState();
-    const node = (0, import_react12.useSyncExternalStore)(store.subscribe, store.getSnapshot).nodes.get(sessionId);
+    const node = (0, import_react13.useSyncExternalStore)(store.subscribe, store.getSnapshot).nodes.get(sessionId);
     if (!node?.creator) return null;
-    const item = (key2, action) => (0, import_react12.createElement)("button", {
+    const item = (key2, action) => (0, import_react13.createElement)("button", {
       type: "button",
       role: "menuitem",
       className: "alps-tree-menu",
@@ -5851,10 +6832,10 @@ function apply6(ctx) {
         action();
       }
     }, t(key2));
-    return (0, import_react12.createElement)(
-      import_react12.default.Fragment,
+    return (0, import_react13.createElement)(
+      import_react13.default.Fragment,
       null,
-      (0, import_react12.createElement)("style", null, tree_default),
+      (0, import_react13.createElement)("style", null, tree_default),
       item("parent", () => store.open(node.creator)),
       item(node.parent ? "detach" : "attach", () => store.change(sessionId, { detached: Boolean(node.parent) }))
     );
@@ -5865,13 +6846,13 @@ function apply6(ctx) {
 }
 
 // src/modules/file-open/client.jsx
-var client_exports6 = {};
-__export(client_exports6, {
+var client_exports7 = {};
+__export(client_exports7, {
   FileAction: () => FileAction,
-  apply: () => apply7,
-  inject: () => inject7
+  apply: () => apply8,
+  inject: () => inject8
 });
-var import_react13 = __toESM(require("react"), 1);
+var import_react14 = __toESM(require("react"), 1);
 
 // src/modules/file-open/model.js
 var route = "/api/alps-dsh/file-open";
@@ -5921,7 +6902,7 @@ function createFace(session, fetcher) {
 }
 
 // src/modules/file-open/client.jsx
-var inject7 = ["slots", "locale", "remote", "remote.session"];
+var inject8 = ["slots", "locale", "remote", "remote.session"];
 var slot = "sidebar.right.tab.document.actions";
 var ns = "alps-dsh.file-open";
 var zh6 = { title: "\u7528\u6D4F\u89C8\u5668\u6253\u5F00", choose: "\u9009\u62E9\u5176\u4ED6\u5E94\u7528\u2026", loading: "\u6B63\u5728\u67E5\u627E\u6D4F\u89C8\u5668\u2026", empty: "\u672A\u627E\u5230\u6D4F\u89C8\u5668\uFF0C\u8BF7\u4F7F\u7528\u539F\u751F\u6253\u5F00\u83DC\u5355\u3002", failed: "\u65E0\u6CD5\u6253\u5F00\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u4E0E\u6D4F\u89C8\u5668\u3002" };
@@ -5936,15 +6917,15 @@ var css = `
 .alps-file-open [popover] button,.alps-file-open [role=status] { width:100%; padding:7px 10px; text-align:start }
 `;
 function BrowserButton({ sessionId, absolutePath, face, t }) {
-  const [enabled, enable] = (0, import_react13.useState)(false);
-  const [list, setList] = (0, import_react13.useState)(null);
-  const [busy, setBusy] = (0, import_react13.useState)(false);
-  const [error, fail] = (0, import_react13.useState)(false);
-  const button2 = (0, import_react13.useRef)(null);
-  const pending = (0, import_react13.useRef)(null);
-  const opening = (0, import_react13.useRef)(null);
-  const id2 = (0, import_react13.useId)();
-  (0, import_react13.useEffect)(() => {
+  const [enabled, enable] = (0, import_react14.useState)(false);
+  const [list, setList] = (0, import_react14.useState)(null);
+  const [busy, setBusy] = (0, import_react14.useState)(false);
+  const [error, fail] = (0, import_react14.useState)(false);
+  const button3 = (0, import_react14.useRef)(null);
+  const pending = (0, import_react14.useRef)(null);
+  const opening = (0, import_react14.useRef)(null);
+  const id2 = (0, import_react14.useId)();
+  (0, import_react14.useEffect)(() => {
     let active = true;
     face.desktop().then((ok) => {
       if (active) enable(ok);
@@ -5957,11 +6938,11 @@ function BrowserButton({ sessionId, absolutePath, face, t }) {
     };
   }, [face]);
   if (!enabled) return null;
-  async function toggle2(event) {
+  async function toggle3(event) {
     pending.current?.abort();
     const menu = event.currentTarget;
     if (!menu.matches(":popover-open")) return;
-    const rect = button2.current.getBoundingClientRect();
+    const rect = button3.current.getBoundingClientRect();
     const below = innerHeight - rect.bottom > rect.top;
     menu.style.left = `${Math.max(6, Math.min(innerWidth - menu.offsetWidth - 6, rect.right - menu.offsetWidth))}px`;
     menu.style.top = below ? `${rect.bottom + 4}px` : "auto";
@@ -5993,25 +6974,25 @@ function BrowserButton({ sessionId, absolutePath, face, t }) {
       if (!signal.aborted) setBusy(false);
     }
   }
-  return /* @__PURE__ */ import_react13.default.createElement("span", { className: "alps-file-open" }, /* @__PURE__ */ import_react13.default.createElement("style", null, css), /* @__PURE__ */ import_react13.default.createElement("button", { ref: button2, type: "button", title: t(isHtml(absolutePath) ? "title" : "choose"), "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), popoverTarget: id2 }, /* @__PURE__ */ import_react13.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.25", "aria-hidden": "true" }, isHtml(absolutePath) ? /* @__PURE__ */ import_react13.default.createElement(import_react13.default.Fragment, null, /* @__PURE__ */ import_react13.default.createElement("circle", { cx: "8", cy: "8", r: "6.3" }), /* @__PURE__ */ import_react13.default.createElement("ellipse", { cx: "8", cy: "8", rx: "2.9", ry: "6.3" }), /* @__PURE__ */ import_react13.default.createElement("path", { d: "M2 8h12" })) : /* @__PURE__ */ import_react13.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }))), /* @__PURE__ */ import_react13.default.createElement("div", { popover: "auto", id: id2, role: "group", "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), onToggle: toggle2 }, list?.map((item) => /* @__PURE__ */ import_react13.default.createElement("button", { key: item.key, type: "button", disabled: busy, onClick: (e) => launch(e, item) }, item.key === "choose" ? t("choose") : labels[item.key])), (error || !list?.length) && /* @__PURE__ */ import_react13.default.createElement("div", { role: "status" }, t(error ? "failed" : list ? "empty" : "loading"))));
+  return /* @__PURE__ */ import_react14.default.createElement("span", { className: "alps-file-open" }, /* @__PURE__ */ import_react14.default.createElement("style", null, css), /* @__PURE__ */ import_react14.default.createElement("button", { ref: button3, type: "button", title: t(isHtml(absolutePath) ? "title" : "choose"), "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), popoverTarget: id2 }, /* @__PURE__ */ import_react14.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.25", "aria-hidden": "true" }, isHtml(absolutePath) ? /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement("circle", { cx: "8", cy: "8", r: "6.3" }), /* @__PURE__ */ import_react14.default.createElement("ellipse", { cx: "8", cy: "8", rx: "2.9", ry: "6.3" }), /* @__PURE__ */ import_react14.default.createElement("path", { d: "M2 8h12" })) : /* @__PURE__ */ import_react14.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }))), /* @__PURE__ */ import_react14.default.createElement("div", { popover: "auto", id: id2, role: "group", "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), onToggle: toggle3 }, list?.map((item) => /* @__PURE__ */ import_react14.default.createElement("button", { key: item.key, type: "button", disabled: busy, onClick: (e) => launch(e, item) }, item.key === "choose" ? t("choose") : labels[item.key])), (error || !list?.length) && /* @__PURE__ */ import_react14.default.createElement("div", { role: "status" }, t(error ? "failed" : list ? "empty" : "loading"))));
 }
 function FileAction(props) {
   if (!isHtml(props.absolutePath) && !/^[a-z]:[\\/]/i.test(props.absolutePath)) return null;
-  return /* @__PURE__ */ import_react13.default.createElement(BrowserButton, { key: JSON.stringify([props.sessionId, props.absolutePath]), ...props });
+  return /* @__PURE__ */ import_react14.default.createElement(BrowserButton, { key: JSON.stringify([props.sessionId, props.absolutePath]), ...props });
 }
-function apply7(ctx) {
+function apply8(ctx) {
   const face = createFace(ctx.remote.session, globalThis.fetch);
   ctx.effect(() => ctx.locale.register(ns, { zh: zh6, en: en6 }), "file-open: locale");
   ctx.effect(() => ctx.slots.inject(slot, () => ctx.slots.register({ name: slot, id: ns, locale: ns, inject: () => ({ face }) }, FileAction)), "file-open: document actions");
 }
 
 // src/modules/git-sidebar/client.jsx
-var client_exports7 = {};
-__export(client_exports7, {
-  apply: () => apply8,
-  inject: () => inject8
+var client_exports8 = {};
+__export(client_exports8, {
+  apply: () => apply9,
+  inject: () => inject9
 });
-var import_react20 = __toESM(require("react"), 1);
+var import_react21 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/model.js
 var route2 = "/api/alps-dsh/git-sidebar";
@@ -6078,7 +7059,7 @@ function lanes(commits) {
 }
 
 // src/modules/git-sidebar/diff-client.js
-var import_react14 = __toESM(require("react"), 1);
+var import_react15 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/diff.css
 var diff_default = ".alps-git-diff {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  overflow: hidden;\n  font-size: 12px;\n  color: inherit;\n  --agd-shade: color-mix(in srgb, currentColor 7%, transparent);\n}\n.alps-git-diff .agd-scroll { overflow: auto; flex: 1; }\n.alps-git-diff .agd-bar {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px;\n  padding: 4px 8px;\n  border-bottom: 1px solid var(--agd-shade);\n}\n.alps-git-diff .agd-title { flex: 1; min-width: 4ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.alps-git-diff .agd-bar button {\n  cursor: pointer;\n  background: transparent;\n  border: 0;\n  color: inherit;\n  font: inherit;\n  padding: 3px 6px;\n  border-radius: 4px;\n}\n.alps-git-diff .agd-bar button:hover { background: var(--agd-shade); }\n.alps-git-diff .agd-bar button:disabled { opacity: .55; cursor: wait; }\n.alps-git-diff .agd-hunk { background: #5294df1c; }\n.alps-git-diff .agd-code, .alps-git-diff .agd-hunk .agd-title { font: 12px/1.65 ui-monospace, Consolas, monospace; }\n.alps-git-diff .agd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.alps-git-diff .agd-pair > :first-child { border-right: 1px solid var(--agd-shade); }\n.alps-git-diff .agd-cell { display: flex; min-width: 0; min-height: 1.65em; }\n.alps-git-diff .agd-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }\n.alps-git-diff .agd-num, .alps-git-diff .agd-sign, .alps-git-diff .agd-check {\n  user-select: none;\n  flex: none;\n  width: 4.5ch;\n  text-align: right;\n  opacity: .65;\n}\n.alps-git-diff .agd-sign, .alps-git-diff .agd-check { text-align: center; width: 2.5ch; opacity: 1; }\n.alps-git-diff .agd-check input { vertical-align: middle; margin: 0; cursor: pointer; }\n.alps-git-diff .agd-add { background: #39b86725; }\n.alps-git-diff .agd-del { background: #ef505025; }\n.alps-git-diff .agd-empty { background: var(--agd-shade); }\n.alps-git-diff .agd-selected { box-shadow: inset 3px 0 #549cf0, inset 0 0 0 100vmax #549cf022; }\n.alps-git-diff .agd-msg { padding: 10px; overflow-wrap: anywhere; }\n.alps-git-diff .agd-msg[role=alert] { background: #ef505025; max-height: 30%; overflow: auto; }\n.alps-git-diff .agd-eof { opacity: .7; user-select: none; }\n";
@@ -6101,22 +7082,22 @@ function paired(lines) {
   }
   return rows;
 }
-function Hunk({ hunk, split, apply: apply11, staged, busy, t }) {
-  const [selected, setSelected] = (0, import_react14.useState)([]);
+function Hunk({ hunk, split, apply: apply12, staged, busy, t }) {
+  const [selected, setSelected] = (0, import_react15.useState)([]);
   const { lines, header } = hunk;
   const selection = new Set(selected);
   const target = selected.length ? t(`\u6240\u9009 ${selected.length} \u884C`, `${selected.length} selected lines`) : t("\u6B64\u5757", "hunk");
   function cell(index, side) {
     const line = lines[index];
-    if (!line) return (0, import_react14.createElement)("div", { className: "agd-empty" });
+    if (!line) return (0, import_react15.createElement)("div", { className: "agd-empty" });
     const { kind, text, oldLine, newLine, noNewline } = line;
     const changed2 = kind !== " ";
     const name2 = kind === "+" ? "add" : kind === "-" ? "del" : "same";
     const label = t("\u9009\u62E9\u884C", "Select line") + ` ${kind}${kind === "+" ? newLine : oldLine}`;
-    return (0, import_react14.createElement)(
+    return (0, import_react15.createElement)(
       "div",
       { className: `agd-cell agd-${name2}${selection.has(index) ? " agd-selected" : ""}` },
-      apply11 && (0, import_react14.createElement)("span", { className: "agd-check" }, changed2 && (0, import_react14.createElement)("input", {
+      apply12 && (0, import_react15.createElement)("span", { className: "agd-check" }, changed2 && (0, import_react15.createElement)("input", {
         type: "checkbox",
         checked: selection.has(index),
         disabled: busy,
@@ -6124,38 +7105,38 @@ function Hunk({ hunk, split, apply: apply11, staged, busy, t }) {
         "aria-label": label,
         onChange: (e) => setSelected(e.target.checked ? [...selected, index] : selected.filter((i) => i !== index))
       })),
-      side !== "right" && (0, import_react14.createElement)("span", { className: "agd-num" }, oldLine),
-      side !== "left" && (0, import_react14.createElement)("span", { className: "agd-num" }, newLine),
-      (0, import_react14.createElement)("span", { className: "agd-sign" }, kind),
-      (0, import_react14.createElement)("span", { className: "agd-text" }, text, noNewline && (0, import_react14.createElement)("span", { title: t("\u6587\u4EF6\u672B\u5C3E\u6CA1\u6709\u6362\u884C", "No newline at end of file"), className: "agd-eof" }, " \u23CE\u0338"))
+      side !== "right" && (0, import_react15.createElement)("span", { className: "agd-num" }, oldLine),
+      side !== "left" && (0, import_react15.createElement)("span", { className: "agd-num" }, newLine),
+      (0, import_react15.createElement)("span", { className: "agd-sign" }, kind),
+      (0, import_react15.createElement)("span", { className: "agd-text" }, text, noNewline && (0, import_react15.createElement)("span", { title: t("\u6587\u4EF6\u672B\u5C3E\u6CA1\u6709\u6362\u884C", "No newline at end of file"), className: "agd-eof" }, " \u23CE\u0338"))
     );
   }
   function action(id2, label) {
-    return (0, import_react14.createElement)("button", { type: "button", disabled: busy, onClick: () => apply11(id2, selected.length ? selected : void 0) }, label + " " + target);
+    return (0, import_react15.createElement)("button", { type: "button", disabled: busy, onClick: () => apply12(id2, selected.length ? selected : void 0) }, label + " " + target);
   }
-  return (0, import_react14.createElement)(
+  return (0, import_react15.createElement)(
     "section",
     null,
-    (0, import_react14.createElement)(
+    (0, import_react15.createElement)(
       "div",
       { className: "agd-bar agd-hunk" },
-      (0, import_react14.createElement)("span", { className: "agd-title", title: header }, header),
-      selected.length > 0 && (0, import_react14.createElement)("button", { type: "button", onClick: () => setSelected([]), title: t("\u6E05\u9664\u9009\u62E9", "Clear selection") }, "\xD7"),
-      apply11 && (staged ? action("unstage", t("\u53D6\u6D88\u6682\u5B58", "Unstage")) : action("stage", t("\u6682\u5B58", "Stage"))),
-      apply11 && !staged && action("discard", t("\u653E\u5F03", "Discard"))
+      (0, import_react15.createElement)("span", { className: "agd-title", title: header }, header),
+      selected.length > 0 && (0, import_react15.createElement)("button", { type: "button", onClick: () => setSelected([]), title: t("\u6E05\u9664\u9009\u62E9", "Clear selection") }, "\xD7"),
+      apply12 && (staged ? action("unstage", t("\u53D6\u6D88\u6682\u5B58", "Unstage")) : action("stage", t("\u6682\u5B58", "Stage"))),
+      apply12 && !staged && action("discard", t("\u653E\u5F03", "Discard"))
     ),
-    (0, import_react14.createElement)("div", { className: "agd-code" }, split ? paired(lines).map(([left, right], i) => (0, import_react14.createElement)("div", { className: "agd-pair", key: i }, cell(left, "left"), cell(right, "right"))) : lines.map((_, i) => (0, import_react14.createElement)(import_react14.default.Fragment, { key: i }, cell(i))))
+    (0, import_react15.createElement)("div", { className: "agd-code" }, split ? paired(lines).map(([left, right], i) => (0, import_react15.createElement)("div", { className: "agd-pair", key: i }, cell(left, "left"), cell(right, "right"))) : lines.map((_, i) => (0, import_react15.createElement)(import_react15.default.Fragment, { key: i }, cell(i))))
   );
 }
 function DiffContent({ request: request2, call, onChange, openFile, t }) {
-  const [data, setData] = (0, import_react14.useState)(null);
-  const [error, setError] = (0, import_react14.useState)("");
-  const [busy, setBusy] = (0, import_react14.useState)(false);
-  const [revision, refresh] = (0, import_react14.useState)(0);
-  const [split, setSplit] = (0, import_react14.useState)(false);
-  const latest = (0, import_react14.useRef)();
+  const [data, setData] = (0, import_react15.useState)(null);
+  const [error, setError] = (0, import_react15.useState)("");
+  const [busy, setBusy] = (0, import_react15.useState)(false);
+  const [revision, refresh] = (0, import_react15.useState)(0);
+  const [split, setSplit] = (0, import_react15.useState)(false);
+  const latest = (0, import_react15.useRef)();
   latest.current = { call, request: request2 };
-  (0, import_react14.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     let active = true;
     const { call: call2, request: request3 } = latest.current;
     setError("");
@@ -6171,7 +7152,7 @@ function DiffContent({ request: request2, call, onChange, openFile, t }) {
       active = false;
     };
   }, [revision]);
-  async function apply11(hunk, action, lines) {
+  async function apply12(hunk, action, lines) {
     const confirmed = action === "discard";
     if (confirmed && !window.confirm(`${request2.path}
 ${lines ? t(`\u6C38\u4E45\u653E\u5F03\u6240\u9009 ${lines.length} \u884C\u66F4\u6539\uFF1F`, `Permanently discard ${lines.length} selected lines?`) : t("\u6C38\u4E45\u653E\u5F03\u6B64\u5757\u66F4\u6539\uFF1F", "Permanently discard this hunk?")}${data.added ? t(" \u653E\u5F03\u5168\u90E8\u5185\u5BB9\u5C06\u5220\u9664\u6B64\u6587\u4EF6\u3002", " Discarding all contents deletes this file.") : ""}`)) return;
@@ -6188,53 +7169,53 @@ ${lines ? t(`\u6C38\u4E45\u653E\u5F03\u6240\u9009 ${lines.length} \u884C\u66F4\u
   }
   const source = request2.commit ? [request2.baseCommit?.slice(0, 8), request2.commit.slice(0, 8)].filter(Boolean).join(" \u2192 ") : request2.staged ? t("\u5DF2\u6682\u5B58", "Staged") : t("\u5DE5\u4F5C\u6811", "Working tree");
   const title = `${request2.path} \xB7 ${source}`;
-  return (0, import_react14.createElement)(
+  return (0, import_react15.createElement)(
     "div",
     { className: "alps-git-diff", "aria-busy": busy },
-    (0, import_react14.createElement)("style", null, diff_default),
-    (0, import_react14.createElement)(
+    (0, import_react15.createElement)("style", null, diff_default),
+    (0, import_react15.createElement)(
       "div",
       { className: "agd-bar" },
-      (0, import_react14.createElement)("strong", { className: "agd-title", title }, title),
-      openFile && data && !data.deleted && (0, import_react14.createElement)("button", { type: "button", onClick: openFile }, t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file")),
-      (0, import_react14.createElement)("button", { type: "button", onClick: () => setSplit(!split) }, split ? t("\u884C\u5185", "Inline") : t("\u5E76\u6392", "Side by side")),
-      (0, import_react14.createElement)("button", { type: "button", disabled: busy, title: t("\u5237\u65B0", "Refresh"), onClick: () => refresh((n) => n + 1) }, "\u21BB")
+      (0, import_react15.createElement)("strong", { className: "agd-title", title }, title),
+      openFile && data && !data.deleted && (0, import_react15.createElement)("button", { type: "button", onClick: openFile }, t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file")),
+      (0, import_react15.createElement)("button", { type: "button", onClick: () => setSplit(!split) }, split ? t("\u884C\u5185", "Inline") : t("\u5E76\u6392", "Side by side")),
+      (0, import_react15.createElement)("button", { type: "button", disabled: busy, title: t("\u5237\u65B0", "Refresh"), onClick: () => refresh((n) => n + 1) }, "\u21BB")
     ),
-    error && (0, import_react14.createElement)("div", { className: "agd-msg", role: "alert" }, error),
-    busy && !data && (0, import_react14.createElement)("div", { className: "agd-msg", role: "status" }, t("\u6B63\u5728\u52A0\u8F7D\u5DEE\u5F02\u2026", "Loading diff\u2026")),
-    data && (0, import_react14.createElement)(
+    error && (0, import_react15.createElement)("div", { className: "agd-msg", role: "alert" }, error),
+    busy && !data && (0, import_react15.createElement)("div", { className: "agd-msg", role: "status" }, t("\u6B63\u5728\u52A0\u8F7D\u5DEE\u5F02\u2026", "Loading diff\u2026")),
+    data && (0, import_react15.createElement)(
       "div",
       { className: "agd-scroll" },
-      !data.hunks.length && (0, import_react14.createElement)("div", { className: "agd-msg" }, data.binary ? t("\u4E8C\u8FDB\u5236\u6587\u4EF6", "Binary file") : data.changed ? t("\u6B64\u66F4\u6539\u6CA1\u6709\u53EF\u663E\u793A\u7684\u6587\u672C\u5DEE\u5F02", "No displayable text diff for this change") : t("\u6CA1\u6709\u66F4\u6539", "No changes")),
-      data.hunks.map((hunk, i) => (0, import_react14.createElement)(Hunk, {
+      !data.hunks.length && (0, import_react15.createElement)("div", { className: "agd-msg" }, data.binary ? t("\u4E8C\u8FDB\u5236\u6587\u4EF6", "Binary file") : data.changed ? t("\u6B64\u66F4\u6539\u6CA1\u6709\u53EF\u663E\u793A\u7684\u6587\u672C\u5DEE\u5F02", "No displayable text diff for this change") : t("\u6CA1\u6709\u66F4\u6539", "No changes")),
+      data.hunks.map((hunk, i) => (0, import_react15.createElement)(Hunk, {
         key: `${data.version}-${i}`,
         hunk,
         t,
         busy,
         split,
         staged: request2.staged,
-        apply: data.readOnly ? null : (action, lines) => apply11(i, action, lines)
+        apply: data.readOnly ? null : (action, lines) => apply12(i, action, lines)
       }))
     )
   );
 }
 function DiffView(props) {
-  return (0, import_react14.createElement)(DiffContent, { ...props, key: JSON.stringify(props.request) });
+  return (0, import_react15.createElement)(DiffContent, { ...props, key: JSON.stringify(props.request) });
 }
 
 // src/modules/git-sidebar/panel.jsx
-var import_react19 = __toESM(require("react"), 1);
+var import_react20 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/controls.jsx
-var import_react15 = __toESM(require("react"), 1);
+var import_react16 = __toESM(require("react"), 1);
 function Section({ title, tools, children, count, initial = true, major }) {
-  const [expanded, set] = (0, import_react15.useState)(initial);
-  return /* @__PURE__ */ import_react15.default.createElement("section", { className: major ? "major" : "" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "sc-row sc-heading" }, /* @__PURE__ */ import_react15.default.createElement("button", { "aria-expanded": expanded, onClick: () => set(!expanded) }, /* @__PURE__ */ import_react15.default.createElement("span", null, expanded ? "\u2304" : "\u203A"), title), tools, count != null && /* @__PURE__ */ import_react15.default.createElement("small", null, count)), expanded && children);
+  const [expanded, set] = (0, import_react16.useState)(initial);
+  return /* @__PURE__ */ import_react16.default.createElement("section", { className: major ? "major" : "" }, /* @__PURE__ */ import_react16.default.createElement("div", { className: "sc-row sc-heading" }, /* @__PURE__ */ import_react16.default.createElement("button", { "aria-expanded": expanded, onClick: () => set(!expanded) }, /* @__PURE__ */ import_react16.default.createElement("span", null, expanded ? "\u2304" : "\u203A"), title), tools, count != null && /* @__PURE__ */ import_react16.default.createElement("small", null, count)), expanded && children);
 }
 function Dialog({ spec, close, t }) {
-  const ref = (0, import_react15.useRef)(null);
-  const [filter, set] = (0, import_react15.useState)("");
-  (0, import_react15.useEffect)(() => {
+  const ref = (0, import_react16.useRef)(null);
+  const [filter, set] = (0, import_react16.useState)("");
+  (0, import_react16.useEffect)(() => {
     const el = ref.current;
     el.showModal();
     if (spec.point) {
@@ -6251,7 +7232,7 @@ function Dialog({ spec, close, t }) {
     close();
     action();
   }
-  return /* @__PURE__ */ import_react15.default.createElement("dialog", { className: spec.point ? "sc-dialog sc-context" : "sc-dialog", "aria-label": title, onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react16.default.createElement("dialog", { className: spec.point ? "sc-dialog sc-context" : "sc-dialog", "aria-label": title, onKeyDown: (e) => {
     if (!items || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();
     const entries = [...ref.current.querySelectorAll(".sc-options button")];
@@ -6259,7 +7240,7 @@ function Dialog({ spec, close, t }) {
     entries[(i + (e.key === "ArrowDown" ? 1 : i < 0 ? 0 : -1) + entries.length) % entries.length]?.focus();
   }, ref, onCancel: close, onClick: (e) => {
     if (e.target === ref.current) close();
-  } }, /* @__PURE__ */ import_react15.default.createElement("form", { onSubmit: (e) => {
+  } }, /* @__PURE__ */ import_react16.default.createElement("form", { onSubmit: (e) => {
     e.preventDefault();
     if (items) {
       if (choices2.length) choose(choices2[0][1]);
@@ -6267,7 +7248,7 @@ function Dialog({ spec, close, t }) {
     }
     const values = Object.fromEntries(new FormData(e.currentTarget));
     choose(() => submit(values));
-  } }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "sc-row" }, /* @__PURE__ */ import_react15.default.createElement("strong", null, title), /* @__PURE__ */ import_react15.default.createElement("button", { type: "button", onClick: close }, "\xD7")), text && /* @__PURE__ */ import_react15.default.createElement("pre", null, text), items && /* @__PURE__ */ import_react15.default.createElement(import_react15.default.Fragment, null, /* @__PURE__ */ import_react15.default.createElement("input", { type: "search", autoFocus: true, placeholder: t("\u7B5B\u9009\u2026", "Filter\u2026"), value: filter, onChange: (e) => set(e.target.value) }), /* @__PURE__ */ import_react15.default.createElement("div", { className: "sc-options" }, choices2.map(([label, action], i) => /* @__PURE__ */ import_react15.default.createElement("button", { key: i, type: "button", onClick: () => choose(action) }, label)))), fields.map(([key2, label, value, optional], i) => /* @__PURE__ */ import_react15.default.createElement("label", { key: key2 }, label, /* @__PURE__ */ import_react15.default.createElement("input", { name: key2, defaultValue: value, required: !optional, autoFocus: i === 0 }))), !items && /* @__PURE__ */ import_react15.default.createElement("footer", null, /* @__PURE__ */ import_react15.default.createElement("button", { type: "button", onClick: close }, t("\u53D6\u6D88", "Cancel")), /* @__PURE__ */ import_react15.default.createElement("button", { className: "primary" }, title))));
+  } }, /* @__PURE__ */ import_react16.default.createElement("div", { className: "sc-row" }, /* @__PURE__ */ import_react16.default.createElement("strong", null, title), /* @__PURE__ */ import_react16.default.createElement("button", { type: "button", onClick: close }, "\xD7")), text && /* @__PURE__ */ import_react16.default.createElement("pre", null, text), items && /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, /* @__PURE__ */ import_react16.default.createElement("input", { type: "search", autoFocus: true, placeholder: t("\u7B5B\u9009\u2026", "Filter\u2026"), value: filter, onChange: (e) => set(e.target.value) }), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sc-options" }, choices2.map(([label, action], i) => /* @__PURE__ */ import_react16.default.createElement("button", { key: i, type: "button", onClick: () => choose(action) }, label)))), fields.map(([key2, label, value, optional], i) => /* @__PURE__ */ import_react16.default.createElement("label", { key: key2 }, label, /* @__PURE__ */ import_react16.default.createElement("input", { name: key2, defaultValue: value, required: !optional, autoFocus: i === 0 }))), !items && /* @__PURE__ */ import_react16.default.createElement("footer", null, /* @__PURE__ */ import_react16.default.createElement("button", { type: "button", onClick: close }, t("\u53D6\u6D88", "Cancel")), /* @__PURE__ */ import_react16.default.createElement("button", { className: "primary" }, title))));
 }
 function actions({ t, run, show, refs, status, message, setMessage, call, report }) {
   const menu = (title, items, event) => show({ title, items, point: event && { x: event.clientX, y: event.clientY } });
@@ -6336,19 +7317,19 @@ function actions({ t, run, show, refs, status, message, setMessage, call, report
 }
 
 // src/modules/git-sidebar/files.jsx
-var import_react16 = __toESM(require("react"), 1);
+var import_react17 = __toESM(require("react"), 1);
 function Directory({ node, render }) {
-  return /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, Array.from(node.dirs, ([name2, child]) => /* @__PURE__ */ import_react16.default.createElement("details", { open: true, key: name2 }, /* @__PURE__ */ import_react16.default.createElement("summary", null, name2), /* @__PURE__ */ import_react16.default.createElement(Directory, { node: child, render }))), node.files.map(render));
+  return /* @__PURE__ */ import_react17.default.createElement(import_react17.default.Fragment, null, Array.from(node.dirs, ([name2, child]) => /* @__PURE__ */ import_react17.default.createElement("details", { open: true, key: name2 }, /* @__PURE__ */ import_react17.default.createElement("summary", null, name2), /* @__PURE__ */ import_react17.default.createElement(Directory, { node: child, render }))), node.files.map(render));
 }
 function Files({ kind, title, files, asTree, open, run, menu, confirm, t }) {
-  const [selection, select] = (0, import_react16.useState)([]);
+  const [selection, select] = (0, import_react17.useState)([]);
   const staged = kind === "staged", conflict = kind === "conflict";
   const stage = staged ? t("\u53D6\u6D88\u6682\u5B58", "Unstage") : t("\u6682\u5B58\u66F4\u6539", "Stage Changes");
   const discard = t("\u653E\u5F03\u66F4\u6539", "Discard Changes");
   const paths = files.map((f) => f.path);
   const change = (paths2) => run({ op: staged ? "unstage" : "stage", paths: paths2 }, () => select([]));
   const drop = (paths2) => confirm(discard, t("\u672A\u6682\u5B58\u7684\u5185\u5BB9\u5C06\u4E22\u5931\uFF0C\u672A\u8DDF\u8E2A\u6587\u4EF6\u5C06\u88AB\u5220\u9664\u3002", "Unstaged edits will be lost and untracked files deleted.") + "\n\n" + paths2.join("\n"), () => run({ op: "discard", paths: paths2, confirmed: true }, () => select([])));
-  const tools = (list) => /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, !staged && !conflict && /* @__PURE__ */ import_react16.default.createElement("button", { title: discard, onClick: () => drop(list) }, "\u21B6"), /* @__PURE__ */ import_react16.default.createElement("button", { title: stage, onClick: () => change(list) }, staged ? "\u2212" : "+"));
+  const tools = (list) => /* @__PURE__ */ import_react17.default.createElement(import_react17.default.Fragment, null, !staged && !conflict && /* @__PURE__ */ import_react17.default.createElement("button", { title: discard, onClick: () => drop(list) }, "\u21B6"), /* @__PURE__ */ import_react17.default.createElement("button", { title: stage, onClick: () => change(list) }, staged ? "\u2212" : "+"));
   function render({ path, x, y, oldPath }) {
     const selected = selection.includes(path);
     const list = selected ? paths.filter((p) => selection.includes(p)) : [path];
@@ -6378,33 +7359,33 @@ function Files({ kind, title, files, asTree, open, run, menu, confirm, t }) {
       }
     }
     const mark = conflict ? "!" : staged ? x : y === "?" ? "U" : y;
-    return /* @__PURE__ */ import_react16.default.createElement("div", { key: path, className: "sc-row sc-file", "data-selected": selected, "data-mark": mark, onContextMenu: context }, /* @__PURE__ */ import_react16.default.createElement("button", { title: oldPath ? `${oldPath} \u2192 ${path}` : path, onClick: click, onKeyDown: (e) => {
+    return /* @__PURE__ */ import_react17.default.createElement("div", { key: path, className: "sc-row sc-file", "data-selected": selected, "data-mark": mark, onContextMenu: context }, /* @__PURE__ */ import_react17.default.createElement("button", { title: oldPath ? `${oldPath} \u2192 ${path}` : path, onClick: click, onKeyDown: (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "a") {
         e.preventDefault();
         select(paths);
       }
       if (e.key === "Delete" && !staged && !conflict) drop(list);
       if (e.key === "Escape") select([]);
-    } }, /* @__PURE__ */ import_react16.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor" }, /* @__PURE__ */ import_react16.default.createElement("path", { d: "M3 1.5h6l4 4v9H3zM9 2v4h4M5 9h6M5 11h4" })), /* @__PURE__ */ import_react16.default.createElement("span", null, path.split("/").pop()), !asTree && /* @__PURE__ */ import_react16.default.createElement("em", null, path.slice(0, Math.max(0, path.lastIndexOf("/"))))), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sc-hover" }, !removed && /* @__PURE__ */ import_react16.default.createElement("button", { title: t("\u67E5\u770B\u5DEE\u5F02", "View diff"), onClick: diff }, "\u21C4"), tools(list), /* @__PURE__ */ import_react16.default.createElement("button", { title: t("\u66F4\u591A", "More"), onClick: context }, "\xB7\xB7\xB7")), /* @__PURE__ */ import_react16.default.createElement("b", null, mark));
+    } }, /* @__PURE__ */ import_react17.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor" }, /* @__PURE__ */ import_react17.default.createElement("path", { d: "M3 1.5h6l4 4v9H3zM9 2v4h4M5 9h6M5 11h4" })), /* @__PURE__ */ import_react17.default.createElement("span", null, path.split("/").pop()), !asTree && /* @__PURE__ */ import_react17.default.createElement("em", null, path.slice(0, Math.max(0, path.lastIndexOf("/"))))), /* @__PURE__ */ import_react17.default.createElement("div", { className: "sc-hover" }, !removed && /* @__PURE__ */ import_react17.default.createElement("button", { title: t("\u67E5\u770B\u5DEE\u5F02", "View diff"), onClick: diff }, "\u21C4"), tools(list), /* @__PURE__ */ import_react17.default.createElement("button", { title: t("\u66F4\u591A", "More"), onClick: context }, "\xB7\xB7\xB7")), /* @__PURE__ */ import_react17.default.createElement("b", null, mark));
   }
-  return /* @__PURE__ */ import_react16.default.createElement(Section, { title, count: files.length, tools: tools(paths) }, asTree ? /* @__PURE__ */ import_react16.default.createElement(Directory, { node: tree(files), render }) : files.map(render));
+  return /* @__PURE__ */ import_react17.default.createElement(Section, { title, count: files.length, tools: tools(paths) }, asTree ? /* @__PURE__ */ import_react17.default.createElement(Directory, { node: tree(files), render }) : files.map(render));
 }
 
 // src/modules/git-sidebar/graph.jsx
-var import_react17 = __toESM(require("react"), 1);
+var import_react18 = __toESM(require("react"), 1);
 var color = (i) => ["#429be2", "#cb83db", "#34ac90", "#e28849", "#baac44"][i % 5];
 function Trace({ row }) {
-  return /* @__PURE__ */ import_react17.default.createElement("svg", { width: row.width, height: "22", fill: "none", strokeWidth: "1.6" }, row.edges.map(([a, y, b, z, c], i) => /* @__PURE__ */ import_react17.default.createElement("path", { key: i, stroke: color(c), d: `M${9 + a * 12} ${y} C${9 + a * 12} ${z} ${9 + b * 12} ${y} ${9 + b * 12} ${z}` })), /* @__PURE__ */ import_react17.default.createElement("circle", { cx: 9 + row.lane * 12, cy: "11", r: "4", fill: color(row.lane) }));
+  return /* @__PURE__ */ import_react18.default.createElement("svg", { width: row.width, height: "22", fill: "none", strokeWidth: "1.6" }, row.edges.map(([a, y, b, z, c], i) => /* @__PURE__ */ import_react18.default.createElement("path", { key: i, stroke: color(c), d: `M${9 + a * 12} ${y} C${9 + a * 12} ${z} ${9 + b * 12} ${y} ${9 + b * 12} ${z}` })), /* @__PURE__ */ import_react18.default.createElement("circle", { cx: 9 + row.lane * 12, cy: "11", r: "4", fill: color(row.lane) }));
 }
 function Graph({ call, version, visible, t, report, open, menu, ask, run, confirm }) {
-  const [data, setData] = (0, import_react17.useState)({ commits: [] });
-  const [detail, setDetail] = (0, import_react17.useState)(null);
-  const [hash, pick] = (0, import_react17.useState)("");
-  const [page, setPage] = (0, import_react17.useState)(0);
-  (0, import_react17.useEffect)(() => {
+  const [data, setData] = (0, import_react18.useState)({ commits: [] });
+  const [detail, setDetail] = (0, import_react18.useState)(null);
+  const [hash, pick] = (0, import_react18.useState)("");
+  const [page, setPage] = (0, import_react18.useState)(0);
+  (0, import_react18.useEffect)(() => {
     setPage(0);
   }, [version]);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     if (!visible) return;
     let alive = true;
     call({ op: "graph", skip: page * 50, limit: 50 }).then((next) => {
@@ -6416,7 +7397,7 @@ function Graph({ call, version, visible, t, report, open, menu, ask, run, confir
       alive = false;
     };
   }, [page, call, version, visible]);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     setDetail(null);
     if (!hash) return;
     let alive = true;
@@ -6429,8 +7410,8 @@ function Graph({ call, version, visible, t, report, open, menu, ask, run, confir
       alive = false;
     };
   }, [call, hash]);
-  const rows = (0, import_react17.useMemo)(() => lanes(data.commits), [data]);
-  return /* @__PURE__ */ import_react17.default.createElement(Section, { major: true, title: t("\u6E90\u4EE3\u7801\u7BA1\u7406\u56FE", "Source Control Graph") }, /* @__PURE__ */ import_react17.default.createElement("div", { className: "sc-log" }, rows.map((row) => {
+  const rows = (0, import_react18.useMemo)(() => lanes(data.commits), [data]);
+  return /* @__PURE__ */ import_react18.default.createElement(Section, { major: true, title: t("\u6E90\u4EE3\u7801\u7BA1\u7406\u56FE", "Source Control Graph") }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "sc-log" }, rows.map((row) => {
     const { commit: c } = row;
     const info = `${c.subject}
 ${c.author} \xB7 ${new Date(c.date).toLocaleString()}
@@ -6444,16 +7425,16 @@ ${c.hash}`;
         [t("\u7B7E\u51FA\u6B64\u63D0\u4EA4", "Checkout Commit"), () => confirm(t("\u5206\u79BB HEAD", "Detach HEAD"), info, () => run({ op: "checkout", name: c.hash }))]
       ], e);
     }
-    return /* @__PURE__ */ import_react17.default.createElement(import_react17.default.Fragment, { key: c.hash }, /* @__PURE__ */ import_react17.default.createElement("button", { className: "sc-row sc-node", title: info, onContextMenu: context, "aria-expanded": hash === c.hash, onClick: () => pick(hash === c.hash ? "" : c.hash) }, /* @__PURE__ */ import_react17.default.createElement(Trace, { row }), c.refs.map((ref) => /* @__PURE__ */ import_react17.default.createElement("small", { key: ref }, ref)), /* @__PURE__ */ import_react17.default.createElement("span", null, c.subject), /* @__PURE__ */ import_react17.default.createElement("em", null, c.author)), detail?.hash === c.hash && /* @__PURE__ */ import_react17.default.createElement("div", { className: "sc-detail" }, /* @__PURE__ */ import_react17.default.createElement("pre", null, detail.message), /* @__PURE__ */ import_react17.default.createElement("em", null, c.author, " \xB7 ", c.hash.slice(0, 8), " \xB7 ", new Date(c.date).toLocaleString()), detail.files.map((f) => {
+    return /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, { key: c.hash }, /* @__PURE__ */ import_react18.default.createElement("button", { className: "sc-row sc-node", title: info, onContextMenu: context, "aria-expanded": hash === c.hash, onClick: () => pick(hash === c.hash ? "" : c.hash) }, /* @__PURE__ */ import_react18.default.createElement(Trace, { row }), c.refs.map((ref) => /* @__PURE__ */ import_react18.default.createElement("small", { key: ref }, ref)), /* @__PURE__ */ import_react18.default.createElement("span", null, c.subject), /* @__PURE__ */ import_react18.default.createElement("em", null, c.author)), detail?.hash === c.hash && /* @__PURE__ */ import_react18.default.createElement("div", { className: "sc-detail" }, /* @__PURE__ */ import_react18.default.createElement("pre", null, detail.message), /* @__PURE__ */ import_react18.default.createElement("em", null, c.author, " \xB7 ", c.hash.slice(0, 8), " \xB7 ", new Date(c.date).toLocaleString()), detail.files.map((f) => {
       const diff = () => open({ path: f.path, oldPath: f.oldPath, commit: c.hash }, "diff");
       const removed = f.status === "D";
-      return /* @__PURE__ */ import_react17.default.createElement("div", { className: "sc-row", key: f.path }, /* @__PURE__ */ import_react17.default.createElement("button", { title: removed ? t("\u67E5\u770B\u5220\u9664\u5DEE\u5F02", "View deletion") : t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file"), onClick: removed ? diff : () => open({ path: f.path }) }, f.status, "\u3000", f.path), !removed && /* @__PURE__ */ import_react17.default.createElement("button", { style: { width: "auto" }, onClick: diff }, t("\u67E5\u770B\u5DEE\u5F02", "View diff")));
+      return /* @__PURE__ */ import_react18.default.createElement("div", { className: "sc-row", key: f.path }, /* @__PURE__ */ import_react18.default.createElement("button", { title: removed ? t("\u67E5\u770B\u5220\u9664\u5DEE\u5F02", "View deletion") : t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file"), onClick: removed ? diff : () => open({ path: f.path }) }, f.status, "\u3000", f.path), !removed && /* @__PURE__ */ import_react18.default.createElement("button", { style: { width: "auto" }, onClick: diff }, t("\u67E5\u770B\u5DEE\u5F02", "View diff")));
     })));
-  }), data.hasMore && /* @__PURE__ */ import_react17.default.createElement("button", { onClick: () => setPage(page + 1) }, t("\u52A0\u8F7D\u66F4\u591A\u2026", "Load More\u2026"))));
+  }), data.hasMore && /* @__PURE__ */ import_react18.default.createElement("button", { onClick: () => setPage(page + 1) }, t("\u52A0\u8F7D\u66F4\u591A\u2026", "Load More\u2026"))));
 }
 
 // src/modules/git-sidebar/ai-client.js
-var import_react18 = require("react");
+var import_react19 = require("react");
 var key = "alps-dsh.git-sidebar.ai.v1";
 var fieldStyle = { width: "100%", boxSizing: "border-box", font: "inherit", color: "inherit", background: "Canvas", border: "1px solid GrayText", borderRadius: 4, padding: 6 };
 function preferences() {
@@ -6471,13 +7452,13 @@ function preferences() {
 }
 function AiButton({ call, onMessage, t, disabled }) {
   const title = t("\u751F\u6210\u63D0\u4EA4\u6D88\u606F", "Generate commit message");
-  const labelId = (0, import_react18.useId)();
-  const dialog = (0, import_react18.useRef)(null);
-  const pending = (0, import_react18.useRef)(null);
-  const [routes, setRoutes] = (0, import_react18.useState)([]);
-  const [options, setOptions] = (0, import_react18.useState)(preferences);
-  const [busy, setBusy] = (0, import_react18.useState)("");
-  const [error, setError] = (0, import_react18.useState)("");
+  const labelId = (0, import_react19.useId)();
+  const dialog = (0, import_react19.useRef)(null);
+  const pending = (0, import_react19.useRef)(null);
+  const [routes, setRoutes] = (0, import_react19.useState)([]);
+  const [options, setOptions] = (0, import_react19.useState)(preferences);
+  const [busy, setBusy] = (0, import_react19.useState)("");
+  const [error, setError] = (0, import_react19.useState)("");
   const selected = routes.findIndex((r) => r.provider === options.provider && r.model === options.model);
   function close() {
     pending.current = null;
@@ -6520,11 +7501,11 @@ function AiButton({ call, onMessage, t, disabled }) {
     }
     close();
   }
-  const input = (name2, label, maxLength, rows) => (0, import_react18.createElement)(
+  const input = (name2, label, maxLength, rows) => (0, import_react19.createElement)(
     "label",
     null,
     label,
-    (0, import_react18.createElement)("textarea", {
+    (0, import_react19.createElement)("textarea", {
       style: { ...fieldStyle, resize: "vertical" },
       rows,
       maxLength,
@@ -6533,10 +7514,10 @@ function AiButton({ call, onMessage, t, disabled }) {
       onChange: (e) => setOptions({ ...options, [name2]: e.target.value })
     })
   );
-  return (0, import_react18.createElement)(
-    import_react18.Fragment,
+  return (0, import_react19.createElement)(
+    import_react19.Fragment,
     null,
-    (0, import_react18.createElement)("button", {
+    (0, import_react19.createElement)("button", {
       type: "button",
       disabled,
       title,
@@ -6549,7 +7530,7 @@ function AiButton({ call, onMessage, t, disabled }) {
         void request2("models");
       }
     }, "\u2727"),
-    (0, import_react18.createElement)(
+    (0, import_react19.createElement)(
       "dialog",
       {
         ref: dialog,
@@ -6561,15 +7542,15 @@ function AiButton({ call, onMessage, t, disabled }) {
           close();
         }
       },
-      (0, import_react18.createElement)(
+      (0, import_react19.createElement)(
         "div",
         { style: { display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)" } },
-        (0, import_react18.createElement)("strong", { id: labelId }, title),
-        (0, import_react18.createElement)(
+        (0, import_react19.createElement)("strong", { id: labelId }, title),
+        (0, import_react19.createElement)(
           "label",
           null,
           t("\u6A21\u578B", "Model"),
-          (0, import_react18.createElement)(
+          (0, import_react19.createElement)(
             "select",
             {
               value: selected,
@@ -6577,20 +7558,20 @@ function AiButton({ call, onMessage, t, disabled }) {
               style: fieldStyle,
               onChange: (e) => setOptions({ ...options, ...routes[e.target.value] })
             },
-            (0, import_react18.createElement)("option", { value: -1, disabled: true }, busy === "models" ? t("\u52A0\u8F7D\u4E2D\u2026", "Loading\u2026") : t("\u9009\u62E9\u6A21\u578B", "Select a model")),
-            routes.map((route3, i) => (0, import_react18.createElement)("option", { key: i, value: i }, `${route3.provider} / ${route3.model}`))
+            (0, import_react19.createElement)("option", { value: -1, disabled: true }, busy === "models" ? t("\u52A0\u8F7D\u4E2D\u2026", "Loading\u2026") : t("\u9009\u62E9\u6A21\u578B", "Select a model")),
+            routes.map((route3, i) => (0, import_react19.createElement)("option", { key: i, value: i }, `${route3.provider} / ${route3.model}`))
           )
         ),
         input("convention", t("\u63D0\u4EA4\u89C4\u8303", "Commit convention"), 1024, 2),
         input("prompt", t("\u81EA\u5B9A\u4E49\u63D0\u793A\u8BCD", "Custom prompt"), 4096, 4),
-        (0, import_react18.createElement)("small", null, t("\u751F\u6210\u4F1A\u5C06\u6682\u5B58\u5DEE\u5F02\u548C\u63D0\u793A\u8BCD\u5199\u5165\u4F1A\u8BDD\u65E5\u5FD7\uFF0C\u5E76\u53D1\u9001\u7ED9\u6240\u9009\u6A21\u578B\uFF0C\u53EF\u80FD\u4EA7\u751F\u8D39\u7528\u3002\u8BF7\u5148\u68C0\u67E5\u654F\u611F\u5185\u5BB9\u3002", "Generation logs the staged diff and instructions in the session and sends them to the selected model. Check for secrets. Charges may apply.")),
-        error && (0, import_react18.createElement)("div", { role: "alert", style: { overflowWrap: "anywhere" } }, error),
-        (0, import_react18.createElement)(
+        (0, import_react19.createElement)("small", null, t("\u751F\u6210\u4F1A\u5C06\u6682\u5B58\u5DEE\u5F02\u548C\u63D0\u793A\u8BCD\u5199\u5165\u4F1A\u8BDD\u65E5\u5FD7\uFF0C\u5E76\u53D1\u9001\u7ED9\u6240\u9009\u6A21\u578B\uFF0C\u53EF\u80FD\u4EA7\u751F\u8D39\u7528\u3002\u8BF7\u5148\u68C0\u67E5\u654F\u611F\u5185\u5BB9\u3002", "Generation logs the staged diff and instructions in the session and sends them to the selected model. Check for secrets. Charges may apply.")),
+        error && (0, import_react19.createElement)("div", { role: "alert", style: { overflowWrap: "anywhere" } }, error),
+        (0, import_react19.createElement)(
           "div",
           { style: { display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" } },
-          (0, import_react18.createElement)("button", { type: "button", onClick: close }, t("\u5173\u95ED", "Close")),
-          (0, import_react18.createElement)("button", { type: "button", disabled: !!busy, onClick: save }, t("\u4FDD\u5B58\u8BBE\u7F6E", "Save settings")),
-          (0, import_react18.createElement)(
+          (0, import_react19.createElement)("button", { type: "button", onClick: close }, t("\u5173\u95ED", "Close")),
+          (0, import_react19.createElement)("button", { type: "button", disabled: !!busy, onClick: save }, t("\u4FDD\u5B58\u8BBE\u7F6E", "Save settings")),
+          (0, import_react19.createElement)(
             "button",
             { type: "button", disabled: disabled || !!busy || selected < 0, onClick: () => request2("message") },
             busy === "message" ? t("\u751F\u6210\u4E2D\u2026", "Generating\u2026") : t("\u751F\u6210", "Generate")
@@ -6606,16 +7587,16 @@ var panel_default = ".alps-scm { --hover:color-mix(in srgb,currentColor 8%,trans
 
 // src/modules/git-sidebar/panel.jsx
 function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
-  const [repos, setRepos] = (0, import_react19.useState)(null);
-  const [repo, choose] = (0, import_react19.useState)("");
-  const [error, report] = (0, import_react19.useState)("");
-  const [dialog, show] = (0, import_react19.useState)(null);
-  const [busy, setBusy] = (0, import_react19.useState)(false);
-  const [version, update] = (0, import_react19.useState)(0);
-  const [messages, setMessages] = (0, import_react19.useState)(/* @__PURE__ */ new Map());
-  const refresh = (0, import_react19.useCallback)(() => update((n) => n + 1), []);
-  const scanId = (0, import_react19.useRef)(0);
-  const scan = (0, import_react19.useCallback)(async (preferred) => {
+  const [repos, setRepos] = (0, import_react20.useState)(null);
+  const [repo, choose] = (0, import_react20.useState)("");
+  const [error, report] = (0, import_react20.useState)("");
+  const [dialog, show] = (0, import_react20.useState)(null);
+  const [busy, setBusy] = (0, import_react20.useState)(false);
+  const [version, update] = (0, import_react20.useState)(0);
+  const [messages, setMessages] = (0, import_react20.useState)(/* @__PURE__ */ new Map());
+  const refresh = (0, import_react20.useCallback)(() => update((n) => n + 1), []);
+  const scanId = (0, import_react20.useRef)(0);
+  const scan = (0, import_react20.useCallback)(async (preferred) => {
     const id2 = ++scanId.current;
     try {
       const data = await call({ op: "discover" });
@@ -6626,19 +7607,19 @@ function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
       report(e.message);
     }
   }, [call]);
-  (0, import_react19.useEffect)(() => tab.actions.bindCommands?.({ refresh: () => {
+  (0, import_react20.useEffect)(() => tab.actions.bindCommands?.({ refresh: () => {
     refresh();
     scan();
   } }), [tab.actions, refresh, scan]);
-  (0, import_react19.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     if (tab.visible) scan();
     else show(null);
   }, [tab.visible, scan]);
-  (0, import_react19.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     changes.addEventListener(sessionId, refresh);
     return () => changes.removeEventListener(sessionId, refresh);
   }, [changes, sessionId, refresh]);
-  const local = (0, import_react19.useCallback)((request2) => call({ ...request2, repo }), [call, repo]);
+  const local = (0, import_react20.useCallback)((request2) => call({ ...request2, repo }), [call, repo]);
   async function run(operation, done) {
     if (busy) return;
     report("");
@@ -6662,20 +7643,20 @@ function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
   }
   const add = () => show({ title: t("\u4ED3\u5E93", "Repositories"), items: [[init, () => create(false)], [clone, () => create(true)]] });
   const display = (p) => p === "." ? cwd.split(/[\\/]/).filter(Boolean).pop() || cwd : p;
-  return /* @__PURE__ */ import_react19.default.createElement("div", { className: "alps-scm", "aria-busy": busy, onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react20.default.createElement("div", { className: "alps-scm", "aria-busy": busy, onKeyDown: (e) => {
     if (e.key === "F5") {
       e.preventDefault();
       refresh();
       scan();
     }
-  } }, /* @__PURE__ */ import_react19.default.createElement("style", null, panel_default), error && /* @__PURE__ */ import_react19.default.createElement("div", { className: "sc-error", role: "alert" }, /* @__PURE__ */ import_react19.default.createElement("button", { onClick: () => report("") }, "\xD7"), error), busy && /* @__PURE__ */ import_react19.default.createElement("progress", null), /* @__PURE__ */ import_react19.default.createElement("div", { inert: busy ? true : void 0 }, /* @__PURE__ */ import_react19.default.createElement(Section, { major: true, title: t("\u4ED3\u5E93", "Repositories"), tools: /* @__PURE__ */ import_react19.default.createElement(import_react19.default.Fragment, null, /* @__PURE__ */ import_react19.default.createElement("button", { title: t("\u5237\u65B0", "Refresh"), onClick: () => {
+  } }, /* @__PURE__ */ import_react20.default.createElement("style", null, panel_default), error && /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-error", role: "alert" }, /* @__PURE__ */ import_react20.default.createElement("button", { onClick: () => report("") }, "\xD7"), error), busy && /* @__PURE__ */ import_react20.default.createElement("progress", null), /* @__PURE__ */ import_react20.default.createElement("div", { inert: busy ? true : void 0 }, /* @__PURE__ */ import_react20.default.createElement(Section, { major: true, title: t("\u4ED3\u5E93", "Repositories"), tools: /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, /* @__PURE__ */ import_react20.default.createElement("button", { title: t("\u5237\u65B0", "Refresh"), onClick: () => {
     report("");
     refresh();
     scan();
-  } }, "\u27F3"), /* @__PURE__ */ import_react19.default.createElement("button", { onClick: add, title: t("\u6DFB\u52A0\u4ED3\u5E93", "Add Repository") }, "\uFF0B")) }, !repos && !error && /* @__PURE__ */ import_react19.default.createElement("p", null, t("\u6B63\u5728\u67E5\u627E\u4ED3\u5E93\u2026", "Searching for repositories\u2026")), repos?.truncated && /* @__PURE__ */ import_react19.default.createElement("p", null, t("\u90E8\u5206\u76EE\u5F55\u672A\u626B\u63CF\u6216\u4ED3\u5E93\u4E0D\u53EF\u7528\u3002", "Some folders or repositories were skipped.")), repos?.repos.map((p) => /* @__PURE__ */ import_react19.default.createElement("button", { key: p, className: "sc-repo", "aria-pressed": repo === p, onClick: () => {
+  } }, "\u27F3"), /* @__PURE__ */ import_react20.default.createElement("button", { onClick: add, title: t("\u6DFB\u52A0\u4ED3\u5E93", "Add Repository") }, "\uFF0B")) }, !repos && !error && /* @__PURE__ */ import_react20.default.createElement("p", null, t("\u6B63\u5728\u67E5\u627E\u4ED3\u5E93\u2026", "Searching for repositories\u2026")), repos?.truncated && /* @__PURE__ */ import_react20.default.createElement("p", null, t("\u90E8\u5206\u76EE\u5F55\u672A\u626B\u63CF\u6216\u4ED3\u5E93\u4E0D\u53EF\u7528\u3002", "Some folders or repositories were skipped.")), repos?.repos.map((p) => /* @__PURE__ */ import_react20.default.createElement("button", { key: p, className: "sc-repo", "aria-pressed": repo === p, onClick: () => {
     report("");
     choose(p);
-  } }, "\u2442\u3000", display(p))), repos && !repo && /* @__PURE__ */ import_react19.default.createElement("div", { className: "sc-empty" }, /* @__PURE__ */ import_react19.default.createElement("p", null, t("\u6B64\u5DE5\u4F5C\u533A\u4E2D\u6CA1\u6709\u53EF\u7528\u7684 Git \u4ED3\u5E93\u3002", "No Git repositories found in this workspace.")), /* @__PURE__ */ import_react19.default.createElement("button", { className: "primary", onClick: () => create(false) }, init), /* @__PURE__ */ import_react19.default.createElement("button", { onClick: () => create(true) }, clone))), repo && /* @__PURE__ */ import_react19.default.createElement(
+  } }, "\u2442\u3000", display(p))), repos && !repo && /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-empty" }, /* @__PURE__ */ import_react20.default.createElement("p", null, t("\u6B64\u5DE5\u4F5C\u533A\u4E2D\u6CA1\u6709\u53EF\u7528\u7684 Git \u4ED3\u5E93\u3002", "No Git repositories found in this workspace.")), /* @__PURE__ */ import_react20.default.createElement("button", { className: "primary", onClick: () => create(false) }, init), /* @__PURE__ */ import_react20.default.createElement("button", { onClick: () => create(true) }, clone))), repo && /* @__PURE__ */ import_react20.default.createElement(
     Repository,
     {
       key: repo,
@@ -6686,14 +7667,14 @@ function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
       message: messages.get(repo) || "",
       setMessage: (text) => setMessages((old) => new Map(old).set(repo, text))
     }
-  )), dialog && /* @__PURE__ */ import_react19.default.createElement(Dialog, { key: dialog.title, spec: dialog, close: () => show(null), t }));
+  )), dialog && /* @__PURE__ */ import_react20.default.createElement(Dialog, { key: dialog.title, spec: dialog, close: () => show(null), t }));
 }
 function Repository(props) {
   const { t, call, version, visible, open, run, report, message, setMessage, busy, refresh } = props;
-  const [status, setStatus] = (0, import_react19.useState)(null);
-  const [refs, setRefs] = (0, import_react19.useState)(null);
-  const [asTree, toggle2] = (0, import_react19.useState)(false);
-  (0, import_react19.useEffect)(() => {
+  const [status, setStatus] = (0, import_react20.useState)(null);
+  const [refs, setRefs] = (0, import_react20.useState)(null);
+  const [asTree, toggle3] = (0, import_react20.useState)(false);
+  (0, import_react20.useEffect)(() => {
     if (!visible || busy) return;
     let active = true, timer;
     async function poll() {
@@ -6716,7 +7697,7 @@ function Repository(props) {
       clearTimeout(timer);
     };
   }, [visible, call, version, busy]);
-  (0, import_react19.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     if (!visible || !status) return;
     let active = true;
     call({ op: "refs" }).then((result) => {
@@ -6735,25 +7716,25 @@ function Repository(props) {
   const branchTitle = status.branch || status.head.slice(0, 8) || "HEAD";
   const commitTitle = t("\u63D0\u4EA4", "Commit");
   const sync = network.at(-1);
-  return /* @__PURE__ */ import_react19.default.createElement(import_react19.default.Fragment, null, /* @__PURE__ */ import_react19.default.createElement("div", { className: "sc-row sc-toolbar" }, /* @__PURE__ */ import_react19.default.createElement("button", { onClick: () => menu(t("\u5206\u652F", "Branch"), branch) }, "\u2442 ", branchTitle), /* @__PURE__ */ import_react19.default.createElement("button", { title: sync[0], onClick: sync[1] }, "\u27F3 ", status.behind, "\u2193 ", status.ahead, "\u2191")), /* @__PURE__ */ import_react19.default.createElement(Section, { major: true, title: titles.changes, tools: /* @__PURE__ */ import_react19.default.createElement(import_react19.default.Fragment, null, /* @__PURE__ */ import_react19.default.createElement("button", { title: asTree ? t("\u5217\u8868", "List") : t("\u76EE\u5F55\u6811", "Tree"), onClick: () => toggle2(!asTree) }, asTree ? "\u2637" : "\u229E"), /* @__PURE__ */ import_react19.default.createElement("button", { onClick: refresh, title: t("\u5237\u65B0", "Refresh") }, "\u27F3"), /* @__PURE__ */ import_react19.default.createElement("button", { title: t("\u66F4\u591A\u64CD\u4F5C", "More Actions"), onClick: () => menu("Git", more) }, "\xB7\xB7\xB7")) }, /* @__PURE__ */ import_react19.default.createElement("div", { className: "sc-commit" }, /* @__PURE__ */ import_react19.default.createElement("div", null, /* @__PURE__ */ import_react19.default.createElement("textarea", { rows: "2", value: message, "aria-label": t("\u63D0\u4EA4\u6D88\u606F", "Commit message"), placeholder: t("\u6D88\u606F (Ctrl+Enter \u63D0\u4EA4)", "Message (Ctrl+Enter to commit)"), onChange: (e) => setMessage(e.target.value), onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-row sc-toolbar" }, /* @__PURE__ */ import_react20.default.createElement("button", { onClick: () => menu(t("\u5206\u652F", "Branch"), branch) }, "\u2442 ", branchTitle), /* @__PURE__ */ import_react20.default.createElement("button", { title: sync[0], onClick: sync[1] }, "\u27F3 ", status.behind, "\u2193 ", status.ahead, "\u2191")), /* @__PURE__ */ import_react20.default.createElement(Section, { major: true, title: titles.changes, tools: /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, /* @__PURE__ */ import_react20.default.createElement("button", { title: asTree ? t("\u5217\u8868", "List") : t("\u76EE\u5F55\u6811", "Tree"), onClick: () => toggle3(!asTree) }, asTree ? "\u2637" : "\u229E"), /* @__PURE__ */ import_react20.default.createElement("button", { onClick: refresh, title: t("\u5237\u65B0", "Refresh") }, "\u27F3"), /* @__PURE__ */ import_react20.default.createElement("button", { title: t("\u66F4\u591A\u64CD\u4F5C", "More Actions"), onClick: () => menu("Git", more) }, "\xB7\xB7\xB7")) }, /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-commit" }, /* @__PURE__ */ import_react20.default.createElement("div", null, /* @__PURE__ */ import_react20.default.createElement("textarea", { rows: "2", value: message, "aria-label": t("\u63D0\u4EA4\u6D88\u606F", "Commit message"), placeholder: t("\u6D88\u606F (Ctrl+Enter \u63D0\u4EA4)", "Message (Ctrl+Enter to commit)"), onChange: (e) => setMessage(e.target.value), onKeyDown: (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
       e.stopPropagation();
       commit();
     }
-  } }), /* @__PURE__ */ import_react19.default.createElement(AiButton, { call, t, disabled: busy || !grouped.staged.length, onMessage: setMessage })), /* @__PURE__ */ import_react19.default.createElement("div", { className: "primary" }, /* @__PURE__ */ import_react19.default.createElement("button", { disabled: !!grouped.conflict.length, onClick: () => commit() }, "\u2713\u3000", commitTitle), /* @__PURE__ */ import_react19.default.createElement("button", { onClick: () => menu(commitTitle, commits), "aria-label": t("\u63D0\u4EA4\u9009\u9879", "Commit options") }, "\u2304"))), Object.entries(grouped).map(([kind, files]) => files.length > 0 && /* @__PURE__ */ import_react19.default.createElement(Files, { key: kind, title: titles[kind], ...{ kind, files, asTree, open, run, menu, confirm, t } })), !status.files.length && /* @__PURE__ */ import_react19.default.createElement("p", null, t("\u6CA1\u6709\u5F85\u63D0\u4EA4\u7684\u66F4\u6539", "No pending changes"))), /* @__PURE__ */ import_react19.default.createElement(Graph, { ...{ call, visible, t, report, open, menu, ask, run, confirm }, version: status.head + ":" + version }));
+  } }), /* @__PURE__ */ import_react20.default.createElement(AiButton, { call, t, disabled: busy || !grouped.staged.length, onMessage: setMessage })), /* @__PURE__ */ import_react20.default.createElement("div", { className: "primary" }, /* @__PURE__ */ import_react20.default.createElement("button", { disabled: !!grouped.conflict.length, onClick: () => commit() }, "\u2713\u3000", commitTitle), /* @__PURE__ */ import_react20.default.createElement("button", { onClick: () => menu(commitTitle, commits), "aria-label": t("\u63D0\u4EA4\u9009\u9879", "Commit options") }, "\u2304"))), Object.entries(grouped).map(([kind, files]) => files.length > 0 && /* @__PURE__ */ import_react20.default.createElement(Files, { key: kind, title: titles[kind], ...{ kind, files, asTree, open, run, menu, confirm, t } })), !status.files.length && /* @__PURE__ */ import_react20.default.createElement("p", null, t("\u6CA1\u6709\u5F85\u63D0\u4EA4\u7684\u66F4\u6539", "No pending changes"))), /* @__PURE__ */ import_react20.default.createElement(Graph, { ...{ call, visible, t, report, open, menu, ask, run, confirm }, version: status.head + ":" + version }));
 }
 
 // src/modules/git-sidebar/client.jsx
-var inject8 = ["slots", "locale", "sidebarRightTabs"];
+var inject9 = ["slots", "locale", "sidebarRightTabs"];
 var slot2 = "sidebar.right.pane.tab";
 var ns2 = "alpsGitSidebar";
 var diffKind = "alps-git-diff";
 function Body({ sessionId, useSessions, useTabInfo, t: translate, changes }) {
   const cwd = useSessions((state) => state.byId[sessionId]?.cwd);
   const { tab } = useTabInfo();
-  const t = (0, import_react20.useCallback)((zh7, en7) => translate("language") === "zh" ? zh7 : en7, [translate]);
-  const call = (0, import_react20.useCallback)(async (operation) => {
+  const t = (0, import_react21.useCallback)((zh7, en7) => translate("language") === "zh" ? zh7 : en7, [translate]);
+  const call = (0, import_react21.useCallback)(async (operation) => {
     const response = await fetch(route2.slice(1), {
       method: "POST",
       signal: tab.signal,
@@ -6764,19 +7745,19 @@ function Body({ sessionId, useSessions, useTabInfo, t: translate, changes }) {
     if (!response.ok) throw Error(result.error || response.statusText);
     return result;
   }, [sessionId, cwd, tab.signal]);
-  const request2 = (0, import_react20.useMemo)(() => decode(tab.contentId) || decode(tab.address), [tab.contentId, tab.address]);
-  const diffCall = (0, import_react20.useCallback)((op) => call({ ...op, repo: request2.repo }), [call, request2]);
-  const notify = (0, import_react20.useCallback)(() => changes.dispatchEvent(new Event(sessionId)), [changes, sessionId]);
+  const request2 = (0, import_react21.useMemo)(() => decode(tab.contentId) || decode(tab.address), [tab.contentId, tab.address]);
+  const diffCall = (0, import_react21.useCallback)((op) => call({ ...op, repo: request2.repo }), [call, request2]);
+  const notify = (0, import_react21.useCallback)(() => changes.dispatchEvent(new Event(sessionId)), [changes, sessionId]);
   if (!cwd) return null;
   function open(data, mode) {
     if (mode === "diff") return tab.actions.openResource(address(data), { kind: diffKind, preferNewPane: true });
     const native = fileAddress(sessionId, data);
     if (native) tab.actions.openResource(native, { preferNewPane: true });
   }
-  if (tab.kind === diffKind) return request2 ? /* @__PURE__ */ import_react20.default.createElement(DiffView, { key: cwd, request: request2, call: diffCall, onChange: notify, openFile: () => open(request2), t }) : /* @__PURE__ */ import_react20.default.createElement("p", null, t("\u65E0\u6CD5\u6253\u5F00\u5DEE\u5F02", "Invalid diff address"));
-  return /* @__PURE__ */ import_react20.default.createElement(Panel, { key: cwd, ...{ sessionId, cwd, tab, call, changes, t, open } });
+  if (tab.kind === diffKind) return request2 ? /* @__PURE__ */ import_react21.default.createElement(DiffView, { key: cwd, request: request2, call: diffCall, onChange: notify, openFile: () => open(request2), t }) : /* @__PURE__ */ import_react21.default.createElement("p", null, t("\u65E0\u6CD5\u6253\u5F00\u5DEE\u5F02", "Invalid diff address"));
+  return /* @__PURE__ */ import_react21.default.createElement(Panel, { key: cwd, ...{ sessionId, cwd, tab, call, changes, t, open } });
 }
-function apply8(ctx) {
+function apply9(ctx) {
   const changes = new EventTarget();
   ctx.effect(() => ctx.locale.register(ns2, {
     zh: { language: "zh", title: "\u6E90\u4EE3\u7801\u7BA1\u7406", description: "Git \u66F4\u6539\u3001\u5206\u652F\u4E0E\u63D0\u4EA4\u56FE" },
@@ -6802,13 +7783,13 @@ function apply8(ctx) {
 }
 
 // src/modules/project-plugins/client.js
-var client_exports8 = {};
-__export(client_exports8, {
-  apply: () => apply9,
+var client_exports9 = {};
+__export(client_exports9, {
+  apply: () => apply10,
   createSessionClientServices: () => createSessionClientServices,
-  inject: () => inject9
+  inject: () => inject10
 });
-var import_react21 = require("react");
+var import_react22 = require("react");
 
 // src/modules/project-plugins/client-runtime.js
 var ROUTE = "api/alps-dsh/project-plugins";
@@ -6829,9 +7810,9 @@ function descriptorList(payload) {
   if (payload.status === "ready") for (const { id: bundleId, revision: bundleRevision, client } of payload.bundles) {
     if (client === void 0) continue;
     if (typeof bundleId !== "string" || !bundleId || typeof bundleRevision !== "string" || !bundleRevision || typeof client?.id !== "string" || !PACKAGE_ID.test(client.id) || typeof client.revision !== "string" || !client.revision || client.platform !== "web" || seen.has(client.id)) throw new Error("Invalid or duplicate project client declaration.");
-    for (const field2 of ["inject", "external"]) {
-      if (client[field2] !== void 0 && (!Array.isArray(client[field2]) || client[field2].some((item) => typeof item !== "string" || !item))) {
-        throw new Error(`Invalid project client ${field2} declaration.`);
+    for (const field3 of ["inject", "external"]) {
+      if (client[field3] !== void 0 && (!Array.isArray(client[field3]) || client[field3].some((item) => typeof item !== "string" || !item))) {
+        throw new Error(`Invalid project client ${field3} declaration.`);
       }
     }
     seen.add(client.id);
@@ -7122,7 +8103,7 @@ var SESSION_SLOTS = /* @__PURE__ */ new Set([
   "sidebar.right.tab.guide.entry",
   "sidebar.right.tab.menu.item"
 ]);
-var inject9 = ["modules", "slots", "sidebarRight", "sidebarRightTabs", "locale"];
+var inject10 = ["modules", "slots", "sidebarRight", "sidebarRightTabs", "locale"];
 function withMethods(service, overrides) {
   return new Proxy(service, {
     get(target, key2) {
@@ -7205,7 +8186,7 @@ function createSessionClientServices({ sidebarRightTabs, sidebarRight, slots }, 
       register: guard((options, Component) => {
         if (!SESSION_SLOTS.has(options.name)) throw new Error(`Project plug-ins cannot register ${options.name} in this Client version.`);
         function SessionOwnedComponent(props) {
-          return owner.active() && props.sessionId === owner.sessionId ? (0, import_react21.createElement)(Component, props) : null;
+          return owner.active() && props.sessionId === owner.sessionId ? (0, import_react22.createElement)(Component, props) : null;
         }
         return own(slots.register(options, SessionOwnedComponent));
       })
@@ -7251,7 +8232,7 @@ var dictionaries2 = {
     error: "Could not load project plug-ins"
   }
 };
-function apply9(ctx) {
+function apply10(ctx) {
   const browserWindow = globalThis.window;
   if (!browserWindow?.document || !browserWindow.__ModuleLoader__) return;
   const selected = ctx.sidebarRight.mounted;
@@ -7266,13 +8247,13 @@ function apply9(ctx) {
   ctx.effect(() => () => runtime.dispose(), "project plug-ins: native Client lifecycle");
   ctx.effect(() => ctx.locale.register(LOCALE, dictionaries2), "project plug-ins: locale");
   function ProjectPlugInActions({ onDismiss, t }) {
-    const snapshot = (0, import_react21.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
+    const snapshot = (0, import_react22.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
     if (!snapshot.sessionId || snapshot.sessionId !== selected.getSnapshot()) return null;
     const reload = () => {
       void runtime.refresh(snapshot);
       onDismiss();
     };
-    const button2 = (0, import_react21.createElement)("button", {
+    const button3 = (0, import_react22.createElement)("button", {
       type: "button",
       role: "menuitem",
       onClick: reload,
@@ -7287,16 +8268,16 @@ function apply9(ctx) {
         font: "inherit"
       }
     }, t("refresh"));
-    if (snapshot.status === "loading") return (0, import_react21.createElement)("span", { role: "status" }, t("loading"));
+    if (snapshot.status === "loading") return (0, import_react22.createElement)("span", { role: "status" }, t("loading"));
     const errors = snapshot.errors ?? [];
     if (snapshot.status === "unavailable") return null;
-    return (0, import_react21.createElement)(
+    return (0, import_react22.createElement)(
       "div",
       null,
-      snapshot.message && (0, import_react21.createElement)("div", { role: "status" }, snapshot.message),
-      snapshot.status === "error" && !snapshot.message && (0, import_react21.createElement)("div", { role: "status" }, t("error")),
-      ...errors.map((error) => (0, import_react21.createElement)("div", { key: error.id, role: "status" }, `${error.id} \xB7 ${error.message}`)),
-      button2
+      snapshot.message && (0, import_react22.createElement)("div", { role: "status" }, snapshot.message),
+      snapshot.status === "error" && !snapshot.message && (0, import_react22.createElement)("div", { role: "status" }, t("error")),
+      ...errors.map((error) => (0, import_react22.createElement)("div", { key: error.id, role: "status" }, `${error.id} \xB7 ${error.message}`)),
+      button3
     );
   }
   ctx.effect(() => ctx.slots.inject(GUIDE_ACTIONS, () => ctx.slots.register({
@@ -7307,12 +8288,12 @@ function apply9(ctx) {
 }
 
 // src/client/index.js
-var inject10 = ["slots", "locale", "configForms"];
-function apply10(ctx) {
+var inject11 = ["slots", "locale", "configForms"];
+function apply11(ctx) {
   ctx.effect(() => ctx.locale.register(SETTINGS_NS, { zh: zh2, en: en2 }), "my-dsh: dictionary");
   const form = ctx.configForms.get(SETTINGS_ENTRY);
   registerSettings(ctx, form);
-  const implementations = { fileOpen: client_exports6, gitSidebar: client_exports7, workRecovery: client_exports4, sessionMessages: client_exports5, rewind: client_exports, godotWeb: godot_web_exports, inputHistory: client_exports2, uiPrototype: client_exports3, projectPlugins: client_exports8 };
+  const implementations = { fileOpen: client_exports7, gitSidebar: client_exports8, geminiWeb: client_exports, workRecovery: client_exports5, sessionMessages: client_exports6, rewind: client_exports2, godotWeb: godot_web_exports, inputHistory: client_exports3, uiPrototype: client_exports4, projectPlugins: client_exports9 };
   const runtime = createModuleManager(ctx, form, MODULES.filter((definition) => definition.runtime === "client" || definition.runtime === "both").map((definition) => ({
     ...definition,
     plugin: { name: "my-dsh/" + definition.id, ...implementations[definition.id] }
