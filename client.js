@@ -7109,6 +7109,8 @@ var import_react22 = __toESM(require("react"), 1);
 // src/modules/git-sidebar/model.js
 var route2 = "/api/alps-dsh/git-sidebar";
 var prefix = "dsh-resource://alps-git/";
+var gitKind = "alps-git";
+var diffKind = "alps-git-diff";
 var address = (data) => prefix + encodeURIComponent(JSON.stringify(data));
 function siblingDockPane(sidebarRight, sessionId, currentPaneId) {
   if (!currentPaneId) return void 0;
@@ -7127,6 +7129,57 @@ function previewPlacement({ sidebarRight, sessionId, panel, fromDiff = false } =
   const sibling = siblingDockPane(sidebarRight, sessionId, panel?.id);
   if (sibling) return { paneId: sibling };
   return panel?.id ? { paneId: panel.id, preferNewPane: true } : { preferNewPane: true };
+}
+function createGitVisibility() {
+  const bySession = /* @__PURE__ */ new Map();
+  const listeners = /* @__PURE__ */ new Set();
+  const emit = () => {
+    for (const fn of listeners) fn();
+  };
+  return {
+    isOpen: (sessionId) => Boolean(bySession.get(sessionId)?.size),
+    subscribe: (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    mark(sessionId, tabId) {
+      let set = bySession.get(sessionId);
+      if (!set) {
+        set = /* @__PURE__ */ new Set();
+        bySession.set(sessionId, set);
+      }
+      const before = set.size > 0;
+      set.add(tabId);
+      if (!before) emit();
+      return () => {
+        const current = bySession.get(sessionId);
+        if (!current?.delete(tabId)) return;
+        if (current.size === 0) {
+          bySession.delete(sessionId);
+          emit();
+        }
+      };
+    }
+  };
+}
+function toggleGitSidebar(sidebarRight, sessionId, isOpen = false) {
+  if (!sidebarRight) return;
+  const existing = sidebarRight.tabsIn?.(sessionId)?.find((item) => item.kind === gitKind);
+  if (isOpen && existing) {
+    sidebarRight.hide?.(existing.id);
+    return;
+  }
+  if (existing) {
+    if (!sidebarRight.isExpanded?.()) sidebarRight.toggleExpanded?.();
+    sidebarRight.focus?.(existing.id);
+    return;
+  }
+  const target = sidebarRight.commandTarget?.(null);
+  if (target && (!sessionId || target.sessionId === sessionId) && sidebarRight.openTabFromTarget) {
+    sidebarRight.openTabFromTarget(gitKind, target);
+  } else {
+    sidebarRight.openTab?.(gitKind);
+  }
 }
 function fileAddress(sessionId, { repo, path }) {
   if (!sessionId || !repo || !path) return null;
@@ -7188,8 +7241,52 @@ function lanes(commits) {
   });
 }
 
-// src/modules/git-sidebar/diff-client.js
+// src/modules/git-sidebar/icons.jsx
 var import_react15 = __toESM(require("react"), 1);
+var paths = {
+  down: "M4 6l4 4 4-4",
+  right: "M6 4l4 4-4 4",
+  plus: "M8 2v12M2 8h12",
+  minus: "M2 8h12",
+  check: "M2 8l4 4 8-9",
+  undo: "M5 3L1.5 6.5 5 10M2 6.5h8a4 4 0 0 1 0 8H7",
+  refresh: "M14 2v5h-5M13.8 7A6 6 0 1 0 13 11",
+  sync: "M14 2v4h-4M14 6A6.4 6.4 0 0 0 3 4M2 14v-4h4M2 10a6.4 6.4 0 0 0 11 2",
+  tree: "M2 2h5v4H2zM9 10h5v4H9zM4.5 6v6H9",
+  list: "M2 3h1m3 0h8M2 8h1m3 0h8M2 13h1m3 0h8",
+  diff: "M4.5 4.5V3A1.5 1.5 0 0 1 6 1.5h7A1.5 1.5 0 0 1 14.5 3v7a1.5 1.5 0 0 1-1.5 1.5h-1.5M3 4.5h7A1.5 1.5 0 0 1 11.5 6v7a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13V6A1.5 1.5 0 0 1 3 4.5ZM4.75 8h3.5M6.5 6.25v3.5M4.75 11.75h3.5",
+  more: "M3 8h.1M8 8h.1M13 8h.1",
+  sparkle: "M6 3c.8 4.6 1.4 5.2 6 6-4.6.8-5.2 1.4-6 6-.8-4.6-1.4-5.2-6-6 4.6-.8 5.2-1.4 6-6ZM12 1v5m-2.5-2.5h5",
+  file: "M3 1.5h6l4 4v9H3zM9 2v4h4M5 9h6M5 11h4",
+  code: "M5 4L1 8l4 4M11 4l4 4-4 4M9 2L7 14",
+  json: "M6 2Q3 2 3 5v1q0 2-2 2 2 0 2 2v1q0 3 3 3M10 2q3 0 3 3v1q0 2 2 2-2 0-2 2v1q0 3-3 3",
+  md: "M1 3h14v10H1zM3 10V6l2 2 2-2v4m4-4v4m-2-2 2 2 2-2",
+  css: "M6 2 4 14m8-12-2 12M2 6h12M1 10h12"
+};
+function GitDiamond({ size = 36, className, style, viewBox = "0 0 36 36" }) {
+  const rawId = typeof import_react15.default.useId === "function" ? import_react15.default.useId() : "git";
+  const clip = "alps_git_mark_" + String(rawId).replace(/[^\w-]/g, "");
+  return /* @__PURE__ */ import_react15.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox, fill: "none" }, /* @__PURE__ */ import_react15.default.createElement("defs", null, /* @__PURE__ */ import_react15.default.createElement("clipPath", { id: clip }, /* @__PURE__ */ import_react15.default.createElement("rect", { x: "9.6", y: "9.6", width: "16.8", height: "16.8", rx: "2.6", transform: "rotate(45 18 18)" }))), /* @__PURE__ */ import_react15.default.createElement("g", { clipPath: `url(#${clip})` }, /* @__PURE__ */ import_react15.default.createElement("rect", { x: "9.6", y: "9.6", width: "16.8", height: "16.8", rx: "2.6", transform: "rotate(45 18 18)", fill: "#F05032" }), /* @__PURE__ */ import_react15.default.createElement("path", { d: "M12.5 9.7L21.4 18.6M16.5 13.7v8", stroke: "#fff", strokeWidth: "1.95", strokeLinecap: "round" }), /* @__PURE__ */ import_react15.default.createElement("circle", { cx: "16.5", cy: "13.7", r: "2.05", fill: "#fff" }), /* @__PURE__ */ import_react15.default.createElement("circle", { cx: "21.4", cy: "18.6", r: "2.05", fill: "#fff" }), /* @__PURE__ */ import_react15.default.createElement("circle", { cx: "16.5", cy: "21.7", r: "2.05", fill: "#fff" })));
+}
+function GuideGitIcon({ size = 36, className }) {
+  return /* @__PURE__ */ import_react15.default.createElement(GitDiamond, { size, className, viewBox: "0 0 36 36" });
+}
+function GitBranchIcon({ size = 16, className, style }) {
+  return /* @__PURE__ */ import_react15.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react15.default.createElement("circle", { cx: "4.5", cy: "3.5", r: "1.75" }), /* @__PURE__ */ import_react15.default.createElement("circle", { cx: "4.5", cy: "12.5", r: "1.75" }), /* @__PURE__ */ import_react15.default.createElement("circle", { cx: "11.5", cy: "4.75", r: "1.75" }), /* @__PURE__ */ import_react15.default.createElement("path", { d: "M4.5 5.25v5.5M11.5 6.5v.5a2.5 2.5 0 0 1-2.5 2.5H4.5" }));
+}
+function Icon({ name: name2, size = 16, className, style }) {
+  if (name2 === "branch" || name2 === "git") return /* @__PURE__ */ import_react15.default.createElement(GitBranchIcon, { size, className, style });
+  if (name2 === "repo") return /* @__PURE__ */ import_react15.default.createElement(GitDiamond, { size, className, style, viewBox: "5.8 5.8 24.4 24.4" });
+  return /* @__PURE__ */ import_react15.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: name2 === "more" ? 2.6 : 1.3, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react15.default.createElement("path", { d: paths[name2] }));
+}
+function FileIcon({ path }) {
+  const ext = path.split(".").pop().toLowerCase();
+  const type = /^(tsx?|jsx?|mjs|cjs)$/.test(ext) ? ext.startsWith("t") ? "TS" : "JS" : /^(html?|vue|py|rs|go)$/.test(ext) ? "code" : ["css", "json", "md"].includes(ext) ? ext : "file";
+  return /* @__PURE__ */ import_react15.default.createElement("i", { className: "sc-type", "data-type": type }, type === "TS" || type === "JS" ? type : /* @__PURE__ */ import_react15.default.createElement(Icon, { name: type }));
+}
+
+// src/modules/git-sidebar/diff-client.js
+var import_react16 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/diff.css
 var diff_default = ".alps-git-diff {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  overflow: hidden;\n  font-size: 12px;\n  color: inherit;\n  --agd-shade: color-mix(in srgb, currentColor 7%, transparent);\n}\n.alps-git-diff .agd-scroll { overflow: auto; flex: 1; }\n.alps-git-diff .agd-bar {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px;\n  padding: 4px 8px;\n  border-bottom: 1px solid var(--agd-shade);\n}\n.alps-git-diff .agd-title { flex: 1; min-width: 4ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.alps-git-diff .agd-bar button {\n  cursor: pointer;\n  background: transparent;\n  border: 0;\n  color: inherit;\n  font: inherit;\n  padding: 3px 6px;\n  border-radius: 4px;\n}\n.alps-git-diff .agd-bar button:hover { background: var(--agd-shade); }\n.alps-git-diff .agd-bar button:disabled { opacity: .55; cursor: wait; }\n.alps-git-diff .agd-hunk { background: #5294df1c; }\n.alps-git-diff .agd-code, .alps-git-diff .agd-hunk .agd-title { font: 12px/1.65 ui-monospace, Consolas, monospace; }\n.alps-git-diff .agd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.alps-git-diff .agd-pair > :first-child { border-right: 1px solid var(--agd-shade); }\n.alps-git-diff .agd-cell { display: flex; min-width: 0; min-height: 1.65em; }\n.alps-git-diff .agd-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }\n.alps-git-diff .agd-num, .alps-git-diff .agd-sign, .alps-git-diff .agd-check {\n  user-select: none;\n  flex: none;\n  width: 4.5ch;\n  text-align: right;\n  opacity: .65;\n}\n.alps-git-diff .agd-sign, .alps-git-diff .agd-check { text-align: center; width: 2.5ch; opacity: 1; }\n.alps-git-diff .agd-check input { vertical-align: middle; margin: 0; cursor: pointer; }\n.alps-git-diff .agd-add { background: #39b86725; }\n.alps-git-diff .agd-del { background: #ef505025; }\n.alps-git-diff .agd-empty { background: var(--agd-shade); }\n.alps-git-diff .agd-selected { box-shadow: inset 3px 0 #549cf0, inset 0 0 0 100vmax #549cf022; }\n.alps-git-diff .agd-msg { padding: 10px; overflow-wrap: anywhere; }\n.alps-git-diff .agd-msg[role=alert] { background: #ef505025; max-height: 30%; overflow: auto; }\n.alps-git-diff .agd-eof { opacity: .7; user-select: none; }\n";
@@ -7213,21 +7310,21 @@ function paired(lines) {
   return rows;
 }
 function Hunk({ hunk, split, apply: apply12, staged, busy, t }) {
-  const [selected, setSelected] = (0, import_react15.useState)([]);
+  const [selected, setSelected] = (0, import_react16.useState)([]);
   const { lines, header } = hunk;
   const selection = new Set(selected);
   const target = selected.length ? t(`\u6240\u9009 ${selected.length} \u884C`, `${selected.length} selected lines`) : t("\u6B64\u5757", "hunk");
   function cell(index, side) {
     const line = lines[index];
-    if (!line) return (0, import_react15.createElement)("div", { className: "agd-empty" });
+    if (!line) return (0, import_react16.createElement)("div", { className: "agd-empty" });
     const { kind, text, oldLine, newLine, noNewline } = line;
     const changed2 = kind !== " ";
     const name2 = kind === "+" ? "add" : kind === "-" ? "del" : "same";
     const label = t("\u9009\u62E9\u884C", "Select line") + ` ${kind}${kind === "+" ? newLine : oldLine}`;
-    return (0, import_react15.createElement)(
+    return (0, import_react16.createElement)(
       "div",
       { className: `agd-cell agd-${name2}${selection.has(index) ? " agd-selected" : ""}` },
-      apply12 && (0, import_react15.createElement)("span", { className: "agd-check" }, changed2 && (0, import_react15.createElement)("input", {
+      apply12 && (0, import_react16.createElement)("span", { className: "agd-check" }, changed2 && (0, import_react16.createElement)("input", {
         type: "checkbox",
         checked: selection.has(index),
         disabled: busy,
@@ -7235,38 +7332,38 @@ function Hunk({ hunk, split, apply: apply12, staged, busy, t }) {
         "aria-label": label,
         onChange: (e) => setSelected(e.target.checked ? [...selected, index] : selected.filter((i) => i !== index))
       })),
-      side !== "right" && (0, import_react15.createElement)("span", { className: "agd-num" }, oldLine),
-      side !== "left" && (0, import_react15.createElement)("span", { className: "agd-num" }, newLine),
-      (0, import_react15.createElement)("span", { className: "agd-sign" }, kind),
-      (0, import_react15.createElement)("span", { className: "agd-text" }, text, noNewline && (0, import_react15.createElement)("span", { title: t("\u6587\u4EF6\u672B\u5C3E\u6CA1\u6709\u6362\u884C", "No newline at end of file"), className: "agd-eof" }, " \u23CE\u0338"))
+      side !== "right" && (0, import_react16.createElement)("span", { className: "agd-num" }, oldLine),
+      side !== "left" && (0, import_react16.createElement)("span", { className: "agd-num" }, newLine),
+      (0, import_react16.createElement)("span", { className: "agd-sign" }, kind),
+      (0, import_react16.createElement)("span", { className: "agd-text" }, text, noNewline && (0, import_react16.createElement)("span", { title: t("\u6587\u4EF6\u672B\u5C3E\u6CA1\u6709\u6362\u884C", "No newline at end of file"), className: "agd-eof" }, " \u23CE\u0338"))
     );
   }
   function action(id2, label) {
-    return (0, import_react15.createElement)("button", { type: "button", disabled: busy, onClick: () => apply12(id2, selected.length ? selected : void 0) }, label + " " + target);
+    return (0, import_react16.createElement)("button", { type: "button", disabled: busy, onClick: () => apply12(id2, selected.length ? selected : void 0) }, label + " " + target);
   }
-  return (0, import_react15.createElement)(
+  return (0, import_react16.createElement)(
     "section",
     null,
-    (0, import_react15.createElement)(
+    (0, import_react16.createElement)(
       "div",
       { className: "agd-bar agd-hunk" },
-      (0, import_react15.createElement)("span", { className: "agd-title", title: header }, header),
-      selected.length > 0 && (0, import_react15.createElement)("button", { type: "button", onClick: () => setSelected([]), title: t("\u6E05\u9664\u9009\u62E9", "Clear selection") }, "\xD7"),
+      (0, import_react16.createElement)("span", { className: "agd-title", title: header }, header),
+      selected.length > 0 && (0, import_react16.createElement)("button", { type: "button", onClick: () => setSelected([]), title: t("\u6E05\u9664\u9009\u62E9", "Clear selection") }, "\xD7"),
       apply12 && (staged ? action("unstage", t("\u53D6\u6D88\u6682\u5B58", "Unstage")) : action("stage", t("\u6682\u5B58", "Stage"))),
       apply12 && !staged && action("discard", t("\u653E\u5F03", "Discard"))
     ),
-    (0, import_react15.createElement)("div", { className: "agd-code" }, split ? paired(lines).map(([left, right], i) => (0, import_react15.createElement)("div", { className: "agd-pair", key: i }, cell(left, "left"), cell(right, "right"))) : lines.map((_, i) => (0, import_react15.createElement)(import_react15.default.Fragment, { key: i }, cell(i))))
+    (0, import_react16.createElement)("div", { className: "agd-code" }, split ? paired(lines).map(([left, right], i) => (0, import_react16.createElement)("div", { className: "agd-pair", key: i }, cell(left, "left"), cell(right, "right"))) : lines.map((_, i) => (0, import_react16.createElement)(import_react16.default.Fragment, { key: i }, cell(i))))
   );
 }
 function DiffContent({ request: request2, call, onChange, openFile, t }) {
-  const [data, setData] = (0, import_react15.useState)(null);
-  const [error, setError] = (0, import_react15.useState)("");
-  const [busy, setBusy] = (0, import_react15.useState)(false);
-  const [revision, refresh] = (0, import_react15.useState)(0);
-  const [split, setSplit] = (0, import_react15.useState)(false);
-  const latest = (0, import_react15.useRef)();
+  const [data, setData] = (0, import_react16.useState)(null);
+  const [error, setError] = (0, import_react16.useState)("");
+  const [busy, setBusy] = (0, import_react16.useState)(false);
+  const [revision, refresh] = (0, import_react16.useState)(0);
+  const [split, setSplit] = (0, import_react16.useState)(false);
+  const latest = (0, import_react16.useRef)();
   latest.current = { call, request: request2 };
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     let active = true;
     const { call: call2, request: request3 } = latest.current;
     setError("");
@@ -7299,25 +7396,25 @@ ${lines ? t(`\u6C38\u4E45\u653E\u5F03\u6240\u9009 ${lines.length} \u884C\u66F4\u
   }
   const source = request2.commit ? [request2.baseCommit?.slice(0, 8), request2.commit.slice(0, 8)].filter(Boolean).join(" \u2192 ") : request2.staged ? t("\u5DF2\u6682\u5B58", "Staged") : t("\u5DE5\u4F5C\u6811", "Working tree");
   const title = `${request2.path} \xB7 ${source}`;
-  return (0, import_react15.createElement)(
+  return (0, import_react16.createElement)(
     "div",
     { className: "alps-git-diff", "aria-busy": busy },
-    (0, import_react15.createElement)("style", null, diff_default),
-    (0, import_react15.createElement)(
+    (0, import_react16.createElement)("style", null, diff_default),
+    (0, import_react16.createElement)(
       "div",
       { className: "agd-bar" },
-      (0, import_react15.createElement)("strong", { className: "agd-title", title }, title),
-      openFile && data && !data.deleted && (0, import_react15.createElement)("button", { type: "button", onClick: openFile }, t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file")),
-      (0, import_react15.createElement)("button", { type: "button", onClick: () => setSplit(!split) }, split ? t("\u884C\u5185", "Inline") : t("\u5E76\u6392", "Side by side")),
-      (0, import_react15.createElement)("button", { type: "button", disabled: busy, title: t("\u5237\u65B0", "Refresh"), onClick: () => refresh((n) => n + 1) }, "\u21BB")
+      (0, import_react16.createElement)("strong", { className: "agd-title", title }, title),
+      openFile && data && !data.deleted && (0, import_react16.createElement)("button", { type: "button", onClick: openFile }, t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file")),
+      (0, import_react16.createElement)("button", { type: "button", onClick: () => setSplit(!split) }, split ? t("\u884C\u5185", "Inline") : t("\u5E76\u6392", "Side by side")),
+      (0, import_react16.createElement)("button", { type: "button", disabled: busy, title: t("\u5237\u65B0", "Refresh"), onClick: () => refresh((n) => n + 1) }, "\u21BB")
     ),
-    error && (0, import_react15.createElement)("div", { className: "agd-msg", role: "alert" }, error),
-    busy && !data && (0, import_react15.createElement)("div", { className: "agd-msg", role: "status" }, t("\u6B63\u5728\u52A0\u8F7D\u5DEE\u5F02\u2026", "Loading diff\u2026")),
-    data && (0, import_react15.createElement)(
+    error && (0, import_react16.createElement)("div", { className: "agd-msg", role: "alert" }, error),
+    busy && !data && (0, import_react16.createElement)("div", { className: "agd-msg", role: "status" }, t("\u6B63\u5728\u52A0\u8F7D\u5DEE\u5F02\u2026", "Loading diff\u2026")),
+    data && (0, import_react16.createElement)(
       "div",
       { className: "agd-scroll" },
-      !data.hunks.length && (0, import_react15.createElement)("div", { className: "agd-msg" }, data.binary ? t("\u4E8C\u8FDB\u5236\u6587\u4EF6", "Binary file") : data.changed ? t("\u6B64\u66F4\u6539\u6CA1\u6709\u53EF\u663E\u793A\u7684\u6587\u672C\u5DEE\u5F02", "No displayable text diff for this change") : t("\u6CA1\u6709\u66F4\u6539", "No changes")),
-      data.hunks.map((hunk, i) => (0, import_react15.createElement)(Hunk, {
+      !data.hunks.length && (0, import_react16.createElement)("div", { className: "agd-msg" }, data.binary ? t("\u4E8C\u8FDB\u5236\u6587\u4EF6", "Binary file") : data.changed ? t("\u6B64\u66F4\u6539\u6CA1\u6709\u53EF\u663E\u793A\u7684\u6587\u672C\u5DEE\u5F02", "No displayable text diff for this change") : t("\u6CA1\u6709\u66F4\u6539", "No changes")),
+      data.hunks.map((hunk, i) => (0, import_react16.createElement)(Hunk, {
         key: `${data.version}-${i}`,
         hunk,
         t,
@@ -7330,44 +7427,11 @@ ${lines ? t(`\u6C38\u4E45\u653E\u5F03\u6240\u9009 ${lines.length} \u884C\u66F4\u
   );
 }
 function DiffView(props) {
-  return (0, import_react15.createElement)(DiffContent, { ...props, key: JSON.stringify(props.request) });
+  return (0, import_react16.createElement)(DiffContent, { ...props, key: JSON.stringify(props.request) });
 }
 
 // src/modules/git-sidebar/panel.jsx
 var import_react21 = __toESM(require("react"), 1);
-
-// src/modules/git-sidebar/icons.jsx
-var import_react16 = __toESM(require("react"), 1);
-var paths = {
-  down: "M4 6l4 4 4-4",
-  right: "M6 4l4 4-4 4",
-  plus: "M8 2v12M2 8h12",
-  minus: "M2 8h12",
-  check: "M2 8l4 4 8-9",
-  undo: "M5 3L1.5 6.5 5 10M2 6.5h8a4 4 0 0 1 0 8H7",
-  refresh: "M14 2v5h-5M13.8 7A6 6 0 1 0 13 11",
-  sync: "M14 2v4h-4M14 6A6.4 6.4 0 0 0 3 4M2 14v-4h4M2 10a6.4 6.4 0 0 0 11 2",
-  repo: "M3 12V3a1 1 0 0 1 1-1h9v12H4a1.5 1.5 0 0 1 0-3h9M6 2v6l1.5-1.5L9 8V2",
-  branch: "M4 5v6M4 10c0-4 8 0 8-5M6 3a2 2 0 1 1-4 0 2 2 0 1 1 4 0M6 13a2 2 0 1 1-4 0 2 2 0 1 1 4 0M14 3a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
-  tree: "M2 2h5v4H2zM9 10h5v4H9zM4.5 6v6H9",
-  list: "M2 3h1m3 0h8M2 8h1m3 0h8M2 13h1m3 0h8",
-  diff: "M6 2h8v10H6zM3 5H2v9h9M8 5h4m-2-2v4M8 9.5h4",
-  more: "M3 8h.1M8 8h.1M13 8h.1",
-  sparkle: "M6 3c.8 4.6 1.4 5.2 6 6-4.6.8-5.2 1.4-6 6-.8-4.6-1.4-5.2-6-6 4.6-.8 5.2-1.4 6-6ZM12 1v5m-2.5-2.5h5",
-  file: "M3 1.5h6l4 4v9H3zM9 2v4h4M5 9h6M5 11h4",
-  code: "M5 4L1 8l4 4M11 4l4 4-4 4M9 2L7 14",
-  json: "M6 2Q3 2 3 5v1q0 2-2 2 2 0 2 2v1q0 3 3 3M10 2q3 0 3 3v1q0 2 2 2-2 0-2 2v1q0 3-3 3",
-  md: "M1 3h14v10H1zM3 10V6l2 2 2-2v4m4-4v4m-2-2 2 2 2-2",
-  css: "M6 2 4 14m8-12-2 12M2 6h12M1 10h12"
-};
-function Icon({ name: name2, size = 16 }) {
-  return /* @__PURE__ */ import_react16.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: name2 === "more" ? 2.6 : 1.3, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react16.default.createElement("path", { d: paths[name2] }));
-}
-function FileIcon({ path }) {
-  const ext = path.split(".").pop().toLowerCase();
-  const type = /^(tsx?|jsx?|mjs|cjs)$/.test(ext) ? ext.startsWith("t") ? "TS" : "JS" : /^(html?|vue|py|rs|go)$/.test(ext) ? "code" : ["css", "json", "md"].includes(ext) ? ext : "file";
-  return /* @__PURE__ */ import_react16.default.createElement("i", { className: "sc-type", "data-type": type }, type === "TS" || type === "JS" ? type : /* @__PURE__ */ import_react16.default.createElement(Icon, { name: type }));
-}
 
 // src/modules/git-sidebar/controls.jsx
 var import_react17 = __toESM(require("react"), 1);
@@ -7891,12 +7955,53 @@ function Repository(props) {
 // src/modules/git-sidebar/client.jsx
 var inject9 = ["slots", "locale", "sidebarRight", "sidebarRightTabs"];
 var slot2 = "sidebar.right.pane.tab";
+var titleSlot = "sidebar.right.pane.tab.title";
+var headerSlot = "conversation.session.header.utilities";
+var shortcutId = "alps-dsh.git";
 var ns2 = "alpsGitSidebar";
-var diffKind = "alps-git-diff";
-function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sidebarRight }) {
+var titleIconStyle = { flex: "0 0 auto", marginRight: 4 };
+var headerCss = `
+.alps-git-header-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--dsw-radius-sm, 6px);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, currentColor);
+  cursor: pointer;
+}
+.alps-git-header-btn[aria-expanded='true'] {
+  color: var(--dsw-alias-label-primary, currentColor);
+  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.14));
+}
+@media (hover: hover) {
+  .alps-git-header-btn:hover {
+    color: var(--dsw-alias-label-primary, currentColor);
+    background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.14));
+  }
+  .alps-git-header-btn[aria-expanded='true']:hover {
+    background: var(--dsw-alias-interactive-bg-active, rgba(127, 127, 127, 0.22));
+  }
+}
+.alps-git-header-btn:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #429be2));
+  outline-offset: 2px;
+}
+`;
+function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sidebarRight, visibility }) {
   const cwd = useSessions((state) => state.byId[sessionId]?.cwd);
   const { tab, panel } = useTabInfo();
   const t = (0, import_react22.useCallback)((zh7, en7) => translate("language") === "zh" ? zh7 : en7, [translate]);
+  (0, import_react22.useEffect)(() => {
+    if (tab.kind !== gitKind || !tab.visible) return void 0;
+    return visibility.mark(sessionId, tab.id);
+  }, [tab.kind, tab.visible, sessionId, tab.id, visibility]);
   const call = (0, import_react22.useCallback)(async (operation) => {
     const response = await fetch(route2.slice(1), {
       method: "POST",
@@ -7921,19 +8026,118 @@ function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sideb
   if (tab.kind === diffKind) return request2 ? /* @__PURE__ */ import_react22.default.createElement(DiffView, { key: cwd, request: request2, call: diffCall, onChange: notify, openFile: () => open(request2), t }) : /* @__PURE__ */ import_react22.default.createElement("p", null, t("\u65E0\u6CD5\u6253\u5F00\u5DEE\u5F02", "Invalid diff address"));
   return /* @__PURE__ */ import_react22.default.createElement(Panel, { key: cwd, ...{ sessionId, cwd, tab, call, changes, t, open } });
 }
+function TabTitle({ useTabInfo, t }) {
+  const { tab } = useTabInfo();
+  return tab.kind === gitKind ? /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, /* @__PURE__ */ import_react22.default.createElement(GitBranchIcon, { size: 16, style: titleIconStyle }), t("title")) : /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, /* @__PURE__ */ import_react22.default.createElement(Icon, { name: "diff", size: 16, style: titleIconStyle }), tab.title);
+}
+function HeaderButton({ sessionId, useSessions, t, sidebarRight, visibility, shortcutBinding }) {
+  const cwd = useSessions ? useSessions((state) => state.byId[sessionId]?.cwd) : true;
+  const open = (0, import_react22.useSyncExternalStore)(visibility.subscribe, () => visibility.isOpen(sessionId), () => false);
+  const shortcut = (0, import_react22.useSyncExternalStore)(shortcutBinding.subscribe, shortcutBinding.get, shortcutBinding.get);
+  if (!cwd) return null;
+  const label = t(open ? "hideTitle" : "title");
+  const hint = shortcut.display ? `${label} (${shortcut.display})` : label;
+  return /* @__PURE__ */ import_react22.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "alps-git-header-btn",
+      "data-alps-git-header-toggle": "",
+      title: hint,
+      "aria-label": label,
+      "aria-keyshortcuts": shortcut.aria,
+      "aria-expanded": open,
+      onClick: () => toggleGitSidebar(sidebarRight, sessionId, open)
+    },
+    /* @__PURE__ */ import_react22.default.createElement(GitBranchIcon, { size: 16 })
+  );
+}
+function createShortcutBinding() {
+  let current = { display: "", aria: void 0 };
+  let stop2 = null;
+  const listeners = /* @__PURE__ */ new Set();
+  const notify = () => {
+    for (const fn of listeners) fn();
+  };
+  return {
+    get: () => current,
+    subscribe: (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    attach(catalog) {
+      stop2?.();
+      const sync = () => {
+        const entry = catalog?.getSnapshot?.()?.find((item) => item.id === shortcutId);
+        const keys = entry?.keys || [];
+        const display = keys.length ? keys.join(keys.every((k) => k.length === 1 && /[^\w]/.test(k)) ? "" : "+") : "";
+        const aria = entry?.aria;
+        if (display !== current.display || aria !== current.aria) {
+          current = { display, aria };
+          notify();
+        }
+      };
+      const unsubscribe = catalog?.subscribe?.(sync);
+      sync();
+      stop2 = () => {
+        unsubscribe?.();
+        stop2 = null;
+        if (current.display || current.aria) {
+          current = { display: "", aria: void 0 };
+          notify();
+        }
+      };
+      return stop2;
+    }
+  };
+}
 function apply9(ctx) {
   const changes = new EventTarget();
+  const visibility = createGitVisibility();
+  const shortcutBinding = createShortcutBinding();
+  if (typeof document !== "undefined" && document.head) {
+    ctx.effect(() => {
+      const style = document.createElement("style");
+      style.dataset.alpsGitSidebar = "";
+      style.textContent = headerCss;
+      document.head.append(style);
+      return () => style.remove();
+    });
+  }
   ctx.effect(() => ctx.locale.register(ns2, {
-    zh: { language: "zh", title: "\u6E90\u4EE3\u7801\u7BA1\u7406", description: "Git \u66F4\u6539\u3001\u5206\u652F\u4E0E\u63D0\u4EA4\u56FE" },
-    en: { language: "en", title: "Source Control", description: "Git changes, branches and graph" }
+    zh: { language: "zh", title: "\u6E90\u4EE3\u7801\u7BA1\u7406", hideTitle: "\u9690\u85CF\u6E90\u4EE3\u7801\u7BA1\u7406", description: "Git \u66F4\u6539\u3001\u5206\u652F\u4E0E\u63D0\u4EA4\u56FE", noSession: "\u5F53\u524D\u6CA1\u6709\u53EF\u6253\u5F00\u6E90\u4EE3\u7801\u7BA1\u7406\u7684\u4F1A\u8BDD" },
+    en: { language: "en", title: "Source Control", hideTitle: "Hide Source Control", description: "Git changes, branches and graph", noSession: "No active session for Source Control" }
   }));
   const t = ctx.locale.bind(ns2);
+  ctx.inject?.(["shortcuts"], (scope) => {
+    scope.effect(() => shortcutBinding.attach(scope.shortcuts?.catalog));
+    scope.effect(() => scope.shortcuts.register({
+      id: shortcutId,
+      label: () => t("title"),
+      aliases: ["git", "source control", "scm"],
+      defaults: {
+        "desktop:macos": { code: "KeyG", modifiers: ["control", "shift"] },
+        "desktop:windows": { code: "KeyG", modifiers: ["primary", "shift"] },
+        "desktop:linux": { code: "KeyG", modifiers: ["primary", "shift"] }
+      },
+      regions: ["page", "editable", "terminal"],
+      modals: [],
+      resolve: ({ target: element }) => {
+        const target = ctx.sidebarRight?.commandTarget?.(element);
+        if (!target) return { status: "blocked", reason: t("noSession") };
+        return {
+          status: "handled",
+          run: () => toggleGitSidebar(ctx.sidebarRight, target.sessionId, visibility.isOpen(target.sessionId))
+        };
+      }
+    }));
+  });
   for (const definition of [
     {
-      kind: "alps-git",
+      kind: gitKind,
       title: () => t("title"),
       keepMounted: true,
-      guide: [{ id: "git", order: 25, title: () => t("title"), description: () => t("description") }]
+      guide: [{ id: "git", commandId: shortcutId, order: 25, title: () => t("title"), description: () => t("description"), icon: GuideGitIcon }]
     },
     { kind: diffKind, patterns: [prefix + "**"], canOpen: (value) => !!decode(value), title: (value) => {
       const data = decode(value);
@@ -7942,8 +8146,16 @@ function apply9(ctx) {
   ]) {
     const id2 = "@local/alps-dsh/" + definition.kind;
     ctx.effect(() => ctx.sidebarRightTabs.register({ id: id2, ...definition }));
-    ctx.effect(() => ctx.slots.inject(slot2, () => ctx.slots.register({ name: slot2, key: id2, locale: ns2, inject: () => ({ changes, sidebarRight: ctx.sidebarRight }) }, Body)));
+    ctx.effect(() => ctx.slots.inject(slot2, () => ctx.slots.register({ name: slot2, key: id2, locale: ns2, inject: () => ({ changes, sidebarRight: ctx.sidebarRight, visibility }) }, Body)));
+    ctx.effect(() => ctx.slots.inject(titleSlot, () => ctx.slots.register({ name: titleSlot, key: id2, locale: ns2 }, TabTitle)));
   }
+  ctx.effect(() => ctx.slots.inject(headerSlot, () => ctx.slots.register({
+    name: headerSlot,
+    id: "@local/alps-dsh/" + gitKind,
+    order: -5,
+    locale: ns2,
+    inject: () => ({ sidebarRight: ctx.sidebarRight, visibility, shortcutBinding })
+  }, HeaderButton)));
 }
 
 // src/modules/project-plugins/client.js

@@ -7,7 +7,49 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { MODULES } from '../../shared/modules.js'
 import { apply } from './host.js'
-import { address, decode, fileAddress, groups, lanes, previewPlacement, route, siblingDockPane, tree } from './model.js'
+import { address, createGitVisibility, decode, fileAddress, groups, lanes, previewPlacement, route, siblingDockPane, toggleGitSidebar, tree } from './model.js'
+
+test('header toggle opens, reveals covered tab without duplicating, and hides visible Git sidebar', () => {
+  const calls = []
+  let expanded = false
+  const tabs = []
+  const sidebarRight = {
+    tabsIn: () => tabs,
+    isExpanded: () => expanded,
+    toggleExpanded: () => { expanded = !expanded; calls.push(['toggleExpanded', expanded]) },
+    focus: id => calls.push(['focus', id]),
+    hide: id => { expanded = false; calls.push(['hide', id]) },
+    commandTarget: () => ({ sessionId: 's1', paneId: 'pane1', host: 'dock' }),
+    openTabFromTarget: (kind, target) => { expanded = true; tabs.push({ id: 'git-1', kind }); calls.push(['openFromTarget', kind, target.paneId]) },
+    openTab: kind => { expanded = true; tabs.push({ id: 'git-1', kind }); calls.push(['openTab', kind]) },
+  }
+  const vis = createGitVisibility()
+  assert.equal(vis.isOpen('s1'), false)
+
+  // 1. First click when closed: opens via openTabFromTarget (replaces sole guide cleanly)
+  toggleGitSidebar(sidebarRight, 's1', vis.isOpen('s1'))
+  const release = vis.mark('s1', 'git-1')
+  assert.equal(vis.isOpen('s1'), true)
+
+  // 2. Click while visible: hides/collapses
+  toggleGitSidebar(sidebarRight, 's1', vis.isOpen('s1'))
+  release()
+  assert.equal(vis.isOpen('s1'), false)
+
+  // 3. Click while collapsed with existing tab: expands and focuses existing tab instead of duplicating
+  toggleGitSidebar(sidebarRight, 's1', vis.isOpen('s1'))
+
+  // 4. Click while expanded but covered behind another tab in pane1: focuses existing tab without duplicating
+  toggleGitSidebar(sidebarRight, 's1', false)
+
+  assert.deepEqual(calls, [
+    ['openFromTarget', 'alps-git', 'pane1'],
+    ['hide', 'git-1'],
+    ['toggleExpanded', true],
+    ['focus', 'git-1'],
+    ['focus', 'git-1'],
+  ])
+})
 
 test('SCM targets sibling docked pane once split, keeping Source Control uncovered across consecutive opens', () => {
   const tabsBySession = new Map([['s1', [{ id: 't-git' }]]])
@@ -77,30 +119,79 @@ test('git sidebar registers one guide and a separate resource viewer, then relea
   assert.equal(definition.defaultEnabled,true)
   const bundle = await build({entryPoints:[fileURLToPath(new URL('./client.jsx',import.meta.url))],format:'cjs',bundle:true,write:false,loader:{'.css':'text'},external:['react']})
   const module = {exports:{}}
-  const reactStub = { createElement: (type, props) => ({ type, props }), useCallback: fn => fn, useMemo: fn => fn() }
+  const effects = []
+  const reactStub = {
+    Fragment: 'Fragment',
+    createElement: (type, props, ...children) => ({ type, props: { ...props, children } }),
+    useCallback: fn => fn,
+    useMemo: fn => fn(),
+    useEffect: fn => { effects.push(fn) },
+    useSyncExternalStore: (_sub, get) => get(),
+    useId: () => ':r1:',
+  }
   new Function('module','require',bundle.outputFiles[0].text)(module, id => id === 'react' ? reactStub : ({}))
   assert.equal(module.exports.inject.includes('sidebarRight'), true)
-  const cleanup=[], types=new Map(), slots=new Map(), slotDefs=new Map()
-  const tabs=[], panes=new Map([['git-tab','pane1']])
-  const sidebarRight={tabsIn:()=>tabs,tabDomain:{occurrence:(_,t)=>({paneId:panes.get(t.id)})}}
-  module.exports.apply({effect:f=>cleanup.push(f()),locale:{register:()=>()=>{},bind:()=>key=>key},
+  const cleanup=[], types=new Map(), slots=new Map(), slotDefs=new Map(), shortcuts=new Map()
+  const tabs=[], panes=new Map([['git-tab','pane1']]), navCalls=[]
+  const sidebarRight={
+    tabsIn:()=>tabs,
+    isExpanded:()=>true,
+    hide:id=>navCalls.push(['hide',id]),
+    commandTarget:()=>({sessionId:'s1',paneId:'pane1',host:'dock'}),
+    openTabFromTarget:(k,t)=>navCalls.push(['openFromTarget',k,t.paneId]),
+    tabDomain:{occurrence:(_,t)=>({paneId:panes.get(t.id)})},
+  }
+  const catalog={getSnapshot:()=>[{id:'alps-dsh.git',keys:['Ctrl','Shift','G'],aria:'Control+Shift+G'}],subscribe:()=>()=>{}}
+  module.exports.apply({
+    effect:f=>cleanup.push(f()),
+    inject:(deps,fn)=>{ if (deps.includes('shortcuts')) fn({effect:f=>cleanup.push(f()),shortcuts:{catalog,register:d=>{shortcuts.set(d.id,d);return ()=>shortcuts.delete(d.id)}}}) },
+    locale:{register:()=>()=>{},bind:()=>key=>key},
     sidebarRight,
     sidebarRightTabs:{register:d=>{types.set(d.id,d);return ()=>types.delete(d.id)}},
-    slots:{inject:(_,f)=>f(),register:(d,c)=>{slots.set(d.key,c);slotDefs.set(d.key,d);return ()=>{slots.delete(d.key);slotDefs.delete(d.key)}}}})
-  assert.deepEqual([...types.keys()],[...slots.keys()])
+    slots:{inject:(_,f)=>f(),register:(d,c)=>{const k=`${d.name}:${d.key??d.id}`;slots.set(k,c);slotDefs.set(k,d);return ()=>{slots.delete(k);slotDefs.delete(k)}}},
+  })
   const [page,diff]=types.values()
   assert.equal(page.guide.length,1)
+  assert.equal(page.guide[0].commandId,'alps-dsh.git')
+  assert.equal(typeof page.guide[0].icon,'function')
+  const guideEl = page.guide[0].icon({size:26})
+  const guideSvg = typeof guideEl.type === 'function' ? guideEl.type(guideEl.props) : guideEl
+  assert.equal(guideSvg.props.width, 26)
+  assert.equal(guideSvg.type, 'svg')
+  assert.equal(slots.has(`sidebar.right.pane.tab.title:${page.id}`), true)
+  assert.equal(slots.has(`sidebar.right.pane.tab.title:${diff.id}`), true)
+  assert.equal(slots.has('conversation.session.header.utilities:@local/alps-dsh/alps-git'), true)
+  assert.equal(shortcuts.has('alps-dsh.git'), true)
   assert.equal(diff.canOpen(address({repo:'.',path:'file'})),true)
   assert.equal(diff.canOpen('dsh-resource://file/other'),false)
+
+  // Header quick-open button hides without cwd, opens when closed, and shows shortcut hint
+  const HeaderBtn = slots.get('conversation.session.header.utilities:@local/alps-dsh/alps-git')
+  const headerInj = slotDefs.get('conversation.session.header.utilities:@local/alps-dsh/alps-git').inject()
+  assert.equal(HeaderBtn({...headerInj,sessionId:'empty',useSessions:s=>s({byId:{}}),t:k=>k}), null)
+  const btnClosed = HeaderBtn({...headerInj,sessionId:'s1',useSessions:s=>s({byId:{s1:{cwd:'/repo'}}}),t:k=>k})
+  assert.equal(btnClosed.props['aria-expanded'], false)
+  assert.equal(btnClosed.props.title, 'title (Ctrl+Shift+G)')
+  btnClosed.props.onClick()
+  assert.deepEqual(navCalls, [['openFromTarget','alps-git','pane1']])
+
   const opened=[]
-  const Body = slots.get(page.id)
-  const injected = slotDefs.get(page.id).inject()
-  tabs.push({id:'git-tab'})
+  const Body = slots.get(`sidebar.right.pane.tab:${page.id}`)
+  const injected = slotDefs.get(`sidebar.right.pane.tab:${page.id}`).inject()
+  tabs.push({id:'git-tab',kind:'alps-git'})
   const renderPanel = () => Body({
     ...injected, sessionId:'s1', useSessions:sel=>sel({byId:{s1:{cwd:'/repo'}}}), t:k=>k,
-    useTabInfo:()=>({panel:{id:'pane1',isFloating:false},tab:{id:'git-tab',kind:'alps-git',signal:new AbortController().signal,actions:{openResource:(u,o)=>opened.push([u,o])}}}),
+    useTabInfo:()=>({panel:{id:'pane1',isFloating:false},tab:{id:'git-tab',kind:'alps-git',visible:true,signal:new AbortController().signal,actions:{openResource:(u,o)=>opened.push([u,o])}}}),
   })
   renderPanel().props.open({repo:'.',path:'graph.jsx'})
+  const cleanups = effects.splice(0).map(fn => fn()).filter(Boolean)
+  const btnOpen = HeaderBtn({...headerInj,sessionId:'s1',useSessions:s=>s({byId:{s1:{cwd:'/repo'}}}),t:k=>k})
+  assert.equal(btnOpen.props['aria-expanded'], true)
+  assert.equal(btnOpen.props['aria-label'], 'hideTitle')
+  btnOpen.props.onClick()
+  assert.deepEqual(navCalls.at(-1), ['hide','git-tab'])
+  cleanups.forEach(fn => fn())
+
   tabs.push({id:'file-1'}); panes.set('file-1','pane2')
   renderPanel().props.open({repo:'.',path:'files.jsx'})
   renderPanel().props.open({repo:'.',path:'files.jsx'},'diff')
@@ -110,7 +201,7 @@ test('git sidebar registers one guide and a separate resource viewer, then relea
     [address({repo:'.',path:'files.jsx'}),{kind:'alps-git-diff',paneId:'pane2'}],
   ])
   cleanup.reverse().forEach(f=>f())
-  assert.equal(types.size+slots.size,0)
+  assert.equal(types.size+slots.size+shortcuts.size,0)
 })
 test('git route checks local origin, session directory, write mode, confirmation and disposal', async t => {
   const cwd = await mkdtemp(join(tmpdir(),'alps-scm-'))

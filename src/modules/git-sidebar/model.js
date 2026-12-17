@@ -1,5 +1,7 @@
 export const route = '/api/alps-dsh/git-sidebar'
 export const prefix = 'dsh-resource://alps-git/'
+export const gitKind = 'alps-git'
+export const diffKind = 'alps-git-diff'
 export const address = data => prefix + encodeURIComponent(JSON.stringify(data))
 // Verified against @deepseek-ai/dsh-client-ui-sidebar-right@0.2.2-rc.5 (dsh-desktop-next 2.0.24-next):
 // TabDomain.sync sets occurrence.paneId for docked tabs and undefined for floating tabs.
@@ -21,6 +23,46 @@ export function previewPlacement({ sidebarRight, sessionId, panel, fromDiff = fa
   const sibling = siblingDockPane(sidebarRight, sessionId, panel?.id)
   if (sibling) return { paneId: sibling }
   return panel?.id ? { paneId: panel.id, preferNewPane: true } : { preferNewPane: true }
+}
+export function createGitVisibility() {
+  const bySession = new Map()
+  const listeners = new Set()
+  const emit = () => { for (const fn of listeners) fn() }
+  return {
+    isOpen: sessionId => Boolean(bySession.get(sessionId)?.size),
+    subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn) },
+    mark(sessionId, tabId) {
+      let set = bySession.get(sessionId)
+      if (!set) { set = new Set(); bySession.set(sessionId, set) }
+      const before = set.size > 0
+      set.add(tabId)
+      if (!before) emit()
+      return () => {
+        const current = bySession.get(sessionId)
+        if (!current?.delete(tabId)) return
+        if (current.size === 0) { bySession.delete(sessionId); emit() }
+      }
+    },
+  }
+}
+export function toggleGitSidebar(sidebarRight, sessionId, isOpen = false) {
+  if (!sidebarRight) return
+  const existing = sidebarRight.tabsIn?.(sessionId)?.find(item => item.kind === gitKind)
+  if (isOpen && existing) {
+    sidebarRight.hide?.(existing.id)
+    return
+  }
+  if (existing) {
+    if (!sidebarRight.isExpanded?.()) sidebarRight.toggleExpanded?.()
+    sidebarRight.focus?.(existing.id)
+    return
+  }
+  const target = sidebarRight.commandTarget?.(null)
+  if (target && (!sessionId || target.sessionId === sessionId) && sidebarRight.openTabFromTarget) {
+    sidebarRight.openTabFromTarget(gitKind, target)
+  } else {
+    sidebarRight.openTab?.(gitKind)
+  }
 }
 // DSH 0.2.2-rc.5 sessionFileAddress grammar. Keep native file identity
 // independent of Git's index, worktree and history views of the same path.

@@ -5,10 +5,8 @@ const paths = {
   check:'M2 8l4 4 8-9', undo:'M5 3L1.5 6.5 5 10M2 6.5h8a4 4 0 0 1 0 8H7',
   refresh:'M14 2v5h-5M13.8 7A6 6 0 1 0 13 11',
   sync:'M14 2v4h-4M14 6A6.4 6.4 0 0 0 3 4M2 14v-4h4M2 10a6.4 6.4 0 0 0 11 2',
-  repo:'M3 12V3a1 1 0 0 1 1-1h9v12H4a1.5 1.5 0 0 1 0-3h9M6 2v6l1.5-1.5L9 8V2',
-  branch:'M4 5v6M4 10c0-4 8 0 8-5M6 3a2 2 0 1 1-4 0 2 2 0 1 1 4 0M6 13a2 2 0 1 1-4 0 2 2 0 1 1 4 0M14 3a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   tree:'M2 2h5v4H2zM9 10h5v4H9zM4.5 6v6H9', list:'M2 3h1m3 0h8M2 8h1m3 0h8M2 13h1m3 0h8',
-  diff:'M6 2h8v10H6zM3 5H2v9h9M8 5h4m-2-2v4M8 9.5h4',
+  diff:'M4.5 4.5V3A1.5 1.5 0 0 1 6 1.5h7A1.5 1.5 0 0 1 14.5 3v7a1.5 1.5 0 0 1-1.5 1.5h-1.5M3 4.5h7A1.5 1.5 0 0 1 11.5 6v7a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13V6A1.5 1.5 0 0 1 3 4.5ZM4.75 8h3.5M6.5 6.25v3.5M4.75 11.75h3.5',
   more:'M3 8h.1M8 8h.1M13 8h.1',
   sparkle:'M6 3c.8 4.6 1.4 5.2 6 6-4.6.8-5.2 1.4-6 6-.8-4.6-1.4-5.2-6-6 4.6-.8 5.2-1.4 6-6ZM12 1v5m-2.5-2.5h5',
   file:'M3 1.5h6l4 4v9H3zM9 2v4h4M5 9h6M5 11h4',
@@ -17,11 +15,45 @@ const paths = {
   md:'M1 3h14v10H1zM3 10V6l2 2 2-2v4m4-4v4m-2-2 2 2 2-2',
   css:'M6 2 4 14m8-12-2 12M2 6h12M1 10h12',
 }
-export function Icon({ name, size=16 }) {
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={name==='more'?2.6:1.3} strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>
+
+function GitDiamond({ size = 36, className, style, viewBox = '0 0 36 36' }) {
+  const rawId = typeof React.useId === 'function' ? React.useId() : 'git'
+  const clip = 'alps_git_mark_' + String(rawId).replace(/[^\w-]/g, '')
+  return <svg aria-hidden="true" width={size} height={size} className={className} style={style} viewBox={viewBox} fill="none">
+    <defs>
+      <clipPath id={clip}><rect x="9.6" y="9.6" width="16.8" height="16.8" rx="2.6" transform="rotate(45 18 18)"/></clipPath>
+    </defs>
+    <g clipPath={`url(#${clip})`}>
+      <rect x="9.6" y="9.6" width="16.8" height="16.8" rx="2.6" transform="rotate(45 18 18)" fill="#F05032"/>
+      <path d="M12.5 9.7L21.4 18.6M16.5 13.7v8" stroke="#fff" strokeWidth="1.95" strokeLinecap="round"/>
+      <circle cx="16.5" cy="13.7" r="2.05" fill="#fff"/>
+      <circle cx="21.4" cy="18.6" r="2.05" fill="#fff"/>
+      <circle cx="16.5" cy="21.7" r="2.05" fill="#fff"/>
+    </g>
+  </svg>
 }
-export function FileIcon({path}) {
+
+export function GuideGitIcon({ size = 36, className }) {
+  return <GitDiamond size={size} className={className} viewBox="0 0 36 36"/>
+}
+
+export function GitBranchIcon({ size = 16, className, style }) {
+  return <svg aria-hidden="true" width={size} height={size} className={className} style={style} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="4.5" cy="3.5" r="1.75"/>
+    <circle cx="4.5" cy="12.5" r="1.75"/>
+    <circle cx="11.5" cy="4.75" r="1.75"/>
+    <path d="M4.5 5.25v5.5M11.5 6.5v.5a2.5 2.5 0 0 1-2.5 2.5H4.5"/>
+  </svg>
+}
+
+export function Icon({ name, size = 16, className, style }) {
+  if (name === 'branch' || name === 'git') return <GitBranchIcon size={size} className={className} style={style}/>
+  if (name === 'repo') return <GitDiamond size={size} className={className} style={style} viewBox="5.8 5.8 24.4 24.4"/>
+  return <svg aria-hidden="true" width={size} height={size} className={className} style={style} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={name === 'more' ? 2.6 : 1.3} strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>
+}
+
+export function FileIcon({ path }) {
   const ext = path.split('.').pop().toLowerCase()
-  const type = /^(tsx?|jsx?|mjs|cjs)$/.test(ext) ? (ext.startsWith('t')?'TS':'JS') : /^(html?|vue|py|rs|go)$/.test(ext) ? 'code' : ['css','json','md'].includes(ext) ? ext : 'file'
-  return <i className="sc-type" data-type={type}>{type==='TS'||type==='JS' ? type : <Icon name={type}/>}</i>
+  const type = /^(tsx?|jsx?|mjs|cjs)$/.test(ext) ? (ext.startsWith('t') ? 'TS' : 'JS') : /^(html?|vue|py|rs|go)$/.test(ext) ? 'code' : ['css', 'json', 'md'].includes(ext) ? ext : 'file'
+  return <i className="sc-type" data-type={type}>{type === 'TS' || type === 'JS' ? type : <Icon name={type}/>}</i>
 }
