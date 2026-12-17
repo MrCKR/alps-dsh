@@ -1,15 +1,15 @@
 import React, { useCallback, useMemo } from 'react'
-import { address, decode, fileAddress, prefix, route } from './model.js'
+import { address, decode, fileAddress, prefix, previewPlacement, route } from './model.js'
 import { DiffView } from './diff-client.js'
 import { Panel } from './panel.jsx'
 
-export const inject = ['slots', 'locale', 'sidebarRightTabs']
+export const inject = ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs']
 const slot = 'sidebar.right.pane.tab'
 const ns = 'alpsGitSidebar'
 const diffKind = 'alps-git-diff'
-function Body({ sessionId, useSessions, useTabInfo, t: translate, changes }) {
+function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sidebarRight }) {
   const cwd = useSessions(state => state.byId[sessionId]?.cwd)
-  const { tab } = useTabInfo()
+  const { tab, panel } = useTabInfo()
   const t = useCallback((zh, en) => translate('language') === 'zh' ? zh : en, [translate])
   const call = useCallback(async operation => {
     const response = await fetch(route.slice(1), {
@@ -25,9 +25,10 @@ function Body({ sessionId, useSessions, useTabInfo, t: translate, changes }) {
   const notify = useCallback(() => changes.dispatchEvent(new Event(sessionId)), [changes, sessionId])
   if (!cwd) return null
   function open(data, mode) {
-    if (mode === 'diff') return tab.actions.openResource(address(data), { kind: diffKind, preferNewPane: true })
+    const placement = previewPlacement({ sidebarRight, sessionId, panel, fromDiff: tab.kind === diffKind })
+    if (mode === 'diff') return tab.actions.openResource(address(data), { kind: diffKind, ...placement })
     const native = fileAddress(sessionId, data)
-    if (native) tab.actions.openResource(native, { preferNewPane: true })
+    if (native) tab.actions.openResource(native, placement)
   }
   if (tab.kind === diffKind) return request ? <DiffView key={cwd} request={request} call={diffCall} onChange={notify} openFile={() => open(request)} t={t}/> : <p>{t('无法打开差异','Invalid diff address')}</p>
   return <Panel key={cwd} {...{ sessionId, cwd, tab, call, changes, t, open }}/>
@@ -49,6 +50,6 @@ export function apply(ctx) {
   ]) {
     const id = '@local/alps-dsh/' + definition.kind
     ctx.effect(() => ctx.sidebarRightTabs.register({ id, ...definition }))
-    ctx.effect(() => ctx.slots.inject(slot, () => ctx.slots.register({ name: slot, key: id, locale: ns, inject: () => ({ changes }) }, Body)))
+    ctx.effect(() => ctx.slots.inject(slot, () => ctx.slots.register({ name: slot, key: id, locale: ns, inject: () => ({ changes, sidebarRight: ctx.sidebarRight }) }, Body)))
   }
 }

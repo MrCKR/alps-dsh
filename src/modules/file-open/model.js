@@ -15,21 +15,21 @@ export function choices(apps, available) {
   return [...found.values()].sort((a,b) => Number(b.key === 'edge') - Number(a.key === 'edge'))
 }
 
-export function createFace(session, fetcher) {
+export function createFace(desktopFiles, fetcher) {
   async function fallback(sessionId, path, action, signal) {
     const result = await fetcher(route.slice(1), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({sessionId,path,action}), signal })
     if (!result.ok) throw Error('Open failed')
     return result.json()
   }
   return {
-    async desktop() { const r = await session.canOpenWorkspacePath(); return r.ok && r.value === true },
+    async desktop() { const r = await desktopFiles.canOpen(); return r.ok && r.value === true },
     async list(sessionId,path,signal) {
       if (!isHtml(path)) {
         const {available} = await fallback(sessionId,path,'list',signal)
         return available.includes('choose') ? [{key:'choose'}] : []
       }
       const [remote, local] = await Promise.allSettled([
-        Promise.resolve().then(() => session.workspacePathApplications({path},signal)), fallback(sessionId,path,'list',signal),
+        Promise.resolve().then(() => desktopFiles.applications({path},signal)), fallback(sessionId,path,'list',signal),
       ])
       signal.throwIfAborted()
       return choices(remote.value?.ok ? remote.value.value : [], local.value?.available ?? [])
@@ -37,7 +37,7 @@ export function createFace(session, fetcher) {
     async launch(sessionId,path,choice,signal) {
       signal.throwIfAborted()
       if (!isHtml(path) && (choice.key !== 'choose' || choice.application)) throw Error('Invalid path')
-      const result = choice.application ? await session.openWorkspacePath({path,application:choice.application},signal)
+      const result = choice.application ? await desktopFiles.open({path,application:choice.application},signal)
         : await fallback(sessionId,path,choice.key,signal)
       if (!result.ok) throw Error('Open failed')
     },

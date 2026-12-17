@@ -98,7 +98,7 @@ class AlpsColabReporter:
 
     def emit(self, status=None, tb=None):
         with self._lock:
-            payload = {"id": RUN_ID, "name": RUN_NAME, **self._hw(), **self.state}
+            payload = {"id": RUN_ID, "name": RUN_NAME, "reportedAt": int(time.time() * 1000), **self._hw(), **self.state}
             if status:
                 payload["status"] = status
             if tb:
@@ -259,7 +259,9 @@ export function buildLaunchScript(options: TemplateOptions & { code?: string }):
   const trimmed = options.code?.trim()
   if (!trimmed) return generateColabTemplate(options).code
   if (trimmed.includes('ALPS_COLAB_TELEMETRY:')) {
-    return `${packageInstallBlock(options.packages)}${trimmed}`
+    // A template loaded into the editor was generated before the run had an ID.
+    const identity = options.runId ? `import os\nos.environ["ALPS_COLAB_RUN_ID"] = ${JSON.stringify(options.runId)}\nos.environ["ALPS_COLAB_RUN_NAME"] = ${JSON.stringify(options.runName ?? '')}\n` : ''
+    return `${packageInstallBlock(options.packages)}${identity}${trimmed}`
   }
   const head = preamble(options)
   return `${head}

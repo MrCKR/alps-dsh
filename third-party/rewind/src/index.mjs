@@ -1,3 +1,4 @@
+import { Context } from '@deepseek-ai/cordis';
 import {mkdir,unlink} from 'node:fs/promises';
 import {atomic,lease,isLockFailure} from './store.mjs';
 import {randomUUID} from 'node:crypto';
@@ -36,7 +37,7 @@ export async function install(ctx,config={}) {
   const maintenance=engine.maintenance=new Maintenance(engine,ownerFile,config);
   maintenance.schedule();
   ctx.effect(()=>()=>maintenance.dispose());
-  ctx.effect(()=>{const key=Symbol.for('my-dsh.rewind.engine');ctx.root[key]=engine;return()=>{if(ctx.root[key]===engine)delete ctx.root[key];};});
+  ctx.effect(()=>{const key=Symbol.for('my-dsh.rewind.engine');const root=ctx[Context.root]??ctx.root;root[key]=engine;return()=>{if(root[key]===engine)delete root[key];};});
   ctx.on('agent/pre-step',(payload,next)=>maintenance.run(()=>engine.preStep(payload,next),async error=>{if(payload.signal?.aborted||isLockFailure(error))throw error;await engine.backupGap(payload.agent,error);return next();},{signal:payload.signal}),{prepend:true});
   ctx.on('session/event',(session,event)=>engine.finish(session,event));
   ctx.on('agent/inbox/discarded',({agent,message})=>{

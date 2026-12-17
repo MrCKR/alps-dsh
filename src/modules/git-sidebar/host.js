@@ -28,7 +28,7 @@ async function payload(request) {
 export function apply(ctx) {
   const busy = new Set()
   let ai
-  ctx.inject(['llm'], scope => scope.effect(() => {
+  ctx.inject(['llm', 'modelController'], scope => scope.effect(() => {
     ai = scope
     return () => { ai = undefined }
   }))

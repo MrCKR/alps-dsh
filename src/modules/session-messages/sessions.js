@@ -81,7 +81,9 @@ export async function listSessions(ctx, args, exec, parents) {
 async function modelFor(ctx, agent, args) {
   if (args.provider !== undefined || (args.model !== undefined && args.model !== 'inherit')) {
     if (!args.provider?.trim() || !args.model?.trim() || args.model === 'inherit') throw new Error('Specify both provider and model')
-    const catalog = await ctx.sessionController.modelCatalog()
+    const modelController = typeof ctx.get === 'function' ? ctx.get('modelController') : ctx.modelController
+    if (!modelController?.catalog) throw new Error('Model catalog unavailable')
+    const catalog = await modelController.catalog()
     const model = catalog.groups.find(group => group.id === args.provider)?.models.find(item => item.id === args.model)
     if (!model || !catalog.routableProviders.includes(args.provider)) throw new Error('Model route unavailable')
     if (args.reasoning_effort && !model.reasoning?.efforts.some(item => item.id === args.reasoning_effort)) throw new Error('Unsupported reasoning effort')

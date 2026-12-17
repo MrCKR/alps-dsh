@@ -257,6 +257,16 @@
   border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, var(--dsw-alias-border-l2));
   background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, var(--dsw-alias-bg-layer-1));
 }
+.alps-colab .gw-colab-action {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+.alps-colab .gw-colab-action strong { color: var(--dsw-alias-label-primary); font-size: 13px; }
+.alps-colab .gw-colab-action .gw-row { margin: 6px 0 0; }
+.alps-colab .gw-status-blocked, .alps-colab .gw-status-stale, .alps-colab .gw-status-unconfirmed,
 .alps-colab .gw-status-idle, .alps-colab .gw-status-crashed {
   color: var(--dsw-alias-state-error-primary);
   border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, var(--dsw-alias-border-l2));

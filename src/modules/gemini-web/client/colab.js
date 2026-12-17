@@ -1,5 +1,6 @@
 import React from 'react'
 import { SETTINGS_NS } from '../../../shared/modules.js'
+import { notebookLink } from '../colab/notebook.js'
 import {
   colabDefaults, colabSettings, errorKey, formatColabDiagnostic, initialStatus, request,
 } from './management.js'
@@ -245,6 +246,11 @@ export function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
   const [downloadOutput, setDownloadOutput] = React.useState(false)
   const [scriptCode, setScriptCode] = React.useState('')
   const [templateTitle, setTemplateTitle] = React.useState('')
+  const [lastLaunchId, setLastLaunchId] = React.useState(null)
+  const launchCard = React.useRef(null)
+  React.useEffect(() => {
+    if (lastLaunchId) launchCard.current?.scrollIntoView({ block: 'nearest' })
+  }, [lastLaunchId])
   const active = React.useRef(null)
   const text = name => t(`geminiWeb.colab.${name}`)
 
@@ -337,8 +343,15 @@ export function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       mountDrive,
       downloadOutput,
     })
-    if (result) setNotice(text('launchedNotice'))
+    if (result?.colab?.launched) setLastLaunchId(result.colab.launched.id)
+    else if (result) setNotice(text('launchedNotice'))
   }
+
+  const openColab = url => h('a', {
+    className: 'gw-link', href: url || 'https://colab.research.google.com/', target: '_blank', rel: 'noopener noreferrer',
+  }, text(url ? 'openNotebook' : 'openColab'))
+  const unconfirmed = colab.browserBlocker || colab.runs.some(r => r.status === 'pending' || r.blocker)
+    || colab.alerts.some(a => a.code === 'HEARTBEAT_LOST')
 
   const budgetPct = colab.budgetUnits > 0
     ? Math.max(0, Math.min(100, Math.round((colab.computeUnits / colab.budgetUnits) * 100)))
@@ -356,7 +369,7 @@ export function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       h('div', { className: 'gw-row' },
         button(text('sync'), () => run({ action: 'colab-sync' }), busy || !colab.enabled, 'gw-primary'),
         button(text('refresh'), () => run({ action: 'status' }), busy),
-        colab.runs.some(r => ['completed', 'crashed', 'disconnected'].includes(r.status))
+        colab.runs.some(r => ['completed', 'crashed', 'disconnected', 'blocked'].includes(r.status))
           && button(text('clear'), () => run({ action: 'colab-clear' }), busy),
         trackerHref && h('a', { href: trackerHref, target: '_blank', rel: 'noopener noreferrer', className: 'gw-link' }, text('openTracker')),
       ),
@@ -364,18 +377,21 @@ export function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
         t('geminiWeb.colab.lastSynced', { time: new Date(colab.lastSyncedAt).toLocaleString() })),
     ),
     !colab.enabled && h('div', { className: 'gw-callout' }, text('enableHint')),
+    colab.enabled && colab.browserBlocker && h('div', { className: 'gw-alert gw-alert-warn', role: 'alert' },
+      h('strong', null, text(`block.${colab.browserBlocker}`)),
+      h('div', null, text('reviewBrowser')), openColab()),
     h('div', { className: 'gw-colab-grid' },
       h('div', { className: 'gw-stat' },
         h('div', { className: 'gw-muted' }, text('remainingUnits')),
         h('strong', null, `${colab.computeUnits} CU`),
-        h('div', { className: 'gw-muted' }, text(colab.unitsSource === 'browser' ? 'sourceBrowser' : 'sourceEstimated')),
+        h('div', { className: 'gw-muted' }, text(colab.unitsSource !== 'browser' ? 'sourceEstimated' : colab.browserBlocker ? 'lastBalance' : 'sourceBrowser')),
         budgetPct !== null && h('div', { className: 'gw-bar' },
           h('div', { className: `gw-bar-fill${budgetPct <= 10 ? ' gw-bar-warn' : ''}`, style: { width: `${budgetPct}%` } })),
       ),
       h('div', { className: 'gw-stat' },
         h('div', { className: 'gw-muted' }, text('burnRate')),
-        h('strong', null, `${colab.totalBurnRate} CU/h`),
-        h('div', { className: 'gw-muted' }, colab.estimatedHoursLeft !== null
+        h('strong', null, unconfirmed ? '—' : `${colab.totalBurnRate} CU/h`),
+        h('div', { className: 'gw-muted' }, unconfirmed ? text('unknownBurn') : colab.estimatedHoursLeft !== null
           ? t('geminiWeb.colab.hoursLeft', { hours: colab.estimatedHoursLeft }) : text('idleNoBurn')),
       ),
     ),
@@ -394,6 +410,12 @@ export function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
           const hw = item.hardware || {}
           const tr = item.training
           const confirming = confirmDisconnect === item.id
+          const link = notebookLink(item.notebookUrl)
+          const waiting = item.status === 'pending'
+          const blocked = item.status === 'blocked'
+          const stale = colab.alerts.some(a => a.runId === item.id && a.code === 'HEARTBEAT_LOST')
+          const timedOut = colab.alerts.some(a => a.runId === item.id && a.code === 'FIRST_HEARTBEAT_TIMEOUT')
+          const badge = stale ? 'stale' : timedOut ? 'unconfirmed' : item.status
           const pills = [
             hw.diskFreeGB !== undefined && {
               key: 'disk',
@@ -406,16 +428,25 @@ export function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
             tr?.valLoss !== undefined && { key: 'val', label: `Val ${tr.valLoss === null ? 'NaN' : tr.valLoss}`, warn: tr.valLoss === null },
             tr?.lr !== undefined && { key: 'lr', label: `LR ${tr.lr}` },
           ].filter(Boolean)
-          return h('article', { key: item.id, className: 'gw-account gw-run-card' },
+          return h('article', { key: item.id, className: 'gw-account gw-run-card', ref: item.id === lastLaunchId ? launchCard : undefined },
             h('div', { className: 'gw-row' },
               h('div', { className: 'gw-grow' },
                 h('strong', null, item.name),
-                h('div', { className: 'gw-muted' }, `${hw.gpu || 'Unknown'} · ~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h · ${t('geminiWeb.colab.runMeta', {
+                h('div', { className: 'gw-muted' }, blocked || waiting ? t('geminiWeb.colab.requested', { gpu: hw.gpu }) : `${hw.gpu || 'Unknown'} · ~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h · ${t('geminiWeb.colab.runMeta', {
                   minutes: Number(item.durationMinutes ?? 0).toFixed(1),
                   units: Number(item.consumedUnits ?? 0).toFixed(2),
                 })}`),
               ),
-              h('span', { className: `gw-badge gw-status-${item.status}` }, text(`runStatus.${item.status}`)),
+              h('span', { className: `gw-badge gw-status-${badge}` }, text(`runStatus.${badge}`)),
+            ),
+            (blocked || waiting || item.blocker || stale) && h('div', { className: 'gw-colab-action', role: 'status' },
+              item.blocker && h('strong', null, text(`block.${item.blocker}`)),
+              blocked && h('div', null, text(!link ? 'noNotebook' : item.blocker ? 'notSubmitted' : 'blockCleared')),
+              waiting && h('div', null, text(item.blocker ? 'checkBeforeRetry' : 'waitingHint')),
+              h('div', { className: 'gw-muted' }, t(`geminiWeb.colab.${blocked || waiting ? 'attemptAt' : 'updatedAt'}`, { time: new Date(item.updatedAt).toLocaleString() })),
+              !!item.checkedAt && h('div', { className: 'gw-muted' }, t('geminiWeb.colab.checkedAt', { time: new Date(item.checkedAt).toLocaleTimeString() })),
+              h('div', { className: 'gw-row' }, openColab(link),
+                link && button(text('recheck'), () => run({ action: 'colab-sync', runId: item.id }), busy || !colab.enabled)),
             ),
             h(MeterBar, { label: text('gpuUtil'), value: hw.gpuUtil, max: 100, unit: '%', warnAt: 1.1 }),
             h(MeterBar, { label: text('vram'), value: hw.vramUsedMB, max: hw.vramTotalMB, unit: ' MB', warnAt: 0.92 }),
@@ -430,7 +461,7 @@ export function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
             item.traceback && h('pre', { className: 'gw-code' }, item.traceback),
             h('div', { className: 'gw-row' },
               button(text('sendDiagnostic'), () => sendText(formatColabDiagnostic(item, colab.alerts), 'diagInserted', 'diagCopied'), busy),
-              item.status !== 'disconnected' && button(text('disconnect'), () => setConfirmDisconnect(item.id), busy || confirming, 'gw-error'),
+              !blocked && !waiting && item.status !== 'disconnected' && button(text('disconnect'), () => setConfirmDisconnect(item.id), busy || confirming, 'gw-error'),
             ),
             confirming && h('div', { className: 'gw-row gw-confirm', role: 'group' },
               h('span', { className: 'gw-grow' }, text('disconnectConfirm')),

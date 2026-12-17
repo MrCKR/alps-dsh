@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { createFace, isHtml, labels } from './model.js'
 
-export const inject = ['slots','locale','remote','remote.session']
+export const inject = ['slots','locale','remote','remote.desktopFiles']
 const slot = 'sidebar.right.tab.document.actions'
 const ns = 'alps-dsh.file-open'
 const zh = { title:'用浏览器打开', choose:'选择其他应用…', loading:'正在查找浏览器…', empty:'未找到浏览器，请使用原生打开菜单。', failed:'无法打开，请检查文件与浏览器。' }
@@ -12,8 +12,11 @@ const css = `
 .alps-file-open button:hover,.alps-file-open button:focus-visible { background:color-mix(in srgb,currentColor 10%,transparent) }
 .alps-file-open button:disabled { opacity:.6; cursor:default }
 .alps-file-open>button { justify-content:center; width:24px; height:24px }
-.alps-file-open [popover] { position:fixed; inset:auto; margin:0; color:CanvasText; background:Canvas; font-size:13px; width:min(215px,calc(100vw - 12px)); padding:5px; box-sizing:border-box; border:1px solid color-mix(in srgb,currentColor 16%,transparent); border-radius:12px; box-shadow:0 6px 24px #0002; overflow:auto }
-.alps-file-open [popover] button,.alps-file-open [role=status] { width:100%; padding:7px 10px; text-align:start }
+.alps-file-open [popover] { position:fixed; inset:auto; margin:0; color:light-dark(#24272b,#eceef2); background:light-dark(#fff,#28292e); font:13px/18px system-ui,sans-serif; width:min(224px,calc(100vw - 12px)); padding:5px; box-sizing:border-box; border:1px solid color-mix(in srgb,currentColor 12%,transparent); border-radius:12px; box-shadow:0 4px 16px #0002,0 1px 4px #0001; overflow:auto }
+.alps-file-open [popover] button,.alps-file-open [role=status] { width:100%; padding:7px 10px; text-align:start; gap:9px; border-radius:7px }
+.alps-file-open [popover] button svg { opacity:.8; flex:none }
+.alps-file-open [popover] button + button:last-of-type { margin-top:3px }
+.alps-file-open>button:has(+ [popover]:popover-open) { background:color-mix(in srgb,currentColor 12%,transparent) }
 `
 function BrowserButton({ sessionId, absolutePath, face, t }) {
   const [enabled, enable] = useState(false)
@@ -66,7 +69,9 @@ function BrowserButton({ sessionId, absolutePath, face, t }) {
       </svg>
     </button>
     <div popover="auto" id={id} role="group" aria-label={t(isHtml(absolutePath) ? 'title' : 'choose')} onToggle={toggle}>
-      {list?.map(item => <button key={item.key} type="button" disabled={busy} onClick={e => launch(e,item)}>{item.key === 'choose' ? t('choose') : labels[item.key]}</button>)}
+      {list?.map(item => <button key={item.key} type="button" disabled={busy} onClick={e => launch(e,item)}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+        {item.key === 'choose' ? <path d="M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6"/> : <><rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M2 5.5h12M4 3.8h.1M6 3.8h.1"/></>}
+      </svg>{item.key === 'choose' ? t('choose') : labels[item.key]}</button>)}
       {(error || !list?.length) && <div role="status">{t(error ? 'failed' : list ? 'empty' : 'loading')}</div>}
     </div>
   </span>
@@ -76,7 +81,7 @@ export function FileAction(props) {
   return <BrowserButton key={JSON.stringify([props.sessionId,props.absolutePath])} {...props}/>
 }
 export function apply(ctx) {
-  const face = createFace(ctx.remote.session,globalThis.fetch)
+  const face = createFace(ctx.remote.desktopFiles,globalThis.fetch)
   ctx.effect(() => ctx.locale.register(ns,{zh,en}), 'file-open: locale')
   ctx.effect(() => ctx.slots.inject(slot,() => ctx.slots.register({name:slot,id:ns,locale:ns,inject:()=>({face})},FileAction)), 'file-open: document actions')
 }

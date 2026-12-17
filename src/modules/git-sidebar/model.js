@@ -1,6 +1,27 @@
 export const route = '/api/alps-dsh/git-sidebar'
 export const prefix = 'dsh-resource://alps-git/'
 export const address = data => prefix + encodeURIComponent(JSON.stringify(data))
+// Verified against @deepseek-ai/dsh-client-ui-sidebar-right@0.2.2-rc.5 (dsh-desktop-next 2.0.24-next):
+// TabDomain.sync sets occurrence.paneId for docked tabs and undefined for floating tabs.
+// Once DSH reaches its two-pane limit, preferNewPane alone falls back to Source Control's own pane;
+// naming the existing sibling docked pane lands subsequent files and diffs beside Source Control.
+export function siblingDockPane(sidebarRight, sessionId, currentPaneId) {
+  if (!currentPaneId) return undefined
+  for (const item of sidebarRight?.tabsIn?.(sessionId) || []) {
+    try {
+      const paneId = sidebarRight?.tabDomain?.occurrence?.(sessionId, item)?.paneId
+      if (typeof paneId === 'string' && paneId && paneId !== currentPaneId) return paneId
+    } catch {}
+  }
+  return undefined
+}
+export function previewPlacement({ sidebarRight, sessionId, panel, fromDiff = false } = {}) {
+  if (panel?.isFloating) return {}
+  if (fromDiff) return panel?.id ? { paneId: panel.id } : {}
+  const sibling = siblingDockPane(sidebarRight, sessionId, panel?.id)
+  if (sibling) return { paneId: sibling }
+  return panel?.id ? { paneId: panel.id, preferNewPane: true } : { preferNewPane: true }
+}
 // DSH 0.2.2-rc.5 sessionFileAddress grammar. Keep native file identity
 // independent of Git's index, worktree and history views of the same path.
 export function fileAddress(sessionId, { repo, path }) {

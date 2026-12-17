@@ -7,7 +7,41 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { MODULES } from '../../shared/modules.js'
 import { apply } from './host.js'
-import { address, decode, fileAddress, groups, lanes, route, tree } from './model.js'
+import { address, decode, fileAddress, groups, lanes, previewPlacement, route, siblingDockPane, tree } from './model.js'
+
+test('SCM targets sibling docked pane once split, keeping Source Control uncovered across consecutive opens', () => {
+  const tabsBySession = new Map([['s1', [{ id: 't-git' }]]])
+  const panesByTab = new Map([['t-git', 'pane1']])
+  const sidebarRight = {
+    tabsIn: sid => tabsBySession.get(sid) || [],
+    tabDomain: { occurrence: (_sid, tab) => ({ paneId: panesByTab.get(tab.id) }) },
+  }
+  const panel = { id: 'pane1', isFloating: false }
+  // 1st click: only pane1 exists (plus an unrelated floating tab whose paneId is undefined) -> split pane1
+  tabsBySession.get('s1').push({ id: 't-float' })
+  panesByTab.set('t-float', undefined)
+  assert.equal(siblingDockPane(sidebarRight, 's1', 'pane1'), undefined)
+  assert.deepEqual(previewPlacement({ sidebarRight, sessionId: 's1', panel }), { paneId: 'pane1', preferNewPane: true })
+
+  // 2nd & 3rd clicks after pane2 was split open: land directly in pane2 instead of falling back to pane1
+  tabsBySession.get('s1').push({ id: 't-file1' })
+  panesByTab.set('t-file1', 'pane2')
+  assert.equal(siblingDockPane(sidebarRight, 's1', 'pane1'), 'pane2')
+  assert.deepEqual(previewPlacement({ sidebarRight, sessionId: 's1', panel }), { paneId: 'pane2' })
+
+  // Also works when Source Control was dragged to the right pane (pane2) and pane1 is on the left
+  assert.deepEqual(previewPlacement({ sidebarRight, sessionId: 's1', panel: { id: 'pane2', isFloating: false } }), { paneId: 'pane1' })
+
+  // Opening working file from inside a Diff tab in pane2 stays in pane2 rather than jumping back to pane1
+  assert.deepEqual(previewPlacement({ sidebarRight, sessionId: 's1', panel: { id: 'pane2', isFloating: false }, fromDiff: true }), { paneId: 'pane2' })
+
+  // Floating Source Control opens into the default docked surface without replacing the float
+  assert.deepEqual(previewPlacement({ sidebarRight, sessionId: 's1', panel: { id: 'float1', isFloating: true } }), {})
+
+  // Closing pane2 merges back to single pane1 -> next click splits again
+  tabsBySession.set('s1', [{ id: 't-git' }])
+  assert.deepEqual(previewPlacement({ sidebarRight, sessionId: 's1', panel }), { paneId: 'pane1', preferNewPane: true })
+})
 
 test('SCM opens native session files with nested repo paths and encoded names', () => {
   const data = { repo:'nested/project #1', path:'网页/hello %.html' }
@@ -43,16 +77,38 @@ test('git sidebar registers one guide and a separate resource viewer, then relea
   assert.equal(definition.defaultEnabled,true)
   const bundle = await build({entryPoints:[fileURLToPath(new URL('./client.jsx',import.meta.url))],format:'cjs',bundle:true,write:false,loader:{'.css':'text'},external:['react']})
   const module = {exports:{}}
-  new Function('module','require',bundle.outputFiles[0].text)(module,()=>({}))
-  const cleanup=[], types=new Map(), slots=new Map()
+  const reactStub = { createElement: (type, props) => ({ type, props }), useCallback: fn => fn, useMemo: fn => fn() }
+  new Function('module','require',bundle.outputFiles[0].text)(module, id => id === 'react' ? reactStub : ({}))
+  assert.equal(module.exports.inject.includes('sidebarRight'), true)
+  const cleanup=[], types=new Map(), slots=new Map(), slotDefs=new Map()
+  const tabs=[], panes=new Map([['git-tab','pane1']])
+  const sidebarRight={tabsIn:()=>tabs,tabDomain:{occurrence:(_,t)=>({paneId:panes.get(t.id)})}}
   module.exports.apply({effect:f=>cleanup.push(f()),locale:{register:()=>()=>{},bind:()=>key=>key},
+    sidebarRight,
     sidebarRightTabs:{register:d=>{types.set(d.id,d);return ()=>types.delete(d.id)}},
-    slots:{inject:(_,f)=>f(),register:(d,c)=>{slots.set(d.key,c);return ()=>slots.delete(d.key)}}})
+    slots:{inject:(_,f)=>f(),register:(d,c)=>{slots.set(d.key,c);slotDefs.set(d.key,d);return ()=>{slots.delete(d.key);slotDefs.delete(d.key)}}}})
   assert.deepEqual([...types.keys()],[...slots.keys()])
   const [page,diff]=types.values()
   assert.equal(page.guide.length,1)
   assert.equal(diff.canOpen(address({repo:'.',path:'file'})),true)
   assert.equal(diff.canOpen('dsh-resource://file/other'),false)
+  const opened=[]
+  const Body = slots.get(page.id)
+  const injected = slotDefs.get(page.id).inject()
+  tabs.push({id:'git-tab'})
+  const renderPanel = () => Body({
+    ...injected, sessionId:'s1', useSessions:sel=>sel({byId:{s1:{cwd:'/repo'}}}), t:k=>k,
+    useTabInfo:()=>({panel:{id:'pane1',isFloating:false},tab:{id:'git-tab',kind:'alps-git',signal:new AbortController().signal,actions:{openResource:(u,o)=>opened.push([u,o])}}}),
+  })
+  renderPanel().props.open({repo:'.',path:'graph.jsx'})
+  tabs.push({id:'file-1'}); panes.set('file-1','pane2')
+  renderPanel().props.open({repo:'.',path:'files.jsx'})
+  renderPanel().props.open({repo:'.',path:'files.jsx'},'diff')
+  assert.deepEqual(opened,[
+    ['dsh-resource://file/session/s1/graph.jsx',{paneId:'pane1',preferNewPane:true}],
+    ['dsh-resource://file/session/s1/files.jsx',{paneId:'pane2'}],
+    [address({repo:'.',path:'files.jsx'}),{kind:'alps-git-diff',paneId:'pane2'}],
+  ])
   cleanup.reverse().forEach(f=>f())
   assert.equal(types.size+slots.size,0)
 })

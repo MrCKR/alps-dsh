@@ -26,6 +26,7 @@ if (process.argv[2] !== '--fixture') {
   const { default: LlmRuntime } = await import('@deepseek-ai/dsh-llm')
   const { default: SystemPrompt } = await import('@deepseek-ai/dsh-system-prompt')
   const { default: Tools } = await import('@deepseek-ai/dsh-tools')
+  const NativeRegistry = await import('@deepseek-ai/dsh-tool-registry-native')
   const Alps = await import('../../../index.js')
   const ctx = new Context()
   const dir = mkdtempSync(join(tmpdir(), 'alps-gemini-host-'))
@@ -33,9 +34,13 @@ if (process.argv[2] !== '--fixture') {
   const api = '/api/alps-dsh/gemini-web'
   try {
     await ctx.plugin(Loader, { baseUrl: import.meta.url })
+    await ctx.plugin({ name: 'fixture-projections', apply(scope) {
+      scope.provide('sessionProjections', { register: async () => ({ stateOf: () => undefined, dispose: () => {} }) })
+    } })
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(Tools)
+    await ctx.plugin(NativeRegistry)
     await ctx.plugin({ name: 'test-local-gemini', apply(scope) {
       scope.provide('profileContext', {dir})
       scope.provide('connection', {fetch:{register(route) {
@@ -51,9 +56,9 @@ if (process.argv[2] !== '--fixture') {
       assert.equal(routes.has(api), !!config.geminiWebEnabled)
       assert.equal(ctx.llm.listProviders().length, config.geminiWebEnabled?1:0)
       assert.deepEqual(
-        ctx.tools.definitions().map(t => t.name).sort(),
+        ctx.tools.getAll().map(t => t.name).sort(),
         config.geminiWebEnabled
-          ? ['colab_launch', 'colab_logs', 'colab_status', 'colab_template', 'gemini_image_generate', 'gemini_video_generate']
+          ? ['colab_launch', 'colab_logs', 'colab_status', 'colab_template', 'gemini_image_generate', 'gemini_music_generate', 'gemini_video_generate']
           : [],
       )
       if (config.geminiWebEnabled) {
@@ -74,7 +79,7 @@ if (process.argv[2] !== '--fixture') {
       await plugin.dispose()
       assert.equal(routes.has(api),false)
       assert.equal(ctx.llm.listProviders().length,0)
-      assert.equal(ctx.tools.definitions().length,0)
+      assert.equal(ctx.tools.getAll().length,0)
     }
   } finally {
     await ctx.fiber.dispose()

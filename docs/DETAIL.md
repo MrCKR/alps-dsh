@@ -29,14 +29,15 @@
 
 使用模型会将当前上下文（可包含项目代码、系统指令、工具定义及执行结果）发至所选 Google 账号。每个账号单独设置超时和模拟工具调用。后者默认关闭，开启后工具由 DSH 按会话权限执行，建议先用只读会话验证。网页协议可能变化，临时对话也受 Google 数据政策约束。当前仅支持文本输入。遇到账号变化时先检查浏览器登录账号并刷新。需要换账号时请新开会话。解绑会删除本地绑定，不删除网页历史。
 
-### Gemini Web 生图与生视频
+### Gemini Web 生图、生视频与生音乐
 
-启用 Google Web 模块并绑定账号后，会注册 `gemini_image_generate` 与 `gemini_video_generate` 两个 Agent 工具，支持与 Gemini 网页版一致的全部结果参数：
+启用 Google Web 模块并绑定账号后，会注册 `gemini_image_generate`、`gemini_video_generate` 与 `gemini_music_generate` 三个 Agent 工具，支持与 Gemini 网页版一致的全部结果参数：
 
 - **生图 / 改图（`gemini_image_generate`）**：支持 `aspectRatio`（`auto` / `1:1` / `9:16` / `3:4` / `4:3` / `16:9`）、`format`（`image` 原图 / `gif` 动图）、`mode`（`auto` / `chat` Hydrogen / `task` Neon Spark）、1–4 张本地参考图编辑（`imagePaths`）与 `outputPath` 保存。
 - **生视频（`gemini_video_generate`）**：支持 `duration`（`10s` / `15s`）、`aspectRatio`（`16:9` 横向 / `9:16` 纵向）、`format`（`video` 原生音画 MP4 / `gif`）、1–4 张首帧/参考图（`imagePaths`）与 `outputPath` 保存。
+- **生音乐（`gemini_music_generate`）**：对应网页「制作音乐（Lyria 4）」，支持 `duration`（`auto` / `short` 短版 / `standard` 标准）、`vocals`（`auto` / `custom` 自定义 / `vocals` 开启人声 / `instrumental` 纯音乐）、`genre`（17 种网页流派与 `custom`，支持中英文标签）、`format`（`auto` / `audio` / `video`）、1–4 张参考图（`imagePaths`）与 `outputPath` 保存。
 
-在已绑定账号下展开本机媒体服务设置并保存即可启用 HTTP 接口（默认 `http://127.0.0.1:17868/v1`）：生图兼容 `dsh-image-gen`（`/v1/images/generations`、`/v1/images/edits`），同时新增 `POST /v1/videos/generations`（模型 `gemini-web-video`，支持 JSON 文生视频与 multipart 首帧图生视频）。详细限制见[生图与生视频接入说明](../src/modules/gemini-web/README.md)。
+在已绑定账号下展开本机媒体服务设置并保存即可启用 HTTP 接口（默认 `http://127.0.0.1:17868/v1`）：生图兼容 `dsh-image-gen`（`/v1/images/generations`、`/v1/images/edits`），同时提供 `POST /v1/videos/generations`（模型 `gemini-web-video`）与 `POST /v1/music/generations`（别名 `/v1/audio/generations`，模型 `gemini-web-music`）。详细限制见[媒体接入说明](../src/modules/gemini-web/README.md)。
 
 接口只监听本机，默认关闭。提交会发送提示词和参考图到 Google，可能保留网页历史。请保持专用标签可见，并允许 Chrome 下载到系统用户的 `Downloads` 目录。工作台云端超时可能早于网页完成，重试前先查看原任务。
 

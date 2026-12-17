@@ -1,7 +1,9 @@
-/* DSH 0.2.2 (verified rc.3 and rc.5): only the main Conversation in Hero or Chat opts in. */
+/* DSH 0.2.2–0.3.0: only the main Conversation in Hero or Chat opts in (with or without factory slot wrapper). */
 .alps-godot-seat, .alps-godot-scope { display: none; }
 @scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],
-        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))
+        [data-phase='hero'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='hero'],
+        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]),
+        [data-phase='active'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))
         to ([data-conversation-content]) {
   .alps-godot-scope {
     display: block; position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px;
@@ -32,7 +34,7 @@
     :scope > :has(> div > [data-slot='main']),
     :scope > [data-rightbar-col],
     :scope > [data-shell-bottom],
-    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope),
+    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope, > [data-slot-factory='conversation.content'] > [data-conversation-content] .alps-godot-scope),
     :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']),
     :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] > *,
     :scope > [data-rightbar-col] [data-sidebar-right-panel='push'][data-sidebar-right-open]

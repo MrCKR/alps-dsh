@@ -4,13 +4,16 @@ import { open, lstat, realpath } from 'node:fs/promises'
 import { basename, dirname, join, isAbsolute } from 'node:path'
 import { homedir } from 'node:os'
 import { failure, requireValid } from '../accounts.ts'
-import type { Downloaded, Reference, VideoDownloaded } from './types.ts'
+import type { Downloaded, MusicDownloaded, Reference, VideoDownloaded } from './types.ts'
 
 // The desktop attachment store ships sharp. Load it only on an image request,
 // anchored at the running host, never relative to a user's conversation directory.
 function decoder() {
   try {
-    const root = process.env.DSH_INSTALL_DIR
+    const fromEnv = process.env.DSH_INSTALL_DIR
+    const root = fromEnv && isAbsolute(fromEnv)
+      ? fromEnv
+      : ((process as any).resourcesPath ? join((process as any).resourcesPath, 'app.asar') : '')
     if (!root || !isAbsolute(root)) throw failure('UNAVAILABLE')
     const sdk = createRequire(join(root, 'package.json'))
     return sdk('sharp')
@@ -124,6 +127,25 @@ export async function readOriginalVideo(result: VideoDownloaded, root = download
       requireValid(data.length >= 12 && data.subarray(4, 8).toString('latin1') === 'ftyp')
     } else {
       requireValid(data.length >= 6 && /^GIF8[79]a$/.test(data.subarray(0, 6).toString('latin1')))
+    }
+    return data
+  } catch (e) { throw failure((e as any)?.code === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'DOWNLOAD') }
+}
+
+export async function readOriginalMusic(result: MusicDownloaded, root = downloads()) {
+  const { path, startedAt, format } = result
+  try {
+    const match = /^[\w ()-]+\.(mp3|wav|mp4|m4a)$/i.exec(basename(path))
+    requireValid(isAbsolute(path) && match && startedAt <= Date.now())
+    const ext = match[1].toLowerCase()
+    requireValid(ext === format)
+    const data = await readVerifiedFile(path, root, startedAt, 128 * 1024 * 1024)
+    if (ext === 'mp3') {
+      requireValid(data.length >= 4 && (data.subarray(0, 3).toString('latin1') === 'ID3' || (data[0] === 0xff && (data[1] & 0xe0) === 0xe0)))
+    } else if (ext === 'wav') {
+      requireValid(data.length >= 12 && data.subarray(0, 4).toString('latin1') === 'RIFF' && data.subarray(8, 12).toString('latin1') === 'WAVE')
+    } else {
+      requireValid(data.length >= 12 && data.subarray(4, 8).toString('latin1') === 'ftyp')
     }
     return data
   } catch (e) { throw failure((e as any)?.code === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'DOWNLOAD') }

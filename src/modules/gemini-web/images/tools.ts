@@ -1,6 +1,7 @@
 /// <reference path="../colab/dsh-tools.d.ts" />
 import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
 import type { createRuntime } from '../runtime.ts'
+import { MUSIC_GENRES } from './types.ts'
 
 type Runtime = ReturnType<typeof createRuntime>
 
@@ -15,7 +16,7 @@ const array = (items: Record<string, unknown>) => ({ type: 'array', items })
 const renderJson = (_args: unknown, value: unknown) => [{ type: 'text' as const, text: JSON.stringify(value) }]
 
 /**
- * Builds Gemini image and video tool descriptors matching the web composer parameters.
+ * Builds Gemini image, video and music tool descriptors matching the web composer parameters.
  */
 export function mediaToolDefinitions(runtime: Runtime): ToolDefinition[] {
   return [
@@ -87,6 +88,45 @@ export function mediaToolDefinitions(runtime: Runtime): ToolDefinition[] {
           prompt: args?.prompt,
           ...(args?.duration !== undefined ? { duration: args.duration } : {}),
           ...(args?.aspectRatio !== undefined ? { aspectRatio: args.aspectRatio } : {}),
+          ...(args?.format !== undefined ? { format: args.format } : {}),
+          ...(args?.imagePaths !== undefined ? { imagePaths: args.imagePaths } : {}),
+          ...(args?.outputPath !== undefined ? { outputPath: args.outputPath } : {}),
+          ...(args?.profile !== undefined ? { profile: args.profile } : {}),
+        }, exec?.signal)
+      },
+    },
+    {
+      name: 'gemini_music_generate',
+      description: 'Generate music tracks or soundtracks via Gemini Web Lyria (matching all web composer parameters: duration auto/short/standard, vocals auto/custom/vocals/instrumental, 17 web genres + custom, download format audio/video, and optional 1–4 local reference images).',
+      parameters: {
+        prompt: { ...text, required: true, description: 'Music generation prompt (mood, instruments, tempo, lyrics/theme).' },
+        duration: { type: 'string', enum: ['auto', 'short', 'standard'], description: 'Web Duration dropdown: auto (default), short (短版), or standard (标准).' },
+        vocals: { type: 'string', enum: ['auto', 'custom', 'vocals', 'instrumental'], description: 'Web Vocals dropdown: auto (default), custom (自定义), vocals (开启人声), or instrumental (纯音乐).' },
+        genre: { type: 'string', enum: [...MUSIC_GENRES], description: 'Web Genre dropdown: auto (default), custom, pop, hip-hop, rock, k-pop, latin, electronic, r&b, country, afrobeats, reggae, jazz-blues, classical, folk, lo-fi, acoustic, cinematic, or ambient.' },
+        format: { type: 'string', enum: ['auto', 'audio', 'video'], description: 'Download format preference if offered: auto (default), audio (MP3/WAV/M4A), or video (MP4).' },
+        imagePaths: { ...array(text), description: 'Optional 1–4 absolute local PNG/JPEG/WebP file paths for visual/mood inspiration.' },
+        outputPath: { ...text, description: 'Optional absolute file path to copy the verified audio/MP4 output.' },
+        profile: { ...text, description: 'Optional bound Chrome profile name.' },
+      },
+      output: {
+        schema: object({
+          path: text,
+          downloadedPath: text,
+          durationSec: number,
+          duration: text,
+          vocals: text,
+          genre: text,
+          format: text,
+          bytes: number,
+        }),
+        render: renderJson,
+      },
+      execute(args: any, exec: { signal?: AbortSignal }) {
+        return runtime.generateMusic({
+          prompt: args?.prompt,
+          ...(args?.duration !== undefined ? { duration: args.duration } : {}),
+          ...(args?.vocals !== undefined ? { vocals: args.vocals } : {}),
+          ...(args?.genre !== undefined ? { genre: args.genre } : {}),
           ...(args?.format !== undefined ? { format: args.format } : {}),
           ...(args?.imagePaths !== undefined ? { imagePaths: args.imagePaths } : {}),
           ...(args?.outputPath !== undefined ? { outputPath: args.outputPath } : {}),

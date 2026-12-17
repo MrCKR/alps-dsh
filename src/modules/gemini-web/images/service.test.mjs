@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { createRuntime } from '../runtime.ts'
 import { accountStore } from '../accounts.ts'
 import { imageStore, imageKeys } from './service.ts'
-import { readOriginal, readOriginalVideo, loadReferenceFiles } from './files.ts'
+import { readOriginal, readOriginalMusic, readOriginalVideo, loadReferenceFiles } from './files.ts'
 import { mediaToolDefinitions } from './tools.ts'
 
 const modelNames=['4 Neon','4 Hydrogen']
@@ -227,4 +227,82 @@ test('readOriginalVideo, loadReferenceFiles and media tools support web-consiste
   assert.equal(videoCalls[0].format, 'video')
   assert.equal(videoCalls[0].images.length, 1)
   assert.deepEqual(readFileSync(outVidPath), mp4Bytes)
+})
+
+test('readOriginalMusic and gemini_music_generate tool support web-consistent music options', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'gw-music-dl-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const mp3Path = join(root, 'gemini_generated_music_1.mp3')
+  const mp3Bytes = Buffer.concat([Buffer.from('ID3\x04\x00\x00\x00\x00\x00\x00', 'binary'), Buffer.from('mp3-data')])
+  writeFileSync(mp3Path, mp3Bytes)
+  assert.deepEqual(
+    await readOriginalMusic({ path: mp3Path, duration: 90, format: 'mp3', startedAt: Date.now() - 50 }, root),
+    mp3Bytes,
+  )
+  const wavPath = join(root, 'gemini_generated_audio_2.wav')
+  const wavBytes = Buffer.from('RIFF\x24\x00\x00\x00WAVEfmt ', 'binary')
+  writeFileSync(wavPath, wavBytes)
+  assert.deepEqual(
+    await readOriginalMusic({ path: wavPath, format: 'wav', startedAt: Date.now() - 50 }, root),
+    wavBytes,
+  )
+  const badMp3 = join(root, 'gemini_generated_music_bad.mp3')
+  writeFileSync(badMp3, 'not-an-mp3')
+  await assert.rejects(
+    readOriginalMusic({ path: badMp3, format: 'mp3', startedAt: Date.now() - 50 }, root),
+    { code: 'DOWNLOAD' },
+  )
+
+  const pngPath = join(root, 'cover.png')
+  const pngBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64')
+  writeFileSync(pngPath, pngBytes)
+
+  const musicCalls = []
+  let listenerOpts
+  const runtime = createRuntime({
+    bridge: {
+      profiles: async () => ['a'],
+      inspect: async () => ({ identity: 'a'.repeat(64), models: modelNames.map((name, id) => ({ name, id: String(id) })) }),
+      async music(call) { musicCalls.push(call); return { path: mp3Path, duration: 90, format: 'mp3', startedAt: Date.now() } },
+      async *generate() { yield { delta: 'ok' } },
+      async close() {},
+    },
+    store: accountStore(root),
+    headers: () => ({}),
+    changed() {},
+    images: {
+      store: imageStore(root),
+      key: imageKeys(() => ({ async modifyRecord(_k, fn) { return fn(undefined) } })),
+      async listen(opts) { listenerOpts = opts; return { port: opts.port, async close() {} } },
+    },
+    musicIO: { async check() {}, async read() { return mp3Bytes }, load: async paths => loadReferenceFiles(paths, async () => {}) },
+  })
+  t.after(() => runtime.dispose())
+  await runtime.handle({ action: 'bind', profile: 'a', alias: 'Main' }, new AbortController().signal)
+  await runtime.handle({ action: 'image-settings', ...settings }, new AbortController().signal)
+  assert.ok(listenerOpts.models().includes('gemini-web-music'))
+
+  const tools = Object.fromEntries(mediaToolDefinitions(runtime).map(t => [t.name, t]))
+  const outMusicPath = join(root, 'out', 'bgm.mp3')
+  const musicOut = await tools.gemini_music_generate.execute({
+    prompt: 'peaceful guqin river theme',
+    duration: 'short',
+    vocals: 'instrumental',
+    genre: '电影配乐',
+    format: 'audio',
+    imagePaths: [pngPath],
+    outputPath: outMusicPath,
+  }, {})
+  assert.equal(musicOut.path, outMusicPath)
+  assert.equal(musicOut.duration, 'short')
+  assert.equal(musicOut.vocals, 'instrumental')
+  assert.equal(musicOut.genre, 'cinematic')
+  assert.equal(musicOut.format, 'mp3')
+  assert.equal(musicOut.durationSec, 90)
+  assert.equal(musicCalls[0].duration, 'short')
+  assert.equal(musicCalls[0].vocals, 'instrumental')
+  assert.equal(musicCalls[0].genre, 'cinematic')
+  assert.equal(musicCalls[0].format, 'audio')
+  assert.equal(musicCalls[0].images.length, 1)
+  assert.deepEqual(readFileSync(outMusicPath), mp3Bytes)
 })

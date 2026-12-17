@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from 'node:crypto'
 import { isProfile, profileStore, requireValid, failure, codeOf } from '../accounts.ts'
 import { listenImages } from './server.ts'
-import type { ImageRequest, ImageStage, VideoRequest } from './types.ts'
+import type { ImageRequest, ImageStage, MusicRequest, VideoRequest } from './types.ts'
 import { downloads } from './files.ts'
 
 type Settings = {
@@ -15,10 +15,12 @@ export type ImageOwner = {
   ready(profile: string, mode: 'task'|'chat'): boolean
   run(route: ImageRoute, input: ImageRequest, progress: (stage:Stage)=>void): Promise<Uint8Array>
   runVideo?(route: ImageRoute, input: VideoRequest, progress: (stage:Stage)=>void): Promise<Uint8Array>
+  runMusic?(route: ImageRoute, input: MusicRequest, progress: (stage:Stage)=>void): Promise<Uint8Array>
 }
 const defaults: Settings = { enabled:false, profile:'', binding:'', port:17868, timeout:600, generation:'auto', editing:'auto' }
 const aliases = ['gemini-web-image','gemini-web-hydrogen','gemini-web-spark']
 const videoAlias = 'gemini-web-video'
+const musicAlias = 'gemini-web-music'
 const scope = 'alps-dsh/gemini-web-images'
 function validate(value: any): Settings {
   const {enabled, profile, binding, port, timeout, generation, editing} = value
@@ -62,7 +64,7 @@ export function createImages(owner:ImageOwner, {store,key,listen=listenImages}:D
   const seen=new Map<string,number>()
   try { settings=store.read() } catch { error='STORAGE';failedRead=true }
   const bound=(s:Settings)=>s.enabled && s.binding===owner.binding(s.profile)
-  const listModels=()=>owner.runVideo?[...aliases,videoAlias]:[...aliases]
+  const listModels=()=>[...aliases, ...(owner.runVideo?[videoAlias]:[]), ...(owner.runMusic?[musicAlias]:[])]
   function snapshot() {
     const {binding,...publicSettings}=settings
     const running = !!listener && !stopped && bound(settings)
@@ -70,6 +72,7 @@ export function createImages(owner:ImageOwner, {store,key,listen=listenImages}:D
       generationReady:running && owner.ready(settings.profile,settings.generation==='task'?'task':'chat'),
       editingReady:running && owner.ready(settings.profile,'task'),
       ...(owner.runVideo?{videoReady:running}:{}),
+      ...(owner.runMusic?{musicReady:running}:{}),
       stage:[...jobs.values()].find(Boolean), models:listModels(), outputDir:downloads(),
       baseURL:`http://127.0.0.1:${settings.port}/v1`}
   }
@@ -123,6 +126,13 @@ export function createImages(owner:ImageOwner, {store,key,listen=listenImages}:D
     }, (s, progress) =>
       owner.runVideo!({profile:s.profile,binding:s.binding,mode:'task',timeout:s.timeout},input,progress))
   }
+  async function runMusic(input:MusicRequest, version:number) {
+    return executeJob(version, input.idempotencyKey, () => {
+      requireValid(owner.runMusic,'UNAVAILABLE')
+      requireValid(input.model===musicAlias,'INVALID')
+    }, (s, progress) =>
+      owner.runMusic!({profile:s.profile,binding:s.binding,mode:'chat',timeout:s.timeout},input,progress))
+  }
   async function stop() {
     epoch++
     const prev=listener
@@ -144,6 +154,7 @@ export function createImages(owner:ImageOwner, {store,key,listen=listenImages}:D
         port:settings.port, key:secret, models:listModels,
         run:req=>run(req,version),
         ...(owner.runVideo?{runVideo:req=>runVideo(req,version)}:{}),
+        ...(owner.runMusic?{runMusic:req=>runMusic(req,version)}:{}),
       })
       if (stopped || !bound(settings)) { await opened.close();return }
       listener=opened

@@ -4,7 +4,10 @@ import {mkdtemp,mkdir,writeFile,readFile,rm,open} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
-const {Session}=await import('@deepseek-ai/dsh-session');
+const {buildSessionHeader,checkSessionLog}=await import('@deepseek-ai/dsh-session');
+const {Session}=await import('@deepseek-ai/dsh-session-store');
+const {ArraySessionData}=await import('@deepseek-ai/dsh-session-data');
+const makeSession=(id,events,header,inheritedEventCount)=>Session.fromData(new ArraySessionData(checkSessionLog(id,header??buildSessionHeader(id),events,inheritedEventCount,'snapshot'),undefined),{mode:events?.length?'restore':'create'});
 const {sessionFormatCatalog:catalog}=await import('@deepseek-ai/dsh-session-format-catalog');
 const {createUserMessage,createMessage}=await import('@deepseek-ai/dsh-llm');
 const testRoot=process.env.REWIND_HOST_CODE_ROOT?resolve(process.env.REWIND_HOST_CODE_ROOT):fileURLToPath(new URL('../third-party/rewind/',import.meta.url));
@@ -21,10 +24,10 @@ function strictRestore(s){
  const header=catalog.encodeCurrentHeader({...s.header,delegationDepth:s.header.delegationDepth??0},s.inheritedEventCount);
  const restore=catalog.createRestore(JSON.parse(JSON.stringify(header)),{recovery:'strict',validation:'current'});
  for(const e of s.snapshotEvents())restore.decodeRow(JSON.parse(JSON.stringify(catalog.encodeCurrentEvent(e))));
- const result=restore.finish();return Session.create(s.id,result.events,result.header,result.inheritedEventCount);
+ const result=restore.finish();return makeSession(s.id,result.events,result.header,result.inheritedEventCount);
 }
 for(const mode of ['closed-turn','closed-step','open-step'])test('empty notice survives installed strict codec: '+mode,()=>{
- const s=Session.create('notice-'+mode);
+ const s=makeSession('notice-'+mode);
  if(mode!=='closed-turn'){s.append('turn/start',{turn:1});s.append('step/start',{turn:1,step:1});if(mode==='closed-step')s.append('step/end',{turn:1,step:1});}
  const before=s.seq;const receipt=appendRewindRecord(s,'commit',{id:'fixture'},s.snapshotEvents());
  assert.equal(s.seq-before,mode==='closed-turn'?5:mode==='closed-step'?3:1);
@@ -34,7 +37,7 @@ for(const mode of ['closed-turn','closed-step','open-step'])test('empty notice s
 });
 async function fixture(t){
  const dir=await mkdtemp(join(tmpdir(),'legal-compat-'));t.after(()=>rm(dir,{recursive:true,force:true}));const cwd=join(dir,'workspace');await mkdir(cwd);
- const session=Session.create('fixture',undefined,{...Session.create('fixture').header,cwd});const agent={id:session.id,session,status:'idle',runMaintenance:fn=>fn()};
+ const session=makeSession('fixture',undefined,buildSessionHeader('fixture',{cwd}));const agent={id:session.id,session,status:'idle',runMaintenance:fn=>fn()};
  const log=join(dir,'session.jsonl');
  const flush=async s=>{const rows=[catalog.encodeCurrentHeader({...s.header,delegationDepth:0},0),...s.snapshotEvents().map(e=>catalog.encodeCurrentEvent(e))];const h=await open(log,'w');try{await h.writeFile(rows.map(r=>JSON.stringify(r)).join('\n')+'\n');await h.sync();}finally{await h.close();}return true;};
  const ctx={sessions:{get:()=>session,flush,messageProjections:[]},agents:{get:()=>agent,list:()=>[agent]}};const engine=new RewindEngine(ctx,join(dir,'store'));
@@ -59,7 +62,7 @@ test('durable commit notice resolves failed sidecar publication after cold resta
  const plan=await f.engine.preview(f.session.id,seq),save=f.engine.store.save.bind(f.engine.store);
  f.engine.store.save=async value=>{if(!value.journal)throw Error('sidecar publication interrupted');return save(value);};
  await assert.rejects(f.engine.execute(f.session.id,plan.planId),/恢复尚未完成|sidecar publication interrupted/);f.engine.store.save=save;
- const diskRows=(await readFile(f.log,'utf8')).trim().split('\n').map(x=>JSON.parse(x));const restore=catalog.createRestore(diskRows[0],{recovery:'strict',validation:'current'});for(const row of diskRows.slice(1))restore.decodeRow(row);const artifact=restore.finish();const cold=Session.create(f.session.id,artifact.events,artifact.header);
+ const diskRows=(await readFile(f.log,'utf8')).trim().split('\n').map(x=>JSON.parse(x));const restore=catalog.createRestore(diskRows[0],{recovery:'strict',validation:'current'});for(const row of diskRows.slice(1))restore.decodeRow(row);const artifact=restore.finish();const cold=makeSession(f.session.id,artifact.events,artifact.header);
  const before=cold.seq;await f.engine.recover(cold,await f.engine.store.load(cold.id));assert.equal(cold.seq,before);assert.equal((await f.engine.store.load(cold.id)).journal,null);assert.equal(await readFile(file,'utf8'),'A');assert.equal(cold.deriveMessages().length,0);
 });
 test('sidecar backup gap survives restart and disables file restore',async t=>{

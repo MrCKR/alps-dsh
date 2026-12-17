@@ -20,7 +20,7 @@ function fixture() {
   }
   const ctx = {
     agents: { get: id => live.get(id) },
-    sessionProjections: { snapshot(session, keys) {
+    sessionProjections: { getProjections(session, keys) {
       assert.deepEqual(keys, ['subagent'])
       return { values: { subagent: session === child.session ? identity : null } }
     } },

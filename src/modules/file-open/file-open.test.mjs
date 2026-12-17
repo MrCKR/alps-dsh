@@ -13,7 +13,7 @@ const catalog = () => installed(env,async file => /msedge\.exe|OpenWith\.exe/.te
 const body = {sessionId:'session',path,action:'list'}
 function fixture() {
   const called = []
-  const ctx = { sessionController:{ canOpenWorkspacePath:()=>true, resolveAgent:async()=>({agent:{session:{header:{cwd:'C:\\work'}}}}) },
+  const ctx = { desktopFiles:{ canOpen:()=>true }, sessionController:{ resolveAgent:async()=>({agent:{session:{header:{cwd:'C:\\work'}}}}) },
     fs:{processPathFromHostPath:file=>file,resolve:async file=>file,processPath:file=>file} }
   const adapters = { installed:catalog,launch:(...args)=>called.push(args),realpath:async file=>file,lstat:async()=>({isFile:()=>true}) }
   const send = (override, lifetime=signal) => operate(ctx,{...body,...override},lifetime,adapters)
@@ -23,8 +23,8 @@ function fixture() {
 
 test('native file associations take priority and only their opaque id reaches DSH',async()=>{
   const {called,fetcher} = fixture()
-  const session = {workspacePathApplications:async()=>({ok:true,value:[{id:'app-id',name:'Microsoft Edge'},{id:'other',name:'Editor'}]}),openWorkspacePath:async request=>{called.push(request);return {ok:true}}}
-  const face = createFace(session,fetcher)
+  const desktopFiles = {applications:async()=>({ok:true,value:[{id:'app-id',name:'Microsoft Edge'},{id:'other',name:'Editor'}]}),open:async request=>{called.push(request);return {ok:true}}}
+  const face = createFace(desktopFiles,fetcher)
   const list = await face.list('session',path,signal)
   assert.deepEqual(list,[{key:'edge',application:'app-id'},{key:'choose'}]);assert.equal(called.length,0)
   await face.launch('session',path,list[0],signal)
@@ -33,7 +33,7 @@ test('native file associations take priority and only their opaque id reaches DS
 test('Windows COM E_FAIL keeps Edge and system chooser, even on synchronous exception',async()=>{
   for(const query of [()=>{throw Error('E_FAIL')},async()=>{throw Error('E_FAIL')},async()=>({ok:false})]) {
     const {called,fetcher} = fixture()
-    const face = createFace({workspacePathApplications:query},fetcher)
+    const face = createFace({applications:query},fetcher)
     const list = await face.list('session',path,signal)
     assert.deepEqual(list,[{key:'edge'},{key:'choose'}]);assert.equal(called.length,0)
     for (const item of list) await face.launch('session',path,item,signal)
@@ -75,7 +75,7 @@ test('document actions use their own list entry, dispose locale and leave native
   const module={exports:{}}
   new Function('module','require',result.outputFiles[0].text)(module,()=>({}))
   const cleanup=[], entries=new Set(['open-in-app'])
-  const ctx={remote:{session:{}},effect:f=>cleanup.push(f()),locale:{register:()=>()=>{}},slots:{inject:(_,f)=>f(),register:({name,id})=>{
+  const ctx={remote:{desktopFiles:{}},effect:f=>cleanup.push(f()),locale:{register:()=>()=>{}},slots:{inject:(_,f)=>f(),register:({name,id})=>{
     assert.equal(name,'sidebar.right.tab.document.actions');entries.add(id);return ()=>entries.delete(id)
   }}}
   module.exports.apply(ctx)

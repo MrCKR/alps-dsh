@@ -206,6 +206,28 @@ test('browser/colab extracts compute units, telemetry and traceback and disconne
   assert.equal(confirmed, true)
 })
 
+test('open Colab terms block launch and inspection, including a zero-width Material dialog', async () => {
+  for (const textContent of ['Review Terms of Service', '请查看 Colab 服务条款', 'Authorize Drive']) {
+    const dialog = { tagName: 'MD-DIALOG', open: true, textContent, offsetWidth: 0, getAttribute: () => null, hasAttribute: () => false,
+      closest: () => null, querySelector: () => null }
+    const sandbox = createContext({
+      location: { hostname: 'colab.research.google.com', pathname: '/drive/abc', href: 'https://colab.research.google.com/drive/abc' },
+      document: { readyState: 'complete', querySelector: () => null, querySelectorAll: sel => sel.startsWith('md-dialog,') ? [dialog] : [] },
+    })
+    const page = { async goto() {}, async evaluate(fn, ...args) {
+      assert.ok(['readColabDOM', 'inspectGateDOM', ''].includes(fn.name))
+      return runInContext(`(${fn})(...${JSON.stringify(args)})`, sandbox)
+    } }
+    const signal = new AbortController().signal
+    const result = await launchColab(page, signal, { runId: 'r-2', gpu: 'T4', name: 'Blocked', code: 'never sent' })
+    assert.equal(result.status, 'blocked')
+    assert.equal(result.blocker, textContent === 'Authorize Drive' ? 'confirmation' : 'terms')
+    assert.equal((await inspectColab(page, signal)).blocker, result.blocker)
+    dialog.open = false
+    assert.equal((await inspectColab(page, signal)).blocker, undefined)
+  }
+})
+
 test('browser/colab launchColab configures GPU, injects code and runs cell', async () => {
   let injectedCode = ''
   let clickedRun = false
@@ -223,7 +245,10 @@ test('browser/colab launchColab configures GPU, injects code and runs cell', asy
     Event: class { constructor(type) { this.type = type } },
     location: { hostname: 'colab.research.google.com', pathname: '/drive/new', href: 'https://colab.research.google.com/drive/new' },
     window: {
-      monaco: { editor: { getModels: () => [{ setValue(v) { injectedCode = v } }] } },
+      monaco: { editor: { getModels: () => [
+        { getLanguageId: () => 'notebook-python-lsp', setValue() { assert.fail('synthetic model') } },
+        { getLanguageId: () => 'notebook-python', setValue(v) { injectedCode = v }, getValue: () => injectedCode },
+      ] } },
     },
     document: {
       readyState: 'complete',
@@ -231,6 +256,7 @@ test('browser/colab launchColab configures GPU, injects code and runs cell', asy
       body: { innerText: 'Colab' },
       querySelector(sel) {
         if (sel === '#doc-name') return titleEl
+        if (sel.includes('colab-run-button')) return { matches: () => false, click() { clickedRun = true } }
         if (sel.includes('md-dialog') && runtimeDialog) {
           return {
             querySelectorAll(inner) {
@@ -268,6 +294,76 @@ test('browser/colab launchColab configures GPU, injects code and runs cell', asy
   assert.equal(injectedCode, 'print(123)')
   assert.equal(clickedRun, true)
   assert.equal(launched.gpu, 'A100')
+  assert.equal(launched.status, 'pending')
+})
+
+test('a consent prompt after the Run click leaves the submission unconfirmed and is never accepted or retried', async () => {
+  let clicks = 0
+  const page = { async goto() {}, async evaluate(fn) {
+    switch (fn.name) {
+      case 'readColabDOM': return { runtimes: [] }
+      case 'inspectGateDOM': return clicks ? { blocker: 'terms' } : {}
+      case 'configureColabRuntimeDOM': return { ok: true }
+      case 'injectAndRunColabDOM': clicks++; return { ok: true }
+      case '': return 'https://colab.research.google.com/drive/test'
+      default: assert.fail(fn.name)
+    }
+  } }
+  const result = await launchColab(page, new AbortController().signal, { runId: 'r-3', name: 'Late dialog', gpu: 'T4', code: 'pass' })
+  assert.equal(result.status, 'pending')
+  assert.equal(result.blocker, 'terms')
+  assert.equal(clicks, 1)
+})
+
+test('launch blockers, overdue first signal, fresh and stale telemetry stay distinct across rechecks', async t => {
+  const signal = new AbortController().signal
+  const url = 'https://colab.research.google.com/drive/abc'
+  const now = Date.now()
+  let inspect, launches = 0, disconnects = 0
+  const svc = createColab({
+    binding: () => 'a'.repeat(32), ready: () => true,
+    async launch(_profile, input) {
+      launches++
+      return { ...input, notebookUrl: url + '?authuser=0#create=true', status: launches === 1 ? 'blocked' : 'pending',
+        blocker: launches === 1 ? 'terms' : undefined, startedAt: now - 240000 }
+    },
+    async inspect(_profile, _signal, target) { assert.equal(target, url); return inspect },
+    async disconnect() { disconnects++; return true },
+  }, { store: { read: () => ({ enabled: true, profile: 'a', binding: 'a'.repeat(32), staleMinutes: 3, autoDisconnect: true }) },
+    key: async () => validKey, listen: async () => ({ close: async () => {} }) })
+  t.after(() => svc.dispose())
+  await svc.start
+  const first = await svc.launch({ name: 'First' }, signal)
+  assert.equal(first.launched.notebookUrl, url)
+  assert.equal(first.launched.blocker, 'terms')
+  assert.equal(first.totalBurnRate, 0)
+  assert.deepEqual(first.alerts, [])
+  assert.match(formatDiagnosticReport(first.launched, []), /Blocked by\*\*: terms/)
+  const other = { id: 'unrelated', name: 'other', status: 'completed', gpu: 'T4', telemetry: { id: 'other' } }
+  inspect = { notebookReady: true, runtimes: [other], syncedAt: now }
+  const checked = await svc.handle({ action: 'colab-sync', runId: first.launched.id }, signal)
+  assert.equal(checked.runs.length, 1)
+  assert.equal(checked.runs[0].blocker, undefined)
+  assert.equal(checked.runs[0].status, 'blocked')
+  assert.equal(launches, 1)
+  await svc.handle({ action: 'colab-clear' }, signal)
+  const second = await svc.launch({ name: 'Second' }, signal)
+  assert.equal(second.launched.status, 'pending')
+  assert.equal(second.launched.checkpoint, undefined)
+  assert.equal(second.totalBurnRate, 0)
+  assert.deepEqual(second.alerts.map(a => a.code), ['FIRST_HEARTBEAT_TIMEOUT'])
+  const id = second.launched.id
+  inspect.runtimes = [{ ...other, status: 'running', telemetry: { id, reportedAt: now, step: 4 } }]
+  await svc.sync(signal, id)
+  assert.equal(svc.snapshot().runs[0].status, 'running')
+  assert.equal(svc.snapshot().runs[0].training.step, 4)
+  assert.equal(svc.snapshot().totalBurnRate, 1.35)
+  inspect.syncedAt = now + 300000
+  await svc.sync(signal, id)
+  assert.equal(svc.snapshot().runs[0].updatedAt, now)
+  assert.equal(svc.snapshot(now + 300000).alerts[0].code, 'HEARTBEAT_LOST')
+  assert.equal(launches, 2)
+  assert.equal(disconnects, 0)
 })
 
 test('createRuntime integrates Colab service, credentials isolation, browser sync, auto-disconnect and tools', async t => {
@@ -320,7 +416,7 @@ test('createRuntime integrates Colab service, credentials isolation, browser syn
         name: input.name,
         notebookUrl: input.notebookUrl || 'https://colab.research.google.com/drive/mock',
         gpu: input.gpu,
-        status: 'running',
+        status: 'pending',
         startedAt: Date.now(),
       }
     },
@@ -415,7 +511,7 @@ test('createRuntime integrates Colab service, credentials isolation, browser syn
     },
   }, runtime)
   assert.deepEqual([...registered.keys()].sort(), [
-    'colab_launch', 'colab_logs', 'colab_status', 'colab_template', 'gemini_image_generate', 'gemini_video_generate',
+    'colab_launch', 'colab_logs', 'colab_status', 'colab_template', 'gemini_image_generate', 'gemini_music_generate', 'gemini_video_generate',
   ])
   const toolStatus = await registered.get('colab_status').execute({ refresh_browser: true }, { signal })
   assert.equal(toolStatus.computeUnits, 1450)

@@ -26,7 +26,7 @@ function fixture(t) {
   const session = { id: 'offline-test', append: (...args) => events.push(args) }
   const calls = []
   const ctx = {
-    sessionController: { async modelCatalog() {
+    modelController: { async catalog() {
       return { default: route, groups: [{ id: 'mock', models: [{ id: 'offline' }] }], routableProviders: ['mock'] }
     } },
     llm: { async prepareCall(config, signal) {

@@ -25,9 +25,9 @@ function field(value = '', limit, t) {
   return value.trim()
 }
 
-// DSH Desktop NEXT 2.0.24: modelCatalog() returns provider groups, not flat routes.
+// DSH 0.3: modelController.catalog() returns provider groups, not flat routes.
 async function catalog(ctx) {
-  const data = await ctx.sessionController.modelCatalog()
+  const data = await ctx.modelController.catalog()
   return {
     routes: data.groups.filter(group => data.routableProviders.includes(group.id))
       .flatMap(group => group.models.map(item => ({ provider: group.id, model: item.id }))),
@@ -64,7 +64,7 @@ async function complete(ctx, session, route, system, diff, t, signal) {
 /** cwd must already be a verified repo root. Only action=message authorizes inference. */
 export async function generate(ctx, session, cwd, request) {
   const t = (zh, en) => request.language === 'en' ? en : zh
-  if (!ctx.llm || !ctx.sessionController) throw new Error(t('模型服务不可用。', 'Model service unavailable.'))
+  if (!ctx.llm || !ctx.modelController) throw new Error(t('模型服务不可用。', 'Model service unavailable.'))
   const timeout = AbortSignal.timeout(90000)
   const signal = request.signal ? AbortSignal.any([request.signal, timeout]) : timeout
   signal.throwIfAborted()

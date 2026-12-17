@@ -1,5 +1,7 @@
 import { createElement as h, Fragment, useId, useRef, useState } from 'react'
 
+import { Icon } from './icons.jsx'
+
 const key = 'alps-dsh.git-sidebar.ai.v1'
 const fieldStyle = { width: '100%', boxSizing: 'border-box', font: 'inherit', color: 'inherit', background: 'Canvas', border: '1px solid GrayText', borderRadius: 4, padding: 6 }
 
@@ -76,7 +78,7 @@ export function AiButton({ call, onMessage, t, disabled }) {
         setOptions(preferences())
         dialog.current.showModal()
         void request('models')
-      } }, '✧'),
+      } }, h(Icon, {name:'sparkle'})),
     h('dialog', { ref: dialog, 'aria-labelledby': labelId,
       style: { width: 'min(420px, 85vw)', maxHeight: '85vh', padding: 18, borderRadius: 8, border: '1px solid GrayText', background: 'Canvas', color: 'CanvasText', boxShadow: '0 12px 48px #0004', whiteSpace: 'normal', textAlign: 'start' },
       onKeyDown: e => e.stopPropagation(), onCancel(e) { e.preventDefault(); close() } },

@@ -33,14 +33,16 @@ export function checkedMedia(value: any) {
 
 // Serialized independently by OpenCLI. Keep the staging buffers on the installed
 // dispatch function so release (or a new document) also releases the references.
-export async function transfer(key: string, selectors: typeof mediaCss, files: Part[], chunk?: Chunk, kind: 'image' | 'video' = 'image') {
+export async function transfer(key: string, selectors: typeof mediaCss, files: Part[], chunk?: Chunk, kind: 'image' | 'video' | 'music' = 'image') {
   const handle = (window as any)[Symbol.for(key)]
   const modeValid = kind === 'video'
     ? !!document.querySelector('button[aria-label*="取消选择"][aria-label*="视频"],button[aria-label*="Deselect" i][aria-label*="video" i]')
-    : (
-        document.querySelector<HTMLElement>('button.gem-segmented-button-action[aria-pressed=true]')?.innerText.trim().match(/^(任务|任務|Tasks?|Spark)$/i) &&
-        document.querySelector<HTMLElement>(selectors.picker)?.innerText.trim() === 'Neon'
-      )
+    : kind === 'music'
+      ? !!document.querySelector('button[aria-label*="取消选择"][aria-label*="音乐"],button[aria-label*="取消選"][aria-label*="音樂"],button[aria-label*="Deselect" i][aria-label*="music" i]')
+      : (
+          document.querySelector<HTMLElement>('button.gem-segmented-button-action[aria-pressed=true]')?.innerText.trim().match(/^(任务|任務|Tasks?|Spark)$/i) &&
+          document.querySelector<HTMLElement>(selectors.picker)?.innerText.trim() === 'Neon'
+        )
   const valid = () => location.origin === 'https://gemini.google.com' && window.top === window &&
     typeof handle === 'function' && handle({ op: 'verify' })?.ok === true && location.pathname === '/app' &&
     document.visibilityState === 'visible' && !document.querySelector('user-query,model-response') &&
@@ -116,7 +118,7 @@ export async function uploadChunks(
   verify: () => Promise<void>,
   selectors: typeof mediaCss,
   images: Reference[],
-  kind: 'image' | 'video' = 'image',
+  kind: 'image' | 'video' | 'music' = 'image',
 ) {
   const parts = images.map(({ data, mediaType }, i) => ({
     size: data.length, type: mediaType, name: `reference-${i + 1}.${mediaType.slice(6)}`,
@@ -142,6 +144,7 @@ export async function downloadWithHeartbeat(
   pattern: string,
   triggerDownload: () => Promise<void>,
   signal: AbortSignal,
+  onWait?: (signal: AbortSignal) => Promise<void>,
 ) {
   await verify()
   const pending = page.waitForDownload(pattern, 60000).catch(() => undefined)
@@ -149,6 +152,7 @@ export async function downloadWithHeartbeat(
   const stop = new AbortController()
   const heartbeat = async (): Promise<never> => {
     const timer = AbortSignal.any([signal, stop.signal])
+    if (onWait) await onWait(timer)
     for (;;) {
       await wait(20000, undefined, { signal: timer })
       await verify()

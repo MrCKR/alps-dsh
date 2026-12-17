@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import Tools from '@deepseek-ai/dsh-tools'
+import * as NativeRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import * as Alps from '../../../index.js'
 
@@ -40,8 +41,12 @@ async function request(body) {
 }
 try {
   await ctx.plugin(Loader, { baseUrl: import.meta.url })
+  await ctx.plugin({ name: 'fixture-projections', apply(scope) {
+    scope.provide('sessionProjections', { register: async () => ({ stateOf: () => undefined, dispose: () => {} }) })
+  } })
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(Tools)
+  await ctx.plugin(NativeRegistry)
   await ctx.plugin({ name: 'offline-restart-fixture', apply(scope) {
     for (const [name, service] of Object.entries(services)) scope.provide(name, service)
   } })

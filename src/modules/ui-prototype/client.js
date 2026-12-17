@@ -18,7 +18,7 @@ const emptySnapshot = () => undefined
 const emptySubscription = () => () => {}
 const browserStorage = () => globalThis.localStorage
 
-export const inject = ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs', 'remote']
+export const inject = ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs', 'remote', 'remote.workspaceFiles']
 
 function PrototypeBody(props) {
   const cwd = props.useSessions(sessions => sessions.byId[props.sessionId]?.cwd)

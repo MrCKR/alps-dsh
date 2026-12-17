@@ -65,7 +65,8 @@ export function decorateSlotComponent(slots, name, accepts, decorate) {
     if (!original) return;
     // Cordis deactivates the receiver BEFORE effect cleanup. Only the live
     // root can register during unload; the probe's effect is disposed inline.
-    const publisher = slots.ctx?.fiber?.uid === null ? slots.ctx.root?.get('slots') : slots;
+    const root = slots.ctx?.[Symbol.for('cordis.root')] ?? slots.ctx?.root;
+    const publisher = slots.ctx?.fiber?.uid === null ? root?.get('slots') : slots;
     if (!publisher || publisher.ctx?.fiber?.uid === null) return;
     const priority = Math.max(...entries.map(entry => entry.options.priority ?? 0)) + 1;
     if (!Number.isFinite(priority) || entries.some(entry => (entry.options.priority ?? 0) === priority)) {

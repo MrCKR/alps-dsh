@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { route, isHtml } from './model.js'
 
 export const name = 'my-dsh/file-open'
-export const inject = ['connection', 'sessionController', 'fs']
+export const inject = ['connection', 'sessionController', 'desktopFiles', 'fs']
 const programs = {
   edge: 'Microsoft/Edge/Application/msedge.exe', chrome: 'Google/Chrome/Application/chrome.exe',
   firefox: 'Mozilla Firefox/firefox.exe', brave: 'BraveSoftware/Brave-Browser/Application/brave.exe',
@@ -57,7 +57,7 @@ export async function operate(ctx, body, signal, adapters = {}) {
   if (!valid(file) || typeof action !== 'string' || typeof sessionId !== 'string' || !sessionId || sessionId.length > 128 ||
       (action !== 'list' && action !== 'choose' && !Object.hasOwn(programs,action))) throw Error('Invalid request')
   signal.throwIfAborted()
-  if (!ctx.sessionController.canOpenWorkspacePath()) throw Error('Unavailable')
+  if (!ctx.desktopFiles.canOpen()) throw Error('Unavailable')
   const {agent} = await ctx.sessionController.resolveAgent(sessionId)
   const root = agent?.session?.header?.cwd
   if (!drive(root) || !inside(root,file)) throw Error('Not in workspace')

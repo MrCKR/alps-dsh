@@ -2,6 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto'
 import { codeOf, failure, isProfile, profileStore, requireValid } from '../accounts.ts'
 import type { ColabBrowserSnapshot, ColabLaunchInput, ColabLaunchResult } from '../browser/colab.ts'
 import { defaultBurnRate, evaluateAlerts } from './monitor.ts'
+import { notebookLink } from './notebook.js'
 import { listenColab } from './server.ts'
 import { buildLaunchScript, generateColabTemplate, parsePackages } from './templates.ts'
 import type {
@@ -17,7 +18,7 @@ import type {
 
 export type ColabOwner = {
   binding(profile: string): string | undefined
-  inspect(profile: string, signal: AbortSignal): Promise<ColabBrowserSnapshot>
+  inspect(profile: string, signal: AbortSignal, notebookUrl?: string): Promise<ColabBrowserSnapshot>
   disconnect(profile: string, runtimeId?: string, signal?: AbortSignal): Promise<boolean>
   launch(profile: string, input: ColabLaunchInput, signal: AbortSignal): Promise<ColabLaunchResult>
 }
@@ -150,6 +151,7 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
   let browserUnits: number | undefined
   let browserBurnRate: number | undefined
   let lastSyncedAt = 0
+  let browserBlocker: ColabBrowserSnapshot['blocker']
   let retiredUnits = 0
   const runs = new Map<string, ColabRun>()
 
@@ -166,7 +168,7 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
     const { binding, ...publicSettings } = settings
     const running = !!listener && !stopped && bound(settings)
     const list = [...runs.values()].sort((a, b) => b.updatedAt - a.updatedAt)
-    const activeRuns = list.filter(r => r.status !== 'disconnected')
+    const activeRuns = list.filter(r => !['blocked', 'pending', 'disconnected'].includes(r.status))
     const totalBurnRate = Number(activeRuns.reduce((sum, r) => sum + r.hardware.burnRatePerHour, 0).toFixed(2))
     const consumedTotal = retiredUnits + list.reduce((sum, r) => sum + r.consumedUnits, 0)
     const computeUnits = browserUnits !== undefined
@@ -184,6 +186,7 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
       totalBurnRate,
       estimatedHoursLeft,
       lastSyncedAt,
+      browserBlocker,
       runs: list,
       alerts,
     }
@@ -191,7 +194,8 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
 
   function mergeRun(source: 'webhook' | 'browser', raw: ColabHeartbeat, now = Date.now()): { run: ColabRun; becameCompleted: boolean } {
     const id = safeId(raw.id, `${source}-default`)
-    const prev = runs.get(id)
+    const existing = runs.get(id)
+    const prev = existing?.status === 'blocked' || existing?.status === 'pending' ? undefined : existing
     if (!prev && runs.size >= 32) {
       const oldest = [...runs.values()].sort((a, b) => a.updatedAt - b.updatedAt)[0]
       if (oldest) runs.delete(oldest.id)
@@ -264,7 +268,8 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
 
     const run: ColabRun = {
       id,
-      name: safeName(raw.name, prev?.name || 'Colab Training Run'),
+      ...(existing?.notebookUrl ? { notebookUrl: existing.notebookUrl } : {}),
+      name: safeName(raw.name, existing?.name || 'Colab Training Run'),
       source: prev?.source === 'webhook' && source === 'browser' ? 'webhook' : source,
       status,
       startedAt,
@@ -309,14 +314,34 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
     return { id: run.id, status: run.status }
   }
 
-  async function syncFromBrowser(signal: AbortSignal) {
+  async function syncFromBrowser(signal: AbortSignal, runId?: string) {
     requireValid(bound(settings), 'UNAVAILABLE')
-    const remote = await owner.inspect(settings.profile, signal)
+    const target = runId === undefined ? undefined : runs.get(runId)
+    if (runId !== undefined) requireValid(target && target.notebookUrl)
+    const remote = await owner.inspect(settings.profile, signal, target?.notebookUrl)
     signal.throwIfAborted()
+    if (target) {
+      // A webhook can arrive during inspection. Never replace newer evidence.
+      if (runs.get(target.id) !== target) return
+      if (!remote.blocker && !remote.notebookReady && !remote.runtimes.some(rt => rt.telemetry?.id === target.id)) {
+        throw failure('UNAVAILABLE')
+      }
+      runs.set(target.id, { ...target, checkedAt: Date.now(), blocker: remote.blocker })
+    } else {
+      browserBlocker = remote.blocker
+    }
+    if (remote.blocker) return
     if (remote.computeUnits !== undefined) browserUnits = remote.computeUnits
     if (remote.burnRatePerHour !== undefined) browserBurnRate = remote.burnRatePerHour
     lastSyncedAt = remote.syncedAt || Date.now()
     for (const rt of remote.runtimes) {
+      if (target && rt.telemetry?.id !== target.id) continue
+      const reported = parseFinite(rt.telemetry?.reportedAt, 1, Date.now() + 60000)
+      const prior = runs.get(String(rt.telemetry?.id ?? rt.id))
+      if (prior && (prior.status === 'blocked' || prior.status === 'disconnected')) continue
+      if (prior && prior.status === 'pending' && rt.telemetry?.id !== prior.id) continue
+      // Reloading a notebook may replay the same saved cell output.
+      if (reported && prior && prior.status !== 'pending' && reported <= prior.updatedAt) continue
       const payload: ColabHeartbeat = {
         ...(rt.telemetry as ColabHeartbeat | undefined),
         id: safeId((rt.telemetry as any)?.id ?? rt.id, rt.id),
@@ -330,8 +355,8 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
         ...(rt.diskFreeGB !== undefined ? { diskFreeGB: rt.diskFreeGB } : {}),
         ...(rt.traceback ? { traceback: rt.traceback } : {}),
       }
-      const { run, becameCompleted } = mergeRun('browser', payload, lastSyncedAt)
-      if (becameCompleted) await tryAutoDisconnect(run)
+      const { run, becameCompleted } = mergeRun('browser', payload, reported ?? lastSyncedAt)
+      if (becameCompleted && !target) await tryAutoDisconnect(run)
     }
     error = undefined
   }
@@ -395,6 +420,11 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
         if (fields.enabled) requireValid(binding, 'UNAVAILABLE')
         const next = validate({ ...fields, binding: binding ?? '' })
         store.save(next)
+        if (next.binding !== settings.binding || next.profile !== settings.profile) {
+          runs.clear()
+          lastSyncedAt = retiredUnits = 0
+          browserUnits = browserBurnRate = browserBlocker = undefined
+        }
         settings = next
         await launch()
         return snapshot()
@@ -409,8 +439,8 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
       }
 
       if (action === 'colab-sync') {
-        requireValid(!Object.keys(fields).length)
-        await syncFromBrowser(signal)
+        requireValid(Object.keys(fields).every(k => k === 'runId'))
+        await syncFromBrowser(signal, fields.runId)
         return snapshot()
       }
 
@@ -436,7 +466,7 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
       if (action === 'colab-clear') {
         requireValid(!Object.keys(fields).length)
         for (const [id, run] of runs) {
-          if (['completed', 'crashed', 'disconnected'].includes(run.status)) {
+          if (['completed', 'crashed', 'disconnected', 'blocked'].includes(run.status)) {
             retiredUnits += run.consumedUnits
             runs.delete(id)
           }
@@ -508,16 +538,16 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
       highRam,
       code: fullCode,
     }, signal)
-    mergeRun('browser', {
-      id: launched.runId,
-      name: launched.name,
-      status: launched.status,
-      gpu: launched.gpu,
-      burnRatePerHour: defaultBurnRate(launched.gpu),
-      driveMounted: mountDrive,
-    }, launched.startedAt)
+    const link = notebookLink(launched.notebookUrl) ?? notebookLink(notebookUrl)
+    const earlyHeartbeat = runs.get(runId)
+    if (earlyHeartbeat) {
+      runs.set(runId, { ...earlyHeartbeat, notebookUrl: link })
+    } else {
+      const { run } = mergeRun('browser', { id: runId, name, gpu, burnRatePerHour: 0 }, launched.startedAt)
+      runs.set(runId, { ...run, status: launched.status, blocker: launched.blocker, notebookUrl: link })
+    }
     error = undefined
-    return snapshot()
+    return { ...snapshot(), launched: runs.get(runId) }
   }
 
   return {
@@ -526,7 +556,7 @@ export function createColab(owner: ColabOwner, { store, key, listen = listenCola
     start,
     ingest: ingestHeartbeat,
     launch: (req: ColabLaunchRequest, signal = AbortSignal.timeout(60000)) => exclusive(() => launchRun(req, signal)),
-    sync: (signal = AbortSignal.timeout(45000)) => exclusive(() => syncFromBrowser(signal)),
+    sync: (signal = AbortSignal.timeout(45000), runId?: string) => exclusive(() => syncFromBrowser(signal, runId)),
     template: (kind: ColabTemplateKind, opts?: { autoDisconnect?: boolean; mountDrive?: boolean }) =>
       generateColabTemplate({
         kind,

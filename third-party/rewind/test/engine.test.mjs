@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm,symlink,readlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {Session} from '@deepseek-ai/dsh-session';
+import {buildSessionHeader,checkSessionLog} from '@deepseek-ai/dsh-session';
+import {Session} from '@deepseek-ai/dsh-session-store';
+import {ArraySessionData} from '@deepseek-ai/dsh-session-data';
 import {createUserMessage,createMessage} from '@deepseek-ai/dsh-llm';
 import {hiddenNode, visibleGroup} from '../src/client/visibility.mjs';
 import {inputBoundaries} from '../src/boundary.mjs';
 import {RewindEngine} from '../src/engine.mjs';
 import {snapshot,prepareReplay,appendPrepared,validateHistory} from '../src/conversation.mjs';
+const makeSession=(id,events,header,inheritedEventCount)=>Session.fromData(new ArraySessionData(checkSessionLog(id,header??buildSessionHeader(id),events,inheritedEventCount,'snapshot'),undefined),{mode:events?.length?'restore':'create'});
 const messages=s=>s.deriveMessages().map(({id,...m})=>m);
-async function fixture(t){const dir=await mkdtemp(join(tmpdir(),'rewind-'));t.after(()=>rm(dir,{recursive:true,force:true}));const cwd=join(dir,'project');await mkdir(cwd);const session=Session.create('same-session',undefined,{...Session.create('same-session').header,cwd});const agent={id:session.id,session,status:'idle',runMaintenance:fn=>fn()};const ctx={sessions:{get:()=>session,flush:async()=>true,messageProjections:[]},agents:{get:()=>agent,list:()=>[agent]}};const engine=new RewindEngine(ctx,join(dir,'store'));agent.inbox={nextTurn:[],nextStep:[],prepend(target,m){this[target==='next-turn'?'nextTurn':'nextStep'].unshift(m);}};agent.steer=m=>queueMicrotask(async()=>{const turn=(session.snapshotEvents().findLast(e=>e.type==='turn/start')?.data.turn||0)+1;session.append('turn/start',{turn});await engine.preStep({agent,messages:[m],turn,step:1},()=>{throw Error('maintenance requested model');});const end=session.append('turn/end',{turn,reason:{kind:'blocked'}});engine.finish(session,end);});return {dir,cwd,session,agent,engine,ctx};}
+async function fixture(t){const dir=await mkdtemp(join(tmpdir(),'rewind-'));t.after(()=>rm(dir,{recursive:true,force:true}));const cwd=join(dir,'project');await mkdir(cwd);const session=makeSession('same-session',undefined,buildSessionHeader('same-session',{cwd}));const agent={id:session.id,session,status:'idle',runMaintenance:fn=>fn()};const ctx={sessions:{get:()=>session,flush:async()=>true,messageProjections:[]},agents:{get:()=>agent,list:()=>[agent]}};const engine=new RewindEngine(ctx,join(dir,'store'));agent.inbox={nextTurn:[],nextStep:[],prepend(target,m){this[target==='next-turn'?'nextTurn':'nextStep'].unshift(m);}};agent.steer=m=>queueMicrotask(async()=>{const turn=(session.snapshotEvents().findLast(e=>e.type==='turn/start')?.data.turn||0)+1;session.append('turn/start',{turn});await engine.preStep({agent,messages:[m],turn,step:1},()=>{throw Error('maintenance requested model');});const end=session.append('turn/end',{turn,reason:{kind:'blocked'}});engine.finish(session,end);});return {dir,cwd,session,agent,engine,ctx};}
 async function user(f,text,turn){const m=createUserMessage({source:{kind:'user'},content:[{type:'text',text}]});f.session.append('turn/start',{turn});await f.engine.checkpoint(f.agent,[m]);const e=f.session.append('user/message',m,{surfaceOp:'append'});f.session.append('step/start',{turn,step:1});return e.seq;}
 function finish(f,text,turn){f.session.append('assistant/message',{turn,step:1,stream:[],message:createMessage({role:'assistant',source:{kind:'model',provider:'test',model:'test'},content:[{type:'text',text}]})},{surfaceOp:'append'});f.session.append('step/end',{turn,step:1});f.session.append('turn/end',{turn,reason:{kind:'completed'}});}
 const todo = s => s.snapshotEvents().findLast(e => e.type === 'todo/write')?.data;
@@ -26,7 +29,7 @@ test('rewind and undo restore the complete native task record and cold history',
  const plan = await f.engine.preview(f.session.id, target); assert.equal(plan.canApply, true, plan.reason);
  await f.engine.execute(f.session.id, plan.planId);
  assert.deepEqual(todo(f.session), earlier);
- const restored = Session.create(f.session.id, f.session.snapshotEvents(), f.session.header);
+ const restored = makeSession(f.session.id, f.session.snapshotEvents(), f.session.header);
  assert.deepEqual(todo(restored), earlier);
  const undo = await f.engine.preview(f.session.id, null, true); assert.equal(undo.canApply, true, undo.reason);
  await f.engine.execute(f.session.id, undo.planId);
@@ -142,7 +145,7 @@ test('same session rewind and undo restore text, new binary files and original a
  const original=structuredClone(f.session.snapshotEvents()),before=messages(f.session),p=await f.engine.preview(f.session.id,seq);assert.equal(p.canApply,true,p.reason);assert.equal(p.files.length,2);
  const result=await f.engine.execute(f.session.id,p.planId,{text:'draft',attachmentIds:[]});assert.equal(await readFile(file,'utf8'),'A');await assert.rejects(readFile(join(f.cwd,'new.bin')));assert.equal(f.session.id,'same-session');assert.equal(f.session.deriveMessages().length,0);assert.equal(result.state.undoAvailable,true);assert.deepEqual(f.session.snapshotEvents().slice(0,original.length),original);
  const undo=await f.engine.preview(f.session.id,null,true);assert.equal(undo.canApply,true,undo.reason);await f.engine.execute(f.session.id,undo.planId);assert.equal(await readFile(file,'utf8'),'C');assert.deepEqual(await readFile(join(f.cwd,'new.bin')),Buffer.from([0,255,128,1]));assert.deepEqual(messages(f.session),before);
- const cold=Session.create(f.session.id,f.session.snapshotEvents(),f.session.header);assert.deepEqual(messages(cold),before);assert.ok((await f.engine.getState(f.session.id)).hiddenRanges.some(r=>r.start===original.length));
+ const cold=makeSession(f.session.id,f.session.snapshotEvents(),f.session.header);assert.deepEqual(messages(cold),before);assert.ok((await f.engine.getState(f.session.id)).hiddenRanges.some(r=>r.start===original.length));
 });
 test('picker reads cold and compacted history in bounded pages, omitting withdrawn and replayed messages',async t=>{
  const f=await fixture(t),seqs=[];
@@ -157,7 +160,7 @@ test('picker reads cold and compacted history in bounded pages, omitting withdra
 });
 test('manual edits and stale confirmation do not get overwritten',async t=>{const f=await fixture(t);await writeFile(join(f.cwd,'a'),'A');const seq=await user(f,'edit',1);await f.engine.tool({agent:f.agent},()=>writeFile(join(f.cwd,'a'),'B'));finish(f,'done',1);const p=await f.engine.preview(f.session.id,seq);await writeFile(join(f.cwd,'a'),'manual');await f.engine.execute(f.session.id,p.planId);assert.equal(await readFile(join(f.cwd,'a'),'utf8'),'manual');assert.equal(f.session.deriveMessages().length,0);const undo=await f.engine.preview(f.session.id,null,true);await f.engine.execute(f.session.id,undo.planId);assert.equal(await readFile(join(f.cwd,'a'),'utf8'),'manual');assert.equal(messages(f.session).length,2);});
 test('restore failure keeps only successful file changes in undo and still rewinds conversation',async t=>{const f=await fixture(t);await writeFile(join(f.cwd,'a'),'A');await writeFile(join(f.cwd,'b'),'A');const seq=await user(f,'edit',1);await f.engine.tool({agent:f.agent},async()=>{await writeFile(join(f.cwd,'a'),'B');await writeFile(join(f.cwd,'b'),'B');});finish(f,'done',1);const p=await f.engine.preview(f.session.id,seq);const put=f.engine.files.put.bind(f.engine.files);let fail=true;f.engine.files.put=async(root,path,value,expected)=>{if(path==='b'&&fail){fail=false;throw Error('injected write failure');}return put(root,path,value,expected);};await f.engine.execute(f.session.id,p.planId);assert.equal(await readFile(join(f.cwd,'a'),'utf8'),'A');assert.equal(await readFile(join(f.cwd,'b'),'utf8'),'B');assert.equal(f.session.deriveMessages().length,0);assert.equal((await f.engine.store.load(f.session.id)).journal,null);const undo=await f.engine.preview(f.session.id,null,true);assert.deepEqual(undo.files.map(f=>f.path),['a']);await f.engine.execute(f.session.id,undo.planId);assert.equal(await readFile(join(f.cwd,'a'),'utf8'),'B');assert.equal(await readFile(join(f.cwd,'b'),'utf8'),'B');});
-test('tool-call pairing survives native surface replay',async t=>{const f=await fixture(t);await user(f,'tool',1);const call={type:'tool-call',id:'original-call',name:'read',arguments:'{}'};f.session.append('assistant/message',{turn:1,step:1,stream:[],message:createMessage({role:'assistant',source:{kind:'model',provider:'test',model:'test'},content:[call]})},{surfaceOp:'append'});f.session.append('tool/call',{turn:1,step:1,callId:'original-call',name:'read',arguments:'{}'});f.session.append('tool/result',{turn:1,step:1,message:{id:'result',role:'tool',source:{kind:'tool',name:'read',callId:'original-call'},toolCallId:'original-call',content:[{type:'text',text:'ok'}]}},{surfaceOp:'append'});f.session.append('step/end',{turn:1,step:1});f.session.append('turn/end',{turn:1,reason:{kind:'completed'}});const context=snapshot(f.session);appendPrepared(f.session,prepareReplay(f.session,[]));appendPrepared(f.session,prepareReplay(f.session,context));const ms=f.session.deriveMessages();assert.equal(ms[1].content[0].id,ms[2].toolCallId);assert.notEqual(ms[2].toolCallId,'original-call');assert.equal(f.session.snapshotEvents().filter(e=>e.type==='turn/start').length,3);Session.create(f.session.id,f.session.snapshotEvents(),f.session.header);validateHistory(f.session);});
+test('tool-call pairing survives native surface replay',async t=>{const f=await fixture(t);await user(f,'tool',1);const call={type:'tool-call',id:'original-call',name:'read',arguments:'{}'};f.session.append('assistant/message',{turn:1,step:1,stream:[],message:createMessage({role:'assistant',source:{kind:'model',provider:'test',model:'test'},content:[call]})},{surfaceOp:'append'});f.session.append('tool/call',{turn:1,step:1,callId:'original-call',name:'read',arguments:'{}'});f.session.append('tool/result',{turn:1,step:1,message:{id:'result',role:'tool',source:{kind:'tool',name:'read',callId:'original-call'},toolCallId:'original-call',content:[{type:'text',text:'ok'}]}},{surfaceOp:'append'});f.session.append('step/end',{turn:1,step:1});f.session.append('turn/end',{turn:1,reason:{kind:'completed'}});const context=snapshot(f.session);appendPrepared(f.session,prepareReplay(f.session,[]));appendPrepared(f.session,prepareReplay(f.session,context));const ms=f.session.deriveMessages();assert.equal(ms[1].content[0].id,ms[2].toolCallId);assert.notEqual(ms[2].toolCallId,'original-call');assert.equal(f.session.snapshotEvents().filter(e=>e.type==='turn/start').length,3);makeSession(f.session.id,f.session.snapshotEvents(),f.session.header);validateHistory(f.session);});
 test('rewind replays the entire tool group when a later event replaced one result', async t => {
   const f = await fixture(t);
   await user(f, 'run tools', 1);
@@ -215,21 +218,21 @@ test('rewind crosses a compacted surface and undo restores that exact summary',a
 });
 test('child-agent tool changes belong to the parent checkpoint',async t=>{
  const f=await fixture(t);await writeFile(join(f.cwd,'a'),'A');const seq=await user(f,'delegate',1);
- const childSession=Session.create('child',undefined,{...Session.create('child').header,cwd:f.cwd,origin:'subagent',parentSession:f.agent.id});
+ const childSession=makeSession('child',undefined,buildSessionHeader('child',{cwd:f.cwd,origin:'subagent',parentSession:f.agent.id}));
  const child={id:'child',session:childSession};await f.engine.tool({agent:child},()=>writeFile(join(f.cwd,'a'),'child'));finish(f,'done',1);
  const plan=await f.engine.preview(f.session.id,seq);assert.equal(plan.files.length,1);await f.engine.execute(f.session.id,plan.planId);assert.equal(await readFile(join(f.cwd,'a'),'utf8'),'A');
 });
 test('child changes outside the parent workspace cannot claim complete restoration',async t=>{
  const f=await fixture(t),other=join(f.dir,'other');await mkdir(other);
  const seq=await user(f,'delegate elsewhere',1);
- const child={id:'child',session:Session.create('child',undefined,{...Session.create('child').header,cwd:other,origin:'subagent',parentSession:f.agent.id})};
+ const child={id:'child',session:makeSession('child',undefined,buildSessionHeader('child',{cwd:other,origin:'subagent',parentSession:f.agent.id}))};
  await f.engine.tool({agent:child},()=>writeFile(join(other,'a'),'outside'));finish(f,'done',1);
  const plan=await f.engine.preview(f.session.id,seq);assert.equal(plan.canApply,true);assert.match(plan.warnings.join(' '),/跨工作目录/);await f.engine.execute(f.session.id,plan.planId);assert.equal(messages(f.session).length,0);
  assert.equal(await readFile(join(other,'a'),'utf8'),'outside');
 });
 test('overlapping sessions are recorded as ambiguous and never overwrite each other',async t=>{
  const f=await fixture(t);await writeFile(join(f.cwd,'a'),'A');const seq=await user(f,'parallel',1);
- const other={id:'other',session:Session.create('other',undefined,{...Session.create('other').header,cwd:f.cwd})};let release,started;const began=new Promise(r=>started=r),wait=new Promise(r=>release=r);
+ const other={id:'other',session:makeSession('other',undefined,buildSessionHeader('other',{cwd:f.cwd}))};let release,started;const began=new Promise(r=>started=r),wait=new Promise(r=>release=r);
  const first=f.engine.tool({agent:f.agent},async()=>{started();await wait;await writeFile(join(f.cwd,'a'),'first');});await began;
  await f.engine.tool({agent:other},()=>writeFile(join(f.cwd,'b'),'other'));release();await first;finish(f,'done',1);
  const plan=await f.engine.preview(f.session.id,seq);assert.equal(plan.canApply,true);assert.match(plan.warnings.join(' '),/其他会话/);await f.engine.execute(f.session.id,plan.planId);assert.equal(messages(f.session).length,0);assert.equal(await readFile(join(f.cwd,'b'),'utf8'),'other');
@@ -293,7 +296,7 @@ test('rewind removes the native pre-input prologue and its process group; undo r
  ]);
  for(const node of nodes.values())assert.equal(hiddenNode(node,result.state),true);
  assert.equal(visibleGroup({members:[{key:'injection'}],data:{turn:1}},nodes,result.state),undefined);
- const cold=Session.create(f.session.id,f.session.snapshotEvents(),f.session.header);
+ const cold=makeSession(f.session.id,f.session.snapshotEvents(),f.session.header);
  assert.equal(messages(cold).length,0);
  const undo=await f.engine.preview(f.session.id,null,true);await f.engine.execute(f.session.id,undo.planId);
  assert.deepEqual(messages(f.session),before);
@@ -369,7 +372,7 @@ for (const replacement of ['prefix', 'middle', 'system-head']) test(`surface rep
  assert.deepEqual(messages(s),desired.map(item=>{const{id,...m}=item.type==='user/message'?item.data:item.data.message;return m;}));
  assert.deepEqual(s.snapshotEvents().slice(0,original.length),original);
  validateHistory(s);
- const cold=Session.create(s.id,s.snapshotEvents(),s.header);
+ const cold=makeSession(s.id,s.snapshotEvents(),s.header);
  appendPrepared(cold,prepareReplay(cold,{atSeq:original.at(-1).seq+1}));
  assert.deepEqual(messages(cold),before,'undo/recovery restores the exact nonmonotonic surface');
  validateHistory(cold);
@@ -394,7 +397,7 @@ test('a flushed rollback receipt survives interrupted sidecar publication', asyn
   await assert.rejects(f.engine.recover(f.session,await f.engine.store.load(f.session.id)),/sidecar unavailable/);
   f.engine.store.save=save;
   const history=structuredClone(f.session.snapshotEvents());
-  const cold=Session.create(f.session.id,history,f.session.header);
+  const cold=makeSession(f.session.id,history,f.session.header);
   const beforeSecondRecovery=structuredClone(cold.snapshotEvents());
   await f.engine.recover(cold,await f.engine.store.load(cold.id));
   assert.deepEqual(cold.snapshotEvents(),beforeSecondRecovery);assert.equal((await f.engine.store.load(cold.id)).journal,null);
@@ -441,8 +444,8 @@ test('legacy disposable browser records never block rewind, undo or recovery',as
 
 test('confirm stops only the running conversation and its children automatically',async t=>{
  const f=await fixture(t),seq=await user(f,'running',1);finish(f,'done',1);
- const child={id:'child',status:'running',session:Session.create('child',undefined,{...Session.create('child').header,cwd:f.cwd,origin:'subagent',parentSession:f.agent.id})};
- const other={id:'foreign',status:'running',session:Session.create('foreign',undefined,{...Session.create('foreign').header,cwd:join(f.dir,'elsewhere')})};
+ const child={id:'child',status:'running',session:makeSession('child',undefined,buildSessionHeader('child',{cwd:f.cwd,origin:'subagent',parentSession:f.agent.id}))};
+ const other={id:'foreign',status:'running',session:makeSession('foreign',undefined,buildSessionHeader('foreign',{cwd:join(f.dir,'elsewhere')}))};
  const agents=[f.agent,child,other],stopped=[];f.agent.status='running';
  for(const a of agents){a.cancel=()=>{stopped.push(a.id);a.status='idle';};a.whenIdle=async()=>assert.equal(a.status,'idle');}
  f.ctx.agents={list:()=>agents,get:id=>agents.find(a=>a.id===id)};

@@ -64,13 +64,18 @@ export function colabSettings(colab, values, accounts) {
 
 export function formatColabDiagnostic(run, alerts = []) {
   const hw = run.hardware || {}
+  const unconfirmed = ['blocked', 'pending'].includes(run.status)
+  const stale = alerts.some(a => a.runId === run.id && a.code === 'HEARTBEAT_LOST')
   const lines = [
     `### Colab Run: ${run.name} (\`${run.id}\`)`,
-    `- **Status**: ${run.status} | **Source**: ${run.source} | **Duration**: ${Number(run.durationMinutes ?? 0).toFixed(1)} min | **Consumed**: ${Number(run.consumedUnits ?? 0).toFixed(2)} CU`,
-    `- **Accelerator**: ${hw.gpu || 'Unknown'} (~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h)`
+    unconfirmed ? `- **Status**: ${run.status} | **Submitted**: ${run.status === 'pending'} | **First heartbeat**: not received | **Requested**: ${hw.gpu}`
+      : `- **Status**: ${stale ? 'unknown (last reported running)' : run.status} | **Source**: ${run.source} | **Duration**: ${Number(run.durationMinutes ?? 0).toFixed(1)} min | **Consumed**: ${Number(run.consumedUnits ?? 0).toFixed(2)} CU`,
+    ...(run.updatedAt ? [`- **${unconfirmed ? 'Launch attempt' : 'Last update'}**: ${new Date(run.updatedAt).toISOString()}`] : []),
+    ...(run.blocker ? [`- **Blocked by**: ${run.blocker}`] : []),
+    ...(unconfirmed ? [] : [`- **Accelerator**: ${hw.gpu || 'Unknown'} (~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h)`
       + (hw.gpuUtil !== undefined ? ` | **GPU Util**: ${hw.gpuUtil}%` : '')
       + (hw.vramUsedMB !== undefined && hw.vramTotalMB ? ` | **VRAM**: ${hw.vramUsedMB}/${hw.vramTotalMB} MB` : '')
-      + (hw.diskFreeGB !== undefined ? ` | **Disk Free**: ${Number(hw.diskFreeGB).toFixed(1)} GB` : ''),
+      + (hw.diskFreeGB !== undefined ? ` | **Disk Free**: ${Number(hw.diskFreeGB).toFixed(1)} GB` : '')]),
   ]
   if (run.training) {
     const tr = run.training

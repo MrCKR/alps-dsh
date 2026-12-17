@@ -28,13 +28,15 @@ function fixture() {
       resolve: name => ({ sandbox: name, approval: name === 'danger-full-access' ? 'never' : 'ask' }),
       set(session, name) { events.push(['permission', name]); session.permission = name },
     },
+    modelController: {
+      async catalog() { return { routableProviders: ['p'], groups: [{ id: 'p', models: [{ id: 'other', reasoning: { efforts: [{ id: 'high' }] } }] }] } },
+    },
     sessionController: {
       async create(request) { events.push(['create', request]); return { sessionId: add('child-' + ++count, ctx.permissionPresets.defaultPreset).id, agentPreset: request.agentPreset } },
       async resolveAgent(id) { return { agent: agents.get(id) } },
       async rename({ title }) { events.push(['rename', title]); return { title } },
       async prompt(request) { events.push(['prompt']); prompts.push(request); return { accepted: true } },
       async list() { return { items: [...agents.keys()].map(sessionId => ({ sessionId, agentAvailable: true, updatedAt: 10, blank: false, projections: { values: { title: `Title ${sessionId}` } } })) } },
-      async modelCatalog() { return { routableProviders: ['p'], groups: [{ id: 'p', models: [{ id: 'other', reasoning: { efforts: [{ id: 'high' }] } }] }] } },
     },
   }
   const service = createCollaboration(ctx, () => flags.enabled, { canCreate: () => flags.create, inherit: () => flags.inherit, notify: () => flags.notify })

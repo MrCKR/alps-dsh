@@ -7127,7 +7127,8 @@ function describeSubagent(ctx, agent) {
   const child = { kind: "subagent", ...validId2(parentId) && { parentId } };
   const unsupported = (reason) => ({ ...child, supported: false, reason });
   try {
-    const identity = service(ctx, "sessionProjections")?.snapshot(session, ["subagent"]).values.subagent;
+    const projections = service(ctx, "sessionProjections");
+    const identity = (projections?.getProjections ? projections.getProjections(session, ["subagent"]) : projections?.snapshot?.(session, ["subagent"]))?.values.subagent;
     const own = Number.isSafeInteger(identity?.seq) && identity.seq >= 0 && session.isOwnSeq(identity.seq);
     if (!native && !own) return void 0;
     if (!own || identity.mode !== "continuable") return unsupported("\u5B50\u4EE3\u7406\u7F3A\u5C11\u81EA\u8EAB\u7684\u53EF\u7EE7\u7EED\u8EAB\u4EFD\u8BB0\u5F55");
@@ -7262,7 +7263,7 @@ function flags(item2, config) {
 }
 async function capture(ctx, links, config, signal, flush = false) {
   const collaboration = config.links ? links?.snapshot() : void 0;
-  const waiting = new Set(collaboration?.waits?.map((wait8) => wait8.source));
+  const waiting = new Set(collaboration?.waits?.map((wait9) => wait9.source));
   const items = [];
   for (const agent of ctx.agents.list()) {
     signal.throwIfAborted();
@@ -7740,7 +7741,9 @@ async function listSessions(ctx, args, exec2, parents) {
 async function modelFor(ctx, agent, args) {
   if (args.provider !== void 0 || args.model !== void 0 && args.model !== "inherit") {
     if (!args.provider?.trim() || !args.model?.trim() || args.model === "inherit") throw new Error("Specify both provider and model");
-    const catalog2 = await ctx.sessionController.modelCatalog();
+    const modelController = typeof ctx.get === "function" ? ctx.get("modelController") : ctx.modelController;
+    if (!modelController?.catalog) throw new Error("Model catalog unavailable");
+    const catalog2 = await modelController.catalog();
     const model = catalog2.groups.find((group) => group.id === args.provider)?.models.find((item2) => item2.id === args.model);
     if (!model || !catalog2.routableProviders.includes(args.provider)) throw new Error("Model route unavailable");
     if (args.reasoning_effort && !model.reasoning?.efforts.some((item2) => item2.id === args.reasoning_effort)) throw new Error("Unsupported reasoning effort");
@@ -8103,11 +8106,11 @@ function createRecovery({ bridge, enabled, tasks, creations, parents }) {
   const resumed = /* @__PURE__ */ new Map();
   const preparing = (id2) => Boolean(bridge?.isPreparing?.(id2));
   const changed = () => bridge?.changed?.();
-  const waitKey = (wait8) => JSON.stringify([wait8.source, wait8.message_ids, wait8.condition]);
+  const waitKey = (wait9) => JSON.stringify([wait9.source, wait9.message_ids, wait9.condition]);
   let stopped = false;
   function snapshot3() {
     const savedWaits = new Map(suspendedWaits);
-    for (const wait8 of waits) savedWaits.set(waitKey(wait8), wait8);
+    for (const wait9 of waits) savedWaits.set(waitKey(wait9), wait9);
     const created = [];
     for (const entry of creations.values()) {
       if (!entry.id) continue;
@@ -8117,7 +8120,7 @@ function createRecovery({ bridge, enabled, tasks, creations, parents }) {
     return {
       tasks: Array.from(tasks.values(), taskRecord),
       creations: created.slice(-limit),
-      waits: [...savedWaits.values()].slice(-limit).map((wait8) => waitRecord(wait8, tasks)).filter(Boolean)
+      waits: [...savedWaits.values()].slice(-limit).map((wait9) => waitRecord(wait9, tasks)).filter(Boolean)
     };
   }
   function restore2(data) {
@@ -8139,8 +8142,8 @@ function createRecovery({ bridge, enabled, tasks, creations, parents }) {
       creations.set(key, { id: id2, source, turn, callId, intent, ready, restored: !ready || task?.restored === true, promise: receipt2 });
     }
     for (const row of bounded(data?.waits)) {
-      const wait8 = waitRecord(row, tasks);
-      if (wait8) suspendedWaits.set(waitKey(wait8), wait8);
+      const wait9 = waitRecord(row, tasks);
+      if (wait9) suspendedWaits.set(waitKey(wait9), wait9);
     }
   }
   function prepareResume(sessionId, requestId) {
@@ -8148,9 +8151,9 @@ function createRecovery({ bridge, enabled, tasks, creations, parents }) {
     pending.set(sessionId, requestId);
     const lines = [];
     const listed = /* @__PURE__ */ new Set();
-    for (const wait8 of suspendedWaits.values()) {
-      if (wait8.source !== sessionId || !waitRecord(wait8, tasks)) continue;
-      const { message_ids, condition, timeout_ms } = wait8;
+    for (const wait9 of suspendedWaits.values()) {
+      if (wait9.source !== sessionId || !waitRecord(wait9, tasks)) continue;
+      const { message_ids, condition, timeout_ms } = wait9;
       lines.push(`Resume session_wait(${JSON.stringify({ message_ids, condition, timeout_ms })}).`);
       for (const id2 of message_ids) listed.add(id2);
     }
@@ -8197,22 +8200,22 @@ function createRecovery({ bridge, enabled, tasks, creations, parents }) {
         if (item2.restored && item2.source === source && item2.intent === intent) return item2;
       }
     },
-    beginWait(wait8) {
+    beginWait(wait9) {
       if (!bridge) return () => {
       };
-      suspendedWaits.delete(waitKey(wait8));
-      waits.add(wait8);
+      suspendedWaits.delete(waitKey(wait9));
+      waits.add(wait9);
       changed();
       return () => {
-        waits.delete(wait8);
-        if (preparing(wait8.source)) suspendedWaits.set(waitKey(wait8), wait8);
+        waits.delete(wait9);
+        if (preparing(wait9.source)) suspendedWaits.set(waitKey(wait9), wait9);
         changed();
       };
     },
     endTurn(sessionId, turn) {
       if (resumed.get(sessionId) !== turn || preparing(sessionId)) return;
       resumed.delete(sessionId);
-      for (const [key, wait8] of suspendedWaits) if (wait8.source === sessionId) suspendedWaits.delete(key);
+      for (const [key, wait9] of suspendedWaits) if (wait9.source === sessionId) suspendedWaits.delete(key);
       changed();
     },
     dispose() {
@@ -8291,7 +8294,7 @@ ${result}` : text5 }]
       }
     }
   }
-  function wait8(args, exec2) {
+  function wait9(args, exec2) {
     const ids = args.message_ids;
     const condition = args.condition ?? "all";
     const timeout = args.timeout_ms ?? 3e4;
@@ -8383,7 +8386,7 @@ ${args.message}` }, exec2).then((receipt2) => ({ ...receipt2, message_id: id2, t
     }
     guard();
     if (name7 === "session_list") return listSessions(ctx, args, exec2, parents);
-    if (name7 === "session_wait") return wait8(args, exec2);
+    if (name7 === "session_wait") return wait9(args, exec2);
     if (name7 === "session_send_message") return send3(args, exec2, guard);
     if (name7 !== "session_create") throw new Error("Unknown session operation");
     const source = exec2.agent.id;
@@ -8494,30 +8497,38 @@ function registerSessionMessages(ctx, enabled, settings) {
     };
   });
   const service2 = createCollaboration(ctx, enabled, { ...settings, tree: () => tree });
+  const tools = definitions.map(({ result, ...tool }) => defineTool({
+    ...tool,
+    output: { schema: object(result), render: (_args, value) => [{ type: "text", text: JSON.stringify(value) }] },
+    execute: (args, exec2) => service2.execute(tool.name, args, exec2)
+  }));
+  const registered = /* @__PURE__ */ new Map();
   let unsubscribe;
   const sync = () => {
-    if (enabled()) unsubscribe ??= ctx.on("session/event", service2.observe);
+    const active2 = enabled();
+    if (active2) unsubscribe ??= ctx.on("session/event", service2.observe);
     else {
       unsubscribe?.();
       unsubscribe = void 0;
       service2.reset();
     }
+    for (const definition of tools) {
+      const visible = active2 && (definition.name !== "session_create" || settings.canCreate());
+      if (visible && !registered.has(definition.name)) registered.set(definition.name, ctx.tools.register(definition));
+      else if (!visible && registered.has(definition.name)) {
+        registered.get(definition.name)();
+        registered.delete(definition.name);
+      }
+    }
   };
   sync();
   const off = settings.subscribe(sync);
-  const registrations = definitions.map(({ result, ...tool }) => ctx.tools.register(defineTool({
-    ...tool,
-    output: { schema: object(result), render: (_args, value) => [{ type: "text", text: JSON.stringify(value) }] },
-    execute: (args, exec2) => service2.execute(tool.name, args, exec2)
-  }), { when: ({ signal }) => {
-    signal.throwIfAborted();
-    return enabled() && (tool.name !== "session_create" || settings.canCreate());
-  } }));
   return () => {
     off();
     unsubscribe?.();
     service2.dispose();
-    for (const dispose of registrations) dispose();
+    for (const dispose of registered.values()) dispose();
+    registered.clear();
   };
 }
 
@@ -8582,6 +8593,9 @@ __export(host_exports, {
 });
 import { join as join9 } from "node:path";
 import { homedir as homedir2 } from "node:os";
+
+// third-party/rewind/src/index.mjs
+import { Context as Context2 } from "@deepseek-ai/cordis";
 
 // third-party/rewind/src/store.mjs
 import { mkdir as mkdir2, readFile as readFile2, rename as rename3, open as open3, lstat as lstat2, rmdir, unlink as unlink3, statfs } from "node:fs/promises";
@@ -9610,7 +9624,8 @@ var Files = class {
 };
 
 // third-party/rewind/src/conversation.mjs
-import { Session } from "@deepseek-ai/dsh-session";
+import { deriveEventMessage } from "@deepseek-ai/dsh-session";
+import { foldSurface, validateSessionLog } from "@deepseek-ai/dsh-session-store";
 import { sessionFormatCatalog } from "./third-party/rewind/lib/format.mjs";
 import { randomUUID as randomUUID8 } from "node:crypto";
 var eventsOf = (session) => session.snapshotEvents();
@@ -9631,7 +9646,19 @@ function snapshot2(session) {
 }
 function beforeMessage(session, seq, projections = []) {
   const events = eventsOf(session).filter((e) => e.seq < seq);
-  return snapshot2(Session.fromRestore(session.id, events, session.header, Math.min(session.inheritedEventCount, events.length), "shared-frozen", projections));
+  const surface = foldSurface(events, projections);
+  return surface.nodes.map((nodeSeq) => {
+    const event = events[nodeSeq], message = deriveEventMessage(event, surface.projectedMessages);
+    if (!message) return null;
+    const data = structuredClone(event.data);
+    if (event.type === "user/message") return { type: event.type, data: structuredClone(message), source: nodeSeq };
+    data.message = structuredClone(message);
+    if (event.type === "assistant/message") {
+      delete data.usage;
+      data.stream = [];
+    }
+    return { type: event.type, data, source: nodeSeq };
+  }).filter(Boolean);
 }
 function userTarget(session, seq, ranges = []) {
   const e = session.eventAt(seq);
@@ -9645,12 +9672,23 @@ function prepareReplay(session, context, projections = [], activeTurn = false) {
     atSeq = context.atSeq;
     context = beforeMessage(session, context.atSeq, projections);
   }
-  const clone = Session.fromRestore(session.id, eventsOf(session), session.header, session.inheritedEventCount, "shared-frozen", projections);
-  const start = session.seq;
-  const history2 = eventsOf(clone), latest = history2.findLast((e) => e.type === "turn/start")?.data.turn || 0, turn = activeTurn ? latest : latest + 1;
-  if (!activeTurn) clone.append("turn/start", { turn });
+  const history2 = eventsOf(session), start = session.seq, staged = [];
+  const append = (type, data, opts = {}) => {
+    const event = {
+      seq: start + staged.length,
+      time: Date.now(),
+      type,
+      data: structuredClone(data),
+      ...opts.surfaceOp === void 0 ? {} : { surfaceOp: structuredClone(opts.surfaceOp) },
+      ...opts.sourceEventSeqs ? { sourceEventSeqs: [...opts.sourceEventSeqs] } : {}
+    };
+    staged.push(event);
+    return event;
+  };
+  const latest = history2.findLast((e) => e.type === "turn/start")?.data.turn || 0, turn = activeTurn ? latest : latest + 1;
+  if (!activeTurn) append("turn/start", { turn });
   const step = 1 + (activeTurn ? history2.findLast((e) => e.type === "step/start" && e.data.turn === turn)?.data.step || 0 : 0);
-  clone.append("step/start", { turn, step });
+  append("step/start", { turn, step });
   const desired = structuredClone(context), current = snapshot2(session);
   const message = (item2) => item2.type === "user/message" ? item2.data : item2.data.message;
   const normalized = (item2) => {
@@ -9677,22 +9715,22 @@ function prepareReplay(session, context, projections = [], activeTurn = false) {
     }
     common = safeCommon;
   }
-  const nodes = [...clone.surface.nodes];
+  const nodes = [...session.surface.nodes];
   const keptIndex = common ? nodes.indexOf(current[common - 1].source) : -1;
   let tail2 = nodes.slice(keptIndex + 1);
   const callIds = /* @__PURE__ */ new Map();
   for (const item2 of desired.slice(0, common)) for (const b of message(item2).content) if (b.type === "tool-call") callIds.set(b.id, b.id);
   desired.splice(0, common);
-  const head = tail2[0] !== void 0 && clone.eventAt(tail2[0]).type === "system/message" && tail2[0] === nodes[0] ? tail2.shift() : void 0;
+  const head = tail2[0] !== void 0 && session.eventAt(tail2[0]).type === "system/message" && tail2[0] === nodes[0] ? tail2.shift() : void 0;
   if (head !== void 0) {
     const system = desired[0]?.type === "system/message" ? desired.shift() : null;
-    clone.append(
+    append(
       "system/message",
       { turn, step, message: system?.data.message || { id: randomUUID8(), role: "system", source: { kind: "system-prompt" }, content: [] } },
       { surfaceOp: { op: "replace", startSeq: head, endSeq: head }, sourceEventSeqs: [head] }
     );
   }
-  if (tail2.length) clone.append(
+  if (tail2.length) append(
     "developer/message",
     { turn, step, message: { id: randomUUID8(), role: "developer", source: { kind: "dsh-rewind-plus" }, content: [] } },
     { surfaceOp: { op: "replace", startSeq: tail2[0], endSeq: tail2.at(-1) }, sourceEventSeqs: tail2 }
@@ -9718,21 +9756,22 @@ function prepareReplay(session, context, projections = [], activeTurn = false) {
       data.turn = turn;
       data.step = step;
     }
-    clone.append(item2.type, data, { surfaceOp: "append", ...item2.type === "assistant/message" ? {} : { sourceEventSeqs: [item2.source] } });
+    append(item2.type, data, { surfaceOp: "append", ...item2.type === "assistant/message" ? {} : { sourceEventSeqs: [item2.source] } });
     if (item2.type === "assistant/message") {
-      for (const block of data.message.content) if (block.type === "tool-call") clone.append("tool/call", { turn, step, callId: block.id, name: block.name, arguments: block.arguments });
+      for (const block of data.message.content) if (block.type === "tool-call") append("tool/call", { turn, step, callId: block.id, name: block.name, arguments: block.arguments });
     }
   }
   if (atSeq !== void 0) {
     const task = history2.findLast((e) => e.type === "todo/write" && e.seq < atSeq);
-    if (task || history2.some((e) => e.type === "todo/write")) clone.append("todo/write", structuredClone(task?.data ?? { todos: [] }));
+    if (task || history2.some((e) => e.type === "todo/write")) append("todo/write", structuredClone(task?.data ?? { todos: [] }));
   }
-  clone.append("step/end", { turn, step });
-  const prepared = eventsOf(clone).slice(start);
-  clone.append("turn/end", { turn, reason: { kind: "completed" } });
-  validateHistory(clone);
-  Session.create(session.id, eventsOf(clone), session.header, session.inheritedEventCount, projections);
-  return activeTurn ? prepared : eventsOf(clone).slice(start);
+  append("step/end", { turn, step });
+  const prepared = [...staged];
+  append("turn/end", { turn, reason: { kind: "completed" } });
+  const full = [...history2, ...staged];
+  validateHistory({ header: session.header, inheritedEventCount: session.inheritedEventCount, snapshotEvents: () => full });
+  validateSessionLog(session.header, full, session.inheritedEventCount, "snapshot", projections);
+  return activeTurn ? prepared : staged;
 }
 function appendPrepared(session, events) {
   for (const e of events) {
@@ -10628,9 +10667,10 @@ async function install(ctx, config = {}) {
   ctx.effect(() => () => maintenance.dispose());
   ctx.effect(() => {
     const key = Symbol.for("my-dsh.rewind.engine");
-    ctx.root[key] = engine;
+    const root = ctx[Context2.root] ?? ctx.root;
+    root[key] = engine;
     return () => {
-      if (ctx.root[key] === engine) delete ctx.root[key];
+      if (root[key] === engine) delete root[key];
     };
   });
   ctx.on("agent/pre-step", (payload2, next) => maintenance.run(() => engine.preStep(payload2, next), async (error) => {
@@ -12145,7 +12185,7 @@ var isHtml = (path5) => typeof path5 === "string" && !/[\x00-\x1f]/.test(path5) 
 
 // src/modules/file-open/host.js
 var name4 = "my-dsh/file-open";
-var inject4 = ["connection", "sessionController", "fs"];
+var inject4 = ["connection", "sessionController", "desktopFiles", "fs"];
 var programs = {
   edge: "Microsoft/Edge/Application/msedge.exe",
   chrome: "Google/Chrome/Application/chrome.exe",
@@ -12216,7 +12256,7 @@ async function operate(ctx, body3, signal, adapters = {}) {
   const { sessionId, path: file, action } = body3 ?? {};
   if (!valid(file) || typeof action !== "string" || typeof sessionId !== "string" || !sessionId || sessionId.length > 128 || action !== "list" && action !== "choose" && !Object.hasOwn(programs, action)) throw Error("Invalid request");
   signal.throwIfAborted();
-  if (!ctx.sessionController.canOpenWorkspacePath()) throw Error("Unavailable");
+  if (!ctx.desktopFiles.canOpen()) throw Error("Unavailable");
   const { agent } = await ctx.sessionController.resolveAgent(sessionId);
   const root = agent?.session?.header?.cwd;
   if (!drive(root) || !inside2(root, file)) throw Error("Not in workspace");
@@ -12860,7 +12900,7 @@ function field(value = "", limit2, t) {
   return value.trim();
 }
 async function catalog(ctx) {
-  const data = await ctx.sessionController.modelCatalog();
+  const data = await ctx.modelController.catalog();
   return {
     routes: data.groups.filter((group) => data.routableProviders.includes(group.id)).flatMap((group) => group.models.map((item2) => ({ provider: group.id, model: item2.id }))),
     default: { provider: data.default?.provider, model: data.default?.model }
@@ -12899,7 +12939,7 @@ async function complete(ctx, session, route3, system, diff, t, signal) {
 }
 async function generate(ctx, session, cwd, request) {
   const t = (zh, en) => request.language === "en" ? en : zh;
-  if (!ctx.llm || !ctx.sessionController) throw new Error(t("\u6A21\u578B\u670D\u52A1\u4E0D\u53EF\u7528\u3002", "Model service unavailable."));
+  if (!ctx.llm || !ctx.modelController) throw new Error(t("\u6A21\u578B\u670D\u52A1\u4E0D\u53EF\u7528\u3002", "Model service unavailable."));
   const timeout = AbortSignal.timeout(9e4);
   const signal = request.signal ? AbortSignal.any([request.signal, timeout]) : timeout;
   signal.throwIfAborted();
@@ -12954,7 +12994,7 @@ async function payload(request) {
 function apply5(ctx) {
   const busy = /* @__PURE__ */ new Set();
   let ai;
-  ctx.inject(["llm"], (scope3) => scope3.effect(() => {
+  ctx.inject(["llm", "modelController"], (scope3) => scope3.effect(() => {
     ai = scope3;
     return () => {
       ai = void 0;
@@ -13328,7 +13368,7 @@ function createAdapter(backend) {
 
 // src/modules/gemini-web/browser/index.ts
 import { randomUUID as randomUUID13 } from "node:crypto";
-import { setTimeout as wait7 } from "node:timers/promises";
+import { setTimeout as wait8 } from "node:timers/promises";
 
 // src/modules/gemini-web/browser/opencli.ts
 import { readFile as readFile6, realpath as realpath7 } from "node:fs/promises";
@@ -13790,7 +13830,7 @@ function checkedMedia(value) {
 }
 async function transfer2(key, selectors2, files, chunk, kind = "image") {
   const handle = window[Symbol.for(key)];
-  const modeValid = kind === "video" ? !!document.querySelector('button[aria-label*="\u53D6\u6D88\u9009\u62E9"][aria-label*="\u89C6\u9891"],button[aria-label*="Deselect" i][aria-label*="video" i]') : document.querySelector("button.gem-segmented-button-action[aria-pressed=true]")?.innerText.trim().match(/^(任务|任務|Tasks?|Spark)$/i) && document.querySelector(selectors2.picker)?.innerText.trim() === "Neon";
+  const modeValid = kind === "video" ? !!document.querySelector('button[aria-label*="\u53D6\u6D88\u9009\u62E9"][aria-label*="\u89C6\u9891"],button[aria-label*="Deselect" i][aria-label*="video" i]') : kind === "music" ? !!document.querySelector('button[aria-label*="\u53D6\u6D88\u9009\u62E9"][aria-label*="\u97F3\u4E50"],button[aria-label*="\u53D6\u6D88\u9078"][aria-label*="\u97F3\u6A02"],button[aria-label*="Deselect" i][aria-label*="music" i]') : document.querySelector("button.gem-segmented-button-action[aria-pressed=true]")?.innerText.trim().match(/^(任务|任務|Tasks?|Spark)$/i) && document.querySelector(selectors2.picker)?.innerText.trim() === "Neon";
   const valid2 = () => location.origin === "https://gemini.google.com" && window.top === window && typeof handle === "function" && handle({ op: "verify" })?.ok === true && location.pathname === "/app" && document.visibilityState === "visible" && !document.querySelector("user-query,model-response") && modeValid && document.querySelector(selectors2.editor)?.innerText.trim() === "";
   if (!valid2()) return { error: "STALE" };
   const cache = handle.imageUpload ??= { parts: files.map(() => []) };
@@ -13876,13 +13916,14 @@ async function uploadChunks(page, key, verify, selectors2, images, kind = "image
   }
   await send3();
 }
-async function downloadWithHeartbeat(page, verify, pattern, triggerDownload, signal) {
+async function downloadWithHeartbeat(page, verify, pattern, triggerDownload, signal, onWait) {
   await verify();
   const pending = page.waitForDownload(pattern, 6e4).catch(() => void 0);
   await triggerDownload();
   const stop2 = new AbortController();
   const heartbeat = async () => {
     const timer = AbortSignal.any([signal, stop2.signal]);
+    if (onWait) await onWait(timer);
     for (; ; ) {
       await wait2(2e4, void 0, { signal: timer });
       await verify();
@@ -14158,8 +14199,354 @@ async function makeImage(page, key, input) {
   }
 }
 
-// src/modules/gemini-web/browser/video.ts
+// src/modules/gemini-web/browser/music.ts
 import { setTimeout as wait4 } from "node:timers/promises";
+function musicState(key, s, duration, vocals, genre, format2, prompt) {
+  const handle = window[Symbol.for(key)];
+  if (location.origin !== "https://gemini.google.com" || window.top !== window || typeof handle !== "function" || handle({ op: "verify" })?.ok !== true) return { error: "STALE" };
+  if (document.visibilityState !== "visible" && !document.querySelector("user-query")) return { error: "UNAVAILABLE" };
+  const all = (selector, parent = document) => Array.from(parent.querySelectorAll(selector));
+  const visible = (e) => e.offsetWidth !== 0 && e.offsetHeight !== 0;
+  const disabled = (e) => e.matches(":disabled,[aria-disabled=true]");
+  const text5 = (e) => e?.innerText?.trim() ?? "";
+  const label = (e) => e.getAttribute("aria-label")?.trim() ?? "";
+  const pinItem = (selector, hits, list2, pin) => {
+    if (!hits.length) return -1;
+    if (hits.length !== 1 || disabled(hits[0])) return -2;
+    if (selector === s.menu || selector === s.tool || selector === s.ratio) {
+      hits[0].setAttribute("data-alps-music-action", pin);
+    }
+    return list2.indexOf(hits[0]);
+  };
+  const find = (selector, matches2, pin = "selected") => {
+    const list2 = all(selector).filter(visible);
+    return pinItem(selector, list2.filter((e, i) => matches2(e, i, list2)), list2, pin);
+  };
+  const findMenu = (matches2, pin) => {
+    const panels = all(".cdk-overlay-pane .mat-mdc-menu-panel").filter(visible);
+    const list2 = panels.length ? all("[role^=menuitem]", panels[panels.length - 1]).filter(visible) : all(s.menu).filter(visible);
+    return pinItem(s.menu, list2.filter(matches2), list2, pin);
+  };
+  const boxes = all(s.editor);
+  if (boxes.length > 1) return { error: "STALE" };
+  const draft = boxes[0]?.innerText?.replace(/\r\n/g, "\n").trim();
+  const segments2 = all(s.segment).map((e) => ({
+    pressed: e.getAttribute("aria-pressed") === "true",
+    disabled: disabled(e),
+    mode: /^(任务|任務|Tasks?|Spark)$/i.test(text5(e)) ? "task" : /^(对话|對話|聊天|Chat|Conversation)$/i.test(text5(e)) ? "chat" : ""
+  }));
+  const queries = all("user-query").length, responses = all("model-response");
+  const root = responses.length === 1 ? responses[0] : void 0;
+  const labels2 = root ? all("[aria-label]", root).filter((e) => !e.closest(".markdown")).map(label) : [];
+  const audios = root ? all("audio", root) : [];
+  const videos = root ? all("video", root) : [];
+  const audioEl = audios.find((a) => !!a.src || !!a.currentSrc || !!a.querySelector("source[src]") || Number.isFinite(a.duration));
+  const videoEl = videos.find((v) => !!v.src || !!v.currentSrc || v.videoWidth >= 128 || Number.isFinite(v.duration));
+  const playControl = root ? all('button[aria-label*="\u64AD\u653E"],button[aria-label*="\u6682\u505C"],button[aria-label*="Play" i],button[aria-label*="Pause" i]', root).some((e) => !e.closest(".markdown")) : false;
+  const thumbs = all(s.thumbs);
+  const remove = all(s.remove).length;
+  const loading = all("mat-progress-spinner,[role=progressbar]").some((e) => e.offsetWidth > 0);
+  const ready = !loading && (remove === thumbs.length || thumbs.length > 0) && handle.imageUpload?.matches?.(thumbs);
+  const boxPlaceholder = boxes[0]?.getAttribute("data-placeholder") ?? "";
+  const selected = !!document.querySelector('button[aria-label*="\u53D6\u6D88\u9009\u62E9"][aria-label*="\u97F3\u4E50"],button[aria-label*="\u53D6\u6D88\u9078"][aria-label*="\u97F3\u6A02"],button[aria-label*="Deselect" i][aria-label*="music" i]') || /(?:创作的音乐|描述.*音乐|Create music|Describe.*music|music)/i.test(boxPlaceholder);
+  const composerButtons = all("button.mat-mdc-menu-trigger").filter(visible);
+  const composer = document.querySelector("input-area-v2");
+  const triggers = Array.from(
+    composer && typeof composer.querySelectorAll === "function" ? composer.querySelectorAll("button.mat-mdc-menu-trigger") : all(s.ratio)
+  ).filter(visible);
+  const findTrigger = (matches2, pin) => pinItem(s.ratio, triggers.filter((e, i) => matches2(e, i, triggers)), triggers, pin);
+  const durLabelRe = /^(时长|時長|Duration)/i;
+  const durAnyRe = /^(短版|标准|標準|Short|Standard)$/i;
+  const durTargetRe = duration === "short" ? /^(短版|Short)$/i : /^(标准|標準|Standard)$/i;
+  const isDurTrigger = (e) => durLabelRe.test(text5(e)) || durLabelRe.test(label(e)) || durAnyRe.test(text5(e));
+  const vocLabelRe = /^(人声|人聲|Vocals?)/i;
+  const vocAnyRe = /^(开启人声|開啟人聲|纯音乐|純音樂|Vocals|Instrumental)$/i;
+  const vocTargetRe = vocals === "custom" ? /^(自定义|自訂|Custom)(?:[\s,，]|$)/i : vocals === "vocals" ? /^(开启人声|開啟人聲|Vocals)$/i : /^(纯音乐|純音樂|Instrumental)$/i;
+  const isVocTrigger = (e, idx) => vocLabelRe.test(text5(e)) || vocLabelRe.test(label(e)) || vocAnyRe.test(text5(e)) || triggers.length === 3 && idx === 1 && /^(自定义|自訂|Custom)/i.test(text5(e));
+  const genreLabelRe = /^(流派|Genre)/i;
+  const genrePatterns = {
+    "custom": "^(\u81EA\u5B9A\u4E49|\u81EA\u8A02|Custom)(?:[\\s,\uFF0C]|$)",
+    "pop": "^(\u6D41\u884C|Pop)$",
+    "hip-hop": "^(\u563B\u54C8\u4E0E\u8BF4\u5531|\u563B\u54C8\u8207\u8AAA\u5531|Hip[- ]?hop(?:\\s*(?:&|and)\\s*Rap)?)$",
+    "rock": "^(\u6447\u6EDA|\u6416\u6EFE|Rock)$",
+    "k-pop": "^(\u97E9\u56FD\u6D41\u884C\u97F3\u4E50|\u97D3\u570B\u6D41\u884C\u97F3\u6A02|K[- ]?Pop)$",
+    "latin": "^(\u62C9\u4E01|Latin)$",
+    "electronic": "^(\u7535\u5B50|\u96FB\u5B50|Electronic)$",
+    "r&b": "^(R&B|RnB)$",
+    "country": "^(\u4E61\u6751|\u9109\u6751|Country)$",
+    "afrobeats": "^(\u975E\u6D32\u8282\u62CD|\u975E\u6D32\u7BC0\u62CD|Afrobeats?)$",
+    "reggae": "^(\u96F7\u9B3C|Reggae)$",
+    "jazz-blues": "^(\u7235\u58EB\u4E0E\u5E03\u9C81\u65AF|\u7235\u58EB\u8207\u85CD\u8ABF|Jazz(?:\\s*(?:&|and)\\s*Blues)?)$",
+    "classical": "^(\u53E4\u5178|Classical)$",
+    "folk": "^(\u6C11\u8C23|\u6C11\u8B20|Folk)$",
+    "lo-fi": "^(\u4F4E\u4FDD\u771F|Lo[- ]?fi)$",
+    "acoustic": "^(\u539F\u58F0|\u539F\u8072|Acoustic)$",
+    "cinematic": "^(\u7535\u5F71\u914D\u4E50|\u96FB\u5F71\u914D\u6A02|Cinematic)$",
+    "ambient": "^(\u6C1B\u56F4\u97F3\u4E50|\u6C1B\u570D\u97F3\u6A02|Ambient)$"
+  };
+  const genreTargetRe = new RegExp(genrePatterns[genre] || "^$", "i");
+  const isGenreTrigger = (e, idx) => genreLabelRe.test(text5(e)) || genreLabelRe.test(label(e)) || triggers.length === 3 && idx === 2 && !isDurTrigger(e) && !isVocTrigger(e, idx);
+  const durationMatched = duration === "auto" || triggers.some(
+    (e) => durTargetRe.test(text5(e)) || durLabelRe.test(label(e)) && durTargetRe.test(label(e).replace(durLabelRe, "").replace(/^[，,\s:：]+/, ""))
+  );
+  const vocalsMatched = vocals === "auto" || triggers.some(
+    (e, idx) => isVocTrigger(e, idx) && (vocTargetRe.test(text5(e)) || vocLabelRe.test(label(e)) && vocTargetRe.test(label(e).replace(vocLabelRe, "").replace(/^[，,\s:：]+/, "")))
+  );
+  const genreMatched = genre === "auto" || triggers.some(
+    (e, idx) => isGenreTrigger(e, idx) && (genreTargetRe.test(text5(e)) || genreLabelRe.test(label(e)) && genreTargetRe.test(label(e).replace(genreLabelRe, "").replace(/^[，,\s:：]+/, "")))
+  );
+  const downloadSelector = 'button[aria-label*="\u4E0B\u8F7D\u97F3\u4E50"],button[aria-label*="\u4E0B\u8F7D\u97F3\u9891"],button[aria-label*="\u4E0B\u8F7D\u66F2\u76EE"],button[aria-label*="\u4E0B\u8F7D\u89C6\u9891"],button[aria-label*="Download music" i],button[aria-label*="Download audio" i],button[aria-label*="Download track" i],button[aria-label*="Download video" i],model-response button[aria-label*="\u4E0B\u8F7D"],model-response button[aria-label*="Download" i]';
+  const directList = root ? all(downloadSelector, root) : [];
+  const directIdx = (() => {
+    if (!root) return -1;
+    const allBtns = all(downloadSelector);
+    const hits = directList.filter((e) => !disabled(e) && !e.closest(".markdown"));
+    if (!hits.length) return -1;
+    if (hits.length !== 1) return -2;
+    hits[0].setAttribute("data-alps-music-action", "download");
+    return Math.max(0, allBtns.indexOf(hits[0]));
+  })();
+  const downloadChoiceRe = format2 === "video" ? /^(视频|影片|MP4|Video)/i : /^(纯音频|純音訊|仅音频|僅音訊|音频|Audio|MP3)/i;
+  const rawDuration = audioEl && Number.isFinite(audioEl.duration) ? audioEl.duration : videoEl && Number.isFinite(videoEl.duration) ? videoEl.duration : void 0;
+  return {
+    path: location.pathname,
+    segments: segments2,
+    queries,
+    responses: responses.length,
+    empty: draft === "",
+    draft: !!draft,
+    filled: draft === prompt && boxes[0]?.contains(document.activeElement),
+    attached: !!(thumbs.length || remove || all(s.files).some((e) => e.files?.length)),
+    ready: !!ready,
+    selected,
+    tools: find(s.tools, () => true),
+    tool: find(s.tool, (e) => /^(制作音乐|创作音乐|建立音樂|製作音樂|Create music|Music)$/i.test(text5(e))),
+    moreTools: findMenu((e) => /^(更多工具|More tools)$/i.test(text5(e)), "more-tools"),
+    durationTrigger: findTrigger((e) => isDurTrigger(e), "duration"),
+    durationMatched,
+    durationItem: findMenu((e) => durTargetRe.test(text5(e)) || durTargetRe.test(label(e)), "duration-item"),
+    vocalsTrigger: findTrigger((e, idx) => isVocTrigger(e, idx), "vocals"),
+    vocalsMatched,
+    vocalsItem: findMenu((e) => vocTargetRe.test(text5(e)) || vocTargetRe.test(label(e)), "vocals-item"),
+    genreTrigger: findTrigger((e, idx) => isGenreTrigger(e, idx), "genre"),
+    genreMatched,
+    genreItem: findMenu((e) => genreTargetRe.test(text5(e)) || genreTargetRe.test(label(e)), "genre-item"),
+    busy: !!document.querySelector('button[aria-label*="\u505C\u6B62"],button[aria-label^="Stop " i]'),
+    failed: !!root?.querySelector('error-card,[data-test-id="error-card"]') || labels2.some((l) => /^(已取消|已停止|失败|失敗|任务失败|Failed|Task failed|Cancelled|Canceled|Stopped)$/i.test(l)),
+    textOnly: !!root && !audios.length && !videos.length && !playControl && !root.querySelector("generated-music") && !!text5(root.querySelector(".markdown") ?? void 0),
+    musicReady: !!root && (!!audioEl || !!videoEl || playControl || !!root.querySelector("generated-music") || directIdx >= 0),
+    durationSec: rawDuration,
+    direct: directIdx,
+    more: find(s.more, (e) => !e.closest(".markdown")),
+    downloadItem: findMenu((e) => /^(下载|下載|Download)/i.test(text5(e)), "download-item"),
+    downloadChoice: findMenu((e) => downloadChoiceRe.test(text5(e)) || downloadChoiceRe.test(label(e)), "download-choice")
+  };
+}
+async function makeMusic(page, key, input) {
+  const { duration, vocals, genre, format: format2, images, signal } = input;
+  const prompt = input.prompt.trim().replace(/\r?\n/g, " ");
+  if (!prompt || !["auto", "short", "standard"].includes(duration) || !["auto", "custom", "vocals", "instrumental"].includes(vocals) || !["auto", "audio", "video"].includes(format2)) {
+    throw new BridgeError("UNSUPPORTED");
+  }
+  if (images.length > 4 || images.some((i) => !i.data.length || !/^image\/(png|jpeg|webp)$/.test(i.mediaType))) {
+    throw new BridgeError("UPLOAD");
+  }
+  const target = page.getActivePage();
+  function active2() {
+    signal.throwIfAborted();
+    if (!target || page.getActivePage() !== target) throw new BridgeError("STALE");
+  }
+  async function verify() {
+    active2();
+    const v = checkedMedia(await page.evaluate(command, key, { op: "verify" }));
+    active2();
+    if (v.ok !== true) throw new BridgeError("STALE");
+  }
+  async function read4(expected = "") {
+    await verify();
+    const state = checkedMedia(await page.evaluate(musicState, key, mediaCss, duration, vocals, genre, format2, expected));
+    active2();
+    return state;
+  }
+  async function click2(selector, nth, pin = "selected") {
+    if (nth !== void 0 && nth < 0) throw new BridgeError("UNAVAILABLE");
+    await verify();
+    const pinned = pin && [mediaCss.menu, mediaCss.tool, mediaCss.ratio].includes(selector);
+    if (selector === mediaCss.tool || selector === mediaCss.menu) {
+      await wait4(550, void 0, { signal });
+      await verify();
+    }
+    const result2 = pinned ? await page.click(`${selector}[data-alps-music-action="${pin}"]`) : await page.click(selector, nth === void 0 ? void 0 : { nth });
+    if (!stableMatch(result2.match_level)) throw new BridgeError("PROTOCOL");
+  }
+  async function until2(ready, ms = 12e3, delay2 = 150) {
+    const end = Date.now() + ms;
+    do {
+      const v = await read4();
+      if (ready(v)) return v;
+      await wait4(delay2, void 0, { signal });
+    } while (Date.now() < end);
+    throw new BridgeError("TIMEOUT");
+  }
+  function fresh(v, uploaded = false) {
+    if (v.draft || !uploaded && v.attached) throw new BridgeError("DRAFT");
+    if (!v.empty || v.queries || v.responses || v.busy || v.path !== "/app") throw new BridgeError("STALE");
+  }
+  const modeOK = (v) => !v.segments.length || v.segments.filter((x) => x.pressed).length === 1 && v.segments.some((x) => x.mode === "chat" && x.pressed) || v.selected;
+  const configured = (v) => modeOK(v) && v.selected && v.durationMatched && v.vocalsMatched && v.genreMatched;
+  async function pickOption(trigger, triggerPin, itemKey, itemPin, matchedKey) {
+    if (trigger < 0) throw new BridgeError("UNSUPPORTED");
+    await click2(mediaCss.ratio, trigger, triggerPin);
+    const v = await until2((s) => s[itemKey] !== -1);
+    fresh(v);
+    await click2(mediaCss.menu, v[itemKey], itemPin);
+    const done = await until2((s) => s.selected && s[matchedKey]);
+    fresh(done);
+    return done;
+  }
+  async function prepare2() {
+    let v = await until2((v2) => v2.draft || v2.empty && (v2.selected || v2.tools >= 0));
+    fresh(v);
+    if (!modeOK(v)) {
+      const choices2 = v.segments.filter((x) => !x.pressed);
+      if (choices2.length !== 1 || choices2[0].mode !== "chat" || choices2[0].disabled) throw new BridgeError("UNSUPPORTED");
+      await click2(`${mediaCss.segment}[aria-pressed=false]`, void 0, false);
+      v = await until2(modeOK);
+      fresh(v);
+    }
+    if (!v.selected) {
+      await click2(mediaCss.tools, v.tools, false);
+      await wait4(600, void 0, { signal });
+      v = await until2((v2) => v2.tool !== -1 || v2.moreTools !== -1);
+      fresh(v);
+      if (v.tool === -1) {
+        if (v.moreTools < 0) throw new BridgeError("UNSUPPORTED");
+        const reachable = await page.evaluate((p) => !!document.querySelector(`[data-alps-music-action="${p}"]`), "more-tools");
+        if (!reachable) throw new BridgeError("UNAVAILABLE");
+        const hover = page.hover;
+        if (typeof hover === "function") {
+          await hover.call(page, '[data-alps-music-action="more-tools"]');
+        } else {
+          await page.evaluate((p) => {
+            const el = document.querySelector(`[data-alps-music-action="${p}"]`);
+            if (el) for (const type of ["mouseenter", "mouseover", "mousemove"]) {
+              el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
+            }
+          }, "more-tools");
+        }
+        await wait4(600, void 0, { signal });
+        await verify();
+        v = await until2((v2) => v2.tool !== -1);
+        fresh(v);
+      }
+      await click2(mediaCss.tool, v.tool);
+      v = await until2((v2) => v2.selected && (duration === "auto" || v2.durationTrigger >= 0) && (vocals === "auto" || v2.vocalsTrigger >= 0) && (genre === "auto" || v2.genreTrigger >= 0));
+      fresh(v);
+    }
+    if (!v.durationMatched) {
+      v = await pickOption(v.durationTrigger, "duration", "durationItem", "duration-item", "durationMatched");
+    }
+    if (!v.vocalsMatched) {
+      v = await pickOption(v.vocalsTrigger, "vocals", "vocalsItem", "vocals-item", "vocalsMatched");
+    }
+    if (!v.genreMatched) {
+      await pickOption(v.genreTrigger, "genre", "genreItem", "genre-item", "genreMatched");
+    }
+  }
+  async function upload() {
+    input.progress?.("uploading");
+    await uploadChunks(page, key, verify, mediaCss, images, "music");
+    await until2((v) => {
+      fresh(v, true);
+      return v.ready;
+    }, 45e3, 350);
+  }
+  async function submit() {
+    input.progress?.("submitting");
+    let v = await read4();
+    fresh(v, !!images.length);
+    if (!configured(v) || images.length && !v.ready) throw new BridgeError("STALE");
+    await verify();
+    const fill = await page.fillText(mediaCss.editor, prompt);
+    if (!fill.verified || !stableMatch(fill.match_level)) throw new BridgeError("PROTOCOL");
+    v = await read4(prompt);
+    if (!configured(v) || !v.filled || v.busy || v.queries || v.responses || v.path !== "/app" || (images.length ? !v.ready : v.attached)) {
+      throw new BridgeError("STALE");
+    }
+    await verify();
+    await page.pressKey("Enter");
+    input.progress?.("generating");
+  }
+  const complete2 = (v) => v.queries === 1 && v.responses === 1 && !v.busy && !v.failed;
+  async function result() {
+    const receipt2 = Date.now() + 25e3;
+    let textOnlySince = 0;
+    return until2((v) => {
+      if (v.failed) throw new BridgeError("NO_IMAGE");
+      if (!v.queries && Date.now() >= receipt2) throw new BridgeError("TIMEOUT");
+      if (complete2(v)) {
+        if (v.musicReady && (v.direct !== -1 || v.more !== -1)) return true;
+        if (v.textOnly) {
+          textOnlySince ||= Date.now();
+          if (Date.now() - textOnlySince >= 4e3) throw new BridgeError("NO_IMAGE");
+          return false;
+        }
+      }
+      textOnlySince = 0;
+      return false;
+    }, 12e5, 500);
+  }
+  async function download(v) {
+    input.progress?.("downloading");
+    const { durationSec } = v;
+    const downloadSelector = 'button[aria-label*="\u4E0B\u8F7D\u97F3\u4E50"],button[aria-label*="\u4E0B\u8F7D\u97F3\u9891"],button[aria-label*="\u4E0B\u8F7D\u66F2\u76EE"],button[aria-label*="\u4E0B\u8F7D\u89C6\u9891"],button[aria-label*="Download music" i],button[aria-label*="Download audio" i],button[aria-label*="Download track" i],button[aria-label*="Download video" i],model-response button[aria-label*="\u4E0B\u8F7D"],model-response button[aria-label*="Download" i]';
+    let trigger;
+    if (v.direct >= 0) {
+      trigger = async () => {
+        await verify();
+        const result2 = await page.click(`${downloadSelector}[data-alps-music-action="download"]`);
+        if (!stableMatch(result2.match_level)) throw new BridgeError("PROTOCOL");
+      };
+    } else {
+      if (v.more < 0 || v.downloadItem !== -1) throw new BridgeError("DOWNLOAD");
+      await click2(mediaCss.more, v.more, false);
+      v = await until2((x) => x.downloadItem !== -1);
+      if (v.downloadItem < 0 || !complete2(v) || !v.musicReady) throw new BridgeError("DOWNLOAD");
+      trigger = () => click2(mediaCss.menu, v.downloadItem, "download-item");
+    }
+    const onSubmenu = async (waitSignal) => {
+      const deadline = Date.now() + 1800;
+      while (Date.now() < deadline) {
+        await wait4(350, void 0, { signal: waitSignal });
+        const cur = await read4();
+        if (cur.downloadChoice >= 0) {
+          await click2(mediaCss.menu, cur.downloadChoice, "download-choice");
+          return;
+        }
+      }
+    };
+    const startedAt = Date.now();
+    const file = await downloadWithHeartbeat(page, verify, "", trigger, signal, onSubmenu);
+    const base = file?.filename?.split(/[\\/]/).at(-1) || "";
+    const extMatch = /^[\w ()-]+\.(mp3|wav|mp4|m4a)$/i.exec(base);
+    if (file?.downloaded !== true || !file.filename || file.error || file.state && file.state !== "complete" || file.danger && file.danger !== "safe" || !extMatch) {
+      throw new BridgeError("DOWNLOAD");
+    }
+    return {
+      path: file.filename,
+      ...durationSec ? { duration: durationSec } : {},
+      format: extMatch[1].toLowerCase(),
+      startedAt
+    };
+  }
+  await prepare2();
+  if (images.length) await upload();
+  await submit();
+  return await download(await result());
+}
+
+// src/modules/gemini-web/browser/video.ts
+import { setTimeout as wait5 } from "node:timers/promises";
 function videoState(key, s, duration, ratio, format2, prompt) {
   const handle = window[Symbol.for(key)];
   if (location.origin !== "https://gemini.google.com" || window.top !== window || typeof handle !== "function" || handle({ op: "verify" })?.ok !== true) return { error: "STALE" };
@@ -14277,7 +14664,7 @@ async function makeVideo(page, key, input) {
     await verify();
     const pinned = pin && [mediaCss.menu, mediaCss.tool, mediaCss.ratio].includes(selector);
     if (selector === mediaCss.tool || selector === mediaCss.menu) {
-      await wait4(550, void 0, { signal });
+      await wait5(550, void 0, { signal });
       await verify();
     }
     const result2 = pinned ? await page.click(`${selector}[data-alps-video-action="${pin}"]`) : await page.click(selector, nth === void 0 ? void 0 : { nth });
@@ -14288,7 +14675,7 @@ async function makeVideo(page, key, input) {
     do {
       const v = await read4();
       if (ready(v)) return v;
-      await wait4(delay2, void 0, { signal });
+      await wait5(delay2, void 0, { signal });
     } while (Date.now() < end);
     throw new BridgeError("TIMEOUT");
   }
@@ -14419,7 +14806,30 @@ async function makeVideo(page, key, input) {
 }
 
 // src/modules/gemini-web/browser/colab.ts
-import { setTimeout as wait5 } from "node:timers/promises";
+import { setTimeout as wait6 } from "node:timers/promises";
+function inspectGateDOM() {
+  if (location.hostname === "accounts.google.com") return { error: "AUTH" };
+  if (location.hostname !== "colab.research.google.com") return { error: "LOADING" };
+  const dialogs = [...document.querySelectorAll('md-dialog, dialog[open], [role="dialog"], [role="alertdialog"]')];
+  let blocker;
+  for (const el of dialogs) {
+    if (el.getAttribute("aria-hidden") === "true" || el.hasAttribute("hidden")) continue;
+    const open9 = el.open || el.hasAttribute("open") || el.shadowRoot?.querySelector("dialog[open]");
+    if (!open9 && (el.tagName === "MD-DIALOG" || !el.getClientRects().length)) continue;
+    const text5 = [el.getAttribute("aria-label"), el.textContent, el.shadowRoot?.textContent].join(" ");
+    if (/terms\s+of\s+service|服务条款|服務條款|使用条款|使用條款/i.test(text5)) return { blocker: "terms" };
+    if (!el.closest("colab-runtime-shape-dialog") && !el.querySelector("colab-runtime-shape-dialog") && !/hardware accelerator|硬件加速器|硬體加速器/i.test(text5)) blocker = "confirmation";
+  }
+  return { blocker };
+}
+async function inspectGate(page, signal) {
+  signal.throwIfAborted();
+  const gate = await page.evaluate(inspectGateDOM);
+  signal.throwIfAborted();
+  if (gate?.error === "AUTH") throw new BridgeError("AUTH");
+  if (gate?.error) throw new BridgeError("UNAVAILABLE");
+  return gate?.blocker;
+}
 function readColabDOM() {
   if (location.hostname === "accounts.google.com") return { error: "AUTH" };
   if (location.hostname !== "colab.research.google.com") return { error: "LOADING" };
@@ -14538,6 +14948,7 @@ ${bodyText.slice(0, 2e3)}`);
     };
   }
   return {
+    notebookReady: !!document.querySelector("#doc-name") && !!document.querySelector(".cell, colab-cell, colab-run-button"),
     ...computeUnits !== void 0 ? { computeUnits } : {},
     ...burnRatePerHour !== void 0 ? { burnRatePerHour } : {},
     ...tier ? { tier } : {},
@@ -14597,29 +15008,38 @@ async function waitForColabPage(page, signal) {
     if (snapshot3?.error === "AUTH") throw new BridgeError("AUTH");
     if (snapshot3 && !snapshot3.error) return snapshot3;
     if (Date.now() >= until2) throw new BridgeError("UNAVAILABLE");
-    await wait5(350, void 0, { signal });
+    await wait6(350, void 0, { signal });
   }
 }
 async function inspectColab(page, signal, targetUrl = "https://colab.research.google.com/") {
   await page.goto(targetUrl, { waitUntil: "none" });
-  return waitForColabPage(page, signal);
+  const end = Date.now() + 12e3;
+  const notebook = new URL(targetUrl).pathname !== "/";
+  for (; ; ) {
+    const snap = await waitForColabPage(page, signal);
+    const blocker = await inspectGate(page, signal);
+    if (blocker) return { blocker, runtimes: [], syncedAt: Date.now() };
+    if (!notebook || snap.runtimes.some((r) => r.telemetry) || Date.now() >= end) return snap;
+    await wait6(500, void 0, { signal });
+  }
 }
 async function disconnectColab(page, signal, runtimeId, targetUrl = "https://colab.research.google.com/") {
   await page.goto(targetUrl, { waitUntil: "none" });
   await waitForColabPage(page, signal);
   for (let attempt = 0; attempt < 4; attempt++) {
     signal.throwIfAborted();
+    if (attempt === 0 && await inspectGate(page, signal)) throw new BridgeError("UNAVAILABLE");
     const reply4 = await page.evaluate(disconnectColabDOM, runtimeId);
     if (reply4?.error === "AUTH") throw new BridgeError("AUTH");
     if (reply4?.error) throw new BridgeError("UNAVAILABLE");
     if (reply4?.ok) {
-      await wait5(350, void 0, { signal });
+      await wait6(350, void 0, { signal });
       const confirm = await page.evaluate(disconnectColabDOM, runtimeId);
       if (confirm?.step === "confirmed" || reply4.step === "confirmed") return true;
       return true;
     }
     if (reply4?.step === "none") return false;
-    await wait5(350, void 0, { signal });
+    await wait6(350, void 0, { signal });
   }
   return false;
 }
@@ -14634,11 +15054,12 @@ function configureColabRuntimeDOM(gpu, highRam) {
     const trimmed = s.trim();
     return trimmed.length > 0 && re.test(trimmed);
   });
-  const dialog = document.querySelector('md-dialog, [role="dialog"], colab-runtime-shape-dialog');
+  const dialog = document.querySelector('colab-runtime-shape-dialog, md-dialog[open], [role="dialog"]');
   if (dialog) {
     const choices2 = [...dialog.querySelectorAll('label, [role="radio"], [role="option"], md-radio, button')];
     const target = choices2.find((el) => matchLabel(el, new RegExp(`\\b${gpu}\\b`, "i")));
-    if (target) target.click();
+    if (!target) return { ok: false, step: "dialog-open" };
+    target.click();
     if (highRam) {
       const ramToggle = [...dialog.querySelectorAll('input[type="checkbox"], [role="switch"], [role="checkbox"], md-checkbox, md-switch')].find((el) => matchLabel(el, /(High[- ]?RAM|高\s*RAM|高内存)/i));
       if (ramToggle && ramToggle.getAttribute("aria-checked") !== "true" && !ramToggle.checked) {
@@ -14667,6 +15088,8 @@ function configureColabRuntimeDOM(gpu, highRam) {
 function injectAndRunColabDOM(input) {
   if (location.hostname === "accounts.google.com") return { error: "AUTH" };
   if (location.hostname !== "colab.research.google.com") return { error: "UNAVAILABLE" };
+  const runBtn = document.querySelector('colab-run-button, button[aria-label*="Run cell"], button[aria-label*="\u8FD0\u884C\u5355\u5143\u683C"]');
+  if (!runBtn || runBtn.matches(":disabled,[aria-disabled=true],[running]")) return { error: "LOADING" };
   const titleInput = document.querySelector("#doc-name");
   if (titleInput && input.name) {
     titleInput.value = input.name;
@@ -14676,32 +15099,20 @@ function injectAndRunColabDOM(input) {
   let injected = false;
   const monacoModels = window.monaco?.editor?.getModels?.();
   if (Array.isArray(monacoModels) && monacoModels.length > 0) {
-    const model = monacoModels.find((m) => typeof m?.setValue === "function");
-    if (model) {
-      model.setValue(input.code);
-      injected = true;
-    }
+    const models = monacoModels.filter((m) => ["notebook-python", "python"].includes(m?.getLanguageId?.()));
+    if (models.length !== 1) return { error: "LOADING" };
+    const model = models[0];
+    model.setValue(input.code);
+    injected = model.getValue().replace(/\r\n/g, "\n") === input.code.replace(/\r\n/g, "\n");
   }
   if (!injected) {
     const cmHost = document.querySelector(".CodeMirror");
     if (cmHost?.CodeMirror && typeof cmHost.CodeMirror.setValue === "function") {
       cmHost.CodeMirror.setValue(input.code);
-      injected = true;
-    }
-  }
-  if (!injected) {
-    const editor2 = document.querySelector(".cell textarea, .inputarea, colab-cell textarea, textarea");
-    if (editor2) {
-      editor2.focus?.();
-      editor2.value = input.code;
-      editor2.dispatchEvent(new Event("input", { bubbles: true }));
-      editor2.dispatchEvent(new Event("change", { bubbles: true }));
-      injected = true;
+      injected = cmHost.CodeMirror.getValue?.() === input.code;
     }
   }
   if (!injected) return { error: "LOADING" };
-  const runBtn = [...document.querySelectorAll('colab-run-button, button[aria-label*="Run cell"], button[aria-label*="\u8FD0\u884C"], .cell-execution-indicator')].find(Boolean);
-  if (!runBtn) return { error: "LOADING" };
   runBtn.click();
   return { ok: true, notebookUrl: location.href };
 }
@@ -14709,36 +15120,41 @@ async function launchColab(page, signal, input) {
   const targetUrl = input.notebookUrl || "https://colab.research.google.com/#create=true";
   await page.goto(targetUrl, { waitUntil: "none" });
   await waitForColabPage(page, signal);
+  const result = async (status2, blocker) => ({
+    runId: input.runId,
+    name: input.name,
+    gpu: input.gpu,
+    status: status2,
+    blocker,
+    startedAt: Date.now(),
+    notebookUrl: await page.evaluate(() => location.href)
+  });
   for (let step = 0; step < 3; step++) {
-    signal.throwIfAborted();
+    const blocker = await inspectGate(page, signal);
+    if (blocker) return result("blocked", blocker);
     const cfg = await page.evaluate(configureColabRuntimeDOM, input.gpu, !!input.highRam);
     if (cfg?.error === "AUTH") throw new BridgeError("AUTH");
     if (cfg?.ok || cfg?.step === "skipped") break;
-    await wait5(250, void 0, { signal });
+    await wait6(250, void 0, { signal });
   }
   const until2 = Date.now() + 2e4;
   while (true) {
-    signal.throwIfAborted();
+    const blocker = await inspectGate(page, signal);
+    if (blocker) return result("blocked", blocker);
     const reply4 = await page.evaluate(injectAndRunColabDOM, input);
     if (reply4?.error === "AUTH") throw new BridgeError("AUTH");
     if (reply4?.ok) {
-      return {
-        runId: input.runId,
-        name: input.name,
-        notebookUrl: typeof reply4.notebookUrl === "string" ? reply4.notebookUrl : targetUrl,
-        gpu: input.gpu,
-        status: "running",
-        startedAt: Date.now()
-      };
+      await wait6(800, void 0, { signal });
+      return result("pending", await inspectGate(page, signal));
     }
     if (reply4?.error && reply4.error !== "LOADING") throw new BridgeError("UNAVAILABLE");
-    if (Date.now() >= until2) throw new BridgeError("UNAVAILABLE");
-    await wait5(350, void 0, { signal });
+    if (Date.now() >= until2) return result("blocked", "editor");
+    await wait6(350, void 0, { signal });
   }
 }
 
 // src/modules/gemini-web/browser/web.ts
-import { setTimeout as wait6 } from "node:timers/promises";
+import { setTimeout as wait7 } from "node:timers/promises";
 var picker = "button.input-area-switch";
 var editor = "div[role=textbox][contenteditable=true]";
 var segments = "button.gem-segmented-button-action";
@@ -14813,7 +15229,7 @@ async function until(s, ready, limit2 = 12e3) {
     s.signal.throwIfAborted();
     const v = await read3(s);
     if (ready(v)) return v;
-    await wait6(150, void 0, { signal: s.signal });
+    await wait7(150, void 0, { signal: s.signal });
   } while (Date.now() < end);
   throw new BridgeError("TIMEOUT");
 }
@@ -14884,7 +15300,7 @@ async function webAnswer(s, input) {
         return candidate;
       }
     } else candidate = "";
-    await wait6(300, void 0, { signal: s.signal });
+    await wait7(300, void 0, { signal: s.signal });
   }
 }
 async function finishWeb(s) {
@@ -15038,6 +15454,16 @@ function createBridge(driver = opencli) {
         } });
         if (page.getActivePage() !== target) throw new BridgeError("STALE");
         return file;
+      }),
+      compose: (input) => race(signal, async () => {
+        if (!session || !page || page.getActivePage() !== target) throw new BridgeError("STALE");
+        const file = await makeMusic(page, key, { ...input, signal, progress(stage) {
+          if (stage === "generating") session.submitted = true;
+          if (stage === "downloading") session.finished = true;
+          input.progress?.(stage);
+        } });
+        if (page.getActivePage() !== target) throw new BridgeError("STALE");
+        return file;
       })
     };
   }
@@ -15083,7 +15509,7 @@ function createBridge(driver = opencli) {
           return;
         }
         delay2 = r.delta ? 60 : Math.min(350, delay2 + 50);
-        if (r.delta.length < 32768) await wait7(delay2, void 0, { signal: tab.signal });
+        if (r.delta.length < 32768) await wait8(delay2, void 0, { signal: tab.signal });
       }
     } catch (err) {
       throw tab.signal.aborted ? aborted(tab.signal) : safeError(err);
@@ -15110,6 +15536,18 @@ function createBridge(driver = opencli) {
       const { identity } = await tab.init(input.headers);
       if (input.identity !== identity) throw new BridgeError("STALE");
       return await tab.film(input);
+    } catch (err) {
+      throw tab.signal.aborted ? aborted(tab.signal) : safeError(err);
+    } finally {
+      await tab.finish();
+    }
+  }
+  async function music(input) {
+    const tab = lease2(input.profile, input.signal, true, true, false);
+    try {
+      const { identity } = await tab.init(input.headers);
+      if (input.identity !== identity) throw new BridgeError("STALE");
+      return await tab.compose(input);
     } catch (err) {
       throw tab.signal.aborted ? aborted(tab.signal) : safeError(err);
     } finally {
@@ -15155,7 +15593,7 @@ function createBridge(driver = opencli) {
   async function close(profile) {
     await Promise.all([...active2].filter((item2) => profile === void 0 || item2.profile === profile).map((item2) => item2.finish()));
   }
-  return { profiles, inspect: inspect2, generate: generate2, image, video, colabInspect, colabDisconnect, colabLaunch, close };
+  return { profiles, inspect: inspect2, generate: generate2, image, video, music, colabInspect, colabDisconnect, colabLaunch, close };
 }
 
 // src/modules/gemini-web/accounts.ts
@@ -15317,6 +15755,93 @@ import { createHmac, randomBytes } from "node:crypto";
 import { timingSafeEqual } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
+
+// src/modules/gemini-web/images/types.ts
+var MUSIC_GENRES = [
+  "auto",
+  "custom",
+  "pop",
+  "hip-hop",
+  "rock",
+  "k-pop",
+  "latin",
+  "electronic",
+  "r&b",
+  "country",
+  "afrobeats",
+  "reggae",
+  "jazz-blues",
+  "classical",
+  "folk",
+  "lo-fi",
+  "acoustic",
+  "cinematic",
+  "ambient"
+];
+var musicGenreAliases = {
+  "auto": "auto",
+  "custom": "custom",
+  "\u81EA\u5B9A\u4E49": "custom",
+  "\u81EA\u8A02": "custom",
+  "pop": "pop",
+  "\u6D41\u884C": "pop",
+  "hip-hop": "hip-hop",
+  "hip hop": "hip-hop",
+  "hiphop": "hip-hop",
+  "\u563B\u54C8\u4E0E\u8BF4\u5531": "hip-hop",
+  "\u563B\u54C8\u8207\u8AAA\u5531": "hip-hop",
+  "rock": "rock",
+  "\u6447\u6EDA": "rock",
+  "\u6416\u6EFE": "rock",
+  "k-pop": "k-pop",
+  "kpop": "k-pop",
+  "\u97E9\u56FD\u6D41\u884C\u97F3\u4E50": "k-pop",
+  "\u97D3\u570B\u6D41\u884C\u97F3\u6A02": "k-pop",
+  "latin": "latin",
+  "\u62C9\u4E01": "latin",
+  "electronic": "electronic",
+  "\u7535\u5B50": "electronic",
+  "\u96FB\u5B50": "electronic",
+  "r&b": "r&b",
+  "rnb": "r&b",
+  "country": "country",
+  "\u4E61\u6751": "country",
+  "\u9109\u6751": "country",
+  "afrobeats": "afrobeats",
+  "\u975E\u6D32\u8282\u62CD": "afrobeats",
+  "\u975E\u6D32\u7BC0\u62CD": "afrobeats",
+  "reggae": "reggae",
+  "\u96F7\u9B3C": "reggae",
+  "jazz-blues": "jazz-blues",
+  "jazz & blues": "jazz-blues",
+  "jazz and blues": "jazz-blues",
+  "\u7235\u58EB\u4E0E\u5E03\u9C81\u65AF": "jazz-blues",
+  "\u7235\u58EB\u8207\u85CD\u8ABF": "jazz-blues",
+  "classical": "classical",
+  "\u53E4\u5178": "classical",
+  "folk": "folk",
+  "\u6C11\u8C23": "folk",
+  "\u6C11\u8B20": "folk",
+  "lo-fi": "lo-fi",
+  "lofi": "lo-fi",
+  "\u4F4E\u4FDD\u771F": "lo-fi",
+  "acoustic": "acoustic",
+  "\u539F\u58F0": "acoustic",
+  "\u539F\u8072": "acoustic",
+  "cinematic": "cinematic",
+  "\u7535\u5F71\u914D\u4E50": "cinematic",
+  "\u96FB\u5F71\u914D\u6A02": "cinematic",
+  "ambient": "ambient",
+  "\u6C1B\u56F4\u97F3\u4E50": "ambient",
+  "\u6C1B\u570D\u97F3\u6A02": "ambient"
+};
+function normalizeMusicGenre(value) {
+  if (typeof value !== "string") return void 0;
+  const key = value.trim().toLowerCase();
+  return Object.hasOwn(musicGenreAliases, key) ? musicGenreAliases[key] : void 0;
+}
+
+// src/modules/gemini-web/images/server.ts
 var host = "127.0.0.1";
 var MiB = 1024 * 1024;
 var ratios = { "1:1": 1, "4:3": 4 / 3, "3:4": 3 / 4, "16:9": 16 / 9, "9:16": 9 / 16 };
@@ -15409,7 +15934,7 @@ function validate(fields2, models) {
     }
   }
   const { model = "gemini-web-image", prompt } = fields2;
-  if (typeof model !== "string" || model === "gemini-web-video" || !models.includes(model)) throw new Invalid("Unknown model. See /v1/models.");
+  if (typeof model !== "string" || model === "gemini-web-video" || model === "gemini-web-music" || !models.includes(model)) throw new Invalid("Unknown model. See /v1/models.");
   if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 32e3) throw new Invalid("A prompt of 1\u201332000 characters is required.");
   return { model, prompt, ratio: ratioOf(fields2) };
 }
@@ -15468,6 +15993,71 @@ function validateVideo(fields2, models) {
     ratio: videoRatioOf(fields2),
     format: videoFormatOf(fields2.format)
   };
+}
+function musicDurationOf(value) {
+  if (value === void 0 || value === "auto") return "auto";
+  if (value === "short" || value === "\u77ED\u7248") return "short";
+  if (value === "standard" || value === "\u6807\u51C6" || value === "\u6A19\u6E96") return "standard";
+  throw new Invalid("Music duration must be auto, short or standard.");
+}
+function musicVocalsOf(value) {
+  if (value === void 0 || value === "auto") return "auto";
+  if (value === "custom" || value === "\u81EA\u5B9A\u4E49" || value === "\u81EA\u8A02") return "custom";
+  if (value === "vocals" || value === "\u5F00\u542F\u4EBA\u58F0" || value === "\u958B\u555F\u4EBA\u8072") return "vocals";
+  if (value === "instrumental" || value === "\u7EAF\u97F3\u4E50" || value === "\u7D14\u97F3\u6A02") return "instrumental";
+  throw new Invalid("Music vocals must be auto, custom, vocals or instrumental.");
+}
+function musicFormatOf(value) {
+  if (value === void 0 || value === "auto") return "auto";
+  if (value === "audio" || value === "mp3" || value === "wav" || value === "m4a") return "audio";
+  if (value === "video" || value === "mp4") return "video";
+  throw new Invalid("Music format must be auto, audio or video.");
+}
+function validateMusic(fields2, models) {
+  for (const [key, value] of Object.entries(fields2)) {
+    switch (key) {
+      case "model":
+      case "prompt":
+      case "duration":
+      case "vocals":
+      case "genre":
+      case "format":
+        continue;
+      case "response_format":
+        if (value === "b64_json") continue;
+        throw new Invalid("Only response_format=b64_json is supported.");
+      case "user":
+        if (typeof value === "string" && value.length <= 256) continue;
+        throw new Invalid("Invalid user.");
+      default:
+        throw new Invalid("Unsupported music parameter.");
+    }
+  }
+  const { model = "gemini-web-music", prompt } = fields2;
+  if (typeof model !== "string" || model !== "gemini-web-music" && !(models.includes(model) && model.includes("music"))) {
+    throw new Invalid("Unknown music model. Use gemini-web-music.");
+  }
+  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 32e3) {
+    throw new Invalid("A prompt of 1\u201332000 characters is required.");
+  }
+  const genre = fields2.genre === void 0 ? "auto" : normalizeMusicGenre(fields2.genre);
+  if (!genre) throw new Invalid("Unsupported music genre.");
+  return {
+    model,
+    prompt,
+    duration: musicDurationOf(fields2.duration),
+    vocals: musicVocalsOf(fields2.vocals),
+    genre,
+    format: musicFormatOf(fields2.format)
+  };
+}
+function detectMusicFormat(bytes) {
+  const buf = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (buf.length >= 12 && buf.toString("latin1", 0, 4) === "RIFF" && buf.toString("latin1", 8, 12) === "WAVE") return "wav";
+  if (buf.length >= 12 && buf.toString("latin1", 4, 8) === "ftyp") {
+    return buf.toString("latin1", 8, 12).trim().toUpperCase() === "M4A" ? "m4a" : "mp4";
+  }
+  return "mp3";
 }
 async function body2(req, res, limit2) {
   const tooLarge = new Invalid("Request too large.", 413);
@@ -15551,7 +16141,7 @@ async function parseVideo(req, res) {
   if (/^multipart\/form-data\b/i.test(type)) return parseMultipartBody(req, res, type, false);
   return { fields: await parseJsonBody(req, res, type), images: [] };
 }
-async function listenImages({ port, key, run: run3, runVideo, models }) {
+async function listenImages({ port, key, run: run3, runVideo, runMusic, models }) {
   if (!Number.isInteger(port) || port < 0 || port > 65535 || typeof key !== "string" || !/^[\w.-]{32,128}$/.test(key)) {
     throw Object.assign(new Error("Invalid local image server configuration."), { code: "INVALID" });
   }
@@ -15572,7 +16162,8 @@ async function listenImages({ port, key, run: run3, runVideo, models }) {
     }
     const edit = req.url === "/v1/images/edits";
     const video = req.url === "/v1/videos/generations" && !!runVideo;
-    if (req.method !== "POST" || !edit && !video && req.url !== "/v1/images/generations") return reject(res, 404, "NOT_FOUND", "Unknown endpoint.");
+    const music = (req.url === "/v1/music/generations" || req.url === "/v1/audio/generations") && !!runMusic;
+    if (req.method !== "POST" || !edit && !video && !music && req.url !== "/v1/images/generations") return reject(res, 404, "NOT_FOUND", "Unknown endpoint.");
     if (closing || active2.size >= 2) return fail(res, { code: "BUSY" });
     const keys = headers["idempotency-key"];
     if (keys && (keys.length !== 1 || !/^[\w.:-]{1,128}$/.test(keys[0]))) throw new Invalid("Invalid Idempotency-Key.");
@@ -15610,6 +16201,31 @@ async function listenImages({ port, key, run: run3, runVideo, models }) {
             format: input.format === "gif" ? "gif" : "mp4",
             duration: input.duration,
             aspect_ratio: input.ratio
+          }]
+        });
+      } else if (music) {
+        const { fields: fields2, images } = await parseVideo(req, res);
+        signal.throwIfAborted();
+        const input = validateMusic(fields2, models());
+        clear();
+        res.setTimeout(126e4);
+        timer = setTimeout(timeout, 123e4);
+        const bytes = await runMusic({ ...input, images, signal, idempotencyKey });
+        signal.throwIfAborted();
+        if (!bytes.length || bytes.length > 128 * MiB) return fail(res, { code: "NO_IMAGE" });
+        const detectedFormat = detectMusicFormat(bytes);
+        res.setHeader("x-gemini-web-duration", input.duration);
+        res.setHeader("x-gemini-web-vocals", input.vocals);
+        res.setHeader("x-gemini-web-genre", input.genre);
+        res.setHeader("x-gemini-web-format", detectedFormat);
+        reply2(res, 200, {
+          created: Math.floor(Date.now() / 1e3),
+          data: [{
+            b64_json: Buffer.from(bytes).toString("base64"),
+            format: detectedFormat,
+            duration: input.duration,
+            vocals: input.vocals,
+            genre: input.genre
           }]
         });
       } else {
@@ -15669,7 +16285,8 @@ import { basename, dirname as dirname4, join as join15, isAbsolute as isAbsolute
 import { homedir as homedir4 } from "node:os";
 function decoder2() {
   try {
-    const root = process.env.DSH_INSTALL_DIR;
+    const fromEnv = process.env.DSH_INSTALL_DIR;
+    const root = fromEnv && isAbsolute8(fromEnv) ? fromEnv : process.resourcesPath ? join15(process.resourcesPath, "app.asar") : "";
     if (!root || !isAbsolute8(root)) throw failure2("UNAVAILABLE");
     const sdk = createRequire(join15(root, "package.json"));
     return sdk("sharp");
@@ -15792,11 +16409,32 @@ async function readOriginalVideo(result, root = downloads()) {
     throw failure2(e?.code === "UNAVAILABLE" ? "UNAVAILABLE" : "DOWNLOAD");
   }
 }
+async function readOriginalMusic(result, root = downloads()) {
+  const { path: path5, startedAt, format: format2 } = result;
+  try {
+    const match = /^[\w ()-]+\.(mp3|wav|mp4|m4a)$/i.exec(basename(path5));
+    requireValid(isAbsolute8(path5) && match && startedAt <= Date.now());
+    const ext = match[1].toLowerCase();
+    requireValid(ext === format2);
+    const data = await readVerifiedFile(path5, root, startedAt, 128 * 1024 * 1024);
+    if (ext === "mp3") {
+      requireValid(data.length >= 4 && (data.subarray(0, 3).toString("latin1") === "ID3" || data[0] === 255 && (data[1] & 224) === 224));
+    } else if (ext === "wav") {
+      requireValid(data.length >= 12 && data.subarray(0, 4).toString("latin1") === "RIFF" && data.subarray(8, 12).toString("latin1") === "WAVE");
+    } else {
+      requireValid(data.length >= 12 && data.subarray(4, 8).toString("latin1") === "ftyp");
+    }
+    return data;
+  } catch (e) {
+    throw failure2(e?.code === "UNAVAILABLE" ? "UNAVAILABLE" : "DOWNLOAD");
+  }
+}
 
 // src/modules/gemini-web/images/service.ts
 var defaults = { enabled: false, profile: "", binding: "", port: 17868, timeout: 600, generation: "auto", editing: "auto" };
 var aliases = ["gemini-web-image", "gemini-web-hydrogen", "gemini-web-spark"];
 var videoAlias = "gemini-web-video";
+var musicAlias = "gemini-web-music";
 var scope = "alps-dsh/gemini-web-images";
 function validate2(value) {
   const { enabled, profile, binding, port, timeout, generation, editing } = value;
@@ -15840,7 +16478,7 @@ function createImages(owner, { store, key, listen = listenImages }) {
     failedRead = true;
   }
   const bound = (s) => s.enabled && s.binding === owner.binding(s.profile);
-  const listModels = () => owner.runVideo ? [...aliases, videoAlias] : [...aliases];
+  const listModels = () => [...aliases, ...owner.runVideo ? [videoAlias] : [], ...owner.runMusic ? [musicAlias] : []];
   function snapshot3() {
     const { binding, ...publicSettings } = settings;
     const running = !!listener && !stopped && bound(settings);
@@ -15852,6 +16490,7 @@ function createImages(owner, { store, key, listen = listenImages }) {
       generationReady: running && owner.ready(settings.profile, settings.generation === "task" ? "task" : "chat"),
       editingReady: running && owner.ready(settings.profile, "task"),
       ...owner.runVideo ? { videoReady: running } : {},
+      ...owner.runMusic ? { musicReady: running } : {},
       stage: [...jobs.values()].find(Boolean),
       models: listModels(),
       outputDir: downloads(),
@@ -15903,6 +16542,12 @@ function createImages(owner, { store, key, listen = listenImages }) {
       requireValid(input.model === videoAlias, "INVALID");
     }, (s, progress) => owner.runVideo({ profile: s.profile, binding: s.binding, mode: "task", timeout: s.timeout }, input, progress));
   }
+  async function runMusic(input, version) {
+    return executeJob(version, input.idempotencyKey, () => {
+      requireValid(owner.runMusic, "UNAVAILABLE");
+      requireValid(input.model === musicAlias, "INVALID");
+    }, (s, progress) => owner.runMusic({ profile: s.profile, binding: s.binding, mode: "chat", timeout: s.timeout }, input, progress));
+  }
   async function stop2() {
     epoch++;
     const prev = listener;
@@ -15928,7 +16573,8 @@ function createImages(owner, { store, key, listen = listenImages }) {
         key: secret,
         models: listModels,
         run: (req) => run3(req, version),
-        ...owner.runVideo ? { runVideo: (req) => runVideo(req, version) } : {}
+        ...owner.runVideo ? { runVideo: (req) => runVideo(req, version) } : {},
+        ...owner.runMusic ? { runMusic: (req) => runMusic(req, version) } : {}
       });
       if (stopped || !bound(settings)) {
         await opened.close();
@@ -16014,6 +16660,12 @@ function evaluateAlerts(runs, settings, now = Date.now()) {
     alerts.push({ code, severity, runId: run3.id, runName: run3.name });
   };
   for (const run3 of runs) {
+    if (run3.status === "blocked" || run3.status === "pending") {
+      if (run3.status === "pending" && !run3.blocker && now - run3.startedAt > settings.staleMinutes * 6e4) {
+        push(run3, "FIRST_HEARTBEAT_TIMEOUT", "warn");
+      }
+      continue;
+    }
     if (run3.status === "running" && now - run3.updatedAt > settings.staleMinutes * 6e4) {
       push(run3, "HEARTBEAT_LOST", "error");
     }
@@ -16047,10 +16699,15 @@ function evaluateAlerts(runs, settings, now = Date.now()) {
 }
 function formatDiagnosticReport(run3, alerts) {
   const hw = run3.hardware;
+  const unconfirmed = run3.status === "blocked" || run3.status === "pending";
+  const stale = alerts.some((a) => a.runId === run3.id && a.code === "HEARTBEAT_LOST");
   const lines = [
     `### Colab Run: ${run3.name} (\`${run3.id}\`)`,
-    `- **Status**: ${run3.status} | **Source**: ${run3.source} | **Duration**: ${run3.durationMinutes.toFixed(1)} min | **Consumed**: ${run3.consumedUnits.toFixed(2)} CU`,
-    `- **Accelerator**: ${hw.gpu} (~${hw.burnRatePerHour.toFixed(2)} CU/h)` + (hw.gpuUtil !== void 0 ? ` | **GPU Util**: ${hw.gpuUtil}%` : "") + (hw.vramUsedMB !== void 0 && hw.vramTotalMB ? ` | **VRAM**: ${hw.vramUsedMB}/${hw.vramTotalMB} MB` : "") + (hw.diskFreeGB !== void 0 ? ` | **Disk Free**: ${hw.diskFreeGB.toFixed(1)} GB` : "")
+    unconfirmed ? `- **Status**: ${run3.status} | **Submitted**: ${run3.status === "pending"} | **First heartbeat**: not received | **Requested**: ${hw.gpu}` : `- **Status**: ${stale ? "unknown (last reported running)" : run3.status} | **Source**: ${run3.source} | **Duration**: ${run3.durationMinutes.toFixed(1)} min | **Consumed**: ${run3.consumedUnits.toFixed(2)} CU`,
+    `- **${unconfirmed ? "Launch attempt" : "Last update"}**: ${new Date(run3.updatedAt).toISOString()}`,
+    ...run3.blocker ? [`- **Blocked by**: ${run3.blocker}`] : [],
+    ...run3.notebookUrl ? [`- **Notebook**: ${run3.notebookUrl}`] : [],
+    ...unconfirmed ? [] : [`- **Accelerator**: ${hw.gpu} (~${hw.burnRatePerHour.toFixed(2)} CU/h)` + (hw.gpuUtil !== void 0 ? ` | **GPU Util**: ${hw.gpuUtil}%` : "") + (hw.vramUsedMB !== void 0 && hw.vramTotalMB ? ` | **VRAM**: ${hw.vramUsedMB}/${hw.vramTotalMB} MB` : "") + (hw.diskFreeGB !== void 0 ? ` | **Disk Free**: ${hw.diskFreeGB.toFixed(1)} GB` : "")]
   ];
   if (run3.training) {
     const t = run3.training;
@@ -16077,6 +16734,19 @@ function formatDiagnosticReport(run3, alerts) {
     lines.push("", "**Traceback**:", "```python", run3.traceback, "```");
   }
   return lines.join("\n");
+}
+
+// src/modules/gemini-web/colab/notebook.js
+function notebookLink(raw) {
+  if (typeof raw !== "string") return void 0;
+  try {
+    const url = new URL(raw);
+    if (url.origin !== "https://colab.research.google.com" || url.username || url.password) return void 0;
+    if (!/^\/(?:drive\/[\w-]+|(?:github|notebooks)\/[\w./-]+\.ipynb)$/.test(url.pathname)) return void 0;
+    return url.origin + url.pathname;
+  } catch {
+    return void 0;
+  }
 }
 
 // src/modules/gemini-web/colab/server.ts
@@ -16273,7 +16943,7 @@ class AlpsColabReporter:
 
     def emit(self, status=None, tb=None):
         with self._lock:
-            payload = {"id": RUN_ID, "name": RUN_NAME, **self._hw(), **self.state}
+            payload = {"id": RUN_ID, "name": RUN_NAME, "reportedAt": int(time.time() * 1000), **self._hw(), **self.state}
             if status:
                 payload["status"] = status
             if tb:
@@ -16424,7 +17094,11 @@ function buildLaunchScript(options) {
   const trimmed = options.code?.trim();
   if (!trimmed) return generateColabTemplate(options).code;
   if (trimmed.includes("ALPS_COLAB_TELEMETRY:")) {
-    return `${packageInstallBlock(options.packages)}${trimmed}`;
+    const identity = options.runId ? `import os
+os.environ["ALPS_COLAB_RUN_ID"] = ${JSON.stringify(options.runId)}
+os.environ["ALPS_COLAB_RUN_NAME"] = ${JSON.stringify(options.runName ?? "")}
+` : "";
+    return `${packageInstallBlock(options.packages)}${identity}${trimmed}`;
   }
   const head = preamble(options);
   return `${head}
@@ -16541,6 +17215,7 @@ function createColab(owner, { store, key, listen = listenColab }) {
   let browserUnits;
   let browserBurnRate;
   let lastSyncedAt = 0;
+  let browserBlocker;
   let retiredUnits = 0;
   const runs = /* @__PURE__ */ new Map();
   try {
@@ -16554,7 +17229,7 @@ function createColab(owner, { store, key, listen = listenColab }) {
     const { binding, ...publicSettings } = settings;
     const running = !!listener && !stopped && bound(settings);
     const list2 = [...runs.values()].sort((a, b) => b.updatedAt - a.updatedAt);
-    const activeRuns = list2.filter((r) => r.status !== "disconnected");
+    const activeRuns = list2.filter((r) => !["blocked", "pending", "disconnected"].includes(r.status));
     const totalBurnRate = Number(activeRuns.reduce((sum, r) => sum + r.hardware.burnRatePerHour, 0).toFixed(2));
     const consumedTotal = retiredUnits + list2.reduce((sum, r) => sum + r.consumedUnits, 0);
     const computeUnits = browserUnits !== void 0 ? browserUnits : Math.max(0, Number((settings.budgetUnits - consumedTotal).toFixed(2)));
@@ -16570,13 +17245,15 @@ function createColab(owner, { store, key, listen = listenColab }) {
       totalBurnRate,
       estimatedHoursLeft,
       lastSyncedAt,
+      browserBlocker,
       runs: list2,
       alerts
     };
   }
   function mergeRun(source, raw, now = Date.now()) {
     const id2 = safeId(raw.id, `${source}-default`);
-    const prev = runs.get(id2);
+    const existing = runs.get(id2);
+    const prev = existing?.status === "blocked" || existing?.status === "pending" ? void 0 : existing;
     if (!prev && runs.size >= 32) {
       const oldest = [...runs.values()].sort((a, b) => a.updatedAt - b.updatedAt)[0];
       if (oldest) runs.delete(oldest.id);
@@ -16635,7 +17312,8 @@ function createColab(owner, { store, key, listen = listenColab }) {
     const traceback = typeof raw.traceback === "string" && raw.traceback.trim() ? raw.traceback.trim().slice(-4e3) : prev?.traceback;
     const run3 = {
       id: id2,
-      name: safeName(raw.name, prev?.name || "Colab Training Run"),
+      ...existing?.notebookUrl ? { notebookUrl: existing.notebookUrl } : {},
+      name: safeName(raw.name, existing?.name || "Colab Training Run"),
       source: prev?.source === "webhook" && source === "browser" ? "webhook" : source,
       status: status2,
       startedAt,
@@ -16677,14 +17355,32 @@ function createColab(owner, { store, key, listen = listenColab }) {
     if (becameCompleted) void tryAutoDisconnect(run3);
     return { id: run3.id, status: run3.status };
   }
-  async function syncFromBrowser(signal) {
+  async function syncFromBrowser(signal, runId) {
     requireValid(bound(settings), "UNAVAILABLE");
-    const remote = await owner.inspect(settings.profile, signal);
+    const target = runId === void 0 ? void 0 : runs.get(runId);
+    if (runId !== void 0) requireValid(target && target.notebookUrl);
+    const remote = await owner.inspect(settings.profile, signal, target?.notebookUrl);
     signal.throwIfAborted();
+    if (target) {
+      if (runs.get(target.id) !== target) return;
+      if (!remote.blocker && !remote.notebookReady && !remote.runtimes.some((rt) => rt.telemetry?.id === target.id)) {
+        throw failure2("UNAVAILABLE");
+      }
+      runs.set(target.id, { ...target, checkedAt: Date.now(), blocker: remote.blocker });
+    } else {
+      browserBlocker = remote.blocker;
+    }
+    if (remote.blocker) return;
     if (remote.computeUnits !== void 0) browserUnits = remote.computeUnits;
     if (remote.burnRatePerHour !== void 0) browserBurnRate = remote.burnRatePerHour;
     lastSyncedAt = remote.syncedAt || Date.now();
     for (const rt of remote.runtimes) {
+      if (target && rt.telemetry?.id !== target.id) continue;
+      const reported = parseFinite(rt.telemetry?.reportedAt, 1, Date.now() + 6e4);
+      const prior = runs.get(String(rt.telemetry?.id ?? rt.id));
+      if (prior && (prior.status === "blocked" || prior.status === "disconnected")) continue;
+      if (prior && prior.status === "pending" && rt.telemetry?.id !== prior.id) continue;
+      if (reported && prior && prior.status !== "pending" && reported <= prior.updatedAt) continue;
       const payload2 = {
         ...rt.telemetry,
         id: safeId(rt.telemetry?.id ?? rt.id, rt.id),
@@ -16698,8 +17394,8 @@ function createColab(owner, { store, key, listen = listenColab }) {
         ...rt.diskFreeGB !== void 0 ? { diskFreeGB: rt.diskFreeGB } : {},
         ...rt.traceback ? { traceback: rt.traceback } : {}
       };
-      const { run: run3, becameCompleted } = mergeRun("browser", payload2, lastSyncedAt);
-      if (becameCompleted) await tryAutoDisconnect(run3);
+      const { run: run3, becameCompleted } = mergeRun("browser", payload2, reported ?? lastSyncedAt);
+      if (becameCompleted && !target) await tryAutoDisconnect(run3);
     }
     error = void 0;
   }
@@ -16766,6 +17462,11 @@ function createColab(owner, { store, key, listen = listenColab }) {
         if (fields2.enabled) requireValid(binding, "UNAVAILABLE");
         const next = validate3({ ...fields2, binding: binding ?? "" });
         store.save(next);
+        if (next.binding !== settings.binding || next.profile !== settings.profile) {
+          runs.clear();
+          lastSyncedAt = retiredUnits = 0;
+          browserUnits = browserBurnRate = browserBlocker = void 0;
+        }
         settings = next;
         await launch2();
         return snapshot3();
@@ -16778,8 +17479,8 @@ function createColab(owner, { store, key, listen = listenColab }) {
         return snapshot3();
       }
       if (action === "colab-sync") {
-        requireValid(!Object.keys(fields2).length);
-        await syncFromBrowser(signal);
+        requireValid(Object.keys(fields2).every((k) => k === "runId"));
+        await syncFromBrowser(signal, fields2.runId);
         return snapshot3();
       }
       if (action === "colab-disconnect") {
@@ -16802,7 +17503,7 @@ function createColab(owner, { store, key, listen = listenColab }) {
       if (action === "colab-clear") {
         requireValid(!Object.keys(fields2).length);
         for (const [id2, run3] of runs) {
-          if (["completed", "crashed", "disconnected"].includes(run3.status)) {
+          if (["completed", "crashed", "disconnected", "blocked"].includes(run3.status)) {
             retiredUnits += run3.consumedUnits;
             runs.delete(id2);
           }
@@ -16879,16 +17580,16 @@ function createColab(owner, { store, key, listen = listenColab }) {
       highRam,
       code: fullCode
     }, signal);
-    mergeRun("browser", {
-      id: launched.runId,
-      name: launched.name,
-      status: launched.status,
-      gpu: launched.gpu,
-      burnRatePerHour: defaultBurnRate(launched.gpu),
-      driveMounted: mountDrive
-    }, launched.startedAt);
+    const link = notebookLink(launched.notebookUrl) ?? notebookLink(notebookUrl);
+    const earlyHeartbeat = runs.get(runId);
+    if (earlyHeartbeat) {
+      runs.set(runId, { ...earlyHeartbeat, notebookUrl: link });
+    } else {
+      const { run: run3 } = mergeRun("browser", { id: runId, name: name7, gpu, burnRatePerHour: 0 }, launched.startedAt);
+      runs.set(runId, { ...run3, status: launched.status, blocker: launched.blocker, notebookUrl: link });
+    }
     error = void 0;
-    return snapshot3();
+    return { ...snapshot3(), launched: runs.get(runId) };
   }
   return {
     handle,
@@ -16896,7 +17597,7 @@ function createColab(owner, { store, key, listen = listenColab }) {
     start,
     ingest: ingestHeartbeat,
     launch: (req, signal = AbortSignal.timeout(6e4)) => exclusive(() => launchRun(req, signal)),
-    sync: (signal = AbortSignal.timeout(45e3)) => exclusive(() => syncFromBrowser(signal)),
+    sync: (signal = AbortSignal.timeout(45e3), runId) => exclusive(() => syncFromBrowser(signal, runId)),
     template: (kind, opts) => generateColabTemplate({
       kind,
       webhookURL: `http://127.0.0.1:${settings.port}/v1/colab/heartbeat`,
@@ -16988,7 +17689,7 @@ function queue() {
     }
   };
 }
-function createRuntime2({ bridge, store, headers, changed, images, imageIO, videoIO, colab }) {
+function createRuntime2({ bridge, store, headers, changed, images, imageIO, videoIO, musicIO, colab }) {
   const accounts = /* @__PURE__ */ new Map();
   const acquire = queue();
   const lifetime = new AbortController();
@@ -17175,6 +17876,42 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
       release?.();
     }
   }
+  async function runMusicTask(a, request, timeoutSec, callerSignal, progress) {
+    const signal = AbortSignal.any([lifetime.signal, a.lifetime.signal, callerSignal, AbortSignal.timeout(timeoutSec * 1e3)]);
+    let release;
+    try {
+      release = await acquire(a.account.profile, signal);
+      signal.throwIfAborted();
+      requireValid(active2(a), "UNAVAILABLE");
+      progress?.("opening");
+      await (musicIO?.check ?? videoIO?.check ?? imageIO?.check ?? checkReferences)(request.images);
+      signal.throwIfAborted();
+      const result = await bridge.music({
+        profile: a.account.profile,
+        identity: a.account.identity,
+        prompt: request.prompt,
+        duration: request.duration,
+        vocals: request.vocals,
+        genre: request.genre,
+        format: request.format,
+        images: request.images,
+        headers: headers(),
+        signal,
+        progress
+      });
+      signal.throwIfAborted();
+      progress?.("verifying");
+      const bytes = await (musicIO?.read ?? readOriginalMusic)(result);
+      signal.throwIfAborted();
+      return { result, bytes };
+    } catch (err) {
+      const code = codeOf(signal.aborted ? signal.reason : err);
+      if (code === "AUTH" || code === "STALE") invalidate(a, code);
+      throw failure2(code);
+    } finally {
+      release?.();
+    }
+  }
   const backend = { routes, generate: generate2 };
   const pictures = images && createImages({
     binding(profile) {
@@ -17194,6 +17931,11 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
       const a = accounts.get(route3.profile);
       requireValid(a && active2(a) && a.account.binding === route3.binding, "STALE");
       return (await runVideoTask(a, request, Math.max(route3.timeout, 600), request.signal, progress)).bytes;
+    },
+    async runMusic(route3, request, progress) {
+      const a = accounts.get(route3.profile);
+      requireValid(a && active2(a) && a.account.binding === route3.binding, "STALE");
+      return (await runMusicTask(a, request, Math.max(route3.timeout, 600), request.signal, progress)).bytes;
     }
   }, images);
   function resolveMediaAccount(requestedProfile) {
@@ -17300,12 +18042,55 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
       bytes: bytes.length
     };
   }
+  async function generateMusic(input, callerSignal = new AbortController().signal) {
+    callerSignal.throwIfAborted();
+    requireValid(!storageError, "STORAGE");
+    requireValid(!lifetime.signal.aborted, "ABORTED");
+    requireValid(input && typeof input.prompt === "string" && input.prompt.trim().length > 0 && input.prompt.length <= 32e3);
+    const duration = input.duration ?? "auto";
+    requireValid(["auto", "short", "standard"].includes(duration));
+    const vocals = input.vocals ?? "auto";
+    requireValid(["auto", "custom", "vocals", "instrumental"].includes(vocals));
+    const genre = input.genre === void 0 ? "auto" : normalizeMusicGenre(input.genre);
+    requireValid(genre !== void 0 && MUSIC_GENRES.includes(genre));
+    const format2 = input.format ?? "auto";
+    requireValid(["auto", "audio", "video"].includes(format2));
+    const imagePaths = input.imagePaths ?? [];
+    requireValid(Array.isArray(imagePaths) && imagePaths.length <= 4);
+    if (input.outputPath !== void 0) requireValid(typeof input.outputPath === "string" && isAbsolute9(input.outputPath));
+    const refs2 = imagePaths.length ? await (musicIO?.load ?? videoIO?.load ?? loadReferenceFiles)(imagePaths, musicIO?.check ?? videoIO?.check ?? imageIO?.check ?? checkReferences) : [];
+    const a = resolveMediaAccount(input.profile);
+    const timeoutSec = Math.max(a.account.timeout, pictures?.snapshot().timeout ?? 600, 600);
+    const { result, bytes } = await runMusicTask(a, {
+      prompt: input.prompt,
+      duration,
+      vocals,
+      genre,
+      format: format2,
+      images: refs2
+    }, timeoutSec, callerSignal);
+    let savedPath = result.path;
+    if (input.outputPath) {
+      saveAtomicOutput(input.outputPath, bytes);
+      savedPath = input.outputPath;
+    }
+    return {
+      path: savedPath,
+      downloadedPath: result.path,
+      ...result.duration !== void 0 ? { durationSec: result.duration } : {},
+      duration,
+      vocals,
+      genre,
+      format: result.format,
+      bytes: bytes.length
+    };
+  }
   const colabService = colab && createColab({
     binding(profile) {
       const row = accounts.get(profile);
       return row && active2(row) ? row.account.binding : void 0;
     },
-    async inspect(profile, caller) {
+    async inspect(profile, caller, notebookUrl) {
       const a = accounts.get(profile);
       requireValid(a && active2(a), "UNAVAILABLE");
       const signal = AbortSignal.any([lifetime.signal, a.lifetime.signal, caller, AbortSignal.timeout(45e3)]);
@@ -17314,7 +18099,7 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
         release = await acquire(profile, signal);
         signal.throwIfAborted();
         requireValid(active2(a), "STALE");
-        return await bridge.colabInspect(profile, a.account.identity, headers(), signal);
+        return await bridge.colabInspect(profile, a.account.identity, headers(), signal, notebookUrl);
       } catch (err) {
         const code = codeOf(signal.aborted ? signal.reason : err);
         if (code === "AUTH" || code === "STALE") invalidate(a, code);
@@ -17481,6 +18266,7 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
     colab: colabService,
     generateImage,
     generateVideo,
+    generateMusic,
     async sync() {
       await Promise.all([...accounts.values()].filter((a) => !editing.has(a.account.profile)).map(refresh));
     },
@@ -17581,6 +18367,45 @@ function mediaToolDefinitions(runtime) {
           ...args?.profile !== void 0 ? { profile: args.profile } : {}
         }, exec2?.signal);
       }
+    },
+    {
+      name: "gemini_music_generate",
+      description: "Generate music tracks or soundtracks via Gemini Web Lyria (matching all web composer parameters: duration auto/short/standard, vocals auto/custom/vocals/instrumental, 17 web genres + custom, download format audio/video, and optional 1\u20134 local reference images).",
+      parameters: {
+        prompt: { ...text3, required: true, description: "Music generation prompt (mood, instruments, tempo, lyrics/theme)." },
+        duration: { type: "string", enum: ["auto", "short", "standard"], description: "Web Duration dropdown: auto (default), short (\u77ED\u7248), or standard (\u6807\u51C6)." },
+        vocals: { type: "string", enum: ["auto", "custom", "vocals", "instrumental"], description: "Web Vocals dropdown: auto (default), custom (\u81EA\u5B9A\u4E49), vocals (\u5F00\u542F\u4EBA\u58F0), or instrumental (\u7EAF\u97F3\u4E50)." },
+        genre: { type: "string", enum: [...MUSIC_GENRES], description: "Web Genre dropdown: auto (default), custom, pop, hip-hop, rock, k-pop, latin, electronic, r&b, country, afrobeats, reggae, jazz-blues, classical, folk, lo-fi, acoustic, cinematic, or ambient." },
+        format: { type: "string", enum: ["auto", "audio", "video"], description: "Download format preference if offered: auto (default), audio (MP3/WAV/M4A), or video (MP4)." },
+        imagePaths: { ...array2(text3), description: "Optional 1\u20134 absolute local PNG/JPEG/WebP file paths for visual/mood inspiration." },
+        outputPath: { ...text3, description: "Optional absolute file path to copy the verified audio/MP4 output." },
+        profile: { ...text3, description: "Optional bound Chrome profile name." }
+      },
+      output: {
+        schema: object2({
+          path: text3,
+          downloadedPath: text3,
+          durationSec: number,
+          duration: text3,
+          vocals: text3,
+          genre: text3,
+          format: text3,
+          bytes: number
+        }),
+        render: renderJson
+      },
+      execute(args, exec2) {
+        return runtime.generateMusic({
+          prompt: args?.prompt,
+          ...args?.duration !== void 0 ? { duration: args.duration } : {},
+          ...args?.vocals !== void 0 ? { vocals: args.vocals } : {},
+          ...args?.genre !== void 0 ? { genre: args.genre } : {},
+          ...args?.format !== void 0 ? { format: args.format } : {},
+          ...args?.imagePaths !== void 0 ? { imagePaths: args.imagePaths } : {},
+          ...args?.outputPath !== void 0 ? { outputPath: args.outputPath } : {},
+          ...args?.profile !== void 0 ? { profile: args.profile } : {}
+        }, exec2?.signal);
+      }
     }
   ];
 }
@@ -17603,7 +18428,8 @@ function colabToolDefinitions(runtime) {
       name: "colab_status",
       description: "Inspect Google Colab Compute Units balance, hourly burn rate, active runtimes, and anomaly alerts.",
       parameters: {
-        refresh_browser: { ...bool2, description: "Sync latest Compute Units and active runtime from the Chrome Colab tab first." }
+        refresh_browser: { ...bool2, description: "Sync latest Compute Units and active runtime from the Chrome Colab tab first." },
+        run_id: { ...text4, description: "Recheck the original notebook for this launch without submitting code or disconnecting." }
       },
       output: {
         schema: object3({
@@ -17624,9 +18450,9 @@ function colabToolDefinitions(runtime) {
         const colab = runtime.colab;
         requireValid(colab, "UNAVAILABLE");
         let syncError;
-        if (args?.refresh_browser === true) {
+        if (args?.refresh_browser === true || args?.run_id !== void 0) {
           try {
-            await colab.sync(exec2?.signal);
+            await colab.sync(exec2?.signal, args?.run_id);
           } catch (err) {
             syncError = codeOf(err);
           }
@@ -17746,7 +18572,7 @@ function colabToolDefinitions(runtime) {
         return {
           computeUnits: snap.computeUnits,
           totalBurnRate: snap.totalBurnRate,
-          launched: snap.runs[0],
+          launched: snap.launched,
           runs: snap.runs,
           alerts: snap.alerts
         };

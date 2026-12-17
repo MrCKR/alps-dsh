@@ -6,8 +6,12 @@ import type { Account, AccountStore } from './accounts.ts'
 import type { Backend, Generation, Route } from './contracts.ts'
 import type { createBridge, RemoteModel } from './browser/index.ts'
 import { createImages } from './images/service.ts'
-import { checkReferences, loadReferenceFiles, readOriginal, readOriginalVideo } from './images/files.ts'
-import type { ImageFormat, ImageStage, Reference, VideoAspectRatio, VideoDuration, VideoFormat } from './images/types.ts'
+import { checkReferences, loadReferenceFiles, readOriginal, readOriginalMusic, readOriginalVideo } from './images/files.ts'
+import {
+  MUSIC_GENRES, normalizeMusicGenre,
+  type ImageFormat, type ImageStage, type MusicDuration, type MusicFormat, type MusicGenre, type MusicVocals,
+  type Reference, type VideoAspectRatio, type VideoDuration, type VideoFormat,
+} from './images/types.ts'
 import { createColab } from './colab/service.ts'
 
 type Bridge = ReturnType<typeof createBridge>
@@ -22,6 +26,7 @@ type Options = {
   images?: Parameters<typeof createImages>[1],
   imageIO?: { check: typeof checkReferences, read: typeof readOriginal },
   videoIO?: { check: typeof checkReferences, read: typeof readOriginalVideo, load?: typeof loadReferenceFiles },
+  musicIO?: { check: typeof checkReferences, read: typeof readOriginalMusic, load?: typeof loadReferenceFiles },
   colab?: Parameters<typeof createColab>[1],
 }
 const fields = {
@@ -85,7 +90,7 @@ function queue() {
   }
 }
 
-export function createRuntime({bridge,store,headers,changed,images,imageIO,videoIO,colab}: Options) {
+export function createRuntime({bridge,store,headers,changed,images,imageIO,videoIO,musicIO,colab}: Options) {
   const accounts = new Map<string,Live>()
   const acquire = queue()
   const lifetime = new AbortController()
@@ -255,6 +260,46 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO,video
       throw failure(code)
     } finally { release?.() }
   }
+  async function runMusicTask(
+    a: Live,
+    request: { prompt: string; duration: MusicDuration; vocals: MusicVocals; genre: MusicGenre; format: MusicFormat; images: Reference[] },
+    timeoutSec: number,
+    callerSignal: AbortSignal,
+    progress?: (stage: Stage) => void,
+  ) {
+    const signal = AbortSignal.any([lifetime.signal, a.lifetime.signal, callerSignal, AbortSignal.timeout(timeoutSec * 1000)])
+    let release: (() => void) | undefined
+    try {
+      release = await acquire(a.account.profile, signal)
+      signal.throwIfAborted()
+      requireValid(active(a), 'UNAVAILABLE')
+      progress?.('opening')
+      await (musicIO?.check ?? videoIO?.check ?? imageIO?.check ?? checkReferences)(request.images)
+      signal.throwIfAborted()
+      const result = await bridge.music({
+        profile: a.account.profile,
+        identity: a.account.identity,
+        prompt: request.prompt,
+        duration: request.duration,
+        vocals: request.vocals,
+        genre: request.genre,
+        format: request.format,
+        images: request.images,
+        headers: headers(),
+        signal,
+        progress,
+      })
+      signal.throwIfAborted()
+      progress?.('verifying')
+      const bytes = await (musicIO?.read ?? readOriginalMusic)(result)
+      signal.throwIfAborted()
+      return { result, bytes }
+    } catch (err) {
+      const code = codeOf(signal.aborted ? signal.reason : err)
+      if (code === 'AUTH' || code === 'STALE') invalidate(a, code)
+      throw failure(code)
+    } finally { release?.() }
+  }
   const backend:Backend = {routes,generate}
   const pictures = images && createImages({
     binding(profile) {
@@ -274,6 +319,11 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO,video
       const a = accounts.get(route.profile)
       requireValid(a && active(a) && a.account.binding === route.binding, 'STALE')
       return (await runVideoTask(a, request, Math.max(route.timeout, 600), request.signal, progress)).bytes
+    },
+    async runMusic(route, request, progress) {
+      const a = accounts.get(route.profile)
+      requireValid(a && active(a) && a.account.binding === route.binding, 'STALE')
+      return (await runMusicTask(a, request, Math.max(route.timeout, 600), request.signal, progress)).bytes
     },
   }, images)
   function resolveMediaAccount(requestedProfile?: string): Live {
@@ -393,12 +443,61 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO,video
       bytes: bytes.length,
     }
   }
+  async function generateMusic(input: {
+    profile?: string
+    prompt: string
+    duration?: MusicDuration
+    vocals?: MusicVocals
+    genre?: string
+    format?: MusicFormat
+    imagePaths?: string[]
+    outputPath?: string
+  }, callerSignal: AbortSignal = new AbortController().signal) {
+    callerSignal.throwIfAborted()
+    requireValid(!storageError, 'STORAGE')
+    requireValid(!lifetime.signal.aborted, 'ABORTED')
+    requireValid(input && typeof input.prompt === 'string' && input.prompt.trim().length > 0 && input.prompt.length <= 32000)
+    const duration = input.duration ?? 'auto'
+    requireValid(['auto', 'short', 'standard'].includes(duration))
+    const vocals = input.vocals ?? 'auto'
+    requireValid(['auto', 'custom', 'vocals', 'instrumental'].includes(vocals))
+    const genre = input.genre === undefined ? 'auto' : normalizeMusicGenre(input.genre)
+    requireValid(genre !== undefined && MUSIC_GENRES.includes(genre))
+    const format = input.format ?? 'auto'
+    requireValid(['auto', 'audio', 'video'].includes(format))
+    const imagePaths = input.imagePaths ?? []
+    requireValid(Array.isArray(imagePaths) && imagePaths.length <= 4)
+    if (input.outputPath !== undefined) requireValid(typeof input.outputPath === 'string' && isAbsolute(input.outputPath))
+    const refs = imagePaths.length
+      ? await (musicIO?.load ?? videoIO?.load ?? loadReferenceFiles)(imagePaths, musicIO?.check ?? videoIO?.check ?? imageIO?.check ?? checkReferences)
+      : []
+    const a = resolveMediaAccount(input.profile)
+    const timeoutSec = Math.max(a.account.timeout, pictures?.snapshot().timeout ?? 600, 600)
+    const { result, bytes } = await runMusicTask(a, {
+      prompt: input.prompt, duration, vocals, genre, format, images: refs,
+    }, timeoutSec, callerSignal)
+    let savedPath = result.path
+    if (input.outputPath) {
+      saveAtomicOutput(input.outputPath, bytes)
+      savedPath = input.outputPath
+    }
+    return {
+      path: savedPath,
+      downloadedPath: result.path,
+      ...(result.duration !== undefined ? { durationSec: result.duration } : {}),
+      duration,
+      vocals,
+      genre,
+      format: result.format,
+      bytes: bytes.length,
+    }
+  }
   const colabService = colab && createColab({
     binding(profile) {
       const row = accounts.get(profile)
       return row && active(row) ? row.account.binding : undefined
     },
-    async inspect(profile, caller) {
+    async inspect(profile, caller, notebookUrl) {
       const a = accounts.get(profile)
       requireValid(a && active(a), 'UNAVAILABLE')
       const signal = AbortSignal.any([lifetime.signal, a.lifetime.signal, caller, AbortSignal.timeout(45000)])
@@ -407,7 +506,7 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO,video
         release = await acquire(profile, signal)
         signal.throwIfAborted()
         requireValid(active(a), 'STALE')
-        return await bridge.colabInspect(profile, a.account.identity, headers(), signal)
+        return await bridge.colabInspect(profile, a.account.identity, headers(), signal, notebookUrl)
       } catch (err) {
         const code = codeOf(signal.aborted ? signal.reason : err)
         if (code === 'AUTH' || code === 'STALE') invalidate(a, code)
@@ -538,7 +637,7 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO,video
     await colabService?.reconcile()
     return status()
   }
-  return {backend,handle,colab: colabService, generateImage, generateVideo,
+  return {backend,handle,colab: colabService, generateImage, generateVideo, generateMusic,
     async sync() { await Promise.all([...accounts.values()].filter(a=>!editing.has(a.account.profile)).map(refresh)) },
     async dispose() {
       lifetime.abort()

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Icon } from './icons.jsx'
 import { groups } from './model.js'
 import { Section, Dialog, actions } from './controls.jsx'
 import { Files } from './files.jsx'
@@ -56,12 +57,16 @@ export function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
     {error && <div className="sc-error" role="alert"><button onClick={() => report('')}>×</button>{error}</div>}
     {busy && <progress/>}
     <div inert={busy ? true : undefined}>
-      <Section major title={t('仓库','Repositories')} tools={<><button title={t('刷新','Refresh')} onClick={() => { report(''); refresh(); scan() }}>⟳</button><button onClick={add} title={t('添加仓库','Add Repository')}>＋</button></>}>
+      <div className="sc-top sc-row">
+        <button className="sc-repo" title={repo || t('仓库','Repositories')} onClick={() => show({title:t('仓库','Repositories'), items:[...(repos?.repos || []).map(p => [display(p), () => { report(''); choose(p) }]),[init,()=>create(false)],[clone,()=>create(true)]]})}>
+          <Icon name="repo"/><span>{repo ? display(repo) : t('仓库','Repositories')}</span><Icon name="down" size={12}/>
+        </button>
+        <button title={t('刷新','Refresh')} onClick={() => { report(''); refresh(); scan() }}><Icon name="refresh"/></button>
+        <button onClick={add} title={t('添加仓库','Add Repository')}><Icon name="plus"/></button>
+      </div>
         {!repos && !error && <p>{t('正在查找仓库…','Searching for repositories…')}</p>}
         {repos?.truncated && <p>{t('部分目录未扫描或仓库不可用。','Some folders or repositories were skipped.')}</p>}
-        {repos?.repos.map(p => <button key={p} className="sc-repo" aria-pressed={repo===p} onClick={() => { report(''); choose(p) }}>⑂　{display(p)}</button>)}
         {repos && !repo && <div className="sc-empty"><p>{t('此工作区中没有可用的 Git 仓库。','No Git repositories found in this workspace.')}</p><button className="primary" onClick={() => create(false)}>{init}</button><button onClick={() => create(true)}>{clone}</button></div>}
-      </Section>
       {repo && <Repository key={repo} {...{t,version,run,show,report,busy,refresh}} visible={tab.visible} call={local} open={(data, mode) => open({...data,repo}, mode)}
         message={messages.get(repo) || ''} setMessage={text => setMessages(old => new Map(old).set(repo,text))}/>}
     </div>
@@ -70,7 +75,7 @@ export function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
 }
 
 function Repository(props) {
-  const { t, call, version, visible, open, run, report, message, setMessage, busy, refresh } = props
+  const { t, call, version, visible, open, run, report, message, setMessage, busy } = props
   const [status,setStatus] = useState(null)
   const [refs,setRefs] = useState(null)
   const [asTree,toggle] = useState(false)
@@ -101,19 +106,22 @@ function Repository(props) {
   const commitTitle = t('提交','Commit')
   const sync = network.at(-1)
   return <>
-    <div className="sc-row sc-toolbar"><button onClick={() => menu(t('分支','Branch'),branch)}>⑂ {branchTitle}</button><button title={sync[0]} onClick={sync[1]}>⟳ {status.behind}↓ {status.ahead}↑</button></div>
-    <Section major title={titles.changes} tools={<>
-      <button title={asTree ? t('列表','List') : t('目录树','Tree')} onClick={() => toggle(!asTree)}>{asTree ? '☷' : '⊞'}</button>
-      <button onClick={refresh} title={t('刷新','Refresh')}>⟳</button><button title={t('更多操作','More Actions')} onClick={() => menu('Git', more)}>···</button></>}>
+    <div className="sc-row sc-toolbar">
+      <button title={branchTitle} onClick={() => menu(t('分支','Branch'),branch)}><Icon name="branch"/><span>{branchTitle}</span></button>
+      <button title={sync[0]} onClick={sync[1]}><Icon name="sync"/>{!!(status.behind || status.ahead) && `${status.behind}↓ ${status.ahead}↑`}</button>
+      <button title={asTree ? t('列表','List') : t('目录树','Tree')} onClick={() => toggle(!asTree)}><Icon name={asTree ? 'list' : 'tree'}/></button>
+      <button title={t('更多操作','More Actions')} onClick={() => menu('Git', more)}><Icon name="more"/></button>
+    </div>
+    <div className="sc-changes">
       <div className="sc-commit">
         <div><textarea rows="2" value={message} aria-label={t('提交消息','Commit message')} placeholder={t('消息 (Ctrl+Enter 提交)','Message (Ctrl+Enter to commit)')} onChange={e => setMessage(e.target.value)} onKeyDown={e => {
           if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); commit() }
         }}/><AiButton call={call} t={t} disabled={busy || !grouped.staged.length} onMessage={setMessage}/></div>
-        <div className="primary"><button disabled={!!grouped.conflict.length} onClick={() => commit()}>✓　{commitTitle}</button><button onClick={() => menu(commitTitle,commits)} aria-label={t('提交选项','Commit options')}>⌄</button></div>
+        <div className="primary"><button disabled={!!grouped.conflict.length} onClick={() => commit()}><Icon name="check"/>{commitTitle}</button><button onClick={() => menu(commitTitle,commits)} aria-label={t('提交选项','Commit options')}><Icon name="down"/></button></div>
       </div>
       {Object.entries(grouped).map(([kind,files]) => files.length > 0 && <Files key={kind} title={titles[kind]} {...{ kind, files, asTree, open, run, menu, confirm, t }}/>) }
       {!status.files.length && <p>{t('没有待提交的更改','No pending changes')}</p>}
-    </Section>
+    </div>
     <Graph {...{call, visible, t, report, open, menu, ask, run, confirm}} version={status.head+':'+version}/>
   </>
 }

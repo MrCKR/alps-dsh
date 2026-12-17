@@ -1,4 +1,5 @@
-import { Session } from '@deepseek-ai/dsh-session';
+import { deriveEventMessage } from '@deepseek-ai/dsh-session';
+import { foldSurface, validateSessionLog } from '@deepseek-ai/dsh-session-store';
 import { sessionFormatCatalog } from '../lib/format.mjs';
 import { randomUUID } from 'node:crypto';
 export const eventsOf = session => session.snapshotEvents();
@@ -16,7 +17,16 @@ export function snapshot(session) {
 }
 export function beforeMessage(session,seq,projections=[]) {
   const events=eventsOf(session).filter(e=>e.seq<seq);
-  return snapshot(Session.fromRestore(session.id,events,session.header,Math.min(session.inheritedEventCount,events.length),'shared-frozen',projections));
+  const surface=foldSurface(events,projections);
+  return surface.nodes.map(nodeSeq=>{
+    const event=events[nodeSeq], message=deriveEventMessage(event,surface.projectedMessages);
+    if(!message) return null;
+    const data=structuredClone(event.data);
+    if(event.type==='user/message')return {type:event.type,data:structuredClone(message),source:nodeSeq};
+    data.message=structuredClone(message);
+    if(event.type==='assistant/message'){delete data.usage;data.stream=[];}
+    return {type:event.type,data,source:nodeSeq};
+  }).filter(Boolean);
 }
 export function userTarget(session,seq,ranges=[]) {
   const e=session.eventAt(seq);
@@ -31,12 +41,23 @@ export function prepareReplay(session,context,projections=[],activeTurn=false) {
     atSeq=context.atSeq;
     context=beforeMessage(session,context.atSeq,projections);
   }
-  const clone=Session.fromRestore(session.id,eventsOf(session),session.header,session.inheritedEventCount,'shared-frozen',projections);
-  const start=session.seq;
-  const history=eventsOf(clone),latest=history.findLast(e=>e.type==='turn/start')?.data.turn||0,turn=activeTurn?latest:latest+1;
-  if(!activeTurn)clone.append('turn/start',{turn});
+  const history=eventsOf(session),start=session.seq,staged=[];
+  const append=(type,data,opts={})=>{
+    const event={
+      seq:start+staged.length,
+      time:Date.now(),
+      type,
+      data:structuredClone(data),
+      ...(opts.surfaceOp===undefined?{}:{surfaceOp:structuredClone(opts.surfaceOp)}),
+      ...(opts.sourceEventSeqs?{sourceEventSeqs:[...opts.sourceEventSeqs]}:{}),
+    };
+    staged.push(event);
+    return event;
+  };
+  const latest=history.findLast(e=>e.type==='turn/start')?.data.turn||0,turn=activeTurn?latest:latest+1;
+  if(!activeTurn)append('turn/start',{turn});
   const step=1+(activeTurn?(history.findLast(e=>e.type==='step/start'&&e.data.turn===turn)?.data.step||0):0);
-  clone.append('step/start',{turn,step});
+  append('step/start',{turn,step});
   const desired=structuredClone(context),current=snapshot(session);
   const message=item=>item.type==='user/message'?item.data:item.data.message;
   const normalized=item=>{const {id,...rest}=message(item);return JSON.stringify(rest);};
@@ -62,7 +83,7 @@ export function prepareReplay(session,context,projections=[],activeTurn=false) {
     }
     common = safeCommon;
   }
-  const nodes=[...clone.surface.nodes];
+  const nodes=[...session.surface.nodes];
   // Replacement events keep the original surface position but receive a new
   // log seq. Select a contiguous positional suffix, including empty nodes;
   // comparing seq numbers can omit nodes or shadow the retained prefix.
@@ -71,19 +92,19 @@ export function prepareReplay(session,context,projections=[],activeTurn=false) {
   const callIds=new Map();
   for(const item of desired.slice(0,common))for(const b of message(item).content)if(b.type==='tool-call')callIds.set(b.id,b.id);
   desired.splice(0,common);
-  const head=tail[0]!==undefined&&clone.eventAt(tail[0]).type==='system/message'&&tail[0]===nodes[0]?tail.shift():undefined;
+  const head=tail[0]!==undefined&&session.eventAt(tail[0]).type==='system/message'&&tail[0]===nodes[0]?tail.shift():undefined;
   if(head!==undefined){
     const system=desired[0]?.type==='system/message'?desired.shift():null;
-    clone.append('system/message',{turn,step,message:system?.data.message||{id:randomUUID(),role:'system',source:{kind:'system-prompt'},content:[]}},
+    append('system/message',{turn,step,message:system?.data.message||{id:randomUUID(),role:'system',source:{kind:'system-prompt'},content:[]}},
       {surfaceOp:{op:'replace',startSeq:head,endSeq:head},sourceEventSeqs:[head]});
   }
-  if(tail.length)clone.append('developer/message',{turn,step,message:{id:randomUUID(),role:'developer',source:{kind:'dsh-rewind-plus'},content:[]}},
+  if(tail.length)append('developer/message',{turn,step,message:{id:randomUUID(),role:'developer',source:{kind:'dsh-rewind-plus'},content:[]}},
     {surfaceOp:{op:'replace',startSeq:tail[0],endSeq:tail.at(-1)},sourceEventSeqs:tail});
   for(const item of desired){const m=message(item);m.id=randomUUID();for(const b of m.content)if(b.type==='tool-call'){const old=b.id;const fresh='rewind_'+randomUUID().replaceAll('-','');callIds.set(old,fresh);b.id=fresh;}if(m.role==='tool'){if(!callIds.has(m.toolCallId))throw Error('历史中有未配对的工具结果，无法安全恢复');m.toolCallId=callIds.get(m.toolCallId);if(m.source?.callId)m.source.callId=m.toolCallId;}}
   for(const item of desired){
     const data=structuredClone(item.data);if(item.type!=='user/message'){data.turn=turn;data.step=step;}
-    clone.append(item.type,data,{surfaceOp:'append',...(item.type==='assistant/message'?{}:{sourceEventSeqs:[item.source]})});
-    if(item.type==='assistant/message')for(const block of data.message.content)if(block.type==='tool-call')clone.append('tool/call',{turn,step,callId:block.id,name:block.name,arguments:block.arguments});
+    append(item.type,data,{surfaceOp:'append',...(item.type==='assistant/message'?{}:{sourceEventSeqs:[item.source]})});
+    if(item.type==='assistant/message')for(const block of data.message.content)if(block.type==='tool-call')append('tool/call',{turn,step,callId:block.id,name:block.name,arguments:block.arguments});
   }
   // Surface replay cannot restore non-message projections. Use the same native
   // cutoff for the full task record, including extension-owned evidence. Undo
@@ -91,14 +112,15 @@ export function prepareReplay(session,context,projections=[],activeTurn=false) {
   // Legacy message-only backups have no proven task cutoff: leave those alone.
   if(atSeq!==undefined){
     const task=history.findLast(e=>e.type==='todo/write'&&e.seq<atSeq);
-    if(task||history.some(e=>e.type==='todo/write'))clone.append('todo/write',structuredClone(task?.data??{todos:[]}));
+    if(task||history.some(e=>e.type==='todo/write'))append('todo/write',structuredClone(task?.data??{todos:[]}));
   }
-  clone.append('step/end',{turn,step});
-  const prepared=eventsOf(clone).slice(start);
-  clone.append('turn/end',{turn,reason:{kind:'completed'}});
-  validateHistory(clone);
-  Session.create(session.id,eventsOf(clone),session.header,session.inheritedEventCount,projections);
-  return activeTurn?prepared:eventsOf(clone).slice(start);
+  append('step/end',{turn,step});
+  const prepared=[...staged];
+  append('turn/end',{turn,reason:{kind:'completed'}});
+  const full=[...history,...staged];
+  validateHistory({header:session.header,inheritedEventCount:session.inheritedEventCount,snapshotEvents:()=>full});
+  validateSessionLog(session.header,full,session.inheritedEventCount,'snapshot',projections);
+  return activeTurn?prepared:staged;
 }
 export function appendPrepared(session,events) {
   for(const e of events) {

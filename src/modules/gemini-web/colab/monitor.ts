@@ -37,6 +37,12 @@ export function evaluateAlerts(
   }
 
   for (const run of runs) {
+    if (run.status === 'blocked' || run.status === 'pending') {
+      if (run.status === 'pending' && !run.blocker && now - run.startedAt > settings.staleMinutes * 60_000) {
+        push(run, 'FIRST_HEARTBEAT_TIMEOUT', 'warn')
+      }
+      continue
+    }
     if (run.status === 'running' && now - run.updatedAt > settings.staleMinutes * 60_000) {
       push(run, 'HEARTBEAT_LOST', 'error')
     }
@@ -92,13 +98,19 @@ export function evaluateAlerts(
  */
 export function formatDiagnosticReport(run: ColabRun, alerts: ColabAlert[]): string {
   const hw = run.hardware
+  const unconfirmed = run.status === 'blocked' || run.status === 'pending'
+  const stale = alerts.some(a => a.runId === run.id && a.code === 'HEARTBEAT_LOST')
   const lines = [
     `### Colab Run: ${run.name} (\`${run.id}\`)`,
-    `- **Status**: ${run.status} | **Source**: ${run.source} | **Duration**: ${run.durationMinutes.toFixed(1)} min | **Consumed**: ${run.consumedUnits.toFixed(2)} CU`,
-    `- **Accelerator**: ${hw.gpu} (~${hw.burnRatePerHour.toFixed(2)} CU/h)`
+    unconfirmed ? `- **Status**: ${run.status} | **Submitted**: ${run.status === 'pending'} | **First heartbeat**: not received | **Requested**: ${hw.gpu}`
+      : `- **Status**: ${stale ? 'unknown (last reported running)' : run.status} | **Source**: ${run.source} | **Duration**: ${run.durationMinutes.toFixed(1)} min | **Consumed**: ${run.consumedUnits.toFixed(2)} CU`,
+    `- **${unconfirmed ? 'Launch attempt' : 'Last update'}**: ${new Date(run.updatedAt).toISOString()}`,
+    ...(run.blocker ? [`- **Blocked by**: ${run.blocker}`] : []),
+    ...(run.notebookUrl ? [`- **Notebook**: ${run.notebookUrl}`] : []),
+    ...(unconfirmed ? [] : [`- **Accelerator**: ${hw.gpu} (~${hw.burnRatePerHour.toFixed(2)} CU/h)`
       + (hw.gpuUtil !== undefined ? ` | **GPU Util**: ${hw.gpuUtil}%` : '')
       + (hw.vramUsedMB !== undefined && hw.vramTotalMB ? ` | **VRAM**: ${hw.vramUsedMB}/${hw.vramTotalMB} MB` : '')
-      + (hw.diskFreeGB !== undefined ? ` | **Disk Free**: ${hw.diskFreeGB.toFixed(1)} GB` : ''),
+      + (hw.diskFreeGB !== undefined ? ` | **Disk Free**: ${hw.diskFreeGB.toFixed(1)} GB` : '')]),
   ]
 
   if (run.training) {

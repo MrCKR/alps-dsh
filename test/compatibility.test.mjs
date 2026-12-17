@@ -10,8 +10,8 @@ const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.
 const range = manifest.engines.dsh
 
 test('the declared dsh range admits every release in the supported family', () => {
-  const versions = ['0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2']
-  const excluded = ['0.2.2-rc.2', '0.2.3-rc.1', '0.2.3', '0.3.0']
+  const versions = ['0.3.0-rc.3', '0.3.0-rc.4', '0.3.0']
+  const excluded = ['0.2.2-rc.5', '0.3.0-rc.2', '0.3.1-rc.1', '0.3.1', '0.4.0']
   for (const version of versions) {
     assert.ok(satisfies(version, range), `${version} must satisfy engines.dsh (${range})`)
   }

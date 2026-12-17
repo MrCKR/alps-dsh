@@ -742,4 +742,34 @@ test('Colab workbench tab renders runs, alerts, diagnostic insertion and templat
     downloadOutput: false,
   })
   assert.ok(JSON.stringify(view()).includes(en['geminiWeb.colab.launchedNotice']))
+  const attempt = { id: 'attempt', name: 'Test launch', status: 'blocked', blocker: 'terms',
+    notebookUrl: 'https://colab.research.google.com/drive/demo?authuser=0#create=true', updatedAt: Date.now(),
+    hardware: { gpu: 'T4', burnRatePerHour: 0 } }
+  Object.assign(sampleColab, { runs: [attempt], launched: attempt, alerts: [], totalBurnRate: 0, estimatedHoursLeft: null })
+  await findBtn(en['geminiWeb.colab.launchButton']).onClick()
+  assert.ok(findBtn(en['geminiWeb.colab.block.terms']))
+  assert.ok(findBtn(en['geminiWeb.colab.runStatus.blocked']))
+  assert.equal(findBtn(en['geminiWeb.colab.openNotebook']).href, 'https://colab.research.google.com/drive/demo')
+  for (const key of ['runStatus.running', 'disconnect', 'launchedNotice', 'idleNoBurn']) assert.equal(findBtn(en[`geminiWeb.colab.${key}`]), undefined)
+  await findBtn(en['geminiWeb.colab.sendDiagnostic']).onClick()
+  assert.match(inserted.at(-1), /Blocked by\*\*: terms/)
+  assert.doesNotMatch(inserted.at(-1), /Consumed|CU\/h/)
+  delete attempt.blocker
+  await findBtn(en['geminiWeb.colab.recheck']).onClick()
+  assert.deepEqual(calls.at(-1), { action: 'colab-sync', runId: 'attempt' })
+  assert.ok(findBtn(en['geminiWeb.colab.blockCleared']))
+  attempt.status = 'pending'
+  attempt.notebookUrl = 'https://colab.research.google.com.evil.example/drive/demo'
+  await findBtn(en['geminiWeb.colab.refresh']).onClick()
+  assert.ok(findBtn(en['geminiWeb.colab.runStatus.pending']))
+  assert.equal(findBtn(en['geminiWeb.colab.openNotebook']), undefined)
+  assert.equal(findBtn(en['geminiWeb.colab.openColab']).href, 'https://colab.research.google.com/')
+  sampleColab.alerts = [{ runId: attempt.id, runName: attempt.name, severity: 'warn', code: 'FIRST_HEARTBEAT_TIMEOUT' }]
+  await findBtn(en['geminiWeb.colab.refresh']).onClick()
+  assert.ok(findBtn(en['geminiWeb.colab.runStatus.unconfirmed']))
+  attempt.status = 'running'
+  sampleColab.alerts[0].code = 'HEARTBEAT_LOST'
+  await findBtn(en['geminiWeb.colab.refresh']).onClick()
+  assert.ok(findBtn(en['geminiWeb.colab.runStatus.stale']))
+  assert.equal(findBtn(en['geminiWeb.colab.runStatus.running']), undefined)
 })

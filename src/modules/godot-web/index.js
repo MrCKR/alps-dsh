@@ -152,7 +152,13 @@ function ChatAnchor({ children, hero, t, access, mount }) {
   const anchor = useSyncExternalStore(access.subscribe, access.snapshot, access.snapshot)
   useLayoutEffect(() => {
     const node = probe.current, body = node.closest('[data-conversation-content]')
-    if (!body?.parentElement.matches('[data-phase]')) return
+    const parent = body?.parentElement
+    const phase = parent?.matches('[data-phase]')
+      ? parent
+      : parent?.matches('[data-slot-factory="conversation.content"]') && parent.parentElement?.matches('[data-phase]')
+        ? parent.parentElement
+        : null
+    if (!phase) return
     let registration
     function measure() {
       if (node.offsetWidth > 0) {

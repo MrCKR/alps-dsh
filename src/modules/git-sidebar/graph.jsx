@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { Icon } from './icons.jsx'
 import { lanes } from './model.js'
 import { Section } from './controls.jsx'
 
 const color = i => ['#429be2','#cb83db','#34ac90','#e28849','#baac44'][i % 5]
 function Trace({ row }) {
-  return <svg width={row.width} height="22" fill="none" strokeWidth="1.6">
+  return <svg width={row.width} height="26" viewBox={`0 0 ${row.width} 22`} preserveAspectRatio="none" fill="none" strokeWidth="1.6">
     {row.edges.map(([a,y,b,z,c], i) => <path key={i} stroke={color(c)} d={`M${9+a*12} ${y} C${9+a*12} ${z} ${9+b*12} ${y} ${9+b*12} ${z}`}/>)}
     <circle cx={9+row.lane*12} cy="11" r="4" fill={color(row.lane)}/>
   </svg>
@@ -43,7 +44,8 @@ export function Graph({ call, version, visible, t, report, open, menu, ask, run,
           [t('签出此提交','Checkout Commit'), () => confirm(t('分离 HEAD','Detach HEAD'),info, () => run({op:'checkout',name:c.hash}))]],e)
       }
       return <React.Fragment key={c.hash}><button className="sc-row sc-node" title={info} onContextMenu={context} aria-expanded={hash===c.hash} onClick={() => pick(hash === c.hash ? '' : c.hash)}>
-        <Trace row={row}/>{c.refs.map(ref => <small key={ref}>{ref}</small>)}<span>{c.subject}</span><em>{c.author}</em></button>
+        <Trace row={row}/><span>{c.subject}</span>
+        {c.refs.length ? <small title={c.refs.join(', ')}><Icon name="branch" size={12}/><span>{c.refs[0].replace(/^HEAD -> /,'')}{c.refs.length > 1 && ` +${c.refs.length-1}`}</span></small> : <em>{c.author}</em>}</button>
         {detail?.hash === c.hash && <div className="sc-detail"><pre>{detail.message}</pre><em>{c.author} · {c.hash.slice(0,8)} · {new Date(c.date).toLocaleString()}</em>
           {detail.files.map(f => {
             const diff = () => open({ path:f.path, oldPath:f.oldPath, commit:c.hash }, 'diff')

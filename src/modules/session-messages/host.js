@@ -62,29 +62,37 @@ export function registerSessionMessages(ctx, enabled, settings) {
     }
   })
   const service = createCollaboration(ctx, enabled, { ...settings, tree: () => tree })
+  const tools = definitions.map(({ result, ...tool }) => defineTool({
+    ...tool,
+    output: { schema: object(result), render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
+    execute: (args, exec) => service.execute(tool.name, args, exec),
+  }))
+  const registered = new Map()
   let unsubscribe
   const sync = () => {
-    if (enabled()) unsubscribe ??= ctx.on('session/event', service.observe)
+    const active = enabled()
+    if (active) unsubscribe ??= ctx.on('session/event', service.observe)
     else {
       unsubscribe?.()
       unsubscribe = undefined
       service.reset()
     }
+    for (const definition of tools) {
+      const visible = active && (definition.name !== 'session_create' || settings.canCreate())
+      if (visible && !registered.has(definition.name)) registered.set(definition.name, ctx.tools.register(definition))
+      else if (!visible && registered.has(definition.name)) {
+        registered.get(definition.name)()
+        registered.delete(definition.name)
+      }
+    }
   }
   sync()
   const off = settings.subscribe(sync)
-  const registrations = definitions.map(({ result, ...tool }) => ctx.tools.register(defineTool({
-    ...tool,
-    output: { schema: object(result), render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
-    execute: (args, exec) => service.execute(tool.name, args, exec),
-  }), { when: ({ signal }) => {
-    signal.throwIfAborted()
-    return enabled() && (tool.name !== 'session_create' || settings.canCreate())
-  } }))
   return () => {
     off()
     unsubscribe?.()
     service.dispose()
-    for (const dispose of registrations) dispose()
+    for (const dispose of registered.values()) dispose()
+    registered.clear()
   }
 }

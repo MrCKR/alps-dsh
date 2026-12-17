@@ -13,7 +13,8 @@ export function describeSubagent(ctx, agent) {
   const child = { kind: 'subagent', ...(validId(parentId) && { parentId }) }
   const unsupported = reason => ({ ...child, supported: false, reason })
   try {
-    const identity = service(ctx, 'sessionProjections')?.snapshot(session, ['subagent']).values.subagent
+    const projections = service(ctx, 'sessionProjections')
+    const identity = (projections?.getProjections ? projections.getProjections(session, ['subagent']) : projections?.snapshot?.(session, ['subagent']))?.values.subagent
     const own = Number.isSafeInteger(identity?.seq) && identity.seq >= 0 && session.isOwnSeq(identity.seq)
     if (!native && !own) return undefined
     if (!own || identity.mode !== 'continuable') return unsupported('子代理缺少自身的可继续身份记录')

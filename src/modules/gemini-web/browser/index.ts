@@ -4,10 +4,11 @@ import { BridgeError, opencli, safeError } from './opencli.ts'
 import type { Driver, Page } from './opencli.ts'
 import { command, install } from './page.ts'
 import { makeImage } from './image.ts'
+import { makeMusic } from './music.ts'
 import { makeVideo } from './video.ts'
 import { disconnectColab, inspectColab, launchColab } from './colab.ts'
 import type { ColabLaunchInput } from './colab.ts'
-import type { ImageCall, VideoCall } from '../images/types.ts'
+import type { ImageCall, MusicCall, VideoCall } from '../images/types.ts'
 import { finishWeb, webAnswer, webSession } from './web.ts'
 import type { Command, Snapshot } from './page.ts'
 
@@ -150,6 +151,16 @@ export function createBridge(driver: Driver = opencli) {
         } })
         if (page.getActivePage() !== target) throw new BridgeError('STALE')
         return file
+      }),
+      compose: (input: MusicCall) => race(signal, async () => {
+        if (!session || !page || page.getActivePage() !== target) throw new BridgeError('STALE')
+        const file = await makeMusic(page, key, { ...input, signal, progress(stage) {
+          if (stage === 'generating') session!.submitted = true
+          if (stage === 'downloading') session!.finished = true
+          input.progress?.(stage)
+        } })
+        if (page.getActivePage() !== target) throw new BridgeError('STALE')
+        return file
       }) }
   }
   async function inspect(profile: string, headers: Record<string,string>, signal?: AbortSignal) {
@@ -215,6 +226,15 @@ export function createBridge(driver: Driver = opencli) {
     } catch (err) { throw tab.signal.aborted ? aborted(tab.signal) : safeError(err) }
     finally { await tab.finish() }
   }
+  async function music(input: MusicCall) {
+    const tab = lease(input.profile, input.signal, true, true, false)
+    try {
+      const {identity} = await tab.init(input.headers)
+      if (input.identity !== identity) throw new BridgeError('STALE')
+      return await tab.compose(input)
+    } catch (err) { throw tab.signal.aborted ? aborted(tab.signal) : safeError(err) }
+    finally { await tab.finish() }
+  }
   async function colabInspect(profile: string, identity: string, headers: Record<string,string>, signal?: AbortSignal, url?: string) {
     const tab = lease(profile, signal)
     try {
@@ -245,5 +265,5 @@ export function createBridge(driver: Driver = opencli) {
   async function close(profile?: string) {
     await Promise.all([...active].filter(item => profile === undefined || item.profile === profile).map(item => item.finish()))
   }
-  return { profiles, inspect, generate, image, video, colabInspect, colabDisconnect, colabLaunch, close }
+  return { profiles, inspect, generate, image, video, music, colabInspect, colabDisconnect, colabLaunch, close }
 }

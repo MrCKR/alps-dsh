@@ -1,6 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises'
 import { BridgeError } from './opencli.ts'
 import type { Page } from './opencli.ts'
+import type { ColabBlocker } from '../colab/types.ts'
 
 export type ColabBrowserRuntime = {
   id: string
@@ -19,6 +20,8 @@ export type ColabBrowserRuntime = {
 }
 
 export type ColabBrowserSnapshot = {
+  blocker?: ColabBlocker
+  notebookReady?: boolean
   computeUnits?: number
   burnRatePerHour?: number
   tier?: string
@@ -40,8 +43,37 @@ export type ColabLaunchResult = {
   name: string
   notebookUrl: string
   gpu: string
-  status: 'running'
+  status: 'blocked' | 'pending'
+  blocker?: ColabBlocker
   startedAt: number
+}
+
+// A Material dialog may be open even when its host has zero width. Never
+// infer consent from a closed dialog left in the DOM or from notebook text.
+function inspectGateDOM() {
+  if (location.hostname === 'accounts.google.com') return { error: 'AUTH' }
+  if (location.hostname !== 'colab.research.google.com') return { error: 'LOADING' }
+  const dialogs = [...document.querySelectorAll('md-dialog, dialog[open], [role="dialog"], [role="alertdialog"]')]
+  let blocker: ColabBlocker | undefined
+  for (const el of dialogs) {
+    if (el.getAttribute('aria-hidden') === 'true' || el.hasAttribute('hidden')) continue
+    const open = (el as HTMLDialogElement).open || el.hasAttribute('open') || el.shadowRoot?.querySelector('dialog[open]')
+    if (!open && (el.tagName === 'MD-DIALOG' || !el.getClientRects().length)) continue
+    const text = [el.getAttribute('aria-label'), el.textContent, el.shadowRoot?.textContent].join(' ')
+    if (/terms\s+of\s+service|服务条款|服務條款|使用条款|使用條款/i.test(text)) return { blocker: 'terms' as const }
+    if (!el.closest('colab-runtime-shape-dialog') && !el.querySelector('colab-runtime-shape-dialog') &&
+        !/hardware accelerator|硬件加速器|硬體加速器/i.test(text)) blocker = 'confirmation'
+  }
+  return { blocker }
+}
+
+async function inspectGate(page: Page, signal: AbortSignal): Promise<ColabBlocker | undefined> {
+  signal.throwIfAborted()
+  const gate = await page.evaluate(inspectGateDOM)
+  signal.throwIfAborted()
+  if (gate?.error === 'AUTH') throw new BridgeError('AUTH')
+  if (gate?.error) throw new BridgeError('UNAVAILABLE')
+  return gate?.blocker
 }
 
 // Serialized by OpenCLI inside the Colab tab; keep all helpers inline.
@@ -175,6 +207,7 @@ function readColabDOM() {
   }
 
   return {
+    notebookReady: !!document.querySelector('#doc-name') && !!document.querySelector('.cell, colab-cell, colab-run-button'),
     ...(computeUnits !== undefined ? { computeUnits } : {}),
     ...(burnRatePerHour !== undefined ? { burnRatePerHour } : {}),
     ...(tier ? { tier } : {}),
@@ -255,7 +288,15 @@ async function waitForColabPage(page: Page, signal: AbortSignal) {
  */
 export async function inspectColab(page: Page, signal: AbortSignal, targetUrl = 'https://colab.research.google.com/'): Promise<ColabBrowserSnapshot> {
   await page.goto(targetUrl, { waitUntil: 'none' })
-  return waitForColabPage(page, signal)
+  const end = Date.now() + 12000
+  const notebook = new URL(targetUrl).pathname !== '/'
+  for (;;) {
+    const snap = await waitForColabPage(page, signal)
+    const blocker = await inspectGate(page, signal)
+    if (blocker) return { blocker, runtimes: [], syncedAt: Date.now() }
+    if (!notebook || snap.runtimes.some(r => r.telemetry) || Date.now() >= end) return snap
+    await wait(500, undefined, { signal })
+  }
 }
 
 /**
@@ -266,6 +307,7 @@ export async function disconnectColab(page: Page, signal: AbortSignal, runtimeId
   await waitForColabPage(page, signal)
   for (let attempt = 0; attempt < 4; attempt++) {
     signal.throwIfAborted()
+    if (attempt === 0 && await inspectGate(page, signal)) throw new BridgeError('UNAVAILABLE')
     const reply = await page.evaluate(disconnectColabDOM, runtimeId)
     if (reply?.error === 'AUTH') throw new BridgeError('AUTH')
     if (reply?.error) throw new BridgeError('UNAVAILABLE')
@@ -295,11 +337,12 @@ function configureColabRuntimeDOM(gpu: string, highRam: boolean) {
     return trimmed.length > 0 && re.test(trimmed)
   })
 
-  const dialog = document.querySelector('md-dialog, [role="dialog"], colab-runtime-shape-dialog')
+  const dialog = document.querySelector('colab-runtime-shape-dialog, md-dialog[open], [role="dialog"]')
   if (dialog) {
     const choices = [...dialog.querySelectorAll('label, [role="radio"], [role="option"], md-radio, button')]
     const target = choices.find(el => matchLabel(el, new RegExp(`\\b${gpu}\\b`, 'i'))) as HTMLElement | undefined
-    if (target) target.click()
+    if (!target) return { ok: false, step: 'dialog-open' }
+    target.click()
     if (highRam) {
       const ramToggle = [...dialog.querySelectorAll('input[type="checkbox"], [role="switch"], [role="checkbox"], md-checkbox, md-switch')]
         .find(el => matchLabel(el, /(High[- ]?RAM|高\s*RAM|高内存)/i)) as HTMLElement | undefined
@@ -337,6 +380,8 @@ function injectAndRunColabDOM(input: ColabLaunchInput) {
   if (location.hostname === 'accounts.google.com') return { error: 'AUTH' }
   if (location.hostname !== 'colab.research.google.com') return { error: 'UNAVAILABLE' }
 
+  const runBtn = document.querySelector<HTMLElement>('colab-run-button, button[aria-label*="Run cell"], button[aria-label*="运行单元格"]')
+  if (!runBtn || runBtn.matches(':disabled,[aria-disabled=true],[running]')) return { error: 'LOADING' }
   const titleInput = document.querySelector('#doc-name') as HTMLInputElement | null
   if (titleInput && input.name) {
     titleInput.value = input.name
@@ -347,37 +392,23 @@ function injectAndRunColabDOM(input: ColabLaunchInput) {
   let injected = false
   const monacoModels = (window as any).monaco?.editor?.getModels?.()
   if (Array.isArray(monacoModels) && monacoModels.length > 0) {
-    const model = monacoModels.find((m: any) => typeof m?.setValue === 'function')
-    if (model) {
-      model.setValue(input.code)
-      injected = true
-    }
+    // Colab's first model can be the synthetic notebook-python-lsp document.
+    const models = monacoModels.filter((m: any) => ['notebook-python', 'python'].includes(m?.getLanguageId?.()))
+    if (models.length !== 1) return { error: 'LOADING' }
+    const model = models[0]
+    model.setValue(input.code)
+    injected = model.getValue().replace(/\r\n/g, '\n') === input.code.replace(/\r\n/g, '\n')
   }
 
   if (!injected) {
     const cmHost = document.querySelector('.CodeMirror') as any
     if (cmHost?.CodeMirror && typeof cmHost.CodeMirror.setValue === 'function') {
       cmHost.CodeMirror.setValue(input.code)
-      injected = true
-    }
-  }
-
-  if (!injected) {
-    const editor = document.querySelector('.cell textarea, .inputarea, colab-cell textarea, textarea') as HTMLTextAreaElement | null
-    if (editor) {
-      editor.focus?.()
-      editor.value = input.code
-      editor.dispatchEvent(new Event('input', { bubbles: true }))
-      editor.dispatchEvent(new Event('change', { bubbles: true }))
-      injected = true
+      injected = cmHost.CodeMirror.getValue?.() === input.code
     }
   }
 
   if (!injected) return { error: 'LOADING' }
-
-  const runBtn = [...document.querySelectorAll('colab-run-button, button[aria-label*="Run cell"], button[aria-label*="运行"], .cell-execution-indicator')]
-    .find(Boolean) as HTMLElement | undefined
-  if (!runBtn) return { error: 'LOADING' }
   runBtn.click()
   return { ok: true, notebookUrl: location.href }
 }
@@ -389,9 +420,14 @@ export async function launchColab(page: Page, signal: AbortSignal, input: ColabL
   const targetUrl = input.notebookUrl || 'https://colab.research.google.com/#create=true'
   await page.goto(targetUrl, { waitUntil: 'none' })
   await waitForColabPage(page, signal)
+  const result = async (status: ColabLaunchResult['status'], blocker?: ColabBlocker): Promise<ColabLaunchResult> => ({
+    runId: input.runId, name: input.name, gpu: input.gpu, status, blocker, startedAt: Date.now(),
+    notebookUrl: await page.evaluate(() => location.href),
+  })
 
   for (let step = 0; step < 3; step++) {
-    signal.throwIfAborted()
+    const blocker = await inspectGate(page, signal)
+    if (blocker) return result('blocked', blocker)
     const cfg = await page.evaluate(configureColabRuntimeDOM, input.gpu, !!input.highRam)
     if (cfg?.error === 'AUTH') throw new BridgeError('AUTH')
     if (cfg?.ok || cfg?.step === 'skipped') break
@@ -400,21 +436,17 @@ export async function launchColab(page: Page, signal: AbortSignal, input: ColabL
 
   const until = Date.now() + 20000
   while (true) {
-    signal.throwIfAborted()
+    const blocker = await inspectGate(page, signal)
+    if (blocker) return result('blocked', blocker)
     const reply = await page.evaluate(injectAndRunColabDOM, input)
     if (reply?.error === 'AUTH') throw new BridgeError('AUTH')
     if (reply?.ok) {
-      return {
-        runId: input.runId,
-        name: input.name,
-        notebookUrl: typeof reply.notebookUrl === 'string' ? reply.notebookUrl : targetUrl,
-        gpu: input.gpu,
-        status: 'running',
-        startedAt: Date.now(),
-      }
+      // A run click can itself open a consent dialog. Never click Run again.
+      await wait(800, undefined, { signal })
+      return result('pending', await inspectGate(page, signal))
     }
     if (reply?.error && reply.error !== 'LOADING') throw new BridgeError('UNAVAILABLE')
-    if (Date.now() >= until) throw new BridgeError('UNAVAILABLE')
+    if (Date.now() >= until) return result('blocked', 'editor')
     await wait(350, undefined, { signal })
   }
 }

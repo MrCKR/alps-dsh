@@ -10,7 +10,9 @@ export type ColabSettings = {
   trackerUrl: string
 }
 
-export type ColabRunStatus = 'running' | 'idle' | 'completed' | 'crashed' | 'disconnected'
+export type ColabRuntimeStatus = 'running' | 'idle' | 'completed' | 'crashed' | 'disconnected'
+export type ColabRunStatus = ColabRuntimeStatus | 'blocked' | 'pending'
+export type ColabBlocker = 'terms' | 'confirmation' | 'editor'
 
 export type ColabHardware = {
   gpu: string
@@ -47,6 +49,9 @@ export type ColabRun = {
   name: string
   source: 'webhook' | 'browser'
   status: ColabRunStatus
+  blocker?: ColabBlocker
+  notebookUrl?: string
+  checkedAt?: number
   startedAt: number
   updatedAt: number
   durationMinutes: number
@@ -58,6 +63,7 @@ export type ColabRun = {
 }
 
 export type ColabAlertCode =
+  | 'FIRST_HEARTBEAT_TIMEOUT'
   | 'HEARTBEAT_LOST'
   | 'IDLE_BURN'
   | 'RUNTIME_LIMIT'
@@ -77,7 +83,7 @@ export type ColabAlert = {
 export type ColabHeartbeat = {
   id?: string
   name?: string
-  status?: ColabRunStatus
+  status?: ColabRuntimeStatus
   gpu?: string
   gpuUtil?: number
   vramUsedMB?: number
@@ -110,6 +116,7 @@ export type ColabSnapshot = Omit<ColabSettings, 'binding'> & {
   totalBurnRate: number
   estimatedHoursLeft: number | null
   lastSyncedAt: number
+  browserBlocker?: ColabBlocker
   runs: ColabRun[]
   alerts: ColabAlert[]
 }

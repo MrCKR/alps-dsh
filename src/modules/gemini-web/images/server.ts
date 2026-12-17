@@ -1,13 +1,18 @@
 import { timingSafeEqual } from 'node:crypto'
 import { once } from 'node:events'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
-import type { ImageRequest, VideoAspectRatio, VideoDuration, VideoFormat, VideoRequest } from './types.ts'
+import {
+  normalizeMusicGenre,
+  type ImageRequest, type MusicDuration, type MusicFormat, type MusicRequest, type MusicVocals,
+  type VideoAspectRatio, type VideoDuration, type VideoFormat, type VideoRequest,
+} from './types.ts'
 
 export type ServerOptions = {
   port: number
   key: string
   run(input: ImageRequest): Promise<Uint8Array>
   runVideo?(input: VideoRequest): Promise<Uint8Array>
+  runMusic?(input: MusicRequest): Promise<Uint8Array>
   models(): string[]
 }
 
@@ -75,7 +80,7 @@ function validate(fields: Record<string, unknown>, models: string[]) {
     }
   }
   const {model = 'gemini-web-image', prompt} = fields
-  if (typeof model !== 'string' || model === 'gemini-web-video' || !models.includes(model)) throw new Invalid('Unknown model. See /v1/models.')
+  if (typeof model !== 'string' || model === 'gemini-web-video' || model === 'gemini-web-music' || !models.includes(model)) throw new Invalid('Unknown model. See /v1/models.')
   if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 32000) throw new Invalid('A prompt of 1–32000 characters is required.')
   return {model, prompt, ratio: ratioOf(fields)}
 }
@@ -126,6 +131,65 @@ function validateVideo(fields: Record<string, unknown>, models: string[]) {
     ratio: videoRatioOf(fields),
     format: videoFormatOf(fields.format),
   }
+}
+
+function musicDurationOf(value: unknown): MusicDuration {
+  if (value === undefined || value === 'auto') return 'auto'
+  if (value === 'short' || value === '短版') return 'short'
+  if (value === 'standard' || value === '标准' || value === '標準') return 'standard'
+  throw new Invalid('Music duration must be auto, short or standard.')
+}
+
+function musicVocalsOf(value: unknown): MusicVocals {
+  if (value === undefined || value === 'auto') return 'auto'
+  if (value === 'custom' || value === '自定义' || value === '自訂') return 'custom'
+  if (value === 'vocals' || value === '开启人声' || value === '開啟人聲') return 'vocals'
+  if (value === 'instrumental' || value === '纯音乐' || value === '純音樂') return 'instrumental'
+  throw new Invalid('Music vocals must be auto, custom, vocals or instrumental.')
+}
+
+function musicFormatOf(value: unknown): MusicFormat {
+  if (value === undefined || value === 'auto') return 'auto'
+  if (value === 'audio' || value === 'mp3' || value === 'wav' || value === 'm4a') return 'audio'
+  if (value === 'video' || value === 'mp4') return 'video'
+  throw new Invalid('Music format must be auto, audio or video.')
+}
+
+function validateMusic(fields: Record<string, unknown>, models: string[]) {
+  for (const [key, value] of Object.entries(fields)) {
+    switch (key) {
+      case 'model': case 'prompt': case 'duration': case 'vocals': case 'genre': case 'format': continue
+      case 'response_format': if (value === 'b64_json') continue; throw new Invalid('Only response_format=b64_json is supported.')
+      case 'user': if (typeof value === 'string' && value.length <= 256) continue; throw new Invalid('Invalid user.')
+      default: throw new Invalid('Unsupported music parameter.')
+    }
+  }
+  const { model = 'gemini-web-music', prompt } = fields
+  if (typeof model !== 'string' || (model !== 'gemini-web-music' && !(models.includes(model) && model.includes('music')))) {
+    throw new Invalid('Unknown music model. Use gemini-web-music.')
+  }
+  if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 32000) {
+    throw new Invalid('A prompt of 1–32000 characters is required.')
+  }
+  const genre = fields.genre === undefined ? 'auto' : normalizeMusicGenre(fields.genre)
+  if (!genre) throw new Invalid('Unsupported music genre.')
+  return {
+    model,
+    prompt,
+    duration: musicDurationOf(fields.duration),
+    vocals: musicVocalsOf(fields.vocals),
+    genre,
+    format: musicFormatOf(fields.format),
+  }
+}
+
+function detectMusicFormat(bytes: Uint8Array): 'mp3' | 'wav' | 'mp4' | 'm4a' {
+  const buf = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  if (buf.length >= 12 && buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WAVE') return 'wav'
+  if (buf.length >= 12 && buf.toString('latin1', 4, 8) === 'ftyp') {
+    return buf.toString('latin1', 8, 12).trim().toUpperCase() === 'M4A' ? 'm4a' : 'mp4'
+  }
+  return 'mp3'
 }
 
 async function body(req: IncomingMessage, res: ServerResponse, limit: number) {
@@ -208,7 +272,7 @@ async function parseVideo(req: IncomingMessage, res: ServerResponse) {
   return { fields: await parseJsonBody(req, res, type), images: [] as ImageRequest['images'] }
 }
 
-export async function listenImages({port, key, run, runVideo, models}: ServerOptions): Promise<{port: number, close(): Promise<void>}> {
+export async function listenImages({port, key, run, runVideo, runMusic, models}: ServerOptions): Promise<{port: number, close(): Promise<void>}> {
   if (!Number.isInteger(port) || port < 0 || port > 65535 || typeof key !== 'string' || !/^[\w.-]{32,128}$/.test(key)) {
     throw Object.assign(new Error('Invalid local image server configuration.'), {code: 'INVALID'})
   }
@@ -230,7 +294,8 @@ export async function listenImages({port, key, run, runVideo, models}: ServerOpt
     }
     const edit = req.url === '/v1/images/edits'
     const video = req.url === '/v1/videos/generations' && !!runVideo
-    if (req.method !== 'POST' || (!edit && !video && req.url !== '/v1/images/generations')) return reject(res, 404, 'NOT_FOUND', 'Unknown endpoint.')
+    const music = (req.url === '/v1/music/generations' || req.url === '/v1/audio/generations') && !!runMusic
+    if (req.method !== 'POST' || (!edit && !video && !music && req.url !== '/v1/images/generations')) return reject(res, 404, 'NOT_FOUND', 'Unknown endpoint.')
     if (closing || active.size >= 2) return fail(res, {code: 'BUSY'})
     const keys = headers['idempotency-key']
     if (keys && (keys.length !== 1 || !/^[\w.:-]{1,128}$/.test(keys[0]))) throw new Invalid('Invalid Idempotency-Key.')
@@ -265,6 +330,31 @@ export async function listenImages({port, key, run, runVideo, models}: ServerOpt
             format: input.format === 'gif' ? 'gif' : 'mp4',
             duration: input.duration,
             aspect_ratio: input.ratio,
+          }],
+        })
+      } else if (music) {
+        const {fields, images} = await parseVideo(req, res)
+        signal.throwIfAborted()
+        const input = validateMusic(fields, models())
+        clear()
+        res.setTimeout(1260000)
+        timer = setTimeout(timeout, 1230000)
+        const bytes = await runMusic!({...input, images, signal, idempotencyKey})
+        signal.throwIfAborted()
+        if (!bytes.length || bytes.length > 128 * MiB) return fail(res, {code: 'NO_IMAGE'})
+        const detectedFormat = detectMusicFormat(bytes)
+        res.setHeader('x-gemini-web-duration', input.duration)
+        res.setHeader('x-gemini-web-vocals', input.vocals)
+        res.setHeader('x-gemini-web-genre', input.genre)
+        res.setHeader('x-gemini-web-format', detectedFormat)
+        reply(res, 200, {
+          created: Math.floor(Date.now()/1000),
+          data: [{
+            b64_json: Buffer.from(bytes).toString('base64'),
+            format: detectedFormat,
+            duration: input.duration,
+            vocals: input.vocals,
+            genre: input.genre,
           }],
         })
       } else {

@@ -78,42 +78,44 @@ new Function('require', 'module', compiled.outputFiles[0].text)(name =>
   name === '@deepseek-ai/dsh-tools' ? { defineTool: definition => definition } : nativeRequire(name), module)
 
 test('registers collaboration tools with the original send parameters and live switches', async () => {
-  const registered = []
+  const registered = new Map()
   let enabled = true
   let create = true
   let sends = 0
   const events = new Map()
   const dispose = module.exports.registerSessionMessages({
     on(name, handler) { events.set(name, handler); return () => events.delete(name) },
-    tools: { register: (definition, options) => { registered.push({ definition, options }); return () => {} } },
+    tools: { register: definition => { registered.set(definition.name, definition); return () => registered.delete(definition.name) } },
     sessionController: { prompt: async () => { sends++; return { accepted: true } } },
   }, () => enabled, { canCreate: () => create, subscribe(handler) {
     events.set('loader/volatile-update', handler)
     return () => events.delete('loader/volatile-update')
   } })
-  assert.deepEqual(registered.map(item => item.definition.name), ['session_send_message', 'session_create', 'session_list', 'session_wait'])
-  const { definition, options } = registered[0]
-  assert.deepEqual(Object.keys(definition.parameters).slice(0, 3), ['session_id', 'message', 'mode'])
+  assert.deepEqual([...registered.keys()], ['session_send_message', 'session_create', 'session_list', 'session_wait'])
+  const sendTool = registered.get('session_send_message')
+  const createTool = registered.get('session_create')
+  assert.deepEqual(Object.keys(sendTool.parameters).slice(0, 3), ['session_id', 'message', 'mode'])
   assert.equal(events.has('session/event'), true)
   create = false
-  assert.equal(registered[1].options.when(exec('test')), false)
-  await assert.rejects(registered[1].definition.execute({}, exec('1')), /disabled/)
+  events.get('loader/volatile-update')()
+  assert.equal(registered.has('session_create'), false)
+  await assert.rejects(createTool.execute({}, exec('1')), /disabled/)
   enabled = false
   events.get('loader/volatile-update')()
   assert.equal(events.has('session/event'), false)
+  assert.equal(registered.size, 0)
+  await assert.rejects(sendTool.execute({ session_id: 'target', message: 'hi' }, exec('1')), /disabled/)
+  create = true
   enabled = true
   events.get('loader/volatile-update')()
   assert.equal(events.has('session/event'), true)
+  assert.deepEqual([...registered.keys()], ['session_send_message', 'session_create', 'session_list', 'session_wait'])
   dispose()
   assert.equal(events.size, 0)
-  assert.equal(definition.parameters.session_id.required, true)
-  assert.equal(definition.parameters.message.required, true)
-  assert.notEqual(definition.parameters.mode.required, true)
-  assert.deepEqual(definition.parameters.mode.enum, ['steer', 'queue'])
-  const signal = new AbortController().signal
-  assert.equal(options.when({ signal }), true)
-  enabled = false
-  assert.equal(options.when({ signal }), false)
-  await assert.rejects(definition.execute({ session_id: 'target', message: 'hi' }, exec('1')), /disabled/)
+  assert.equal(registered.size, 0)
+  assert.equal(sendTool.parameters.session_id.required, true)
+  assert.equal(sendTool.parameters.message.required, true)
+  assert.notEqual(sendTool.parameters.mode.required, true)
+  assert.deepEqual(sendTool.parameters.mode.enum, ['steer', 'queue'])
   assert.equal(sends, 0)
 })

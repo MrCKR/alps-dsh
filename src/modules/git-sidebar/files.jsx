@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Icon, FileIcon } from './icons.jsx'
 import { tree } from './model.js'
 import { Section } from './controls.jsx'
 
@@ -13,7 +14,7 @@ export function Files({ kind, title, files, asTree, open, run, menu, confirm, t 
   const paths = files.map(f => f.path)
   const change = paths => run({ op: staged ? 'unstage' : 'stage', paths }, () => select([]))
   const drop = paths => confirm(discard, t('未暂存的内容将丢失，未跟踪文件将被删除。','Unstaged edits will be lost and untracked files deleted.')+'\n\n'+paths.join('\n'), () => run({ op:'discard', paths, confirmed:true }, () => select([])))
-  const tools = list => <>{!staged && !conflict && <button title={discard} onClick={() => drop(list)}>↶</button>}<button title={stage} onClick={() => change(list)}>{staged ? '−' : '+'}</button></>
+  const tools = list => <>{!staged && !conflict && <button title={discard} onClick={() => drop(list)}><Icon name="undo"/></button>}<button title={stage} onClick={() => change(list)}><Icon name={staged ? 'minus' : 'plus'}/></button></>
   function render({ path, x, y, oldPath }) {
     const selected = selection.includes(path)
     const list = selected ? paths.filter(p => selection.includes(p)) : [path]
@@ -45,9 +46,9 @@ export function Files({ kind, title, files, asTree, open, run, menu, confirm, t 
         if ((e.ctrlKey || e.metaKey) && e.key === 'a') { e.preventDefault(); select(paths) }
         if (e.key === 'Delete' && !staged && !conflict) drop(list)
         if (e.key === 'Escape') select([])
-      }}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M3 1.5h6l4 4v9H3zM9 2v4h4M5 9h6M5 11h4"/></svg>
+      }}><FileIcon path={path}/>
         <span>{path.split('/').pop()}</span>{!asTree && <em>{path.slice(0,Math.max(0,path.lastIndexOf('/')))}</em>}
-      </button><div className="sc-hover">{!removed && <button title={t('查看差异','View diff')} onClick={diff}>⇄</button>}{tools(list)}<button title={t('更多','More')} onClick={context}>···</button></div><b>{mark}</b>
+      </button><div className="sc-hover">{!removed && <button title={t('查看差异','View diff')} onClick={diff}><Icon name="diff"/></button>}{tools(list)}<button title={t('更多','More')} onClick={context}><Icon name="more"/></button></div><b>{mark}</b>
     </div>
   }
   return <Section title={title} count={files.length} tools={tools(paths)}>{asTree ? <Directory node={tree(files)} render={render}/> : files.map(render)}</Section>

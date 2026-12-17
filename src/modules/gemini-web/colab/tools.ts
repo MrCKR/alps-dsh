@@ -33,6 +33,7 @@ export function colabToolDefinitions(runtime: Runtime): ToolDefinition[] {
       description: 'Inspect Google Colab Compute Units balance, hourly burn rate, active runtimes, and anomaly alerts.',
       parameters: {
         refresh_browser: { ...bool, description: 'Sync latest Compute Units and active runtime from the Chrome Colab tab first.' },
+        run_id: { ...text, description: 'Recheck the original notebook for this launch without submitting code or disconnecting.' },
       },
       output: {
         schema: object({
@@ -53,9 +54,9 @@ export function colabToolDefinitions(runtime: Runtime): ToolDefinition[] {
         const colab = runtime.colab
         requireValid(colab, 'UNAVAILABLE')
         let syncError: string | undefined
-        if (args?.refresh_browser === true) {
+        if (args?.refresh_browser === true || args?.run_id !== undefined) {
           try {
-            await colab.sync(exec?.signal)
+            await colab.sync(exec?.signal, args?.run_id)
           } catch (err) {
             syncError = codeOf(err)
           }
@@ -177,7 +178,7 @@ export function colabToolDefinitions(runtime: Runtime): ToolDefinition[] {
         return {
           computeUnits: snap.computeUnits,
           totalBurnRate: snap.totalBurnRate,
-          launched: snap.runs[0],
+          launched: snap.launched,
           runs: snap.runs,
           alerts: snap.alerts,
         }

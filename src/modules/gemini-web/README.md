@@ -1,6 +1,6 @@
 # Google Web（Gemini 与 Colab）
 
-在「设置 → alps-dsh → Google Web」启用。`geminiWebEnabled` 默认关闭。Host 注册 `gemini-web` 与 Google Web Agent 工具（`gemini_image_generate`、`gemini_video_generate` 以及 Colab 工具），Client 在统一设置页挂载账号、媒体接口和 Colab 监控面板，并在右侧栏注册「Google Colab」工作台标签页。本机图片/视频接口与 Colab 接收接口各自单独启用，默认关闭。
+在「设置 → alps-dsh → Google Web」启用。`geminiWebEnabled` 默认关闭。Host 注册 `gemini-web` 与 Google Web Agent 工具（`gemini_image_generate`、`gemini_video_generate`、`gemini_music_generate` 以及 Colab 工具），Client 在统一设置页挂载账号、媒体接口和 Colab 监控面板，并在右侧栏注册「Google Colab」工作台标签页。本机图片/视频/音乐接口与 Colab 接收接口各自单独启用，默认关闭。
 
 ## 连接
 
@@ -21,18 +21,19 @@
 
 网页模式要求 Chrome 专用标签页在提交时可见，支持中英文模式标签。模型 ID 来自网页菜单，思考设置跟随官网。请勿在专用页上输入、切换账号或导航。如果网页恢复了草稿，先在 Gemini 保存或清空它。页面显示的正文可能丢失 Markdown 排版。中断时插件会尝试点击停止并释放页面，已提交的云端任务仍可能继续。Spark 可能使用 Google 账号已连接的服务，与 DSH 模拟工具开关无关。
 
-## 生图与生视频接入（Agent 工具 + 本机接口）
+## 生图、生视频与生音乐接入（Agent 工具 + 本机接口）
 
-1. 在「设置 → alps-dsh → Google Web」绑定并启用已登录的 Chrome 账号。文生图默认需要启用 4 Hydrogen，Spark 和图片编辑需要启用 4 Neon；生视频走官网「上传和工具 → 制作视频」入口。
+1. 在「设置 → alps-dsh → Google Web」绑定并启用已登录的 Chrome 账号。文生图默认需要启用 4 Hydrogen，Spark 和图片编辑需要启用 4 Neon；生视频走官网「上传和工具 → 制作视频」入口；生音乐走官网「对话 → 上传和工具 → 制作音乐」入口（Lyria 4）。
 2. 如需供 `dsh-image-gen` 或外部脚本通过 HTTP 调用，展开本机生图服务，选择账号并打开开关保存即可。默认 Base URL 为 `http://127.0.0.1:17868/v1`（仅监听本机回环；在 `dsh-image-gen` 新增 OpenAI 兼容渠道时填入该地址与 API Key，模型填 `gemini-web-image`，图生图选标准 multipart）。
-3. 启用模块并绑定账号后，DSH 对话中的 AI 可直接调用以下两个与网页参数一致的原生工具（无需手动去网页点选）：
+3. 启用模块并绑定账号后，DSH 对话中的 AI 可直接调用以下三个与网页参数一致的原生工具（无需手动去网页点选）：
 
 | 工具名 | 对应网页入口 | 支持的网页参数（均与 Gemini 网页端一致） |
 | --- | --- | --- |
 | `gemini_image_generate` | 制作图片 / Spark | `prompt`（必填）、`aspectRatio`（`auto` / `1:1` / `9:16` / `3:4` / `4:3` / `16:9`）、`format`（`image` 静态原图 / `gif` 动图）、`mode`（`auto` / `chat` Hydrogen / `task` Neon Spark）、`imagePaths`（1–4 张本地参考图用于编辑）、`outputPath`、`profile` |
 | `gemini_video_generate` | 制作视频（Veo） | `prompt`（必填）、`duration`（`10s` / `15s`）、`aspectRatio`（`16:9` 横向 / `9:16` 纵向）、`format`（`video` 原生音画 MP4 / `gif`）、`imagePaths`（1–4 张本地首帧/参考图用于图生视频）、`outputPath`、`profile` |
+| `gemini_music_generate` | 制作音乐（Lyria 4） | `prompt`（必填）、`duration`（`auto` / `short` 短版 / `standard` 标准）、`vocals`（`auto` / `custom` 自定义 / `vocals` 开启人声 / `instrumental` 纯音乐）、`genre`（`auto` / `custom` 及 17 种流派，支持中英文名称如 `电影配乐`/`cinematic`、`民谣`/`folk` 等）、`format`（`auto` / `audio` / `video`）、`imagePaths`（1–4 张本地参考图）、`outputPath`、`profile` |
 
-4. 本机 HTTP 接口同时提供 `GET /v1/models`、`POST /v1/images/generations`、`POST /v1/images/edits` 与 `POST /v1/videos/generations`：
+4. 本机 HTTP 接口同时提供 `GET /v1/models`、`POST /v1/images/generations`、`POST /v1/images/edits`、`POST /v1/videos/generations` 与 `POST /v1/music/generations`（别名 `POST /v1/audio/generations`）：
 
 | 模型别名 | 用途 |
 | --- | --- |
@@ -40,8 +41,9 @@
 | `gemini-web-hydrogen` | 固定 Hydrogen 图片页，仅文生图 |
 | `gemini-web-spark` | 固定 Neon 网页任务，文生图和多图编辑 |
 | `gemini-web-video` | 固定官网「制作视频」入口，支持 JSON（文生视频）与 `multipart/form-data`（带 1–4 张参考图，支持 `duration` / `aspect_ratio` / `format`） |
+| `gemini-web-music` | 固定官网「制作音乐」入口，支持 JSON 与 `multipart/form-data`（可选 1–4 张参考图，支持 `duration` / `vocals` / `genre` / `format`） |
 
-参考图接收 1–4 张 PNG、JPEG 或 WebP（单张不超过 10 MiB，multipart 请求体不超过 32 MiB）；视频输出允许最多 128 MiB（MP4 `ftyp` 或 `GIF87a/GIF89a` 校验）。Chrome 下载文件均落在当前系统用户的 `Downloads` 目录并经过路径与魔数校验；指定 `outputPath` 时会在校验后原子写入目标路径。本机图片接口兼容 OpenAI 参数边界（`/v1/images/*` 仍保持静态图校验以兼容 `dsh-image-gen 0.13.0`）；GIF、视频参数可通过 Agent 工具或 `/v1/videos/generations` 直接使用。可附 `Idempotency-Key`，同一进程内 30 分钟内拒绝复用，重启后不保留。
+参考图接收 1–4 张 PNG、JPEG 或 WebP（单张不超过 10 MiB，multipart 请求体不超过 32 MiB）；视频与音乐输出允许最多 128 MiB（分别校验 MP4 `ftyp` / `GIF87a/GIF89a` 与 MP3 `ID3`/帧头、WAV `RIFF/WAVE`、MP4/M4A `ftyp`）。Chrome 下载文件均落在当前系统用户的 `Downloads` 目录并经过路径与魔数校验；指定 `outputPath` 时会在校验后原子写入目标路径。本机图片接口兼容 OpenAI 参数边界（`/v1/images/*` 仍保持静态图校验以兼容 `dsh-image-gen 0.13.0`）；GIF、视频与音乐参数可通过 Agent 工具或 `/v1/videos/generations`、`/v1/music/generations` 直接使用。可附 `Idempotency-Key`，同一进程内 30 分钟内拒绝复用，重启后不保留。
 
 工作台上传的参考图和提示词会交给 Google。生图使用独立可见的 Chrome 标签页，涉及 Spark 时也可能使用 Google 账号已连接服务。保留已有草稿，发现草稿时停止提交。请允许 Chrome 自动下载到当前系统用户的 `Downloads` 文件夹，其他路径会被安全校验拒绝。生成结果保留在该目录，工作台可能另行归一化附件。网页完成但下载失败时请先到原任务记录取图。只有本机所有者可以复制或轮换令牌。生成服务的绑定和偏好存于 Profile 下 `alps-dsh/gemini-web-images.json`，密钥种子存放在 DSH 凭据服务中。切换账号或重新绑定后请重新保存生图设置并更新工作台 Key。
 
@@ -50,6 +52,8 @@
 1. 在「设置 → alps-dsh → Google Web」绑定并启用已登录 Google One / Colab 的 Chrome 账号。
 2. 展开「Colab 训练与算力监控」，选择账号、设置本机 Webhook 端口（默认 `17869`）、月度预算（CU）、断连与空转告警阈值及是否开启完成后自动断开 Runtime，点击「保存 Colab 设置」。接收服务仅监听 `127.0.0.1`。
 3. 在聊天右侧栏打开「Google Colab」标签页：
+   - **启动确认**：服务条款、待确认弹窗或无法核对代码单元会显示在任务卡。未提交的任务请在绑定账号中处理后回到面板重新发起。已点击运行的任务先显示「等待首次心跳」，超过设置阈值后显示「启动未确认」。收到运行信号后再失联显示「状态未知」。请核对原笔记本再决定是否重试。接收端监听状态与训练状态相互独立。
+   - **重新检查**：有原笔记本链接时，可在任务卡中点「重新检查」，或调用 `colab_status` 并指定 `run_id`。只读检查弹窗和对应运行编号的探针输出，不重跑、不代点同意、不触发自动断开。原笔记本未保存、输出不可读或探针编号不匹配时，无法据此确认运行。无稳定链接时仅提供 Colab 入口。面板定时刷新本地数据，远端持续监控需配置 Webhook。
    - **免穿透浏览器直读**：Chrome 保持登录并打开 Colab 页面时，点击「同步浏览器」可读取剩余 Compute Units、每小时扣速、活跃 Runtime 状态、`ALPS_COLAB_TELEMETRY:` 指标输出及最后 30 行 Python Traceback；发现空转烧钱或任务结束时可直接点击「断开 Runtime」释放运行时。
    - **Webhook 推送（支持后台运行）**：如需关掉标签页使用 Ultra 后台运行，配合公网隧道转发至本机 Webhook 地址，并在脚本环境变量设置 `COLAB_WEBHOOK_URL` 和 `COLAB_API_KEY`。
    - **异常与防烧钱告警**：自动检测心跳丢失（`HEARTBEAT_LOST`）、挂机/完成后未释放（`IDLE_BURN`）、接近 24 小时上限（`RUNTIME_LIMIT`）、高配卡疑似 Drive I/O 卡顿（`IO_BOTTLENECK`）、显存过高（`VRAM_HIGH`）、`/content` 磁盘不足（`DISK_LOW`）、Loss/梯度 NaN（`NAN_LOSS`）以及未挂载 Drive（`NO_DRIVE_CHECKPOINT`）。

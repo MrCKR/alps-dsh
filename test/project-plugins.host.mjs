@@ -7,7 +7,7 @@ import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import Tools from '@deepseek-ai/dsh-tools'
-import * as NativeExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { createScope, scopeOf } from '@deepseek-ai/dsh-scope'
 import { handleRequest } from '../src/modules/project-plugins/host.js'
 import * as Alps from '../index.js'
@@ -89,9 +89,12 @@ test('two native DSH Bundles with identical names register only in their respect
   let runtime
   try {
     await ctx.plugin(Loader, { baseUrl: import.meta.url })
+    await ctx.plugin({ name: 'fixture-projections', apply(scope) {
+      scope.provide('sessionProjections', { register: async () => ({ stateOf: () => undefined, dispose: () => {} }) })
+    } })
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(Tools)
-    await ctx.plugin(NativeExecutor)
+    await ctx.plugin(NativeRegistry)
     const projects = await Promise.all([fixture(temporary, 'a', 'project A'), fixture(temporary, 'b', 'project B')])
     const scopes = projects.map(project => createScope(ctx, project.id))
     const other = createScope(ctx, 'other')

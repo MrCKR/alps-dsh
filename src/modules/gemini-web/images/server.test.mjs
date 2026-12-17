@@ -280,3 +280,80 @@ test('POST /v1/videos/generations supports JSON, multipart reference upload and 
     await expectFailure(r, 400, 'INVALID')
   }
 })
+
+test('POST /v1/music/generations and /v1/audio/generations support JSON, multipart reference upload and web parameter validation', async t => {
+  const mp3 = Buffer.concat([Buffer.from('ID3\x04\x00\x00\x00\x00\x00\x00', 'binary'), Buffer.from('audio-payload')])
+  const wav = Buffer.from('RIFF\x24\x00\x00\x00WAVEfmt ', 'binary')
+  const musicCalls = []
+  const srv = await listenImages({
+    port: 0,
+    key,
+    models: () => [model, 'gemini-web-video', 'gemini-web-music'],
+    run: async () => png,
+    runMusic: async input => {
+      musicCalls.push(input)
+      return input.images.length ? wav : mp3
+    },
+  })
+  t.after(() => srv.close())
+  const origin = `http://127.0.0.1:${srv.port}`
+
+  const jsonRes = await fetch(origin + '/v1/music/generations', {
+    method: 'POST',
+    headers: jsonHeaders,
+    body: JSON.stringify({ prompt: 'autumn bamboo flute', duration: 'standard', vocals: 'instrumental', genre: '电影配乐', format: 'audio' }),
+  })
+  assert.equal(jsonRes.status, 200)
+  assert.equal(jsonRes.headers.get('x-gemini-web-duration'), 'standard')
+  assert.equal(jsonRes.headers.get('x-gemini-web-vocals'), 'instrumental')
+  assert.equal(jsonRes.headers.get('x-gemini-web-genre'), 'cinematic')
+  assert.equal(jsonRes.headers.get('x-gemini-web-format'), 'mp3')
+  const jsonData = await jsonRes.json()
+  assert.equal(jsonData.data[0].b64_json, mp3.toString('base64'))
+  assert.equal(jsonData.data[0].format, 'mp3')
+  assert.equal(jsonData.data[0].genre, 'cinematic')
+  assert.equal(musicCalls.at(-1).duration, 'standard')
+  assert.equal(musicCalls.at(-1).vocals, 'instrumental')
+  assert.equal(musicCalls.at(-1).genre, 'cinematic')
+  assert.equal(musicCalls.at(-1).format, 'audio')
+  assert.deepEqual(musicCalls.at(-1).images, [])
+
+  const form = new FormData()
+  form.append('prompt', 'mountain ballad')
+  form.append('duration', 'short')
+  form.append('vocals', 'vocals')
+  form.append('genre', 'folk')
+  form.append('image', new Blob([png], { type: 'image/png' }), 'mood.png')
+  const multiRes = await fetch(origin + '/v1/audio/generations', {
+    method: 'POST',
+    headers: { authorization },
+    body: form,
+  })
+  assert.equal(multiRes.status, 200)
+  assert.equal(multiRes.headers.get('x-gemini-web-format'), 'wav')
+  assert.equal((await multiRes.json()).data[0].format, 'wav')
+  assert.equal(musicCalls.at(-1).images.length, 1)
+  assert.equal(musicCalls.at(-1).images[0].mediaType, 'image/png')
+
+  await expectFailure(await fetch(origin + '/v1/images/generations', {
+    method: 'POST',
+    headers: jsonHeaders,
+    body: JSON.stringify({ model: 'gemini-web-music', prompt: 'x' }),
+  }), 400, 'INVALID')
+
+  for (const bad of [
+    { prompt: 'x', duration: '15s' },
+    { prompt: 'x', vocals: 'none' },
+    { prompt: 'x', genre: 'unknown-genre' },
+    { prompt: 'x', format: 'ogg' },
+    { prompt: 'x', model: 'gemini-web-image' },
+    { prompt: 'x', unknown_flag: true },
+  ]) {
+    const r = await fetch(origin + '/v1/music/generations', {
+      method: 'POST',
+      headers: jsonHeaders,
+      body: JSON.stringify(bad),
+    })
+    await expectFailure(r, 400, 'INVALID')
+  }
+})

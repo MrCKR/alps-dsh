@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 
+import { Icon } from './icons.jsx'
+
 export function Section({ title, tools, children, count, initial = true, major }) {
   const [expanded, set] = useState(initial)
   return <section className={major ? 'major' : ''}>
-    <div className="sc-row sc-heading"><button aria-expanded={expanded} onClick={() => set(!expanded)}><span>{expanded ? '⌄' : '›'}</span>{title}</button>{tools}{count != null && <small>{count}</small>}</div>
+    <div className="sc-row sc-heading"><button aria-expanded={expanded} onClick={() => set(!expanded)}><Icon name={expanded ? 'down' : 'right'} size={14}/>{title}</button>{tools}{count != null && <small>{count}</small>}</div>
     {expanded && children}
   </section>
 }

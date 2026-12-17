@@ -353,7 +353,31 @@ var zh = {
   "geminiWeb.colab.templateMountDrive": "\u81EA\u52A8\u6302\u8F7D Google Drive \u5E76\u5C06\u65AD\u70B9\u5B58\u5230 MyDrive",
   "geminiWeb.colab.templateDownloadOutput": "\u8BAD\u7EC3\u5B8C\u6210\u540E\u6253\u5305\u4E0B\u8F7D\u6743\u91CD\u5230 Chrome \u4E0B\u8F7D\u76EE\u5F55",
   "geminiWeb.colab.launchButton": "\u4E00\u952E\u5728 Colab \u542F\u52A8\u8BAD\u7EC3",
-  "geminiWeb.colab.launchedNotice": "\u5DF2\u6253\u5F00 Colab\u3001\u6CE8\u5165\u8BAD\u7EC3\u811A\u672C\u5E76\u89E6\u53D1\u8FD0\u884C\uFF0C\u53EF\u7A0D\u540E\u70B9\u300C\u540C\u6B65\u6D4F\u89C8\u5668\u300D\u67E5\u770B\u6307\u6807\u3002",
+  "geminiWeb.colab.launchedNotice": "\u5DF2\u8BF7\u6C42\u542F\u52A8\uFF0C\u8BF7\u6838\u5BF9\u7B14\u8BB0\u672C\u7684\u5B9E\u9645\u6267\u884C\u72B6\u6001\u3002",
+  "geminiWeb.colab.runStatus.blocked": "\u672A\u63D0\u4EA4",
+  "geminiWeb.colab.runStatus.pending": "\u7B49\u5F85\u9996\u6B21\u5FC3\u8DF3",
+  "geminiWeb.colab.runStatus.unconfirmed": "\u542F\u52A8\u672A\u786E\u8BA4",
+  "geminiWeb.colab.runStatus.stale": "\u72B6\u6001\u672A\u77E5",
+  "geminiWeb.colab.block.terms": "\u8BF7\u5728 Colab \u67E5\u770B\u670D\u52A1\u6761\u6B3E",
+  "geminiWeb.colab.block.confirmation": "Colab \u6709\u5F85\u5904\u7406\u7684\u5F39\u7A97",
+  "geminiWeb.colab.block.editor": "\u65E0\u6CD5\u786E\u8BA4\u811A\u672C\u5DF2\u5199\u5165\u4EE3\u7801\u5355\u5143",
+  "geminiWeb.colab.reviewBrowser": "\u8BF7\u5728\u7ED1\u5B9A\u8D26\u53F7\u4E2D\u5904\u7406\u5F39\u7A97\uFF0C\u518D\u70B9\u300C\u540C\u6B65\u6D4F\u89C8\u5668\u300D\u3002",
+  "geminiWeb.colab.notSubmitted": "\u4E0A\u6B21\u672A\u63D0\u4EA4\uFF0C\u811A\u672C\u53EF\u80FD\u5C1A\u672A\u5199\u5165\u3002\u5904\u7406\u540E\u70B9\u300C\u91CD\u65B0\u68C0\u67E5\u300D\u3002",
+  "geminiWeb.colab.noNotebook": "\u4E0A\u6B21\u672A\u63D0\u4EA4\uFF0C\u672A\u83B7\u53D6\u7B14\u8BB0\u672C\u94FE\u63A5\u3002\u8BF7\u5728\u7ED1\u5B9A\u8D26\u53F7\u4E2D\u5904\u7406\u540E\u56DE\u5230\u9762\u677F\u91CD\u65B0\u53D1\u8D77\u3002",
+  "geminiWeb.colab.blockCleared": "\u672C\u6B21\u68C0\u67E5\u672A\u53D1\u73B0\u5F39\u7A97\u3002\u4E0A\u6B21\u672A\u63D0\u4EA4\uFF0C\u8BF7\u6838\u5BF9\u4EE3\u7801\u540E\u5728\u9762\u677F\u91CD\u65B0\u53D1\u8D77\u3002",
+  "geminiWeb.colab.lastBalance": "\u4E0A\u6B21\u8BFB\u53D6\u7684\u4F59\u989D",
+  "geminiWeb.colab.checkBeforeRetry": "\u5DF2\u70B9\u51FB\u8FD0\u884C\u3002\u8BF7\u5904\u7406\u5F39\u7A97\u540E\u6838\u5BF9\u6267\u884C\u72B6\u6001\uFF0C\u907F\u514D\u91CD\u590D\u542F\u52A8\u3002",
+  "geminiWeb.colab.waitingHint": "\u5DF2\u70B9\u51FB\u8FD0\u884C\uFF0C\u5C1A\u672A\u6536\u5230\u9996\u6B21\u5FC3\u8DF3\u3002\u8BF7\u68C0\u67E5\u6388\u6743\u6216\u5355\u5143\u683C\u8F93\u51FA\uFF0C\u907F\u514D\u91CD\u590D\u542F\u52A8\u3002",
+  "geminiWeb.colab.openNotebook": "\u6253\u5F00\u539F\u7B14\u8BB0\u672C \u2197",
+  "geminiWeb.colab.openColab": "\u6253\u5F00 Colab \u2197",
+  "geminiWeb.colab.recheck": "\u91CD\u65B0\u68C0\u67E5",
+  "geminiWeb.colab.attemptAt": "\u5C1D\u8BD5\u542F\u52A8\u4E8E {time}",
+  "geminiWeb.colab.checkedAt": "\u68C0\u67E5\u4E8E {time}",
+  "geminiWeb.colab.updatedAt": "\u6700\u540E\u66F4\u65B0\u4E8E {time}",
+  "geminiWeb.colab.requested": "\u7533\u8BF7 {gpu} \xB7 \u5206\u914D\u60C5\u51B5\u672A\u77E5",
+  "geminiWeb.colab.unknownBurn": "\u5F53\u524D\u6D88\u8017\u672A\u77E5\uFF0C\u8BF7\u5728 Colab \u6838\u5BF9\u3002",
+  "geminiWeb.colab.alert.FIRST_HEARTBEAT_TIMEOUT": "\u9996\u6B21\u5FC3\u8DF3\u8D85\u65F6",
+  "geminiWeb.colab.alertHint.FIRST_HEARTBEAT_TIMEOUT": "\u8BF7\u6838\u5BF9\u670D\u52A1\u6761\u6B3E\u3001Drive \u6388\u6743\u3001\u4F9D\u8D56\u5B89\u88C5\u548C\u63A2\u9488\u8F93\u51FA\u3002",
   "geminiWeb.colab.scriptCode": "\u8BAD\u7EC3 Python \u811A\u672C\uFF08\u7559\u7A7A\u5C06\u76F4\u63A5\u6309\u4E0A\u65B9\u6A21\u677F\u542F\u52A8\uFF09",
   "geminiWeb.colab.scriptPlaceholder": "\u7C98\u8D34\u4F60\u7684 Python \u8BAD\u7EC3\u811A\u672C\uFF0C\u6216\u70B9\u51FB\u300C\u8F7D\u5165\u6A21\u677F\u4EE3\u7801\u300D\u518D\u4FEE\u6539\u2026",
   "geminiWeb.colab.generateTemplate": "\u8F7D\u5165\u6A21\u677F\u4EE3\u7801",
@@ -588,7 +612,31 @@ var en = {
   "geminiWeb.colab.templateMountDrive": "Mount Google Drive for /MyDrive/colab_checkpoints",
   "geminiWeb.colab.templateDownloadOutput": "Zip checkpoints and download to Chrome Downloads on completion",
   "geminiWeb.colab.launchButton": "Launch training on Colab",
-  "geminiWeb.colab.launchedNotice": "Opened Colab, injected the script, and triggered execution. Use Sync browser to track progress.",
+  "geminiWeb.colab.launchedNotice": "Launch requested. Check execution in the notebook.",
+  "geminiWeb.colab.runStatus.blocked": "Not submitted",
+  "geminiWeb.colab.runStatus.pending": "Awaiting first heartbeat",
+  "geminiWeb.colab.runStatus.unconfirmed": "Start unconfirmed",
+  "geminiWeb.colab.runStatus.stale": "Status unknown",
+  "geminiWeb.colab.block.terms": "Review the Colab Terms of Service",
+  "geminiWeb.colab.block.confirmation": "Colab needs your attention",
+  "geminiWeb.colab.block.editor": "Could not verify the code cell",
+  "geminiWeb.colab.reviewBrowser": "Review the dialog in the bound account, then select Sync browser.",
+  "geminiWeb.colab.notSubmitted": "Run was not clicked. Code may be missing. Resolve the issue, then select Recheck.",
+  "geminiWeb.colab.noNotebook": "Not submitted. No notebook link was available. Review Colab in the bound account before starting again here.",
+  "geminiWeb.colab.blockCleared": "No open dialog detected. The previous attempt was not submitted. Review the code before starting again here.",
+  "geminiWeb.colab.lastBalance": "Last known balance",
+  "geminiWeb.colab.checkBeforeRetry": "Run was clicked. Review the dialog and check execution before retrying.",
+  "geminiWeb.colab.waitingHint": "Run was clicked. No heartbeat yet. Check permissions and cell output before retrying.",
+  "geminiWeb.colab.openNotebook": "Open notebook \u2197",
+  "geminiWeb.colab.openColab": "Open Colab \u2197",
+  "geminiWeb.colab.recheck": "Recheck",
+  "geminiWeb.colab.attemptAt": "Launch attempted at {time}",
+  "geminiWeb.colab.checkedAt": "Checked at {time}",
+  "geminiWeb.colab.updatedAt": "Last updated at {time}",
+  "geminiWeb.colab.requested": "Requested {gpu} \xB7 allocation unknown",
+  "geminiWeb.colab.unknownBurn": "Current usage unknown. Check Colab.",
+  "geminiWeb.colab.alert.FIRST_HEARTBEAT_TIMEOUT": "First heartbeat overdue",
+  "geminiWeb.colab.alertHint.FIRST_HEARTBEAT_TIMEOUT": "Check terms, Drive permissions, package installation and probe output.",
   "geminiWeb.colab.scriptCode": "Training Python script (blank uses selected starter template)",
   "geminiWeb.colab.scriptPlaceholder": "Paste your Python training script, or click Load template code first\u2026",
   "geminiWeb.colab.generateTemplate": "Load template code",
@@ -764,10 +812,14 @@ function colabSettings(colab, values, accounts) {
 }
 function formatColabDiagnostic(run, alerts = []) {
   const hw = run.hardware || {};
+  const unconfirmed = ["blocked", "pending"].includes(run.status);
+  const stale = alerts.some((a) => a.runId === run.id && a.code === "HEARTBEAT_LOST");
   const lines = [
     `### Colab Run: ${run.name} (\`${run.id}\`)`,
-    `- **Status**: ${run.status} | **Source**: ${run.source} | **Duration**: ${Number(run.durationMinutes ?? 0).toFixed(1)} min | **Consumed**: ${Number(run.consumedUnits ?? 0).toFixed(2)} CU`,
-    `- **Accelerator**: ${hw.gpu || "Unknown"} (~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h)` + (hw.gpuUtil !== void 0 ? ` | **GPU Util**: ${hw.gpuUtil}%` : "") + (hw.vramUsedMB !== void 0 && hw.vramTotalMB ? ` | **VRAM**: ${hw.vramUsedMB}/${hw.vramTotalMB} MB` : "") + (hw.diskFreeGB !== void 0 ? ` | **Disk Free**: ${Number(hw.diskFreeGB).toFixed(1)} GB` : "")
+    unconfirmed ? `- **Status**: ${run.status} | **Submitted**: ${run.status === "pending"} | **First heartbeat**: not received | **Requested**: ${hw.gpu}` : `- **Status**: ${stale ? "unknown (last reported running)" : run.status} | **Source**: ${run.source} | **Duration**: ${Number(run.durationMinutes ?? 0).toFixed(1)} min | **Consumed**: ${Number(run.consumedUnits ?? 0).toFixed(2)} CU`,
+    ...run.updatedAt ? [`- **${unconfirmed ? "Launch attempt" : "Last update"}**: ${new Date(run.updatedAt).toISOString()}`] : [],
+    ...run.blocker ? [`- **Blocked by**: ${run.blocker}`] : [],
+    ...unconfirmed ? [] : [`- **Accelerator**: ${hw.gpu || "Unknown"} (~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h)` + (hw.gpuUtil !== void 0 ? ` | **GPU Util**: ${hw.gpuUtil}%` : "") + (hw.vramUsedMB !== void 0 && hw.vramTotalMB ? ` | **VRAM**: ${hw.vramUsedMB}/${hw.vramTotalMB} MB` : "") + (hw.diskFreeGB !== void 0 ? ` | **Disk Free**: ${Number(hw.diskFreeGB).toFixed(1)} GB` : "")]
   ];
   if (run.training) {
     const tr = run.training;
@@ -880,8 +932,21 @@ async function initialStatus(signal) {
 // src/modules/gemini-web/client/colab.js
 var import_react = __toESM(require("react"), 1);
 
+// src/modules/gemini-web/colab/notebook.js
+function notebookLink(raw) {
+  if (typeof raw !== "string") return void 0;
+  try {
+    const url = new URL(raw);
+    if (url.origin !== "https://colab.research.google.com" || url.username || url.password) return void 0;
+    if (!/^\/(?:drive\/[\w-]+|(?:github|notebooks)\/[\w./-]+\.ipynb)$/.test(url.pathname)) return void 0;
+    return url.origin + url.pathname;
+  } catch {
+    return void 0;
+  }
+}
+
 // src/modules/gemini-web/client/settings.css
-var settings_default = ".alps-gemini {\n  min-width: 0;\n  padding: 14px 0 18px 20px;\n  border-bottom: .5px solid var(--dsw-alias-border-l2);\n  font-size: 13px;\n  line-height: 20px;\n  overflow-wrap: anywhere;\n  container-type: inline-size;\n  color: var(--dsw-alias-label-primary);\n}\n.alps-gemini *, .alps-gemini *::before, .alps-gemini *::after { box-sizing: border-box; }\n.alps-gemini strong { font-weight: 600; font-size: 14px; }\n.alps-gemini code {\n  padding: 2px 6px;\n  border-radius: 5px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 11px;\n}\n.alps-gemini .gw-muted, .alps-gemini .gw-error, .alps-gemini .gw-pass {\n  font-size: 12px;\n  color: var(--dsw-alias-label-tertiary);\n}\n.alps-gemini .gw-error, .alps-gemini .gw-button.gw-error { color: var(--dsw-alias-state-error-primary); }\n.alps-gemini .gw-pass { color: var(--dsw-alias-state-business-primary); }\n.alps-gemini .gw-row, .alps-gemini .gw-fields {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 10px;\n  align-items: center;\n  margin: 8px 0;\n}\n.alps-gemini .gw-grow { flex: 1 1 120px; min-width: 0; }\n.alps-gemini .gw-account {\n  background: var(--dsw-alias-bg-layer-2);\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 10px;\n  padding: 12px 14px;\n  margin-top: 10px;\n}\n.alps-gemini .gw-account > :first-child { margin-top: 0; }\n.alps-gemini .gw-account > :last-child { margin-bottom: 0; }\n.alps-gemini .gw-model {\n  margin: 0;\n  padding-top: 10px;\n  border-top: .5px solid var(--dsw-alias-border-l2);\n}\n.alps-gemini .gw-fields { align-items: end; }\n.alps-gemini .gw-field {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  flex: 1 1 150px;\n  min-width: 0;\n  gap: 5px;\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-gemini .gw-field :is(input, select, textarea) {\n  width: 100%;\n  min-width: 0;\n  max-width: 100%;\n  min-height: 32px;\n  padding: 5px 10px;\n  font: inherit;\n  font-size: 13px;\n  font-weight: 400;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-1);\n  border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 6px;\n}\n.alps-gemini .gw-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-width: 0;\n  max-width: 100%;\n  min-height: 30px;\n  padding: 5px 12px;\n  font: inherit;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 18px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-2);\n  border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 6px;\n  cursor: pointer;\n  white-space: normal;\n  text-align: center;\n  transition: background 120ms ease, border-color 120ms ease;\n}\n.alps-gemini .gw-account .gw-button:not(.gw-primary):not(.gw-error) {\n  background: var(--dsw-alias-bg-layer-1);\n}\n.alps-gemini .gw-button:hover:enabled {\n  background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-3));\n  border-color: var(--dsw-alias-border-selected);\n}\n.alps-gemini .gw-button.gw-primary {\n  background: var(--dsw-alias-state-business-primary);\n  border-color: var(--dsw-alias-state-business-primary);\n  color: var(--dsw-alias-interactive-fg-primary, var(--dsw-alias-label-inverse, #fff));\n  font-weight: 600;\n}\n.alps-gemini .gw-button.gw-primary:hover:enabled {\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 88%, var(--dsw-alias-label-primary));\n  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 88%, var(--dsw-alias-label-primary));\n}\n.alps-gemini .gw-button.gw-error {\n  color: var(--dsw-alias-state-error-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 40%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);\n}\n.alps-gemini .gw-button.gw-error:hover:enabled {\n  border-color: var(--dsw-alias-state-error-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 16%, transparent);\n}\n.alps-gemini .gw-button.gw-launch-cta {\n  width: 100%;\n  min-height: 34px;\n  font-size: 13px;\n  margin-top: 4px;\n}\n.alps-gemini :is(.gw-button, input, select, textarea):disabled { cursor: default; opacity: .55; }\n.alps-gemini :is(button, input, select, textarea, summary):focus-visible {\n  outline: 2px solid var(--dsw-alias-border-selected);\n  outline-offset: 2px;\n}\n.alps-gemini .gw-check { display: flex; align-items: center; gap: 6px; margin: 6px 0; cursor: pointer; }\n.alps-gemini .gw-check input { margin: 0; accent-color: var(--dsw-alias-state-business-primary); }\n.alps-gemini .gw-options summary { cursor: pointer; padding: 4px 0; font-weight: 500; user-select: none; }\n.alps-gemini details.gw-account > summary {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-weight: 600;\n  font-size: 13px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  padding: 2px 0;\n  user-select: none;\n  list-style: none;\n}\n.alps-gemini details.gw-account > summary::-webkit-details-marker { display: none; }\n.alps-gemini details.gw-account > summary::after {\n  content: '';\n  flex: none;\n  width: 6px;\n  height: 6px;\n  margin-inline-end: 4px;\n  border-right: 1.5px solid var(--dsw-alias-label-tertiary);\n  border-bottom: 1.5px solid var(--dsw-alias-label-tertiary);\n  transform: rotate(-45deg);\n  transition: transform 120ms ease;\n}\n.alps-gemini details.gw-account[open] > summary {\n  padding-bottom: 10px;\n  margin-bottom: 10px;\n  border-bottom: 1px solid var(--dsw-alias-border-l2);\n}\n.alps-gemini details.gw-account[open] > summary::after {\n  transform: rotate(45deg);\n}\n.alps-gemini .gw-confirm, .alps-gemini .gw-options:not(.gw-account)[open] {\n  border-inline-start: 2px solid var(--dsw-alias-border-l2);\n  padding-inline-start: 12px;\n}\n@container (max-width: 380px) {\n  .alps-gemini .gw-grow, .alps-gemini .gw-field { flex-basis: 100%; }\n  .alps-gemini .gw-model, .alps-gemini .gw-account > .gw-row { justify-content: space-between; }\n  .alps-gemini .gw-model { padding-top: 10px; gap: 6px; }\n}\n@media (max-width: 600px) {\n  .alps-gemini:not(.alps-colab) { padding-inline-start: 0; }\n}\n\n.alps-gemini.alps-colab {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 12px 14px;\n  border-bottom: 0;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n}\n.alps-colab .gw-account { margin-top: 0; }\n.alps-colab .gw-colab-header {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n.alps-colab .gw-colab-header .gw-row { margin: 0; }\n.alps-colab .gw-colab-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));\n  gap: 8px;\n  margin: 0;\n}\n.alps-colab .gw-stat {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 10px 12px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n.alps-colab .gw-stat strong {\n  font-size: 18px;\n  line-height: 22px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-primary);\n}\n.alps-colab .gw-stat .gw-bar { margin-top: 4px; }\n.alps-colab .gw-callout {\n  padding: 10px 12px;\n  border-radius: 8px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-2));\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-colab .gw-empty {\n  padding: 20px 14px;\n  text-align: center;\n  border: 1px dashed var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 55%, transparent);\n}\n.alps-colab .gw-badge {\n  flex: none;\n  font-size: 11px;\n  font-weight: 500;\n  line-height: 16px;\n  padding: 2px 8px;\n  border-radius: 999px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-colab .gw-badge-ok, .alps-colab .gw-status-running {\n  color: var(--dsw-alias-state-business-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, var(--dsw-alias-bg-layer-1));\n}\n.alps-colab .gw-status-idle, .alps-colab .gw-status-crashed {\n  color: var(--dsw-alias-state-error-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, var(--dsw-alias-bg-layer-1));\n}\n.alps-colab .gw-alerts { display: grid; gap: 6px; margin: 0; }\n.alps-colab .gw-alert {\n  padding: 8px 10px;\n  border-radius: 8px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-2);\n}\n.alps-colab .gw-alert-err { border-inline-start: 3px solid var(--dsw-alias-state-error-primary); }\n.alps-colab .gw-alert-warn { border-inline-start: 3px solid var(--dsw-alias-border-selected); }\n.alps-colab .gw-meter { margin: 6px 0; }\n.alps-colab .gw-meter .gw-row { margin: 2px 0; }\n.alps-colab .gw-bar {\n  height: 5px;\n  border-radius: 999px;\n  background: var(--dsw-alias-bg-layer-1);\n  overflow: hidden;\n  border: .5px solid var(--dsw-alias-border-l2);\n}\n.alps-colab .gw-bar-fill { height: 100%; background: var(--dsw-alias-state-business-primary); }\n.alps-colab .gw-bar-warn { background: var(--dsw-alias-state-error-primary); }\n.alps-colab .gw-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }\n.alps-colab .gw-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 8px;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  font-size: 11px;\n  font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-colab .gw-pill-warn {\n  color: var(--dsw-alias-state-error-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 40%, var(--dsw-alias-border-l2));\n}\n.alps-colab .gw-grid-2 {\n  display: grid;\n  grid-template-columns: minmax(0, 1.4fr) minmax(90px, 0.8fr);\n  gap: 8px;\n  margin: 8px 0;\n  align-items: end;\n}\n.alps-colab .gw-check-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));\n  gap: 6px;\n  margin: 8px 0;\n}\n.alps-colab .gw-check-chip {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin: 0;\n  padding: 7px 10px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  font-size: 12px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  user-select: none;\n  transition: border-color 120ms ease, background 120ms ease;\n}\n.alps-colab .gw-check-chip:has(input:checked) {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 55%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, var(--dsw-alias-bg-layer-1));\n}\n.alps-colab .gw-check-chip:has(input:disabled) {\n  opacity: .55;\n  cursor: default;\n}\n.alps-colab .gw-code {\n  margin: 8px 0;\n  padding: 8px 10px;\n  max-height: 220px;\n  overflow: auto;\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 11px;\n  line-height: 1.45;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n.alps-colab .gw-link {\n  display: inline-flex;\n  align-items: center;\n  min-height: 30px;\n  padding: 4px 8px;\n  border-radius: 6px;\n  color: var(--dsw-alias-state-business-primary);\n  font-size: 12px;\n  font-weight: 500;\n  text-decoration: none;\n}\n.alps-colab .gw-link:hover {\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent);\n}\n.alps-gemini .gw-field .gw-code-editor {\n  width: 100%;\n  min-height: 160px;\n  padding: 10px 12px;\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 12px !important;\n  line-height: 1.5 !important;\n  background: var(--dsw-alias-bg-layer-1);\n  border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 8px;\n  resize: vertical;\n}\n@media (prefers-reduced-motion: reduce) {\n  .alps-gemini .gw-button,\n  .alps-gemini details.gw-account > summary::after,\n  .alps-colab .gw-check-chip { transition: none; }\n}\n";
+var settings_default = ".alps-gemini {\n  min-width: 0;\n  padding: 14px 0 18px 20px;\n  border-bottom: .5px solid var(--dsw-alias-border-l2);\n  font-size: 13px;\n  line-height: 20px;\n  overflow-wrap: anywhere;\n  container-type: inline-size;\n  color: var(--dsw-alias-label-primary);\n}\n.alps-gemini *, .alps-gemini *::before, .alps-gemini *::after { box-sizing: border-box; }\n.alps-gemini strong { font-weight: 600; font-size: 14px; }\n.alps-gemini code {\n  padding: 2px 6px;\n  border-radius: 5px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 11px;\n}\n.alps-gemini .gw-muted, .alps-gemini .gw-error, .alps-gemini .gw-pass {\n  font-size: 12px;\n  color: var(--dsw-alias-label-tertiary);\n}\n.alps-gemini .gw-error, .alps-gemini .gw-button.gw-error { color: var(--dsw-alias-state-error-primary); }\n.alps-gemini .gw-pass { color: var(--dsw-alias-state-business-primary); }\n.alps-gemini .gw-row, .alps-gemini .gw-fields {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 10px;\n  align-items: center;\n  margin: 8px 0;\n}\n.alps-gemini .gw-grow { flex: 1 1 120px; min-width: 0; }\n.alps-gemini .gw-account {\n  background: var(--dsw-alias-bg-layer-2);\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 10px;\n  padding: 12px 14px;\n  margin-top: 10px;\n}\n.alps-gemini .gw-account > :first-child { margin-top: 0; }\n.alps-gemini .gw-account > :last-child { margin-bottom: 0; }\n.alps-gemini .gw-model {\n  margin: 0;\n  padding-top: 10px;\n  border-top: .5px solid var(--dsw-alias-border-l2);\n}\n.alps-gemini .gw-fields { align-items: end; }\n.alps-gemini .gw-field {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  flex: 1 1 150px;\n  min-width: 0;\n  gap: 5px;\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-gemini .gw-field :is(input, select, textarea) {\n  width: 100%;\n  min-width: 0;\n  max-width: 100%;\n  min-height: 32px;\n  padding: 5px 10px;\n  font: inherit;\n  font-size: 13px;\n  font-weight: 400;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-1);\n  border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 6px;\n}\n.alps-gemini .gw-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-width: 0;\n  max-width: 100%;\n  min-height: 30px;\n  padding: 5px 12px;\n  font: inherit;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 18px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-2);\n  border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 6px;\n  cursor: pointer;\n  white-space: normal;\n  text-align: center;\n  transition: background 120ms ease, border-color 120ms ease;\n}\n.alps-gemini .gw-account .gw-button:not(.gw-primary):not(.gw-error) {\n  background: var(--dsw-alias-bg-layer-1);\n}\n.alps-gemini .gw-button:hover:enabled {\n  background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-3));\n  border-color: var(--dsw-alias-border-selected);\n}\n.alps-gemini .gw-button.gw-primary {\n  background: var(--dsw-alias-state-business-primary);\n  border-color: var(--dsw-alias-state-business-primary);\n  color: var(--dsw-alias-interactive-fg-primary, var(--dsw-alias-label-inverse, #fff));\n  font-weight: 600;\n}\n.alps-gemini .gw-button.gw-primary:hover:enabled {\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 88%, var(--dsw-alias-label-primary));\n  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 88%, var(--dsw-alias-label-primary));\n}\n.alps-gemini .gw-button.gw-error {\n  color: var(--dsw-alias-state-error-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 40%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);\n}\n.alps-gemini .gw-button.gw-error:hover:enabled {\n  border-color: var(--dsw-alias-state-error-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 16%, transparent);\n}\n.alps-gemini .gw-button.gw-launch-cta {\n  width: 100%;\n  min-height: 34px;\n  font-size: 13px;\n  margin-top: 4px;\n}\n.alps-gemini :is(.gw-button, input, select, textarea):disabled { cursor: default; opacity: .55; }\n.alps-gemini :is(button, input, select, textarea, summary):focus-visible {\n  outline: 2px solid var(--dsw-alias-border-selected);\n  outline-offset: 2px;\n}\n.alps-gemini .gw-check { display: flex; align-items: center; gap: 6px; margin: 6px 0; cursor: pointer; }\n.alps-gemini .gw-check input { margin: 0; accent-color: var(--dsw-alias-state-business-primary); }\n.alps-gemini .gw-options summary { cursor: pointer; padding: 4px 0; font-weight: 500; user-select: none; }\n.alps-gemini details.gw-account > summary {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-weight: 600;\n  font-size: 13px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  padding: 2px 0;\n  user-select: none;\n  list-style: none;\n}\n.alps-gemini details.gw-account > summary::-webkit-details-marker { display: none; }\n.alps-gemini details.gw-account > summary::after {\n  content: '';\n  flex: none;\n  width: 6px;\n  height: 6px;\n  margin-inline-end: 4px;\n  border-right: 1.5px solid var(--dsw-alias-label-tertiary);\n  border-bottom: 1.5px solid var(--dsw-alias-label-tertiary);\n  transform: rotate(-45deg);\n  transition: transform 120ms ease;\n}\n.alps-gemini details.gw-account[open] > summary {\n  padding-bottom: 10px;\n  margin-bottom: 10px;\n  border-bottom: 1px solid var(--dsw-alias-border-l2);\n}\n.alps-gemini details.gw-account[open] > summary::after {\n  transform: rotate(45deg);\n}\n.alps-gemini .gw-confirm, .alps-gemini .gw-options:not(.gw-account)[open] {\n  border-inline-start: 2px solid var(--dsw-alias-border-l2);\n  padding-inline-start: 12px;\n}\n@container (max-width: 380px) {\n  .alps-gemini .gw-grow, .alps-gemini .gw-field { flex-basis: 100%; }\n  .alps-gemini .gw-model, .alps-gemini .gw-account > .gw-row { justify-content: space-between; }\n  .alps-gemini .gw-model { padding-top: 10px; gap: 6px; }\n}\n@media (max-width: 600px) {\n  .alps-gemini:not(.alps-colab) { padding-inline-start: 0; }\n}\n\n.alps-gemini.alps-colab {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 12px 14px;\n  border-bottom: 0;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n}\n.alps-colab .gw-account { margin-top: 0; }\n.alps-colab .gw-colab-header {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n.alps-colab .gw-colab-header .gw-row { margin: 0; }\n.alps-colab .gw-colab-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));\n  gap: 8px;\n  margin: 0;\n}\n.alps-colab .gw-stat {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 10px 12px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n.alps-colab .gw-stat strong {\n  font-size: 18px;\n  line-height: 22px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-primary);\n}\n.alps-colab .gw-stat .gw-bar { margin-top: 4px; }\n.alps-colab .gw-callout {\n  padding: 10px 12px;\n  border-radius: 8px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-2));\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-colab .gw-empty {\n  padding: 20px 14px;\n  text-align: center;\n  border: 1px dashed var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 55%, transparent);\n}\n.alps-colab .gw-badge {\n  flex: none;\n  font-size: 11px;\n  font-weight: 500;\n  line-height: 16px;\n  padding: 2px 8px;\n  border-radius: 999px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-colab .gw-badge-ok, .alps-colab .gw-status-running {\n  color: var(--dsw-alias-state-business-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, var(--dsw-alias-bg-layer-1));\n}\n.alps-colab .gw-colab-action {\n  padding: 10px 12px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n}\n.alps-colab .gw-colab-action strong { color: var(--dsw-alias-label-primary); font-size: 13px; }\n.alps-colab .gw-colab-action .gw-row { margin: 6px 0 0; }\n.alps-colab .gw-status-blocked, .alps-colab .gw-status-stale, .alps-colab .gw-status-unconfirmed,\n.alps-colab .gw-status-idle, .alps-colab .gw-status-crashed {\n  color: var(--dsw-alias-state-error-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, var(--dsw-alias-bg-layer-1));\n}\n.alps-colab .gw-alerts { display: grid; gap: 6px; margin: 0; }\n.alps-colab .gw-alert {\n  padding: 8px 10px;\n  border-radius: 8px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-2);\n}\n.alps-colab .gw-alert-err { border-inline-start: 3px solid var(--dsw-alias-state-error-primary); }\n.alps-colab .gw-alert-warn { border-inline-start: 3px solid var(--dsw-alias-border-selected); }\n.alps-colab .gw-meter { margin: 6px 0; }\n.alps-colab .gw-meter .gw-row { margin: 2px 0; }\n.alps-colab .gw-bar {\n  height: 5px;\n  border-radius: 999px;\n  background: var(--dsw-alias-bg-layer-1);\n  overflow: hidden;\n  border: .5px solid var(--dsw-alias-border-l2);\n}\n.alps-colab .gw-bar-fill { height: 100%; background: var(--dsw-alias-state-business-primary); }\n.alps-colab .gw-bar-warn { background: var(--dsw-alias-state-error-primary); }\n.alps-colab .gw-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }\n.alps-colab .gw-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 8px;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  font-size: 11px;\n  font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-secondary);\n}\n.alps-colab .gw-pill-warn {\n  color: var(--dsw-alias-state-error-primary);\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 40%, var(--dsw-alias-border-l2));\n}\n.alps-colab .gw-grid-2 {\n  display: grid;\n  grid-template-columns: minmax(0, 1.4fr) minmax(90px, 0.8fr);\n  gap: 8px;\n  margin: 8px 0;\n  align-items: end;\n}\n.alps-colab .gw-check-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));\n  gap: 6px;\n  margin: 8px 0;\n}\n.alps-colab .gw-check-chip {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin: 0;\n  padding: 7px 10px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  font-size: 12px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  user-select: none;\n  transition: border-color 120ms ease, background 120ms ease;\n}\n.alps-colab .gw-check-chip:has(input:checked) {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 55%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, var(--dsw-alias-bg-layer-1));\n}\n.alps-colab .gw-check-chip:has(input:disabled) {\n  opacity: .55;\n  cursor: default;\n}\n.alps-colab .gw-code {\n  margin: 8px 0;\n  padding: 8px 10px;\n  max-height: 220px;\n  overflow: auto;\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 11px;\n  line-height: 1.45;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n.alps-colab .gw-link {\n  display: inline-flex;\n  align-items: center;\n  min-height: 30px;\n  padding: 4px 8px;\n  border-radius: 6px;\n  color: var(--dsw-alias-state-business-primary);\n  font-size: 12px;\n  font-weight: 500;\n  text-decoration: none;\n}\n.alps-colab .gw-link:hover {\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent);\n}\n.alps-gemini .gw-field .gw-code-editor {\n  width: 100%;\n  min-height: 160px;\n  padding: 10px 12px;\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 12px !important;\n  line-height: 1.5 !important;\n  background: var(--dsw-alias-bg-layer-1);\n  border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));\n  border-radius: 8px;\n  resize: vertical;\n}\n@media (prefers-reduced-motion: reduce) {\n  .alps-gemini .gw-button,\n  .alps-gemini details.gw-account > summary::after,\n  .alps-colab .gw-check-chip { transition: none; }\n}\n";
 
 // src/modules/gemini-web/client/colab.js
 var h = import_react.default.createElement;
@@ -1182,6 +1247,11 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
   const [downloadOutput, setDownloadOutput] = import_react.default.useState(false);
   const [scriptCode, setScriptCode] = import_react.default.useState("");
   const [templateTitle, setTemplateTitle] = import_react.default.useState("");
+  const [lastLaunchId, setLastLaunchId] = import_react.default.useState(null);
+  const launchCard = import_react.default.useRef(null);
+  import_react.default.useEffect(() => {
+    if (lastLaunchId) launchCard.current?.scrollIntoView({ block: "nearest" });
+  }, [lastLaunchId]);
   const active = import_react.default.useRef(null);
   const text = (name2) => t(`geminiWeb.colab.${name2}`);
   const run = async (body, { initial = false } = {}) => {
@@ -1267,8 +1337,16 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       mountDrive,
       downloadOutput
     });
-    if (result) setNotice(text("launchedNotice"));
+    if (result?.colab?.launched) setLastLaunchId(result.colab.launched.id);
+    else if (result) setNotice(text("launchedNotice"));
   };
+  const openColab = (url) => h("a", {
+    className: "gw-link",
+    href: url || "https://colab.research.google.com/",
+    target: "_blank",
+    rel: "noopener noreferrer"
+  }, text(url ? "openNotebook" : "openColab"));
+  const unconfirmed = colab.browserBlocker || colab.runs.some((r) => r.status === "pending" || r.blocker) || colab.alerts.some((a) => a.code === "HEARTBEAT_LOST");
   const budgetPct = colab.budgetUnits > 0 ? Math.max(0, Math.min(100, Math.round(colab.computeUnits / colab.budgetUnits * 100))) : null;
   const trackerHref = safeTrackerUrl(colab.trackerUrl);
   return h(
@@ -1293,7 +1371,7 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
         { className: "gw-row" },
         button(text("sync"), () => run({ action: "colab-sync" }), busy || !colab.enabled, "gw-primary"),
         button(text("refresh"), () => run({ action: "status" }), busy),
-        colab.runs.some((r) => ["completed", "crashed", "disconnected"].includes(r.status)) && button(text("clear"), () => run({ action: "colab-clear" }), busy),
+        colab.runs.some((r) => ["completed", "crashed", "disconnected", "blocked"].includes(r.status)) && button(text("clear"), () => run({ action: "colab-clear" }), busy),
         trackerHref && h("a", { href: trackerHref, target: "_blank", rel: "noopener noreferrer", className: "gw-link" }, text("openTracker"))
       ),
       colab.lastSyncedAt > 0 && h(
@@ -1303,6 +1381,13 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       )
     ),
     !colab.enabled && h("div", { className: "gw-callout" }, text("enableHint")),
+    colab.enabled && colab.browserBlocker && h(
+      "div",
+      { className: "gw-alert gw-alert-warn", role: "alert" },
+      h("strong", null, text(`block.${colab.browserBlocker}`)),
+      h("div", null, text("reviewBrowser")),
+      openColab()
+    ),
     h(
       "div",
       { className: "gw-colab-grid" },
@@ -1311,7 +1396,7 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
         { className: "gw-stat" },
         h("div", { className: "gw-muted" }, text("remainingUnits")),
         h("strong", null, `${colab.computeUnits} CU`),
-        h("div", { className: "gw-muted" }, text(colab.unitsSource === "browser" ? "sourceBrowser" : "sourceEstimated")),
+        h("div", { className: "gw-muted" }, text(colab.unitsSource !== "browser" ? "sourceEstimated" : colab.browserBlocker ? "lastBalance" : "sourceBrowser")),
         budgetPct !== null && h(
           "div",
           { className: "gw-bar" },
@@ -1322,8 +1407,8 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
         "div",
         { className: "gw-stat" },
         h("div", { className: "gw-muted" }, text("burnRate")),
-        h("strong", null, `${colab.totalBurnRate} CU/h`),
-        h("div", { className: "gw-muted" }, colab.estimatedHoursLeft !== null ? t("geminiWeb.colab.hoursLeft", { hours: colab.estimatedHoursLeft }) : text("idleNoBurn"))
+        h("strong", null, unconfirmed ? "\u2014" : `${colab.totalBurnRate} CU/h`),
+        h("div", { className: "gw-muted" }, unconfirmed ? text("unknownBurn") : colab.estimatedHoursLeft !== null ? t("geminiWeb.colab.hoursLeft", { hours: colab.estimatedHoursLeft }) : text("idleNoBurn"))
       )
     ),
     problem(t, error || colab.error),
@@ -1345,6 +1430,12 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       const hw = item.hardware || {};
       const tr = item.training;
       const confirming = confirmDisconnect === item.id;
+      const link = notebookLink(item.notebookUrl);
+      const waiting = item.status === "pending";
+      const blocked = item.status === "blocked";
+      const stale = colab.alerts.some((a) => a.runId === item.id && a.code === "HEARTBEAT_LOST");
+      const timedOut = colab.alerts.some((a) => a.runId === item.id && a.code === "FIRST_HEARTBEAT_TIMEOUT");
+      const badge = stale ? "stale" : timedOut ? "unconfirmed" : item.status;
       const pills = [
         hw.diskFreeGB !== void 0 && {
           key: "disk",
@@ -1359,7 +1450,7 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       ].filter(Boolean);
       return h(
         "article",
-        { key: item.id, className: "gw-account gw-run-card" },
+        { key: item.id, className: "gw-account gw-run-card", ref: item.id === lastLaunchId ? launchCard : void 0 },
         h(
           "div",
           { className: "gw-row" },
@@ -1367,12 +1458,27 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
             "div",
             { className: "gw-grow" },
             h("strong", null, item.name),
-            h("div", { className: "gw-muted" }, `${hw.gpu || "Unknown"} \xB7 ~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h \xB7 ${t("geminiWeb.colab.runMeta", {
+            h("div", { className: "gw-muted" }, blocked || waiting ? t("geminiWeb.colab.requested", { gpu: hw.gpu }) : `${hw.gpu || "Unknown"} \xB7 ~${Number(hw.burnRatePerHour ?? 0).toFixed(2)} CU/h \xB7 ${t("geminiWeb.colab.runMeta", {
               minutes: Number(item.durationMinutes ?? 0).toFixed(1),
               units: Number(item.consumedUnits ?? 0).toFixed(2)
             })}`)
           ),
-          h("span", { className: `gw-badge gw-status-${item.status}` }, text(`runStatus.${item.status}`))
+          h("span", { className: `gw-badge gw-status-${badge}` }, text(`runStatus.${badge}`))
+        ),
+        (blocked || waiting || item.blocker || stale) && h(
+          "div",
+          { className: "gw-colab-action", role: "status" },
+          item.blocker && h("strong", null, text(`block.${item.blocker}`)),
+          blocked && h("div", null, text(!link ? "noNotebook" : item.blocker ? "notSubmitted" : "blockCleared")),
+          waiting && h("div", null, text(item.blocker ? "checkBeforeRetry" : "waitingHint")),
+          h("div", { className: "gw-muted" }, t(`geminiWeb.colab.${blocked || waiting ? "attemptAt" : "updatedAt"}`, { time: new Date(item.updatedAt).toLocaleString() })),
+          !!item.checkedAt && h("div", { className: "gw-muted" }, t("geminiWeb.colab.checkedAt", { time: new Date(item.checkedAt).toLocaleTimeString() })),
+          h(
+            "div",
+            { className: "gw-row" },
+            openColab(link),
+            link && button(text("recheck"), () => run({ action: "colab-sync", runId: item.id }), busy || !colab.enabled)
+          )
         ),
         h(MeterBar, { label: text("gpuUtil"), value: hw.gpuUtil, max: 100, unit: "%", warnAt: 1.1 }),
         h(MeterBar, { label: text("vram"), value: hw.vramUsedMB, max: hw.vramTotalMB, unit: " MB", warnAt: 0.92 }),
@@ -1397,7 +1503,7 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
           "div",
           { className: "gw-row" },
           button(text("sendDiagnostic"), () => sendText(formatColabDiagnostic(item, colab.alerts), "diagInserted", "diagCopied"), busy),
-          item.status !== "disconnected" && button(text("disconnect"), () => setConfirmDisconnect(item.id), busy || confirming, "gw-error")
+          !blocked && !waiting && item.status !== "disconnected" && button(text("disconnect"), () => setConfirmDisconnect(item.id), busy || confirming, "gw-error")
         ),
         confirming && h(
           "div",
@@ -2288,7 +2394,8 @@ function decorateSlotComponent(slots, name2, accepts, decorate) {
     const entries = slots.entries(name2);
     const original = slots.entriesOfSlot(name2).find((entry) => !entry.component?.[refreshEntry]);
     if (!original) return;
-    const publisher = slots.ctx?.fiber?.uid === null ? slots.ctx.root?.get("slots") : slots;
+    const root = slots.ctx?.[Symbol.for("cordis.root")] ?? slots.ctx?.root;
+    const publisher = slots.ctx?.fiber?.uid === null ? root?.get("slots") : slots;
     if (!publisher || publisher.ctx?.fiber?.uid === null) return;
     const priority = Math.max(...entries.map((entry) => entry.options.priority ?? 0)) + 1;
     if (!Number.isFinite(priority) || entries.some((entry) => (entry.options.priority ?? 0) === priority)) {
@@ -2967,7 +3074,7 @@ function writeWallpaperStrength(storage, strength) {
 }
 
 // src/modules/godot-web/godot-web.css
-var godot_web_default = "/* DSH 0.2.2 (verified rc.3 and rc.5): only the main Conversation in Hero or Chat opts in. */\r\n.alps-godot-seat, .alps-godot-scope { display: none; }\r\n@scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],\r\n        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))\r\n        to ([data-conversation-content]) {\r\n  .alps-godot-scope {\r\n    display: block; position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px;\r\n    visibility: hidden; pointer-events: none;\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\r\n  /* AppFrame paints its theme ground below the positioned underlay. The\r\n     overlay, controls and columns keep their native order above it. These\r\n     paint-only rules never apply to a different view or an opaque modal. */\r\n  @scope (:has(> [data-shell-overlay]):not([data-rightbar-fullscreen]):has(> .alps-godot-seat[data-godot-wallpaper][open])) {\r\n    :scope { isolation: isolate; }\r\n\r\n    :scope > .alps-godot-seat[data-godot-wallpaper][open] {\r\n      display: block; position: absolute; inset: 0; z-index: -1;\r\n      width: auto; height: auto; max-width: none; max-height: none;\r\n      margin: 0; padding: 0; border: 0; overflow: clip;\r\n      background: transparent; pointer-events: none; -webkit-app-region: initial;\r\n    }\r\n    :scope > .alps-godot-seat > .alps-godot-web-stage {\r\n      opacity: clamp(0, var(--godot-strength, .55), 1);\r\n    }\r\n\r\n    /* These frames paint above the underlay. The opacity control blends the\r\n       program once against the shell's theme background. Drawer chrome and\r\n       independent panels have their own backgrounds. */\r\n    :scope > :has(> div > [data-slot='main']),\r\n    :scope > [data-rightbar-col],\r\n    :scope > [data-shell-bottom],\r\n    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope),\r\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']),\r\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] > *,\r\n    :scope > [data-rightbar-col] [data-sidebar-right-panel='push'][data-sidebar-right-open]\r\n      [data-dockkit-host='dock'][data-dockkit-pane],\r\n    html[data-windows-titlebar] :scope::before {\r\n      background: transparent;\r\n    }\r\n  }\r\n}\r\n\r\n/* One iframe stays mounted when the dialog is promoted to the top layer. */\r\n.alps-godot-web-stage { position: absolute; inset: 0; }\r\n.alps-godot-web-stage > iframe {\r\n  position: absolute; inset: 0;\r\n  width: 100%; height: 100%;\r\n  border: 0; display: block;\r\n}\r\n.alps-godot-seat:not([data-godot-full]) .alps-godot-web-stage,\r\n.alps-godot-web-stage > iframe[data-active='false'] { pointer-events: none; }\r\n.alps-godot-entry-icon { display: none; }\r\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-label { display: none; }\r\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-icon { display: inline; }\r\n.alps-godot-entry[data-godot-compact] > .alps-godot-entry-trigger { width: 34px; padding-inline: 0; }\r\n.alps-godot-entry button:disabled { opacity: .55; cursor: default; }\r\n.alps-godot-seat[data-godot-full][open] {\r\n  display: block; position: fixed; inset: 0; margin: 0; border: 0; padding: 0;\r\n  width: 100%; height: 100%; max-width: none; max-height: none; overflow: clip;\r\n  background: #000; color: var(--dsw-alias-label-primary); outline: none;\r\n}\r\n.alps-godot-seat[data-godot-full]::backdrop { background: #000; }\r\n.alps-godot-exit {\r\n  position: absolute; inset-block-start: 12px; inset-inline-start: 50%;\r\n  translate: -50% 0; z-index: 1; padding: 7px 12px;\r\n  border: 1px solid var(--dsw-alias-border-l3); border-radius: 8px;\r\n  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);\r\n  font: inherit; cursor: pointer; -webkit-app-region: no-drag;\r\n}\r\n.alps-godot-exit:hover { background: var(--dsw-alias-bg-layer-2); }\r\n.alps-godot-entry { display: inline-flex; gap: 4px; align-items: center; z-index: 0; white-space: nowrap; }\r\n.alps-godot-entry-hero { position: absolute; inset-block-start: 9px; inset-inline-end: 12px; }\r\n.alps-godot-entry button {\r\n  box-sizing: border-box; min-height: 28px; padding: 3px 8px; border-radius: 6px;\r\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\r\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); font: inherit; font-size: 12px; cursor: pointer;\r\n  -webkit-app-region: no-drag;\r\n}\r\n.alps-godot-entry button:hover { background: var(--dsw-alias-bg-layer-2, #ecefed); }\r\n.alps-godot-settings {\r\n  position: fixed; inset: var(--godot-settings-top, 40px) var(--godot-settings-right, 12px) auto auto; margin: 0;\r\n  box-sizing: border-box; width: min(240px, calc(100vw - 16px)); padding: 12px; border-radius: 8px;\r\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\r\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); box-shadow: 0 6px 22px #0003;\r\n  font-size: 13px; white-space: normal;\r\n  max-height: max(0px, calc(100dvh - var(--godot-settings-top, 40px) - 8px));\r\n  overflow-y: auto; overscroll-behavior: contain;\r\n}\r\n.alps-godot-entry-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }\r\n.alps-godot-settings .alps-godot-enter { width: 100%; margin-block-end: 10px; }\r\n.alps-godot-settings label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; }\r\n.alps-godot-settings input { grid-column: 1 / -1; width: 100%; margin: 0; }\r\n.alps-godot-strength-value { font-variant-numeric: tabular-nums; }\r\n.alps-godot-settings p { margin: 6px 0 0; }\r\n@media (pointer: coarse) { .alps-godot-entry button { min-height: 36px; } }\r\n";
+var godot_web_default = "/* DSH 0.2.2\u20130.3.0: only the main Conversation in Hero or Chat opts in (with or without factory slot wrapper). */\r\n.alps-godot-seat, .alps-godot-scope { display: none; }\r\n@scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],\r\n        [data-phase='hero'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='hero'],\r\n        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]),\r\n        [data-phase='active'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))\r\n        to ([data-conversation-content]) {\r\n  .alps-godot-scope {\r\n    display: block; position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px;\r\n    visibility: hidden; pointer-events: none;\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\r\n  /* AppFrame paints its theme ground below the positioned underlay. The\r\n     overlay, controls and columns keep their native order above it. These\r\n     paint-only rules never apply to a different view or an opaque modal. */\r\n  @scope (:has(> [data-shell-overlay]):not([data-rightbar-fullscreen]):has(> .alps-godot-seat[data-godot-wallpaper][open])) {\r\n    :scope { isolation: isolate; }\r\n\r\n    :scope > .alps-godot-seat[data-godot-wallpaper][open] {\r\n      display: block; position: absolute; inset: 0; z-index: -1;\r\n      width: auto; height: auto; max-width: none; max-height: none;\r\n      margin: 0; padding: 0; border: 0; overflow: clip;\r\n      background: transparent; pointer-events: none; -webkit-app-region: initial;\r\n    }\r\n    :scope > .alps-godot-seat > .alps-godot-web-stage {\r\n      opacity: clamp(0, var(--godot-strength, .55), 1);\r\n    }\r\n\r\n    /* These frames paint above the underlay. The opacity control blends the\r\n       program once against the shell's theme background. Drawer chrome and\r\n       independent panels have their own backgrounds. */\r\n    :scope > :has(> div > [data-slot='main']),\r\n    :scope > [data-rightbar-col],\r\n    :scope > [data-shell-bottom],\r\n    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope, > [data-slot-factory='conversation.content'] > [data-conversation-content] .alps-godot-scope),\r\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']),\r\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] > *,\r\n    :scope > [data-rightbar-col] [data-sidebar-right-panel='push'][data-sidebar-right-open]\r\n      [data-dockkit-host='dock'][data-dockkit-pane],\r\n    html[data-windows-titlebar] :scope::before {\r\n      background: transparent;\r\n    }\r\n  }\r\n}\r\n\r\n/* One iframe stays mounted when the dialog is promoted to the top layer. */\r\n.alps-godot-web-stage { position: absolute; inset: 0; }\r\n.alps-godot-web-stage > iframe {\r\n  position: absolute; inset: 0;\r\n  width: 100%; height: 100%;\r\n  border: 0; display: block;\r\n}\r\n.alps-godot-seat:not([data-godot-full]) .alps-godot-web-stage,\r\n.alps-godot-web-stage > iframe[data-active='false'] { pointer-events: none; }\r\n.alps-godot-entry-icon { display: none; }\r\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-label { display: none; }\r\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-icon { display: inline; }\r\n.alps-godot-entry[data-godot-compact] > .alps-godot-entry-trigger { width: 34px; padding-inline: 0; }\r\n.alps-godot-entry button:disabled { opacity: .55; cursor: default; }\r\n.alps-godot-seat[data-godot-full][open] {\r\n  display: block; position: fixed; inset: 0; margin: 0; border: 0; padding: 0;\r\n  width: 100%; height: 100%; max-width: none; max-height: none; overflow: clip;\r\n  background: #000; color: var(--dsw-alias-label-primary); outline: none;\r\n}\r\n.alps-godot-seat[data-godot-full]::backdrop { background: #000; }\r\n.alps-godot-exit {\r\n  position: absolute; inset-block-start: 12px; inset-inline-start: 50%;\r\n  translate: -50% 0; z-index: 1; padding: 7px 12px;\r\n  border: 1px solid var(--dsw-alias-border-l3); border-radius: 8px;\r\n  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);\r\n  font: inherit; cursor: pointer; -webkit-app-region: no-drag;\r\n}\r\n.alps-godot-exit:hover { background: var(--dsw-alias-bg-layer-2); }\r\n.alps-godot-entry { display: inline-flex; gap: 4px; align-items: center; z-index: 0; white-space: nowrap; }\r\n.alps-godot-entry-hero { position: absolute; inset-block-start: 9px; inset-inline-end: 12px; }\r\n.alps-godot-entry button {\r\n  box-sizing: border-box; min-height: 28px; padding: 3px 8px; border-radius: 6px;\r\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\r\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); font: inherit; font-size: 12px; cursor: pointer;\r\n  -webkit-app-region: no-drag;\r\n}\r\n.alps-godot-entry button:hover { background: var(--dsw-alias-bg-layer-2, #ecefed); }\r\n.alps-godot-settings {\r\n  position: fixed; inset: var(--godot-settings-top, 40px) var(--godot-settings-right, 12px) auto auto; margin: 0;\r\n  box-sizing: border-box; width: min(240px, calc(100vw - 16px)); padding: 12px; border-radius: 8px;\r\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\r\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); box-shadow: 0 6px 22px #0003;\r\n  font-size: 13px; white-space: normal;\r\n  max-height: max(0px, calc(100dvh - var(--godot-settings-top, 40px) - 8px));\r\n  overflow-y: auto; overscroll-behavior: contain;\r\n}\r\n.alps-godot-entry-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }\r\n.alps-godot-settings .alps-godot-enter { width: 100%; margin-block-end: 10px; }\r\n.alps-godot-settings label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; }\r\n.alps-godot-settings input { grid-column: 1 / -1; width: 100%; margin: 0; }\r\n.alps-godot-strength-value { font-variant-numeric: tabular-nums; }\r\n.alps-godot-settings p { margin: 6px 0 0; }\r\n@media (pointer: coarse) { .alps-godot-entry button { min-height: 36px; } }\r\n";
 
 // src/modules/godot-web/index.js
 var { createElement: h5, useCallback, useId: useId2, useLayoutEffect: useLayoutEffect4, useMemo: useMemo2, useRef: useRef4, useState: useState2, useSyncExternalStore: useSyncExternalStore2 } = import_react8.default;
@@ -3209,7 +3316,9 @@ function ChatAnchor({ children, hero, t, access, mount }) {
   const anchor2 = useSyncExternalStore2(access.subscribe, access.snapshot, access.snapshot);
   useLayoutEffect4(() => {
     const node = probe.current, body = node.closest("[data-conversation-content]");
-    if (!body?.parentElement.matches("[data-phase]")) return;
+    const parent = body?.parentElement;
+    const phase = parent?.matches("[data-phase]") ? parent : parent?.matches('[data-slot-factory="conversation.content"]') && parent.parentElement?.matches("[data-phase]") ? parent.parentElement : null;
+    if (!phase) return;
     let registration;
     function measure() {
       if (node.offsetWidth > 0) {
@@ -5473,7 +5582,7 @@ var emptySnapshot = () => void 0;
 var emptySubscription = () => () => {
 };
 var browserStorage = () => globalThis.localStorage;
-var inject5 = ["slots", "locale", "sidebarRight", "sidebarRightTabs", "remote"];
+var inject5 = ["slots", "locale", "sidebarRight", "sidebarRightTabs", "remote", "remote.workspaceFiles"];
 function PrototypeBody(props) {
   const cwd = props.useSessions((sessions) => sessions.byId[props.sessionId]?.cwd);
   return h6(WorkspacePrototype, { ...props, key: JSON.stringify([props.sessionId, cwd]), cwd });
@@ -6869,7 +6978,7 @@ function choices(apps, available) {
   for (const key2 of available) if ((Object.hasOwn(labels, key2) || key2 === "choose") && !found.has(key2)) found.set(key2, { key: key2 });
   return [...found.values()].sort((a, b) => Number(b.key === "edge") - Number(a.key === "edge"));
 }
-function createFace(session, fetcher) {
+function createFace(desktopFiles, fetcher) {
   async function fallback(sessionId, path, action, signal) {
     const result = await fetcher(route.slice(1), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId, path, action }), signal });
     if (!result.ok) throw Error("Open failed");
@@ -6877,7 +6986,7 @@ function createFace(session, fetcher) {
   }
   return {
     async desktop() {
-      const r = await session.canOpenWorkspacePath();
+      const r = await desktopFiles.canOpen();
       return r.ok && r.value === true;
     },
     async list(sessionId, path, signal) {
@@ -6886,7 +6995,7 @@ function createFace(session, fetcher) {
         return available.includes("choose") ? [{ key: "choose" }] : [];
       }
       const [remote, local] = await Promise.allSettled([
-        Promise.resolve().then(() => session.workspacePathApplications({ path }, signal)),
+        Promise.resolve().then(() => desktopFiles.applications({ path }, signal)),
         fallback(sessionId, path, "list", signal)
       ]);
       signal.throwIfAborted();
@@ -6895,14 +7004,14 @@ function createFace(session, fetcher) {
     async launch(sessionId, path, choice, signal) {
       signal.throwIfAborted();
       if (!isHtml(path) && (choice.key !== "choose" || choice.application)) throw Error("Invalid path");
-      const result = choice.application ? await session.openWorkspacePath({ path, application: choice.application }, signal) : await fallback(sessionId, path, choice.key, signal);
+      const result = choice.application ? await desktopFiles.open({ path, application: choice.application }, signal) : await fallback(sessionId, path, choice.key, signal);
       if (!result.ok) throw Error("Open failed");
     }
   };
 }
 
 // src/modules/file-open/client.jsx
-var inject8 = ["slots", "locale", "remote", "remote.session"];
+var inject8 = ["slots", "locale", "remote", "remote.desktopFiles"];
 var slot = "sidebar.right.tab.document.actions";
 var ns = "alps-dsh.file-open";
 var zh6 = { title: "\u7528\u6D4F\u89C8\u5668\u6253\u5F00", choose: "\u9009\u62E9\u5176\u4ED6\u5E94\u7528\u2026", loading: "\u6B63\u5728\u67E5\u627E\u6D4F\u89C8\u5668\u2026", empty: "\u672A\u627E\u5230\u6D4F\u89C8\u5668\uFF0C\u8BF7\u4F7F\u7528\u539F\u751F\u6253\u5F00\u83DC\u5355\u3002", failed: "\u65E0\u6CD5\u6253\u5F00\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u4E0E\u6D4F\u89C8\u5668\u3002" };
@@ -6913,8 +7022,11 @@ var css = `
 .alps-file-open button:hover,.alps-file-open button:focus-visible { background:color-mix(in srgb,currentColor 10%,transparent) }
 .alps-file-open button:disabled { opacity:.6; cursor:default }
 .alps-file-open>button { justify-content:center; width:24px; height:24px }
-.alps-file-open [popover] { position:fixed; inset:auto; margin:0; color:CanvasText; background:Canvas; font-size:13px; width:min(215px,calc(100vw - 12px)); padding:5px; box-sizing:border-box; border:1px solid color-mix(in srgb,currentColor 16%,transparent); border-radius:12px; box-shadow:0 6px 24px #0002; overflow:auto }
-.alps-file-open [popover] button,.alps-file-open [role=status] { width:100%; padding:7px 10px; text-align:start }
+.alps-file-open [popover] { position:fixed; inset:auto; margin:0; color:light-dark(#24272b,#eceef2); background:light-dark(#fff,#28292e); font:13px/18px system-ui,sans-serif; width:min(224px,calc(100vw - 12px)); padding:5px; box-sizing:border-box; border:1px solid color-mix(in srgb,currentColor 12%,transparent); border-radius:12px; box-shadow:0 4px 16px #0002,0 1px 4px #0001; overflow:auto }
+.alps-file-open [popover] button,.alps-file-open [role=status] { width:100%; padding:7px 10px; text-align:start; gap:9px; border-radius:7px }
+.alps-file-open [popover] button svg { opacity:.8; flex:none }
+.alps-file-open [popover] button + button:last-of-type { margin-top:3px }
+.alps-file-open>button:has(+ [popover]:popover-open) { background:color-mix(in srgb,currentColor 12%,transparent) }
 `;
 function BrowserButton({ sessionId, absolutePath, face, t }) {
   const [enabled, enable] = (0, import_react14.useState)(false);
@@ -6974,14 +7086,14 @@ function BrowserButton({ sessionId, absolutePath, face, t }) {
       if (!signal.aborted) setBusy(false);
     }
   }
-  return /* @__PURE__ */ import_react14.default.createElement("span", { className: "alps-file-open" }, /* @__PURE__ */ import_react14.default.createElement("style", null, css), /* @__PURE__ */ import_react14.default.createElement("button", { ref: button3, type: "button", title: t(isHtml(absolutePath) ? "title" : "choose"), "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), popoverTarget: id2 }, /* @__PURE__ */ import_react14.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.25", "aria-hidden": "true" }, isHtml(absolutePath) ? /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement("circle", { cx: "8", cy: "8", r: "6.3" }), /* @__PURE__ */ import_react14.default.createElement("ellipse", { cx: "8", cy: "8", rx: "2.9", ry: "6.3" }), /* @__PURE__ */ import_react14.default.createElement("path", { d: "M2 8h12" })) : /* @__PURE__ */ import_react14.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }))), /* @__PURE__ */ import_react14.default.createElement("div", { popover: "auto", id: id2, role: "group", "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), onToggle: toggle3 }, list?.map((item) => /* @__PURE__ */ import_react14.default.createElement("button", { key: item.key, type: "button", disabled: busy, onClick: (e) => launch(e, item) }, item.key === "choose" ? t("choose") : labels[item.key])), (error || !list?.length) && /* @__PURE__ */ import_react14.default.createElement("div", { role: "status" }, t(error ? "failed" : list ? "empty" : "loading"))));
+  return /* @__PURE__ */ import_react14.default.createElement("span", { className: "alps-file-open" }, /* @__PURE__ */ import_react14.default.createElement("style", null, css), /* @__PURE__ */ import_react14.default.createElement("button", { ref: button3, type: "button", title: t(isHtml(absolutePath) ? "title" : "choose"), "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), popoverTarget: id2 }, /* @__PURE__ */ import_react14.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.25", "aria-hidden": "true" }, isHtml(absolutePath) ? /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement("circle", { cx: "8", cy: "8", r: "6.3" }), /* @__PURE__ */ import_react14.default.createElement("ellipse", { cx: "8", cy: "8", rx: "2.9", ry: "6.3" }), /* @__PURE__ */ import_react14.default.createElement("path", { d: "M2 8h12" })) : /* @__PURE__ */ import_react14.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }))), /* @__PURE__ */ import_react14.default.createElement("div", { popover: "auto", id: id2, role: "group", "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), onToggle: toggle3 }, list?.map((item) => /* @__PURE__ */ import_react14.default.createElement("button", { key: item.key, type: "button", disabled: busy, onClick: (e) => launch(e, item) }, /* @__PURE__ */ import_react14.default.createElement("svg", { "aria-hidden": "true", width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.3", strokeLinecap: "round", strokeLinejoin: "round" }, item.key === "choose" ? /* @__PURE__ */ import_react14.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }) : /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement("rect", { x: "1.5", y: "2", width: "13", height: "12", rx: "2" }), /* @__PURE__ */ import_react14.default.createElement("path", { d: "M2 5.5h12M4 3.8h.1M6 3.8h.1" }))), item.key === "choose" ? t("choose") : labels[item.key])), (error || !list?.length) && /* @__PURE__ */ import_react14.default.createElement("div", { role: "status" }, t(error ? "failed" : list ? "empty" : "loading"))));
 }
 function FileAction(props) {
   if (!isHtml(props.absolutePath) && !/^[a-z]:[\\/]/i.test(props.absolutePath)) return null;
   return /* @__PURE__ */ import_react14.default.createElement(BrowserButton, { key: JSON.stringify([props.sessionId, props.absolutePath]), ...props });
 }
 function apply8(ctx) {
-  const face = createFace(ctx.remote.session, globalThis.fetch);
+  const face = createFace(ctx.remote.desktopFiles, globalThis.fetch);
   ctx.effect(() => ctx.locale.register(ns, { zh: zh6, en: en6 }), "file-open: locale");
   ctx.effect(() => ctx.slots.inject(slot, () => ctx.slots.register({ name: slot, id: ns, locale: ns, inject: () => ({ face }) }, FileAction)), "file-open: document actions");
 }
@@ -6992,12 +7104,30 @@ __export(client_exports8, {
   apply: () => apply9,
   inject: () => inject9
 });
-var import_react21 = __toESM(require("react"), 1);
+var import_react22 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/model.js
 var route2 = "/api/alps-dsh/git-sidebar";
 var prefix = "dsh-resource://alps-git/";
 var address = (data) => prefix + encodeURIComponent(JSON.stringify(data));
+function siblingDockPane(sidebarRight, sessionId, currentPaneId) {
+  if (!currentPaneId) return void 0;
+  for (const item of sidebarRight?.tabsIn?.(sessionId) || []) {
+    try {
+      const paneId = sidebarRight?.tabDomain?.occurrence?.(sessionId, item)?.paneId;
+      if (typeof paneId === "string" && paneId && paneId !== currentPaneId) return paneId;
+    } catch {
+    }
+  }
+  return void 0;
+}
+function previewPlacement({ sidebarRight, sessionId, panel, fromDiff = false } = {}) {
+  if (panel?.isFloating) return {};
+  if (fromDiff) return panel?.id ? { paneId: panel.id } : {};
+  const sibling = siblingDockPane(sidebarRight, sessionId, panel?.id);
+  if (sibling) return { paneId: sibling };
+  return panel?.id ? { paneId: panel.id, preferNewPane: true } : { preferNewPane: true };
+}
 function fileAddress(sessionId, { repo, path }) {
   if (!sessionId || !repo || !path) return null;
   const parts = (repo === "." ? path : `${repo}/${path}`).split("/");
@@ -7204,18 +7334,51 @@ function DiffView(props) {
 }
 
 // src/modules/git-sidebar/panel.jsx
-var import_react20 = __toESM(require("react"), 1);
+var import_react21 = __toESM(require("react"), 1);
+
+// src/modules/git-sidebar/icons.jsx
+var import_react16 = __toESM(require("react"), 1);
+var paths = {
+  down: "M4 6l4 4 4-4",
+  right: "M6 4l4 4-4 4",
+  plus: "M8 2v12M2 8h12",
+  minus: "M2 8h12",
+  check: "M2 8l4 4 8-9",
+  undo: "M5 3L1.5 6.5 5 10M2 6.5h8a4 4 0 0 1 0 8H7",
+  refresh: "M14 2v5h-5M13.8 7A6 6 0 1 0 13 11",
+  sync: "M14 2v4h-4M14 6A6.4 6.4 0 0 0 3 4M2 14v-4h4M2 10a6.4 6.4 0 0 0 11 2",
+  repo: "M3 12V3a1 1 0 0 1 1-1h9v12H4a1.5 1.5 0 0 1 0-3h9M6 2v6l1.5-1.5L9 8V2",
+  branch: "M4 5v6M4 10c0-4 8 0 8-5M6 3a2 2 0 1 1-4 0 2 2 0 1 1 4 0M6 13a2 2 0 1 1-4 0 2 2 0 1 1 4 0M14 3a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  tree: "M2 2h5v4H2zM9 10h5v4H9zM4.5 6v6H9",
+  list: "M2 3h1m3 0h8M2 8h1m3 0h8M2 13h1m3 0h8",
+  diff: "M6 2h8v10H6zM3 5H2v9h9M8 5h4m-2-2v4M8 9.5h4",
+  more: "M3 8h.1M8 8h.1M13 8h.1",
+  sparkle: "M6 3c.8 4.6 1.4 5.2 6 6-4.6.8-5.2 1.4-6 6-.8-4.6-1.4-5.2-6-6 4.6-.8 5.2-1.4 6-6ZM12 1v5m-2.5-2.5h5",
+  file: "M3 1.5h6l4 4v9H3zM9 2v4h4M5 9h6M5 11h4",
+  code: "M5 4L1 8l4 4M11 4l4 4-4 4M9 2L7 14",
+  json: "M6 2Q3 2 3 5v1q0 2-2 2 2 0 2 2v1q0 3 3 3M10 2q3 0 3 3v1q0 2 2 2-2 0-2 2v1q0 3-3 3",
+  md: "M1 3h14v10H1zM3 10V6l2 2 2-2v4m4-4v4m-2-2 2 2 2-2",
+  css: "M6 2 4 14m8-12-2 12M2 6h12M1 10h12"
+};
+function Icon({ name: name2, size = 16 }) {
+  return /* @__PURE__ */ import_react16.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: name2 === "more" ? 2.6 : 1.3, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react16.default.createElement("path", { d: paths[name2] }));
+}
+function FileIcon({ path }) {
+  const ext = path.split(".").pop().toLowerCase();
+  const type = /^(tsx?|jsx?|mjs|cjs)$/.test(ext) ? ext.startsWith("t") ? "TS" : "JS" : /^(html?|vue|py|rs|go)$/.test(ext) ? "code" : ["css", "json", "md"].includes(ext) ? ext : "file";
+  return /* @__PURE__ */ import_react16.default.createElement("i", { className: "sc-type", "data-type": type }, type === "TS" || type === "JS" ? type : /* @__PURE__ */ import_react16.default.createElement(Icon, { name: type }));
+}
 
 // src/modules/git-sidebar/controls.jsx
-var import_react16 = __toESM(require("react"), 1);
+var import_react17 = __toESM(require("react"), 1);
 function Section({ title, tools, children, count, initial = true, major }) {
-  const [expanded, set] = (0, import_react16.useState)(initial);
-  return /* @__PURE__ */ import_react16.default.createElement("section", { className: major ? "major" : "" }, /* @__PURE__ */ import_react16.default.createElement("div", { className: "sc-row sc-heading" }, /* @__PURE__ */ import_react16.default.createElement("button", { "aria-expanded": expanded, onClick: () => set(!expanded) }, /* @__PURE__ */ import_react16.default.createElement("span", null, expanded ? "\u2304" : "\u203A"), title), tools, count != null && /* @__PURE__ */ import_react16.default.createElement("small", null, count)), expanded && children);
+  const [expanded, set] = (0, import_react17.useState)(initial);
+  return /* @__PURE__ */ import_react17.default.createElement("section", { className: major ? "major" : "" }, /* @__PURE__ */ import_react17.default.createElement("div", { className: "sc-row sc-heading" }, /* @__PURE__ */ import_react17.default.createElement("button", { "aria-expanded": expanded, onClick: () => set(!expanded) }, /* @__PURE__ */ import_react17.default.createElement(Icon, { name: expanded ? "down" : "right", size: 14 }), title), tools, count != null && /* @__PURE__ */ import_react17.default.createElement("small", null, count)), expanded && children);
 }
 function Dialog({ spec, close, t }) {
-  const ref = (0, import_react16.useRef)(null);
-  const [filter, set] = (0, import_react16.useState)("");
-  (0, import_react16.useEffect)(() => {
+  const ref = (0, import_react17.useRef)(null);
+  const [filter, set] = (0, import_react17.useState)("");
+  (0, import_react17.useEffect)(() => {
     const el = ref.current;
     el.showModal();
     if (spec.point) {
@@ -7232,7 +7395,7 @@ function Dialog({ spec, close, t }) {
     close();
     action();
   }
-  return /* @__PURE__ */ import_react16.default.createElement("dialog", { className: spec.point ? "sc-dialog sc-context" : "sc-dialog", "aria-label": title, onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react17.default.createElement("dialog", { className: spec.point ? "sc-dialog sc-context" : "sc-dialog", "aria-label": title, onKeyDown: (e) => {
     if (!items || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();
     const entries = [...ref.current.querySelectorAll(".sc-options button")];
@@ -7240,7 +7403,7 @@ function Dialog({ spec, close, t }) {
     entries[(i + (e.key === "ArrowDown" ? 1 : i < 0 ? 0 : -1) + entries.length) % entries.length]?.focus();
   }, ref, onCancel: close, onClick: (e) => {
     if (e.target === ref.current) close();
-  } }, /* @__PURE__ */ import_react16.default.createElement("form", { onSubmit: (e) => {
+  } }, /* @__PURE__ */ import_react17.default.createElement("form", { onSubmit: (e) => {
     e.preventDefault();
     if (items) {
       if (choices2.length) choose(choices2[0][1]);
@@ -7248,7 +7411,7 @@ function Dialog({ spec, close, t }) {
     }
     const values = Object.fromEntries(new FormData(e.currentTarget));
     choose(() => submit(values));
-  } }, /* @__PURE__ */ import_react16.default.createElement("div", { className: "sc-row" }, /* @__PURE__ */ import_react16.default.createElement("strong", null, title), /* @__PURE__ */ import_react16.default.createElement("button", { type: "button", onClick: close }, "\xD7")), text && /* @__PURE__ */ import_react16.default.createElement("pre", null, text), items && /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, /* @__PURE__ */ import_react16.default.createElement("input", { type: "search", autoFocus: true, placeholder: t("\u7B5B\u9009\u2026", "Filter\u2026"), value: filter, onChange: (e) => set(e.target.value) }), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sc-options" }, choices2.map(([label, action], i) => /* @__PURE__ */ import_react16.default.createElement("button", { key: i, type: "button", onClick: () => choose(action) }, label)))), fields.map(([key2, label, value, optional], i) => /* @__PURE__ */ import_react16.default.createElement("label", { key: key2 }, label, /* @__PURE__ */ import_react16.default.createElement("input", { name: key2, defaultValue: value, required: !optional, autoFocus: i === 0 }))), !items && /* @__PURE__ */ import_react16.default.createElement("footer", null, /* @__PURE__ */ import_react16.default.createElement("button", { type: "button", onClick: close }, t("\u53D6\u6D88", "Cancel")), /* @__PURE__ */ import_react16.default.createElement("button", { className: "primary" }, title))));
+  } }, /* @__PURE__ */ import_react17.default.createElement("div", { className: "sc-row" }, /* @__PURE__ */ import_react17.default.createElement("strong", null, title), /* @__PURE__ */ import_react17.default.createElement("button", { type: "button", onClick: close }, "\xD7")), text && /* @__PURE__ */ import_react17.default.createElement("pre", null, text), items && /* @__PURE__ */ import_react17.default.createElement(import_react17.default.Fragment, null, /* @__PURE__ */ import_react17.default.createElement("input", { type: "search", autoFocus: true, placeholder: t("\u7B5B\u9009\u2026", "Filter\u2026"), value: filter, onChange: (e) => set(e.target.value) }), /* @__PURE__ */ import_react17.default.createElement("div", { className: "sc-options" }, choices2.map(([label, action], i) => /* @__PURE__ */ import_react17.default.createElement("button", { key: i, type: "button", onClick: () => choose(action) }, label)))), fields.map(([key2, label, value, optional], i) => /* @__PURE__ */ import_react17.default.createElement("label", { key: key2 }, label, /* @__PURE__ */ import_react17.default.createElement("input", { name: key2, defaultValue: value, required: !optional, autoFocus: i === 0 }))), !items && /* @__PURE__ */ import_react17.default.createElement("footer", null, /* @__PURE__ */ import_react17.default.createElement("button", { type: "button", onClick: close }, t("\u53D6\u6D88", "Cancel")), /* @__PURE__ */ import_react17.default.createElement("button", { className: "primary" }, title))));
 }
 function actions({ t, run, show, refs, status, message, setMessage, call, report }) {
   const menu = (title, items, event) => show({ title, items, point: event && { x: event.clientX, y: event.clientY } });
@@ -7317,22 +7480,22 @@ function actions({ t, run, show, refs, status, message, setMessage, call, report
 }
 
 // src/modules/git-sidebar/files.jsx
-var import_react17 = __toESM(require("react"), 1);
+var import_react18 = __toESM(require("react"), 1);
 function Directory({ node, render }) {
-  return /* @__PURE__ */ import_react17.default.createElement(import_react17.default.Fragment, null, Array.from(node.dirs, ([name2, child]) => /* @__PURE__ */ import_react17.default.createElement("details", { open: true, key: name2 }, /* @__PURE__ */ import_react17.default.createElement("summary", null, name2), /* @__PURE__ */ import_react17.default.createElement(Directory, { node: child, render }))), node.files.map(render));
+  return /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, Array.from(node.dirs, ([name2, child]) => /* @__PURE__ */ import_react18.default.createElement("details", { open: true, key: name2 }, /* @__PURE__ */ import_react18.default.createElement("summary", null, name2), /* @__PURE__ */ import_react18.default.createElement(Directory, { node: child, render }))), node.files.map(render));
 }
 function Files({ kind, title, files, asTree, open, run, menu, confirm, t }) {
-  const [selection, select] = (0, import_react17.useState)([]);
+  const [selection, select] = (0, import_react18.useState)([]);
   const staged = kind === "staged", conflict = kind === "conflict";
   const stage = staged ? t("\u53D6\u6D88\u6682\u5B58", "Unstage") : t("\u6682\u5B58\u66F4\u6539", "Stage Changes");
   const discard = t("\u653E\u5F03\u66F4\u6539", "Discard Changes");
-  const paths = files.map((f) => f.path);
-  const change = (paths2) => run({ op: staged ? "unstage" : "stage", paths: paths2 }, () => select([]));
-  const drop = (paths2) => confirm(discard, t("\u672A\u6682\u5B58\u7684\u5185\u5BB9\u5C06\u4E22\u5931\uFF0C\u672A\u8DDF\u8E2A\u6587\u4EF6\u5C06\u88AB\u5220\u9664\u3002", "Unstaged edits will be lost and untracked files deleted.") + "\n\n" + paths2.join("\n"), () => run({ op: "discard", paths: paths2, confirmed: true }, () => select([])));
-  const tools = (list) => /* @__PURE__ */ import_react17.default.createElement(import_react17.default.Fragment, null, !staged && !conflict && /* @__PURE__ */ import_react17.default.createElement("button", { title: discard, onClick: () => drop(list) }, "\u21B6"), /* @__PURE__ */ import_react17.default.createElement("button", { title: stage, onClick: () => change(list) }, staged ? "\u2212" : "+"));
+  const paths2 = files.map((f) => f.path);
+  const change = (paths3) => run({ op: staged ? "unstage" : "stage", paths: paths3 }, () => select([]));
+  const drop = (paths3) => confirm(discard, t("\u672A\u6682\u5B58\u7684\u5185\u5BB9\u5C06\u4E22\u5931\uFF0C\u672A\u8DDF\u8E2A\u6587\u4EF6\u5C06\u88AB\u5220\u9664\u3002", "Unstaged edits will be lost and untracked files deleted.") + "\n\n" + paths3.join("\n"), () => run({ op: "discard", paths: paths3, confirmed: true }, () => select([])));
+  const tools = (list) => /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, !staged && !conflict && /* @__PURE__ */ import_react18.default.createElement("button", { title: discard, onClick: () => drop(list) }, /* @__PURE__ */ import_react18.default.createElement(Icon, { name: "undo" })), /* @__PURE__ */ import_react18.default.createElement("button", { title: stage, onClick: () => change(list) }, /* @__PURE__ */ import_react18.default.createElement(Icon, { name: staged ? "minus" : "plus" })));
   function render({ path, x, y, oldPath }) {
     const selected = selection.includes(path);
-    const list = selected ? paths.filter((p) => selection.includes(p)) : [path];
+    const list = selected ? paths2.filter((p) => selection.includes(p)) : [path];
     const removed = conflict ? x === "D" && y === "D" : y === "D" || x === "D";
     const diff = () => open({ path, staged, oldPath: staged ? oldPath : void 0 }, "diff");
     const view = removed ? diff : () => open({ path });
@@ -7350,42 +7513,42 @@ function Files({ kind, title, files, asTree, open, run, menu, confirm, t }) {
     }
     function click(e) {
       if (e.ctrlKey || e.metaKey) select(selected ? selection.filter((p) => p !== path) : [...selection, path]);
-      else if (e.shiftKey && paths.includes(selection[0])) {
-        const a = paths.indexOf(selection[0]), b = paths.indexOf(path);
-        select(paths.slice(Math.min(a, b), Math.max(a, b) + 1));
+      else if (e.shiftKey && paths2.includes(selection[0])) {
+        const a = paths2.indexOf(selection[0]), b = paths2.indexOf(path);
+        select(paths2.slice(Math.min(a, b), Math.max(a, b) + 1));
       } else {
         select([path]);
         view();
       }
     }
     const mark = conflict ? "!" : staged ? x : y === "?" ? "U" : y;
-    return /* @__PURE__ */ import_react17.default.createElement("div", { key: path, className: "sc-row sc-file", "data-selected": selected, "data-mark": mark, onContextMenu: context }, /* @__PURE__ */ import_react17.default.createElement("button", { title: oldPath ? `${oldPath} \u2192 ${path}` : path, onClick: click, onKeyDown: (e) => {
+    return /* @__PURE__ */ import_react18.default.createElement("div", { key: path, className: "sc-row sc-file", "data-selected": selected, "data-mark": mark, onContextMenu: context }, /* @__PURE__ */ import_react18.default.createElement("button", { title: oldPath ? `${oldPath} \u2192 ${path}` : path, onClick: click, onKeyDown: (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "a") {
         e.preventDefault();
-        select(paths);
+        select(paths2);
       }
       if (e.key === "Delete" && !staged && !conflict) drop(list);
       if (e.key === "Escape") select([]);
-    } }, /* @__PURE__ */ import_react17.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor" }, /* @__PURE__ */ import_react17.default.createElement("path", { d: "M3 1.5h6l4 4v9H3zM9 2v4h4M5 9h6M5 11h4" })), /* @__PURE__ */ import_react17.default.createElement("span", null, path.split("/").pop()), !asTree && /* @__PURE__ */ import_react17.default.createElement("em", null, path.slice(0, Math.max(0, path.lastIndexOf("/"))))), /* @__PURE__ */ import_react17.default.createElement("div", { className: "sc-hover" }, !removed && /* @__PURE__ */ import_react17.default.createElement("button", { title: t("\u67E5\u770B\u5DEE\u5F02", "View diff"), onClick: diff }, "\u21C4"), tools(list), /* @__PURE__ */ import_react17.default.createElement("button", { title: t("\u66F4\u591A", "More"), onClick: context }, "\xB7\xB7\xB7")), /* @__PURE__ */ import_react17.default.createElement("b", null, mark));
+    } }, /* @__PURE__ */ import_react18.default.createElement(FileIcon, { path }), /* @__PURE__ */ import_react18.default.createElement("span", null, path.split("/").pop()), !asTree && /* @__PURE__ */ import_react18.default.createElement("em", null, path.slice(0, Math.max(0, path.lastIndexOf("/"))))), /* @__PURE__ */ import_react18.default.createElement("div", { className: "sc-hover" }, !removed && /* @__PURE__ */ import_react18.default.createElement("button", { title: t("\u67E5\u770B\u5DEE\u5F02", "View diff"), onClick: diff }, /* @__PURE__ */ import_react18.default.createElement(Icon, { name: "diff" })), tools(list), /* @__PURE__ */ import_react18.default.createElement("button", { title: t("\u66F4\u591A", "More"), onClick: context }, /* @__PURE__ */ import_react18.default.createElement(Icon, { name: "more" }))), /* @__PURE__ */ import_react18.default.createElement("b", null, mark));
   }
-  return /* @__PURE__ */ import_react17.default.createElement(Section, { title, count: files.length, tools: tools(paths) }, asTree ? /* @__PURE__ */ import_react17.default.createElement(Directory, { node: tree(files), render }) : files.map(render));
+  return /* @__PURE__ */ import_react18.default.createElement(Section, { title, count: files.length, tools: tools(paths2) }, asTree ? /* @__PURE__ */ import_react18.default.createElement(Directory, { node: tree(files), render }) : files.map(render));
 }
 
 // src/modules/git-sidebar/graph.jsx
-var import_react18 = __toESM(require("react"), 1);
+var import_react19 = __toESM(require("react"), 1);
 var color = (i) => ["#429be2", "#cb83db", "#34ac90", "#e28849", "#baac44"][i % 5];
 function Trace({ row }) {
-  return /* @__PURE__ */ import_react18.default.createElement("svg", { width: row.width, height: "22", fill: "none", strokeWidth: "1.6" }, row.edges.map(([a, y, b, z, c], i) => /* @__PURE__ */ import_react18.default.createElement("path", { key: i, stroke: color(c), d: `M${9 + a * 12} ${y} C${9 + a * 12} ${z} ${9 + b * 12} ${y} ${9 + b * 12} ${z}` })), /* @__PURE__ */ import_react18.default.createElement("circle", { cx: 9 + row.lane * 12, cy: "11", r: "4", fill: color(row.lane) }));
+  return /* @__PURE__ */ import_react19.default.createElement("svg", { width: row.width, height: "26", viewBox: `0 0 ${row.width} 22`, preserveAspectRatio: "none", fill: "none", strokeWidth: "1.6" }, row.edges.map(([a, y, b, z, c], i) => /* @__PURE__ */ import_react19.default.createElement("path", { key: i, stroke: color(c), d: `M${9 + a * 12} ${y} C${9 + a * 12} ${z} ${9 + b * 12} ${y} ${9 + b * 12} ${z}` })), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: 9 + row.lane * 12, cy: "11", r: "4", fill: color(row.lane) }));
 }
 function Graph({ call, version, visible, t, report, open, menu, ask, run, confirm }) {
-  const [data, setData] = (0, import_react18.useState)({ commits: [] });
-  const [detail, setDetail] = (0, import_react18.useState)(null);
-  const [hash, pick] = (0, import_react18.useState)("");
-  const [page, setPage] = (0, import_react18.useState)(0);
-  (0, import_react18.useEffect)(() => {
+  const [data, setData] = (0, import_react19.useState)({ commits: [] });
+  const [detail, setDetail] = (0, import_react19.useState)(null);
+  const [hash, pick] = (0, import_react19.useState)("");
+  const [page, setPage] = (0, import_react19.useState)(0);
+  (0, import_react19.useEffect)(() => {
     setPage(0);
   }, [version]);
-  (0, import_react18.useEffect)(() => {
+  (0, import_react19.useEffect)(() => {
     if (!visible) return;
     let alive = true;
     call({ op: "graph", skip: page * 50, limit: 50 }).then((next) => {
@@ -7397,7 +7560,7 @@ function Graph({ call, version, visible, t, report, open, menu, ask, run, confir
       alive = false;
     };
   }, [page, call, version, visible]);
-  (0, import_react18.useEffect)(() => {
+  (0, import_react19.useEffect)(() => {
     setDetail(null);
     if (!hash) return;
     let alive = true;
@@ -7410,8 +7573,8 @@ function Graph({ call, version, visible, t, report, open, menu, ask, run, confir
       alive = false;
     };
   }, [call, hash]);
-  const rows = (0, import_react18.useMemo)(() => lanes(data.commits), [data]);
-  return /* @__PURE__ */ import_react18.default.createElement(Section, { major: true, title: t("\u6E90\u4EE3\u7801\u7BA1\u7406\u56FE", "Source Control Graph") }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "sc-log" }, rows.map((row) => {
+  const rows = (0, import_react19.useMemo)(() => lanes(data.commits), [data]);
+  return /* @__PURE__ */ import_react19.default.createElement(Section, { major: true, title: t("\u6E90\u4EE3\u7801\u7BA1\u7406\u56FE", "Source Control Graph") }, /* @__PURE__ */ import_react19.default.createElement("div", { className: "sc-log" }, rows.map((row) => {
     const { commit: c } = row;
     const info = `${c.subject}
 ${c.author} \xB7 ${new Date(c.date).toLocaleString()}
@@ -7425,16 +7588,16 @@ ${c.hash}`;
         [t("\u7B7E\u51FA\u6B64\u63D0\u4EA4", "Checkout Commit"), () => confirm(t("\u5206\u79BB HEAD", "Detach HEAD"), info, () => run({ op: "checkout", name: c.hash }))]
       ], e);
     }
-    return /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, { key: c.hash }, /* @__PURE__ */ import_react18.default.createElement("button", { className: "sc-row sc-node", title: info, onContextMenu: context, "aria-expanded": hash === c.hash, onClick: () => pick(hash === c.hash ? "" : c.hash) }, /* @__PURE__ */ import_react18.default.createElement(Trace, { row }), c.refs.map((ref) => /* @__PURE__ */ import_react18.default.createElement("small", { key: ref }, ref)), /* @__PURE__ */ import_react18.default.createElement("span", null, c.subject), /* @__PURE__ */ import_react18.default.createElement("em", null, c.author)), detail?.hash === c.hash && /* @__PURE__ */ import_react18.default.createElement("div", { className: "sc-detail" }, /* @__PURE__ */ import_react18.default.createElement("pre", null, detail.message), /* @__PURE__ */ import_react18.default.createElement("em", null, c.author, " \xB7 ", c.hash.slice(0, 8), " \xB7 ", new Date(c.date).toLocaleString()), detail.files.map((f) => {
+    return /* @__PURE__ */ import_react19.default.createElement(import_react19.default.Fragment, { key: c.hash }, /* @__PURE__ */ import_react19.default.createElement("button", { className: "sc-row sc-node", title: info, onContextMenu: context, "aria-expanded": hash === c.hash, onClick: () => pick(hash === c.hash ? "" : c.hash) }, /* @__PURE__ */ import_react19.default.createElement(Trace, { row }), /* @__PURE__ */ import_react19.default.createElement("span", null, c.subject), c.refs.length ? /* @__PURE__ */ import_react19.default.createElement("small", { title: c.refs.join(", ") }, /* @__PURE__ */ import_react19.default.createElement(Icon, { name: "branch", size: 12 }), /* @__PURE__ */ import_react19.default.createElement("span", null, c.refs[0].replace(/^HEAD -> /, ""), c.refs.length > 1 && ` +${c.refs.length - 1}`)) : /* @__PURE__ */ import_react19.default.createElement("em", null, c.author)), detail?.hash === c.hash && /* @__PURE__ */ import_react19.default.createElement("div", { className: "sc-detail" }, /* @__PURE__ */ import_react19.default.createElement("pre", null, detail.message), /* @__PURE__ */ import_react19.default.createElement("em", null, c.author, " \xB7 ", c.hash.slice(0, 8), " \xB7 ", new Date(c.date).toLocaleString()), detail.files.map((f) => {
       const diff = () => open({ path: f.path, oldPath: f.oldPath, commit: c.hash }, "diff");
       const removed = f.status === "D";
-      return /* @__PURE__ */ import_react18.default.createElement("div", { className: "sc-row", key: f.path }, /* @__PURE__ */ import_react18.default.createElement("button", { title: removed ? t("\u67E5\u770B\u5220\u9664\u5DEE\u5F02", "View deletion") : t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file"), onClick: removed ? diff : () => open({ path: f.path }) }, f.status, "\u3000", f.path), !removed && /* @__PURE__ */ import_react18.default.createElement("button", { style: { width: "auto" }, onClick: diff }, t("\u67E5\u770B\u5DEE\u5F02", "View diff")));
+      return /* @__PURE__ */ import_react19.default.createElement("div", { className: "sc-row", key: f.path }, /* @__PURE__ */ import_react19.default.createElement("button", { title: removed ? t("\u67E5\u770B\u5220\u9664\u5DEE\u5F02", "View deletion") : t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file"), onClick: removed ? diff : () => open({ path: f.path }) }, f.status, "\u3000", f.path), !removed && /* @__PURE__ */ import_react19.default.createElement("button", { style: { width: "auto" }, onClick: diff }, t("\u67E5\u770B\u5DEE\u5F02", "View diff")));
     })));
-  }), data.hasMore && /* @__PURE__ */ import_react18.default.createElement("button", { onClick: () => setPage(page + 1) }, t("\u52A0\u8F7D\u66F4\u591A\u2026", "Load More\u2026"))));
+  }), data.hasMore && /* @__PURE__ */ import_react19.default.createElement("button", { onClick: () => setPage(page + 1) }, t("\u52A0\u8F7D\u66F4\u591A\u2026", "Load More\u2026"))));
 }
 
 // src/modules/git-sidebar/ai-client.js
-var import_react19 = require("react");
+var import_react20 = require("react");
 var key = "alps-dsh.git-sidebar.ai.v1";
 var fieldStyle = { width: "100%", boxSizing: "border-box", font: "inherit", color: "inherit", background: "Canvas", border: "1px solid GrayText", borderRadius: 4, padding: 6 };
 function preferences() {
@@ -7452,13 +7615,13 @@ function preferences() {
 }
 function AiButton({ call, onMessage, t, disabled }) {
   const title = t("\u751F\u6210\u63D0\u4EA4\u6D88\u606F", "Generate commit message");
-  const labelId = (0, import_react19.useId)();
-  const dialog = (0, import_react19.useRef)(null);
-  const pending = (0, import_react19.useRef)(null);
-  const [routes, setRoutes] = (0, import_react19.useState)([]);
-  const [options, setOptions] = (0, import_react19.useState)(preferences);
-  const [busy, setBusy] = (0, import_react19.useState)("");
-  const [error, setError] = (0, import_react19.useState)("");
+  const labelId = (0, import_react20.useId)();
+  const dialog = (0, import_react20.useRef)(null);
+  const pending = (0, import_react20.useRef)(null);
+  const [routes, setRoutes] = (0, import_react20.useState)([]);
+  const [options, setOptions] = (0, import_react20.useState)(preferences);
+  const [busy, setBusy] = (0, import_react20.useState)("");
+  const [error, setError] = (0, import_react20.useState)("");
   const selected = routes.findIndex((r) => r.provider === options.provider && r.model === options.model);
   function close() {
     pending.current = null;
@@ -7501,11 +7664,11 @@ function AiButton({ call, onMessage, t, disabled }) {
     }
     close();
   }
-  const input = (name2, label, maxLength, rows) => (0, import_react19.createElement)(
+  const input = (name2, label, maxLength, rows) => (0, import_react20.createElement)(
     "label",
     null,
     label,
-    (0, import_react19.createElement)("textarea", {
+    (0, import_react20.createElement)("textarea", {
       style: { ...fieldStyle, resize: "vertical" },
       rows,
       maxLength,
@@ -7514,10 +7677,10 @@ function AiButton({ call, onMessage, t, disabled }) {
       onChange: (e) => setOptions({ ...options, [name2]: e.target.value })
     })
   );
-  return (0, import_react19.createElement)(
-    import_react19.Fragment,
+  return (0, import_react20.createElement)(
+    import_react20.Fragment,
     null,
-    (0, import_react19.createElement)("button", {
+    (0, import_react20.createElement)("button", {
       type: "button",
       disabled,
       title,
@@ -7529,8 +7692,8 @@ function AiButton({ call, onMessage, t, disabled }) {
         dialog.current.showModal();
         void request2("models");
       }
-    }, "\u2727"),
-    (0, import_react19.createElement)(
+    }, (0, import_react20.createElement)(Icon, { name: "sparkle" })),
+    (0, import_react20.createElement)(
       "dialog",
       {
         ref: dialog,
@@ -7542,15 +7705,15 @@ function AiButton({ call, onMessage, t, disabled }) {
           close();
         }
       },
-      (0, import_react19.createElement)(
+      (0, import_react20.createElement)(
         "div",
         { style: { display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)" } },
-        (0, import_react19.createElement)("strong", { id: labelId }, title),
-        (0, import_react19.createElement)(
+        (0, import_react20.createElement)("strong", { id: labelId }, title),
+        (0, import_react20.createElement)(
           "label",
           null,
           t("\u6A21\u578B", "Model"),
-          (0, import_react19.createElement)(
+          (0, import_react20.createElement)(
             "select",
             {
               value: selected,
@@ -7558,20 +7721,20 @@ function AiButton({ call, onMessage, t, disabled }) {
               style: fieldStyle,
               onChange: (e) => setOptions({ ...options, ...routes[e.target.value] })
             },
-            (0, import_react19.createElement)("option", { value: -1, disabled: true }, busy === "models" ? t("\u52A0\u8F7D\u4E2D\u2026", "Loading\u2026") : t("\u9009\u62E9\u6A21\u578B", "Select a model")),
-            routes.map((route3, i) => (0, import_react19.createElement)("option", { key: i, value: i }, `${route3.provider} / ${route3.model}`))
+            (0, import_react20.createElement)("option", { value: -1, disabled: true }, busy === "models" ? t("\u52A0\u8F7D\u4E2D\u2026", "Loading\u2026") : t("\u9009\u62E9\u6A21\u578B", "Select a model")),
+            routes.map((route3, i) => (0, import_react20.createElement)("option", { key: i, value: i }, `${route3.provider} / ${route3.model}`))
           )
         ),
         input("convention", t("\u63D0\u4EA4\u89C4\u8303", "Commit convention"), 1024, 2),
         input("prompt", t("\u81EA\u5B9A\u4E49\u63D0\u793A\u8BCD", "Custom prompt"), 4096, 4),
-        (0, import_react19.createElement)("small", null, t("\u751F\u6210\u4F1A\u5C06\u6682\u5B58\u5DEE\u5F02\u548C\u63D0\u793A\u8BCD\u5199\u5165\u4F1A\u8BDD\u65E5\u5FD7\uFF0C\u5E76\u53D1\u9001\u7ED9\u6240\u9009\u6A21\u578B\uFF0C\u53EF\u80FD\u4EA7\u751F\u8D39\u7528\u3002\u8BF7\u5148\u68C0\u67E5\u654F\u611F\u5185\u5BB9\u3002", "Generation logs the staged diff and instructions in the session and sends them to the selected model. Check for secrets. Charges may apply.")),
-        error && (0, import_react19.createElement)("div", { role: "alert", style: { overflowWrap: "anywhere" } }, error),
-        (0, import_react19.createElement)(
+        (0, import_react20.createElement)("small", null, t("\u751F\u6210\u4F1A\u5C06\u6682\u5B58\u5DEE\u5F02\u548C\u63D0\u793A\u8BCD\u5199\u5165\u4F1A\u8BDD\u65E5\u5FD7\uFF0C\u5E76\u53D1\u9001\u7ED9\u6240\u9009\u6A21\u578B\uFF0C\u53EF\u80FD\u4EA7\u751F\u8D39\u7528\u3002\u8BF7\u5148\u68C0\u67E5\u654F\u611F\u5185\u5BB9\u3002", "Generation logs the staged diff and instructions in the session and sends them to the selected model. Check for secrets. Charges may apply.")),
+        error && (0, import_react20.createElement)("div", { role: "alert", style: { overflowWrap: "anywhere" } }, error),
+        (0, import_react20.createElement)(
           "div",
           { style: { display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" } },
-          (0, import_react19.createElement)("button", { type: "button", onClick: close }, t("\u5173\u95ED", "Close")),
-          (0, import_react19.createElement)("button", { type: "button", disabled: !!busy, onClick: save }, t("\u4FDD\u5B58\u8BBE\u7F6E", "Save settings")),
-          (0, import_react19.createElement)(
+          (0, import_react20.createElement)("button", { type: "button", onClick: close }, t("\u5173\u95ED", "Close")),
+          (0, import_react20.createElement)("button", { type: "button", disabled: !!busy, onClick: save }, t("\u4FDD\u5B58\u8BBE\u7F6E", "Save settings")),
+          (0, import_react20.createElement)(
             "button",
             { type: "button", disabled: disabled || !!busy || selected < 0, onClick: () => request2("message") },
             busy === "message" ? t("\u751F\u6210\u4E2D\u2026", "Generating\u2026") : t("\u751F\u6210", "Generate")
@@ -7583,20 +7746,20 @@ function AiButton({ call, onMessage, t, disabled }) {
 }
 
 // src/modules/git-sidebar/panel.css
-var panel_default = ".alps-scm { --hover:color-mix(in srgb,currentColor 8%,transparent); --border:color-mix(in srgb,currentColor 15%,transparent); --blue:var(--color-accent,#1376ba); height:100%; min-width:0; overflow:auto; font:13px/1.45 'Segoe UI',system-ui,sans-serif; color:inherit; text-align:left; }\n.alps-scm * { box-sizing:border-box }\n.alps-scm button,.alps-scm summary { cursor:pointer; font:inherit; background:none; color:inherit; border:0; border-radius:3px; text-align:left; padding:2px 6px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }\n.alps-scm button:disabled { opacity:.45; cursor:default }\n.alps-scm button:enabled:hover,.alps-scm summary:hover,.alps-scm .sc-file:hover { background:var(--hover) }\n.alps-scm button:focus-visible,.alps-scm textarea:focus,.alps-scm input:focus { outline:1px solid var(--blue); outline-offset:-1px }\n.alps-scm p { margin:8px 14px; opacity:.75 }\n.alps-scm .sc-row { display:flex; align-items:center; width:100%; min-height:22px; gap:2px; padding:0 6px }\n.alps-scm .sc-row>button:first-child,.alps-scm .sc-row>strong { flex:1; overflow:hidden; text-overflow:ellipsis }\n.alps-scm .sc-heading>button:first-child { font-weight:600; padding-left:2px }\n.alps-scm .sc-heading>button:first-child span { display:inline-block; width:17px; font-size:16px; line-height:14px }\n.alps-scm .major>.sc-heading { border-top:1px solid var(--border); font-size:12px; text-transform:uppercase; min-height:28px }\n.alps-scm .sc-row small { font-size:11px; padding:1px 6px; border-radius:10px; background:var(--hover) }\n.alps-scm .sc-repo { width:100%; padding-left:20px }\n.alps-scm .sc-repo[aria-pressed=true],.alps-scm .sc-file[data-selected=true],.alps-scm .sc-node[aria-expanded=true] { background:color-mix(in srgb,var(--blue) 19%,transparent) }\n.alps-scm .sc-toolbar { padding-left:14px; margin-bottom:4px }\n.alps-scm .sc-empty,.alps-scm .sc-commit { display:grid; gap:6px; padding:6px 12px 8px }\n.alps-scm .sc-commit>div { display:flex; align-items:start }\n.alps-scm .sc-commit>div:first-child { border:1px solid var(--border); border-radius:3px; background:var(--hover) }\n.alps-scm .sc-commit>div>textarea { flex:1; min-width:0; background:transparent; font:inherit; color:inherit; border:none; padding:5px; resize:vertical; min-height:30px }\n.alps-scm .sc-commit>div:first-child>button { font-size:18px }\n.alps-scm .primary { background:var(--blue); color:white; border-radius:3px; text-align:center }\n.alps-scm .primary button:first-child { flex:1; text-align:center; border-right:1px solid #fff5 }\n.alps-scm .primary button { padding:4px 8px }\n.alps-scm .sc-file { padding-left:20px }\n.alps-scm details { padding-left:12px }\n.alps-scm .sc-file>button:first-child { display:flex; align-items:center; gap:5px; padding:1px 2px; color:var(--mark,inherit) }\n.alps-scm .sc-file span,.alps-scm em,.alps-scm .sc-node span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }\n.alps-scm svg { flex:none }\n.alps-scm em { opacity:.65; font-style:normal; font-size:12px; flex:1; min-width:0 }\n.alps-scm .sc-hover { display:none }\n.alps-scm .sc-file:hover .sc-hover,.alps-scm .sc-file:focus-within .sc-hover { display:flex }\n@media(hover:none){.alps-scm .sc-hover { display:flex }}\n.alps-scm [data-mark=M] { --mark:light-dark(#946112,#dfbd87) }\n.alps-scm [data-mark=A],.alps-scm [data-mark=U] { --mark:light-dark(#237242,#7fbe89) }\n.alps-scm [data-mark=D],.alps-scm [data-mark='!'] { --mark:light-dark(#ac3737,#ed8484) }\n.alps-scm [data-mark=D] span { text-decoration:line-through }\n.alps-scm .sc-file b { text-align:center; color:var(--mark); width:18px; font-size:11px }\n.alps-scm .sc-log { padding-bottom:10px }\n.alps-scm .sc-node { height:22px; gap:5px }\n.alps-scm .sc-node small { color:var(--blue); max-width:35%; overflow:hidden; text-overflow:ellipsis }\n.alps-scm .sc-node em { text-align:right; flex:1 2 auto; max-width:35%; margin-left:auto }\n.alps-scm .sc-detail { background:var(--hover); padding:6px 16px }\n.alps-scm pre { margin:4px 0; font:inherit; white-space:pre-wrap; overflow-wrap:anywhere }\n.alps-scm .sc-detail button { display:block; width:100% }\n.alps-scm .sc-error { padding:8px; color:light-dark(#a13333,#f59797); overflow-wrap:anywhere; white-space:pre-wrap; max-height:140px; overflow:auto }\n.alps-scm .sc-error button { float:right }\n.alps-scm progress { width:100%; height:3px; display:block }\n.alps-scm dialog { margin:auto; color:CanvasText; background:Canvas }\n.alps-scm dialog::backdrop { background:#0003 }\n.alps-scm .sc-dialog { border:1px solid var(--border); border-radius:6px; padding:0; width:min(390px,90vw); max-height:80vh; box-shadow:0 8px 30px #0003 }\n.alps-scm .sc-dialog.sc-context { width:min(245px,90vw) }\n.alps-scm .sc-dialog.sc-context::backdrop { background:transparent }\n.alps-scm .sc-context .sc-row,.alps-scm .sc-context input { display:none }\n.alps-scm .sc-dialog.sc-context form { padding:4px }\n.alps-scm .sc-options button:focus-visible { background:var(--blue); color:white }\n.alps-scm .sc-dialog form { padding:10px; display:grid; gap:8px; grid-template-columns:minmax(0,1fr) }\n.alps-scm .sc-dialog input { display:block; width:100%; background:var(--hover); color:inherit; font:inherit; border:1px solid var(--border); padding:6px }\n.alps-scm .sc-options { max-height:55vh; overflow:auto }\n.alps-scm .sc-options button { width:100%; display:block; padding:5px 8px }\n.alps-scm .sc-dialog footer { display:flex; gap:8px; justify-content:end }\n";
+var panel_default = ".alps-scm { --hover:color-mix(in srgb,currentColor 8%,transparent); --border:color-mix(in srgb,currentColor 15%,transparent); --blue:var(--color-accent,#1376ba); height:100%; min-width:0; overflow:auto; font:13px/1.45 'Segoe UI',system-ui,sans-serif; color:inherit; text-align:left; }\n.alps-scm * { box-sizing:border-box }\n.alps-scm button,.alps-scm summary { cursor:pointer; font:inherit; background:none; color:inherit; border:0; border-radius:3px; text-align:left; padding:2px 6px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }\n.alps-scm button:disabled { opacity:.45; cursor:default }\n.alps-scm button:enabled:hover,.alps-scm summary:hover,.alps-scm .sc-file:hover { background:var(--hover) }\n.alps-scm button:focus-visible,.alps-scm textarea:focus,.alps-scm input:focus { outline:1px solid var(--blue); outline-offset:-1px }\n.alps-scm p { margin:8px 14px; opacity:.75 }\n.alps-scm .sc-row { display:flex; align-items:center; width:100%; min-height:22px; gap:2px; padding:0 6px }\n.alps-scm .sc-row>button:first-child,.alps-scm .sc-row>strong { flex:1; overflow:hidden; text-overflow:ellipsis }\n.alps-scm .sc-row button,.alps-scm .sc-commit>div>button { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:24px; padding:4px; border-radius:5px; flex:none }\n.alps-scm .sc-row>button:first-child { justify-content:flex-start }\n.alps-scm .sc-row span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }\n.alps-scm .sc-top,.alps-scm .sc-toolbar { padding:0 10px; gap:4px }\n.alps-scm .sc-top { height:38px; border-bottom:1px solid var(--border) }\n.alps-scm .sc-top .sc-repo { font-weight:600; font-size:14px; gap:8px }\n.alps-scm .sc-toolbar { height:35px; font-size:12px }\n.alps-scm .sc-toolbar button:first-child { color:light-dark(#155fa8,#82bfff) }\n.alps-scm .sc-heading { min-height:30px; padding:0 10px 0 6px; gap:2px }\n.alps-scm .sc-heading>button:first-child { font-weight:600; font-size:12px; gap:5px }\n.alps-scm .major>.sc-heading { border-top:1px solid var(--border); margin-top:12px; height:36px }\n.alps-scm .sc-row small { display:inline-flex; align-items:center; justify-content:center; min-width:18px; font:500 11px/18px system-ui; padding:0 5px; border-radius:9px; background:var(--hover) }\n.alps-scm .sc-file[data-selected=true],.alps-scm .sc-node[aria-expanded=true] { background:color-mix(in srgb,var(--blue) 19%,transparent) }\n.alps-scm .sc-changes section+section { margin-top:6px }\n.alps-scm .sc-empty,.alps-scm .sc-commit { display:grid; gap:6px; padding:6px 12px 8px }\n.alps-scm .sc-commit>div { display:flex; align-items:start; border-radius:6px }\n.alps-scm .sc-commit>div:first-child { border:1px solid var(--border); background:light-dark(#fff,#ffffff08); padding:3px }\n.alps-scm .sc-commit>div:first-child:focus-within { border-color:var(--blue) }\n.alps-scm .sc-commit>div>textarea { flex:1; min-width:0; background:transparent; font:inherit; color:inherit; border:none; outline:none; padding:4px 6px; resize:vertical; min-height:30px }\n.alps-scm .sc-commit textarea::placeholder { color:currentColor; opacity:.6 }\n.alps-scm .primary { background:var(--blue); color:white; border-radius:6px; text-align:center; overflow:hidden }\n.alps-scm .sc-commit .primary button { height:30px; padding:0 9px; border-radius:0; font-weight:500 }\n.alps-scm .primary button:first-child { flex:1; border-right:1px solid #fff4 }\n.alps-scm .primary button:hover:enabled { background:#ffffff18 }\n.alps-scm .sc-file { padding:0 10px 0 23px; height:26px }\n.alps-scm .sc-type { flex:none; width:16px; display:grid; place-items:center; font:700 11px/1 system-ui; color:light-dark(#667182,#aab4c4) }\n.alps-scm [data-type=TS],.alps-scm [data-type=md] { color:light-dark(#1665ab,#67b5ff) }\n.alps-scm [data-type=JS],.alps-scm [data-type=json] { color:light-dark(#8e6404,#e4c651) }\n.alps-scm [data-type=code] { color:light-dark(#b44527,#ed906c) }\n.alps-scm [data-type=css] { color:light-dark(#8543b7,#c697f3) }\n.alps-scm details { padding-left:12px }\n.alps-scm .sc-file>button:first-child { display:flex; align-items:center; gap:5px; padding:1px 2px; color:var(--mark,inherit) }\n.alps-scm .sc-file span,.alps-scm em,.alps-scm .sc-node span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }\n.alps-scm svg { flex:none }\n.alps-scm em { opacity:.65; font-style:normal; font-size:12px; flex:1; min-width:0 }\n.alps-scm .sc-hover { display:none }\n.alps-scm .sc-file:hover .sc-hover,.alps-scm .sc-file:focus-within .sc-hover { display:flex }\n@media(hover:none){.alps-scm .sc-hover { display:flex }}\n.alps-scm [data-mark=M] { --mark:light-dark(#946112,#dfbd87) }\n.alps-scm [data-mark=A],.alps-scm [data-mark=U] { --mark:light-dark(#237242,#7fbe89) }\n.alps-scm [data-mark=D],.alps-scm [data-mark='!'] { --mark:light-dark(#ac3737,#ed8484) }\n.alps-scm [data-mark=D] span { text-decoration:line-through }\n.alps-scm .sc-file b { text-align:center; color:var(--mark); width:18px; font-size:11px }\n.alps-scm .sc-log { padding-bottom:10px }\n.alps-scm .sc-node { height:26px; gap:8px; padding:0 12px; border-radius:0 }\n.alps-scm .sc-node>svg { height:26px; max-width:38% }\n.alps-scm .sc-node span { flex:1 }\n.alps-scm .sc-node small { color:light-dark(#1960a7,#8ec6ff); background:light-dark(#deedff,#243d59); max-width:35%; overflow:hidden; gap:4px; justify-content:start; padding:0 7px; border-radius:5px }\n.alps-scm .sc-node em { text-align:right; flex:0 1 auto; max-width:30%; margin-left:auto }\n.alps-scm .sc-file>button:first-child { gap:8px; color:inherit; background:transparent }\n.alps-scm .sc-file span { flex:none; max-width:calc(100% - 25px) }\n.alps-scm .sc-file em { color:inherit; opacity:.55; flex:1 1 0 }\n.alps-scm .sc-node small span { flex:0 1 auto }\n.alps-scm .sc-commit>div>textarea { resize:none; field-sizing:content; min-height:42px; max-height:140px }\n.alps-scm .sc-file b { flex:none; font-size:12px; font-weight:600 }\n.alps-scm .sc-file .sc-hover { flex:none }\n.alps-scm .sc-file .sc-hover button { padding:3px }\n.alps-scm .sc-file:is(:hover,:focus-within) em { display:none }\n.alps-scm .sc-heading:not(:hover,:focus-within)>button:not(:first-child) { opacity:.65 }\n.alps-scm .sc-detail { background:var(--hover); padding:6px 16px }\n.alps-scm pre { margin:4px 0; font:inherit; white-space:pre-wrap; overflow-wrap:anywhere }\n.alps-scm .sc-detail button { display:block; width:100% }\n.alps-scm .sc-error { padding:8px; color:light-dark(#a13333,#f59797); overflow-wrap:anywhere; white-space:pre-wrap; max-height:140px; overflow:auto }\n.alps-scm .sc-error button { float:right }\n.alps-scm progress { width:100%; height:3px; display:block }\n.alps-scm dialog { margin:auto; color:CanvasText; background:Canvas }\n.alps-scm dialog::backdrop { background:#0003 }\n.alps-scm .sc-dialog { border:1px solid var(--border); border-radius:6px; padding:0; width:min(390px,90vw); max-height:80vh; box-shadow:0 8px 30px #0003 }\n.alps-scm .sc-dialog.sc-context { width:min(245px,90vw) }\n.alps-scm .sc-dialog.sc-context::backdrop { background:transparent }\n.alps-scm .sc-context .sc-row,.alps-scm .sc-context input { display:none }\n.alps-scm .sc-dialog.sc-context form { padding:4px }\n.alps-scm .sc-options button:focus-visible { background:var(--blue); color:white }\n.alps-scm .sc-dialog form { padding:10px; display:grid; gap:8px; grid-template-columns:minmax(0,1fr) }\n.alps-scm .sc-dialog input { display:block; width:100%; background:var(--hover); color:inherit; font:inherit; border:1px solid var(--border); padding:6px }\n.alps-scm .sc-options { max-height:55vh; overflow:auto }\n.alps-scm .sc-options button { width:100%; display:block; padding:5px 8px }\n.alps-scm .sc-dialog footer { display:flex; gap:8px; justify-content:end }\n";
 
 // src/modules/git-sidebar/panel.jsx
 function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
-  const [repos, setRepos] = (0, import_react20.useState)(null);
-  const [repo, choose] = (0, import_react20.useState)("");
-  const [error, report] = (0, import_react20.useState)("");
-  const [dialog, show] = (0, import_react20.useState)(null);
-  const [busy, setBusy] = (0, import_react20.useState)(false);
-  const [version, update] = (0, import_react20.useState)(0);
-  const [messages, setMessages] = (0, import_react20.useState)(/* @__PURE__ */ new Map());
-  const refresh = (0, import_react20.useCallback)(() => update((n) => n + 1), []);
-  const scanId = (0, import_react20.useRef)(0);
-  const scan = (0, import_react20.useCallback)(async (preferred) => {
+  const [repos, setRepos] = (0, import_react21.useState)(null);
+  const [repo, choose] = (0, import_react21.useState)("");
+  const [error, report] = (0, import_react21.useState)("");
+  const [dialog, show] = (0, import_react21.useState)(null);
+  const [busy, setBusy] = (0, import_react21.useState)(false);
+  const [version, update] = (0, import_react21.useState)(0);
+  const [messages, setMessages] = (0, import_react21.useState)(/* @__PURE__ */ new Map());
+  const refresh = (0, import_react21.useCallback)(() => update((n) => n + 1), []);
+  const scanId = (0, import_react21.useRef)(0);
+  const scan = (0, import_react21.useCallback)(async (preferred) => {
     const id2 = ++scanId.current;
     try {
       const data = await call({ op: "discover" });
@@ -7607,19 +7770,19 @@ function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
       report(e.message);
     }
   }, [call]);
-  (0, import_react20.useEffect)(() => tab.actions.bindCommands?.({ refresh: () => {
+  (0, import_react21.useEffect)(() => tab.actions.bindCommands?.({ refresh: () => {
     refresh();
     scan();
   } }), [tab.actions, refresh, scan]);
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     if (tab.visible) scan();
     else show(null);
   }, [tab.visible, scan]);
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     changes.addEventListener(sessionId, refresh);
     return () => changes.removeEventListener(sessionId, refresh);
   }, [changes, sessionId, refresh]);
-  const local = (0, import_react20.useCallback)((request2) => call({ ...request2, repo }), [call, repo]);
+  const local = (0, import_react21.useCallback)((request2) => call({ ...request2, repo }), [call, repo]);
   async function run(operation, done) {
     if (busy) return;
     report("");
@@ -7643,20 +7806,20 @@ function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
   }
   const add = () => show({ title: t("\u4ED3\u5E93", "Repositories"), items: [[init, () => create(false)], [clone, () => create(true)]] });
   const display = (p) => p === "." ? cwd.split(/[\\/]/).filter(Boolean).pop() || cwd : p;
-  return /* @__PURE__ */ import_react20.default.createElement("div", { className: "alps-scm", "aria-busy": busy, onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react21.default.createElement("div", { className: "alps-scm", "aria-busy": busy, onKeyDown: (e) => {
     if (e.key === "F5") {
       e.preventDefault();
       refresh();
       scan();
     }
-  } }, /* @__PURE__ */ import_react20.default.createElement("style", null, panel_default), error && /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-error", role: "alert" }, /* @__PURE__ */ import_react20.default.createElement("button", { onClick: () => report("") }, "\xD7"), error), busy && /* @__PURE__ */ import_react20.default.createElement("progress", null), /* @__PURE__ */ import_react20.default.createElement("div", { inert: busy ? true : void 0 }, /* @__PURE__ */ import_react20.default.createElement(Section, { major: true, title: t("\u4ED3\u5E93", "Repositories"), tools: /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, /* @__PURE__ */ import_react20.default.createElement("button", { title: t("\u5237\u65B0", "Refresh"), onClick: () => {
+  } }, /* @__PURE__ */ import_react21.default.createElement("style", null, panel_default), error && /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-error", role: "alert" }, /* @__PURE__ */ import_react21.default.createElement("button", { onClick: () => report("") }, "\xD7"), error), busy && /* @__PURE__ */ import_react21.default.createElement("progress", null), /* @__PURE__ */ import_react21.default.createElement("div", { inert: busy ? true : void 0 }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-top sc-row" }, /* @__PURE__ */ import_react21.default.createElement("button", { className: "sc-repo", title: repo || t("\u4ED3\u5E93", "Repositories"), onClick: () => show({ title: t("\u4ED3\u5E93", "Repositories"), items: [...(repos?.repos || []).map((p) => [display(p), () => {
+    report("");
+    choose(p);
+  }]), [init, () => create(false)], [clone, () => create(true)]] }) }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "repo" }), /* @__PURE__ */ import_react21.default.createElement("span", null, repo ? display(repo) : t("\u4ED3\u5E93", "Repositories")), /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "down", size: 12 })), /* @__PURE__ */ import_react21.default.createElement("button", { title: t("\u5237\u65B0", "Refresh"), onClick: () => {
     report("");
     refresh();
     scan();
-  } }, "\u27F3"), /* @__PURE__ */ import_react20.default.createElement("button", { onClick: add, title: t("\u6DFB\u52A0\u4ED3\u5E93", "Add Repository") }, "\uFF0B")) }, !repos && !error && /* @__PURE__ */ import_react20.default.createElement("p", null, t("\u6B63\u5728\u67E5\u627E\u4ED3\u5E93\u2026", "Searching for repositories\u2026")), repos?.truncated && /* @__PURE__ */ import_react20.default.createElement("p", null, t("\u90E8\u5206\u76EE\u5F55\u672A\u626B\u63CF\u6216\u4ED3\u5E93\u4E0D\u53EF\u7528\u3002", "Some folders or repositories were skipped.")), repos?.repos.map((p) => /* @__PURE__ */ import_react20.default.createElement("button", { key: p, className: "sc-repo", "aria-pressed": repo === p, onClick: () => {
-    report("");
-    choose(p);
-  } }, "\u2442\u3000", display(p))), repos && !repo && /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-empty" }, /* @__PURE__ */ import_react20.default.createElement("p", null, t("\u6B64\u5DE5\u4F5C\u533A\u4E2D\u6CA1\u6709\u53EF\u7528\u7684 Git \u4ED3\u5E93\u3002", "No Git repositories found in this workspace.")), /* @__PURE__ */ import_react20.default.createElement("button", { className: "primary", onClick: () => create(false) }, init), /* @__PURE__ */ import_react20.default.createElement("button", { onClick: () => create(true) }, clone))), repo && /* @__PURE__ */ import_react20.default.createElement(
+  } }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "refresh" })), /* @__PURE__ */ import_react21.default.createElement("button", { onClick: add, title: t("\u6DFB\u52A0\u4ED3\u5E93", "Add Repository") }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "plus" }))), !repos && !error && /* @__PURE__ */ import_react21.default.createElement("p", null, t("\u6B63\u5728\u67E5\u627E\u4ED3\u5E93\u2026", "Searching for repositories\u2026")), repos?.truncated && /* @__PURE__ */ import_react21.default.createElement("p", null, t("\u90E8\u5206\u76EE\u5F55\u672A\u626B\u63CF\u6216\u4ED3\u5E93\u4E0D\u53EF\u7528\u3002", "Some folders or repositories were skipped.")), repos && !repo && /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-empty" }, /* @__PURE__ */ import_react21.default.createElement("p", null, t("\u6B64\u5DE5\u4F5C\u533A\u4E2D\u6CA1\u6709\u53EF\u7528\u7684 Git \u4ED3\u5E93\u3002", "No Git repositories found in this workspace.")), /* @__PURE__ */ import_react21.default.createElement("button", { className: "primary", onClick: () => create(false) }, init), /* @__PURE__ */ import_react21.default.createElement("button", { onClick: () => create(true) }, clone)), repo && /* @__PURE__ */ import_react21.default.createElement(
     Repository,
     {
       key: repo,
@@ -7667,14 +7830,14 @@ function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
       message: messages.get(repo) || "",
       setMessage: (text) => setMessages((old) => new Map(old).set(repo, text))
     }
-  )), dialog && /* @__PURE__ */ import_react20.default.createElement(Dialog, { key: dialog.title, spec: dialog, close: () => show(null), t }));
+  )), dialog && /* @__PURE__ */ import_react21.default.createElement(Dialog, { key: dialog.title, spec: dialog, close: () => show(null), t }));
 }
 function Repository(props) {
-  const { t, call, version, visible, open, run, report, message, setMessage, busy, refresh } = props;
-  const [status, setStatus] = (0, import_react20.useState)(null);
-  const [refs, setRefs] = (0, import_react20.useState)(null);
-  const [asTree, toggle3] = (0, import_react20.useState)(false);
-  (0, import_react20.useEffect)(() => {
+  const { t, call, version, visible, open, run, report, message, setMessage, busy } = props;
+  const [status, setStatus] = (0, import_react21.useState)(null);
+  const [refs, setRefs] = (0, import_react21.useState)(null);
+  const [asTree, toggle3] = (0, import_react21.useState)(false);
+  (0, import_react21.useEffect)(() => {
     if (!visible || busy) return;
     let active = true, timer;
     async function poll() {
@@ -7697,7 +7860,7 @@ function Repository(props) {
       clearTimeout(timer);
     };
   }, [visible, call, version, busy]);
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     if (!visible || !status) return;
     let active = true;
     call({ op: "refs" }).then((result) => {
@@ -7716,25 +7879,25 @@ function Repository(props) {
   const branchTitle = status.branch || status.head.slice(0, 8) || "HEAD";
   const commitTitle = t("\u63D0\u4EA4", "Commit");
   const sync = network.at(-1);
-  return /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-row sc-toolbar" }, /* @__PURE__ */ import_react20.default.createElement("button", { onClick: () => menu(t("\u5206\u652F", "Branch"), branch) }, "\u2442 ", branchTitle), /* @__PURE__ */ import_react20.default.createElement("button", { title: sync[0], onClick: sync[1] }, "\u27F3 ", status.behind, "\u2193 ", status.ahead, "\u2191")), /* @__PURE__ */ import_react20.default.createElement(Section, { major: true, title: titles.changes, tools: /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, /* @__PURE__ */ import_react20.default.createElement("button", { title: asTree ? t("\u5217\u8868", "List") : t("\u76EE\u5F55\u6811", "Tree"), onClick: () => toggle3(!asTree) }, asTree ? "\u2637" : "\u229E"), /* @__PURE__ */ import_react20.default.createElement("button", { onClick: refresh, title: t("\u5237\u65B0", "Refresh") }, "\u27F3"), /* @__PURE__ */ import_react20.default.createElement("button", { title: t("\u66F4\u591A\u64CD\u4F5C", "More Actions"), onClick: () => menu("Git", more) }, "\xB7\xB7\xB7")) }, /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-commit" }, /* @__PURE__ */ import_react20.default.createElement("div", null, /* @__PURE__ */ import_react20.default.createElement("textarea", { rows: "2", value: message, "aria-label": t("\u63D0\u4EA4\u6D88\u606F", "Commit message"), placeholder: t("\u6D88\u606F (Ctrl+Enter \u63D0\u4EA4)", "Message (Ctrl+Enter to commit)"), onChange: (e) => setMessage(e.target.value), onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-row sc-toolbar" }, /* @__PURE__ */ import_react21.default.createElement("button", { title: branchTitle, onClick: () => menu(t("\u5206\u652F", "Branch"), branch) }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "branch" }), /* @__PURE__ */ import_react21.default.createElement("span", null, branchTitle)), /* @__PURE__ */ import_react21.default.createElement("button", { title: sync[0], onClick: sync[1] }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "sync" }), !!(status.behind || status.ahead) && `${status.behind}\u2193 ${status.ahead}\u2191`), /* @__PURE__ */ import_react21.default.createElement("button", { title: asTree ? t("\u5217\u8868", "List") : t("\u76EE\u5F55\u6811", "Tree"), onClick: () => toggle3(!asTree) }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: asTree ? "list" : "tree" })), /* @__PURE__ */ import_react21.default.createElement("button", { title: t("\u66F4\u591A\u64CD\u4F5C", "More Actions"), onClick: () => menu("Git", more) }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "more" }))), /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-changes" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-commit" }, /* @__PURE__ */ import_react21.default.createElement("div", null, /* @__PURE__ */ import_react21.default.createElement("textarea", { rows: "2", value: message, "aria-label": t("\u63D0\u4EA4\u6D88\u606F", "Commit message"), placeholder: t("\u6D88\u606F (Ctrl+Enter \u63D0\u4EA4)", "Message (Ctrl+Enter to commit)"), onChange: (e) => setMessage(e.target.value), onKeyDown: (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
       e.stopPropagation();
       commit();
     }
-  } }), /* @__PURE__ */ import_react20.default.createElement(AiButton, { call, t, disabled: busy || !grouped.staged.length, onMessage: setMessage })), /* @__PURE__ */ import_react20.default.createElement("div", { className: "primary" }, /* @__PURE__ */ import_react20.default.createElement("button", { disabled: !!grouped.conflict.length, onClick: () => commit() }, "\u2713\u3000", commitTitle), /* @__PURE__ */ import_react20.default.createElement("button", { onClick: () => menu(commitTitle, commits), "aria-label": t("\u63D0\u4EA4\u9009\u9879", "Commit options") }, "\u2304"))), Object.entries(grouped).map(([kind, files]) => files.length > 0 && /* @__PURE__ */ import_react20.default.createElement(Files, { key: kind, title: titles[kind], ...{ kind, files, asTree, open, run, menu, confirm, t } })), !status.files.length && /* @__PURE__ */ import_react20.default.createElement("p", null, t("\u6CA1\u6709\u5F85\u63D0\u4EA4\u7684\u66F4\u6539", "No pending changes"))), /* @__PURE__ */ import_react20.default.createElement(Graph, { ...{ call, visible, t, report, open, menu, ask, run, confirm }, version: status.head + ":" + version }));
+  } }), /* @__PURE__ */ import_react21.default.createElement(AiButton, { call, t, disabled: busy || !grouped.staged.length, onMessage: setMessage })), /* @__PURE__ */ import_react21.default.createElement("div", { className: "primary" }, /* @__PURE__ */ import_react21.default.createElement("button", { disabled: !!grouped.conflict.length, onClick: () => commit() }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "check" }), commitTitle), /* @__PURE__ */ import_react21.default.createElement("button", { onClick: () => menu(commitTitle, commits), "aria-label": t("\u63D0\u4EA4\u9009\u9879", "Commit options") }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "down" })))), Object.entries(grouped).map(([kind, files]) => files.length > 0 && /* @__PURE__ */ import_react21.default.createElement(Files, { key: kind, title: titles[kind], ...{ kind, files, asTree, open, run, menu, confirm, t } })), !status.files.length && /* @__PURE__ */ import_react21.default.createElement("p", null, t("\u6CA1\u6709\u5F85\u63D0\u4EA4\u7684\u66F4\u6539", "No pending changes"))), /* @__PURE__ */ import_react21.default.createElement(Graph, { ...{ call, visible, t, report, open, menu, ask, run, confirm }, version: status.head + ":" + version }));
 }
 
 // src/modules/git-sidebar/client.jsx
-var inject9 = ["slots", "locale", "sidebarRightTabs"];
+var inject9 = ["slots", "locale", "sidebarRight", "sidebarRightTabs"];
 var slot2 = "sidebar.right.pane.tab";
 var ns2 = "alpsGitSidebar";
 var diffKind = "alps-git-diff";
-function Body({ sessionId, useSessions, useTabInfo, t: translate, changes }) {
+function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sidebarRight }) {
   const cwd = useSessions((state) => state.byId[sessionId]?.cwd);
-  const { tab } = useTabInfo();
-  const t = (0, import_react21.useCallback)((zh7, en7) => translate("language") === "zh" ? zh7 : en7, [translate]);
-  const call = (0, import_react21.useCallback)(async (operation) => {
+  const { tab, panel } = useTabInfo();
+  const t = (0, import_react22.useCallback)((zh7, en7) => translate("language") === "zh" ? zh7 : en7, [translate]);
+  const call = (0, import_react22.useCallback)(async (operation) => {
     const response = await fetch(route2.slice(1), {
       method: "POST",
       signal: tab.signal,
@@ -7745,17 +7908,18 @@ function Body({ sessionId, useSessions, useTabInfo, t: translate, changes }) {
     if (!response.ok) throw Error(result.error || response.statusText);
     return result;
   }, [sessionId, cwd, tab.signal]);
-  const request2 = (0, import_react21.useMemo)(() => decode(tab.contentId) || decode(tab.address), [tab.contentId, tab.address]);
-  const diffCall = (0, import_react21.useCallback)((op) => call({ ...op, repo: request2.repo }), [call, request2]);
-  const notify = (0, import_react21.useCallback)(() => changes.dispatchEvent(new Event(sessionId)), [changes, sessionId]);
+  const request2 = (0, import_react22.useMemo)(() => decode(tab.contentId) || decode(tab.address), [tab.contentId, tab.address]);
+  const diffCall = (0, import_react22.useCallback)((op) => call({ ...op, repo: request2.repo }), [call, request2]);
+  const notify = (0, import_react22.useCallback)(() => changes.dispatchEvent(new Event(sessionId)), [changes, sessionId]);
   if (!cwd) return null;
   function open(data, mode) {
-    if (mode === "diff") return tab.actions.openResource(address(data), { kind: diffKind, preferNewPane: true });
+    const placement = previewPlacement({ sidebarRight, sessionId, panel, fromDiff: tab.kind === diffKind });
+    if (mode === "diff") return tab.actions.openResource(address(data), { kind: diffKind, ...placement });
     const native = fileAddress(sessionId, data);
-    if (native) tab.actions.openResource(native, { preferNewPane: true });
+    if (native) tab.actions.openResource(native, placement);
   }
-  if (tab.kind === diffKind) return request2 ? /* @__PURE__ */ import_react21.default.createElement(DiffView, { key: cwd, request: request2, call: diffCall, onChange: notify, openFile: () => open(request2), t }) : /* @__PURE__ */ import_react21.default.createElement("p", null, t("\u65E0\u6CD5\u6253\u5F00\u5DEE\u5F02", "Invalid diff address"));
-  return /* @__PURE__ */ import_react21.default.createElement(Panel, { key: cwd, ...{ sessionId, cwd, tab, call, changes, t, open } });
+  if (tab.kind === diffKind) return request2 ? /* @__PURE__ */ import_react22.default.createElement(DiffView, { key: cwd, request: request2, call: diffCall, onChange: notify, openFile: () => open(request2), t }) : /* @__PURE__ */ import_react22.default.createElement("p", null, t("\u65E0\u6CD5\u6253\u5F00\u5DEE\u5F02", "Invalid diff address"));
+  return /* @__PURE__ */ import_react22.default.createElement(Panel, { key: cwd, ...{ sessionId, cwd, tab, call, changes, t, open } });
 }
 function apply9(ctx) {
   const changes = new EventTarget();
@@ -7778,7 +7942,7 @@ function apply9(ctx) {
   ]) {
     const id2 = "@local/alps-dsh/" + definition.kind;
     ctx.effect(() => ctx.sidebarRightTabs.register({ id: id2, ...definition }));
-    ctx.effect(() => ctx.slots.inject(slot2, () => ctx.slots.register({ name: slot2, key: id2, locale: ns2, inject: () => ({ changes }) }, Body)));
+    ctx.effect(() => ctx.slots.inject(slot2, () => ctx.slots.register({ name: slot2, key: id2, locale: ns2, inject: () => ({ changes, sidebarRight: ctx.sidebarRight }) }, Body)));
   }
 }
 
@@ -7789,7 +7953,7 @@ __export(client_exports9, {
   createSessionClientServices: () => createSessionClientServices,
   inject: () => inject10
 });
-var import_react22 = require("react");
+var import_react23 = require("react");
 
 // src/modules/project-plugins/client-runtime.js
 var ROUTE = "api/alps-dsh/project-plugins";
@@ -8186,7 +8350,7 @@ function createSessionClientServices({ sidebarRightTabs, sidebarRight, slots }, 
       register: guard((options, Component) => {
         if (!SESSION_SLOTS.has(options.name)) throw new Error(`Project plug-ins cannot register ${options.name} in this Client version.`);
         function SessionOwnedComponent(props) {
-          return owner.active() && props.sessionId === owner.sessionId ? (0, import_react22.createElement)(Component, props) : null;
+          return owner.active() && props.sessionId === owner.sessionId ? (0, import_react23.createElement)(Component, props) : null;
         }
         return own(slots.register(options, SessionOwnedComponent));
       })
@@ -8247,13 +8411,13 @@ function apply10(ctx) {
   ctx.effect(() => () => runtime.dispose(), "project plug-ins: native Client lifecycle");
   ctx.effect(() => ctx.locale.register(LOCALE, dictionaries2), "project plug-ins: locale");
   function ProjectPlugInActions({ onDismiss, t }) {
-    const snapshot = (0, import_react22.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
+    const snapshot = (0, import_react23.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
     if (!snapshot.sessionId || snapshot.sessionId !== selected.getSnapshot()) return null;
     const reload = () => {
       void runtime.refresh(snapshot);
       onDismiss();
     };
-    const button3 = (0, import_react22.createElement)("button", {
+    const button3 = (0, import_react23.createElement)("button", {
       type: "button",
       role: "menuitem",
       onClick: reload,
@@ -8268,15 +8432,15 @@ function apply10(ctx) {
         font: "inherit"
       }
     }, t("refresh"));
-    if (snapshot.status === "loading") return (0, import_react22.createElement)("span", { role: "status" }, t("loading"));
+    if (snapshot.status === "loading") return (0, import_react23.createElement)("span", { role: "status" }, t("loading"));
     const errors = snapshot.errors ?? [];
     if (snapshot.status === "unavailable") return null;
-    return (0, import_react22.createElement)(
+    return (0, import_react23.createElement)(
       "div",
       null,
-      snapshot.message && (0, import_react22.createElement)("div", { role: "status" }, snapshot.message),
-      snapshot.status === "error" && !snapshot.message && (0, import_react22.createElement)("div", { role: "status" }, t("error")),
-      ...errors.map((error) => (0, import_react22.createElement)("div", { key: error.id, role: "status" }, `${error.id} \xB7 ${error.message}`)),
+      snapshot.message && (0, import_react23.createElement)("div", { role: "status" }, snapshot.message),
+      snapshot.status === "error" && !snapshot.message && (0, import_react23.createElement)("div", { role: "status" }, t("error")),
+      ...errors.map((error) => (0, import_react23.createElement)("div", { key: error.id, role: "status" }, `${error.id} \xB7 ${error.message}`)),
       button3
     );
   }

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {createRequire,registerHooks,syncBuiltinESMExports} from 'node:module';
+import {createRequire,isBuiltin,registerHooks,syncBuiltinESMExports} from 'node:module';
 import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
@@ -16,7 +16,7 @@ if(installation.includes('app.asar')&&!process.versions.electron)throw Error('An
 if(fs.realpathSync(process.execPath)!==fs.realpathSync(process.env.DSH_NODE_EXECUTABLE))throw Error('Unexpected test runtime; use only DSH_NODE_EXECUTABLE.');
 const anchor=createRequire(path.join(installation,'package.json'));
 const runtimeVersion=JSON.parse(fs.readFileSync(anchor.resolve('@deepseek-ai/dsh/package.json'),'utf8')).version;
-for(const name of ['@deepseek-ai/dsh','@deepseek-ai/dsh-session','@deepseek-ai/dsh-llm','@deepseek-ai/dsh-session-format-catalog']){
+for(const name of ['@deepseek-ai/dsh','@deepseek-ai/dsh-session','@deepseek-ai/dsh-session-store','@deepseek-ai/dsh-session-data','@deepseek-ai/dsh-llm','@deepseek-ai/dsh-session-format-catalog']){
  const filename=anchor.resolve(name+'/package.json');
  const relative=path.relative(installation,filename);
  if(relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))throw Error('SDK resolved outside installation: '+name);
@@ -49,7 +49,7 @@ let resolving=false;
 registerHooks({
  resolve(specifier,context,nextResolve){
   if(resolving)return nextResolve(specifier,context);
-  if(specifier.startsWith('node:')||specifier.startsWith('data:'))return nextResolve(specifier,context);
+  if(specifier.startsWith('node:')||specifier.startsWith('data:')||isBuiltin(specifier))return nextResolve(specifier,context);
   const resolveWith=require=>{resolving=true;try{return {url:pathToFileURL(require.resolve(specifier)).href,shortCircuit:true};}finally{resolving=false;}};
   if(specifier.startsWith('@deepseek-ai/'))return resolveWith(anchor);
   if(context.parentURL?.includes('app.asar/'))return resolveWith(createRequire(fileURLToPath(context.parentURL)));
