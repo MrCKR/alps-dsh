@@ -3,6 +3,7 @@ import { MODULES, RETIRED_CONFIG_KEYS, SWITCHES } from '../shared/modules.js'
 import { recoveryPlugin } from '../modules/work-recovery/host.js'
 import { createRecoveryBridge } from '../modules/work-recovery/runtime.js'
 import { registerSessionMessages } from '../modules/session-messages/host.js'
+import * as sessionPrompts from '../modules/session-prompts/host.js'
 import { createModuleManager } from '../platform/module-manager.js'
 import * as rewind from '../modules/rewind/host.js'
 import { mountGodotWeb } from '../modules/godot-web/web-host.js'
@@ -27,7 +28,7 @@ export const Config = z.object({
 export function apply(ctx, config) {
   const webDirectory = new URL('./godot-web.local/', import.meta.url)
   const recovery = createRecoveryBridge()
-  const implementations = { fileOpen, gitSidebar, geminiWeb, workRecovery: recoveryPlugin(recovery, config), rewind, uiPrototype, projectPlugins, godotWeb: { name: 'my-dsh/godot-web', inject: ['connection'], apply(scope) {
+  const implementations = { fileOpen, gitSidebar, geminiWeb, sessionPrompts, workRecovery: recoveryPlugin(recovery, config), rewind, uiPrototype, projectPlugins, godotWeb: { name: 'my-dsh/godot-web', inject: ['connection'], apply(scope) {
     scope.effect(() => mountGodotWeb(scope, webDirectory), 'godot-web: web export')
   } } }
   const definitions = MODULES.filter(module => Object.hasOwn(implementations, module.id))

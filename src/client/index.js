@@ -8,6 +8,7 @@ import * as inputHistory from '../modules/input-history/client.js'
 import * as uiPrototype from '../modules/ui-prototype/client.js'
 import * as workRecovery from '../modules/work-recovery/client.js'
 import * as sessionMessages from '../modules/session-messages/client.js'
+import * as sessionPrompts from '../modules/session-prompts/client.jsx'
 import * as fileOpen from '../modules/file-open/client.jsx'
 import * as gitSidebar from '../modules/git-sidebar/client.jsx'
 import * as projectPlugins from '../modules/project-plugins/client.js'
@@ -19,7 +20,7 @@ export function apply(ctx) {
   ctx.effect(() => ctx.locale.register(SETTINGS_NS, { zh, en }), 'my-dsh: dictionary')
   const form = ctx.configForms.get(SETTINGS_ENTRY)
   registerSettings(ctx, form)
-  const implementations = { fileOpen, gitSidebar, geminiWeb, workRecovery, sessionMessages, rewind, godotWeb, inputHistory, uiPrototype, projectPlugins }
+  const implementations = { fileOpen, gitSidebar, geminiWeb, workRecovery, sessionMessages, sessionPrompts, rewind, godotWeb, inputHistory, uiPrototype, projectPlugins }
   const runtime = createModuleManager(ctx, form, MODULES.filter(definition => definition.runtime === 'client' || definition.runtime === 'both').map(definition => ({
     ...definition,
     plugin: { name: 'my-dsh/' + definition.id, ...implementations[definition.id] },

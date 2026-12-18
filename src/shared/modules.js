@@ -46,6 +46,10 @@ export const MODULES = Object.freeze([
     id: 'gitSidebar', runtime: 'both', configKey: 'gitSidebarEnabled', defaultEnabled: true,
     titleKey: 'module.gitSidebar.title', descriptionKey: 'module.gitSidebar.description',
   }),
+  Object.freeze({
+    id: 'sessionPrompts', runtime: 'both', configKey: 'sessionPromptsEnabled', defaultEnabled: true,
+    titleKey: 'module.sessionPrompts.title', descriptionKey: 'module.sessionPrompts.description',
+  }),
 ])
 
 /** Retired preference keys kept accepted in Host Config so existing profiles and rollbacks preserve saved values. */

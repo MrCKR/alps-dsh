@@ -2,6 +2,8 @@ import { zh as geminiZh, en as geminiEn } from '../modules/gemini-web/client/loc
 
 export const zh = {
   ...geminiZh,
+  'module.sessionPrompts.title': '会话规则',
+  'module.sessionPrompts.description': '在会话面板设置系统追加和消息前缀，支持全局收藏和 AI 生成、优化。',
   'module.fileOpen.title': '文件打开方式',
   'module.fileOpen.description': '在 DSH 文件预览中用浏览器打开 HTML，或通过 Windows 选择其他应用。',
   'module.gitSidebar.title': 'Git 源代码管理',
@@ -33,6 +35,8 @@ export const zh = {
 
 export const en = {
   ...geminiEn,
+  'module.sessionPrompts.title': 'Session rules',
+  'module.sessionPrompts.description': 'Set system instructions and message prefixes per session, with global favorites and AI suggestions.',
   'module.fileOpen.title': 'Open files with',
   'module.fileOpen.description': 'Open HTML files in a browser from the DSH document preview toolbar.',
   'module.gitSidebar.title': 'Git Source Control',
