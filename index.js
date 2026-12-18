@@ -7914,8 +7914,9 @@ function validView(view) {
 function restore(root) {
   const rows = /* @__PURE__ */ new Map();
   const views = /* @__PURE__ */ new Map();
+  const failures2 = /* @__PURE__ */ new Map();
   const { file, exists } = checkedPath(root, false);
-  if (!exists) return { rows, views };
+  if (!exists) return { rows, views, failures: failures2 };
   const data = JSON.parse(readFileSync(file, "utf8"));
   const v2 = data?.version === 2 && Array.isArray(data.views);
   if (!v2 && data?.version !== 1 || !Array.isArray(data.rows)) throw new Error("Invalid session tree");
@@ -7931,11 +7932,20 @@ function restore(root) {
     if (views.has(view.id) || !validId3(view.id) || rank !== void 0 && (!Number.isSafeInteger(rank) || rank < 0) || (rank === void 0 || Object.keys(flags3).length > 1) && !validView(flags3)) throw new Error("Invalid session view");
     views.set(view.id, view);
   }
-  return { rows, views };
+  for (const { id: id2, token } of data.failures ?? []) {
+    if (!validId3(id2) || !validId3(token) || failures2.has(id2)) throw new Error("Invalid failure marker");
+    failures2.set(id2, token);
+  }
+  return { rows, views, failures: failures2 };
 }
-async function save(root, rows, views) {
+async function save(root, rows, views, failures2) {
   const version = [...rows.values()].some((row) => row.creator !== void 0) ? 2 : 1;
-  const data = JSON.stringify({ version, rows: Array.from(rows, ([id2, { source, depth, creator }]) => ({ id: id2, source, depth, creator })), views: [...views.values()] });
+  const data = JSON.stringify({
+    version,
+    rows: Array.from(rows, ([id2, { source, depth, creator }]) => ({ id: id2, source, depth, creator })),
+    views: [...views.values()],
+    failures: Array.from(failures2, ([id2, token]) => ({ id: id2, token }))
+  });
   if (Buffer.byteLength(data) > MAX_BYTES) throw new Error("Session tree too large");
   const { file } = checkedPath(root, true);
   const temp = `${file}.${randomUUID3()}.tmp`;
@@ -7959,6 +7969,7 @@ function createTreeStore(ctx) {
   let root;
   let rows = /* @__PURE__ */ new Map();
   let views = /* @__PURE__ */ new Map();
+  let failures2 = /* @__PURE__ */ new Map();
   let warned = false;
   const warn = () => {
     if (warned) return;
@@ -7972,11 +7983,36 @@ function createTreeStore(ctx) {
     const data = restore(root);
     rows = data.rows;
     views = data.views;
+    failures2 = data.failures;
   } catch {
     root = void 0;
     warn();
   }
   let pending = Promise.resolve();
+  function saveFailures() {
+    if (root) pending = pending.then(() => save(root, rows, views, failures2)).catch(warn);
+  }
+  function fail2(ids) {
+    if (!ids.length || !ids.every(validId3)) return;
+    for (const id2 of ids) failures2.set(id2, randomUUID3());
+    saveFailures();
+  }
+  function clearFailure(id2) {
+    if (failures2.delete(id2)) saveFailures();
+  }
+  function acknowledge(id2, token, guard) {
+    const write = pending.then(async () => {
+      guard();
+      if (!root || failures2.get(id2) !== token) throw new Error("Failure changed or storage unavailable");
+      const next = new Map(failures2);
+      next.delete(id2);
+      await save(root, rows, views, next);
+      if (failures2.get(id2) === token) failures2.delete(id2);
+    });
+    pending = write.catch(() => {
+    });
+    return write;
+  }
   let saved = rows.size;
   const creating = /* @__PURE__ */ new Map();
   let moving;
@@ -8002,7 +8038,7 @@ function createTreeStore(ctx) {
         const nextViews = new Map(views);
         const view = views.get(command2.id);
         if (view) nextViews.set(view.id, { id: view.id, collapsed: view.collapsed, detached: false });
-        await save(root, next, nextViews);
+        await save(root, next, nextViews, failures2);
         for (const [key, row] of changes) rows.set(key, row);
         views = nextViews;
         return changes.get(command2.id).depth;
@@ -8023,7 +8059,7 @@ function createTreeStore(ctx) {
         if ((rows.get(id2)?.source ?? null) !== parent || views.get(id2)?.detached) throw new Error("Expected siblings");
         next.set(id2, { ...views.get(id2), id: id2, rank });
       }
-      await save(root, rows, next);
+      await save(root, rows, next, failures2);
       views = next;
     });
     pending = write.catch(() => {
@@ -8039,7 +8075,7 @@ function createTreeStore(ctx) {
       if (view) next.set(view.id, { ...next.get(view.id), ...view });
       try {
         if (!root) throw new Error("Storage unavailable");
-        await save(root, rows, next);
+        await save(root, rows, next, failures2);
         views = next;
         saved = count;
       } catch (error) {
@@ -8054,6 +8090,10 @@ function createTreeStore(ctx) {
   return {
     get: (id2) => rows.get(id2),
     view: (id2) => views.get(id2),
+    failure: (id2) => failures2.get(id2),
+    fail: fail2,
+    clearFailure,
+    acknowledge,
     update: enqueue,
     move,
     reserve,
@@ -8110,10 +8150,11 @@ async function parseRequest(request, signal) {
     reader.releaseLock();
   }
   const data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks, size)));
-  if (!Array.isArray(data?.sessionIds) || data.sessionIds.length > MAX_IDS || !data.sessionIds.every(validId3) || Object.keys(data).some((key) => !["sessionIds", "view", "sortParent"].includes(key)) || data.view !== void 0 && (!validView(data.view) || !data.sessionIds.includes(data.view.id))) {
+  if (!Array.isArray(data?.sessionIds) || data.sessionIds.length > MAX_IDS || !data.sessionIds.every(validId3) || Object.keys(data).some((key) => !["sessionIds", "view", "sortParent", "ackFailure"].includes(key)) || data.view !== void 0 && (!validView(data.view) || !data.sessionIds.includes(data.view.id))) {
     throw new Error("Invalid request");
   }
   if (data.sortParent !== void 0 && (data.view !== void 0 || !(data.sortParent === null || validId3(data.sortParent)) || data.sessionIds.length < 2 || new Set(data.sessionIds).size !== data.sessionIds.length)) throw new Error("Invalid sort");
+  if (data.ackFailure !== void 0 && (!validId3(data.ackFailure) || data.sessionIds.length !== 1 || data.view !== void 0 || data.sortParent !== void 0)) throw new Error("Invalid acknowledgement");
   return data;
 }
 function membership(registry, ids) {
@@ -8137,6 +8178,7 @@ function snapshot(registry, store, sessionIds) {
   const members = membership(registry, endpoints);
   const relations = [];
   const views = [];
+  const failures2 = [];
   for (const id2 of ids) {
     const workspace = members.get(id2);
     if (!workspace) continue;
@@ -8144,13 +8186,65 @@ function snapshot(registry, store, sessionIds) {
     if (row && members.get(row.source) === workspace) relations.push({ id: id2, source: row.source, depth: row.depth, order: row.order });
     const view = store.view(id2);
     if (view) views.push(view);
+    const token = store.failure(id2);
+    if (token) failures2.push({ id: id2, token });
   }
-  return { relations, views };
+  return { relations, views, ...failures2.length && { failures: failures2 } };
 }
 function createTreeHost(ctx, enabled) {
   const lifetime = new AbortController();
   const store = createTreeStore(ctx);
   const active2 = () => !lifetime.signal.aborted && enabled();
+  const failedTurns = /* @__PURE__ */ new Map();
+  const observed = /* @__PURE__ */ new Set();
+  let importing = true;
+  const off = ctx.on?.("session/event", (session, event) => {
+    if (!active2() || event.type !== "turn/end" && event.type !== "turn/start" || session.header.origin === "subagent") return;
+    if (importing) observed.add(session.id);
+    failedTurns.delete(session.id);
+    if (event.type === "turn/start" || event.data.reason.kind === "completed") {
+      store.clearFailure(session.id);
+      return;
+    }
+    if (event.data.reason.kind !== "error") return;
+    failedTurns.set(session.id, event.data.turn);
+    store.fail([session.id]);
+  });
+  async function adoptUnread() {
+    const status2 = ctx.get?.("sessionStatus");
+    if (!status2?.follow || !active2()) return;
+    const stop2 = new AbortController();
+    const signal = AbortSignal.any([stop2.signal, lifetime.signal, AbortSignal.timeout(2e3)]);
+    try {
+      for await (const frame of status2.follow(signal)) {
+        stop2.abort();
+        if (frame.type !== "baseline" || !active2()) break;
+        const members = membership(ctx.workspaceRegistry, new Set(frame.items.map((item2) => item2.sessionId)));
+        const missing2 = [];
+        for (const { sessionId: id2, completedTurn, failed, readTurn, manualUnread } of frame.items) {
+          if (!validId3(id2) || !members.get(id2) || observed.has(id2)) continue;
+          const running = ctx.agents?.get?.(id2)?.status === "running";
+          if (running || !failed && completedTurn > 0) {
+            store.clearFailure(id2);
+            continue;
+          }
+          if (!failed || !(manualUnread || completedTurn > readTurn || store.failure(id2))) continue;
+          failedTurns.set(id2, completedTurn);
+          if (!store.failure(id2)) missing2.push(id2);
+        }
+        store.fail(missing2);
+        break;
+      }
+    } finally {
+      stop2.abort();
+    }
+  }
+  const baseline = adoptUnread().catch(() => {
+    if (active2()) ctx.logger?.warn?.("Could not import existing unread failures. New errors are still tracked.");
+  }).finally(() => {
+    importing = false;
+    observed.clear();
+  });
   const reply4 = (body3, status2 = 200) => Response.json(body3, { status: status2, headers: { "cache-control": "no-store" } });
   const unavailable = () => reply4({ error: "Session tree unavailable" }, 503);
   async function checkMembers(signal) {
@@ -8194,6 +8288,20 @@ function createTreeHost(ctx, enabled) {
       return signal.aborted ? unavailable() : reply4({ error: "Invalid session tree request" }, 400);
     }
     try {
+      await baseline;
+      if (!active2() || signal.aborted) return unavailable();
+      if (data.ackFailure !== void 0) {
+        const [id2] = data.sessionIds;
+        const guard = () => {
+          if (!active2() || signal.aborted || !membership(ctx.workspaceRegistry, /* @__PURE__ */ new Set([id2])).get(id2)) throw new Error("Session unavailable");
+          if (store.failure(id2) !== data.ackFailure) throw new Error("Failure changed");
+        };
+        guard();
+        const turn = failedTurns.get(id2);
+        if (Number.isSafeInteger(turn)) await ctx.get?.("sessionStatus")?.mark(id2, { type: "read", throughTurn: turn });
+        await store.acknowledge(id2, data.ackFailure, guard);
+        if (!store.failure(id2)) failedTurns.delete(id2);
+      }
       if (data.sortParent !== void 0) {
         const check2 = await checkMembers(signal);
         await store.sort(data.sessionIds, data.sortParent, check2);
@@ -8230,6 +8338,7 @@ function createTreeHost(ctx, enabled) {
     dispose() {
       if (!lifetime.signal.aborted) {
         lifetime.abort();
+        off?.();
         unregister?.();
       }
       return store.flush();

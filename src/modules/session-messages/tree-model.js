@@ -1,24 +1,49 @@
-export const treeIndent = depth => `${depth * 14}px`
+export const treeIndent = depth => `${depth * 8}px`
 
-function activityOf(id, sessions, statuses, projections) {
+export function activityOf(id, sessions, statuses, projections, failures) {
   const status = statuses.get(id)
+  const ownRunning = Boolean(status?.running ?? sessions[id]?.running)
   // Match the native row: subagents keep their owning session busy, but don't
   // add extra sessions to the denominator. Waiting for input takes priority.
-  const running = !status?.pendingInteraction && Boolean((status?.running ?? sessions[id]?.running)
+  const running = !status?.pendingInteraction && Boolean(ownRunning
     || projections?.[id]?.values?.subagentCatalog?.some(child => statuses.get(child.id)?.running ?? sessions[child.id]?.running))
   // Reminders aggregate independently of running state, even under a folded branch.
-  const reminder = status?.pendingInteraction ? 3 : status?.completionFailed ? 2 : status?.completionUnread ? 1 : 0
-  return { reminder, running, runningBelow: 0 }
+  const failed = !ownRunning && (failures.has(id) || Boolean(status?.completionFailed))
+  const pending = Boolean(status?.pendingInteraction)
+  const unread = Boolean(status?.completionUnread && !status?.completionFailed)
+  return { failed, pending, unread, running, ownRunning, runningBelow: 0, failedBelow: false, pendingBelow: false, unreadBelow: false }
 }
 
 export function branchStatus(node, { count, status }) {
   const running = status ? node.runningBelow : 0
-  const badge = node.collapsed && count && node.size ? (running ? `${running}/${node.size}` : String(node.size)) : ''
-  return { running, badge }
+  const total = count ? node.size : 0
+  const reminders = []
+  if (node.collapsed && status) {
+    if (node.failedBelow) reminders.push('executionError')
+    if (node.pendingBelow) reminders.push('pending')
+    if (node.unreadBelow) reminders.push('unread')
+    if (running) reminders.push('descendantsRunning')
+  }
+  return { running, total, reminders }
+}
+
+export function familyFrames(plan) {
+  const visible = plan.filter(part => !part.hidden)
+  const frames = new Map()
+  for (const [index, part] of visible.entries()) {
+    const root = part.node?.root
+    if (!root?.size) continue
+    const start = visible[index - 1]?.node?.root !== root
+    const end = visible[index + 1]?.node?.root !== root
+    let hash = 0
+    for (const char of root.id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0
+    frames.set(part.id, { start, end, tone: hash % 3 })
+  }
+  return frames
 }
 
 // Only explicit links belong here, never native Fork or subagent ancestry.
-export function forest({ sessions, workspaces, edges, views, expand, statuses, selected, projections }) {
+export function forest({ sessions, workspaces, edges, views, expand, statuses, selected, projections, failures = new Map() }) {
   const owners = new Map()
   for (const workspace of workspaces.items) for (const id of workspace.sessionIds) owners.set(id, workspace.workspaceId)
   const archived = new Set(workspaces.archivedSessionIds)
@@ -26,7 +51,7 @@ export function forest({ sessions, workspaces, edges, views, expand, statuses, s
   const nodes = new Map()
   function get(id) {
     if (!nodes.has(id)) {
-      nodes.set(id, { id, session: sessions[id], children: [], ...activityOf(id, sessions, statuses, projections), parent: null, size: 0, summary: 0,
+      nodes.set(id, { id, session: sessions[id], children: [], ...activityOf(id, sessions, statuses, projections, failures), parent: null, size: 0,
         collapsed: views.get(id)?.collapsed ?? !expand, selected: id === selected, containsSelection: false })
     }
     return nodes.get(id)
@@ -51,7 +76,9 @@ export function forest({ sessions, workspaces, edges, views, expand, statuses, s
     for (const child of node.children) {
       if (!visit(child, depth + 1, root)) return false
       node.size += 1 + child.size
-      node.summary = Math.max(node.summary, child.reminder, child.summary)
+      node.failedBelow ||= child.failed || child.failedBelow
+      node.pendingBelow ||= child.pending || child.pendingBelow
+      node.unreadBelow ||= child.unread || child.unreadBelow
       node.runningBelow += Number(child.running) + child.runningBelow
       node.containsSelection ||= child.selected || child.containsSelection
     }
@@ -88,8 +115,9 @@ export function arrange(ids, nodes, peers) {
     if (row.node?.parent) { blocks.at(-1).push(row); continue }
     const peer = peers.get(row.id)
     if (peer && peer.parent === null && peer.rank !== undefined) {
-      if (!groups.has(peer.workspace)) groups.set(peer.workspace, [])
-      groups.get(peer.workspace).push(blocks.length)
+      const key = JSON.stringify([peer.workspace, Boolean(peer.pinned)])
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key).push(blocks.length)
     }
     blocks.push([row])
   }

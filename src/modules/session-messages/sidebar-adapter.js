@@ -1,6 +1,6 @@
-import { arrange, treeIndent } from './tree-model.js'
+import { arrange, familyFrames, treeIndent } from './tree-model.js'
 
-// DSH 0.2.2-rc.5 renders both the workspace header and each Session row
+// DSH 0.3.0-rc.3 renders both the workspace header and each Session row
 // inside a HoverCard <span>. Its first element is the actual treeitem.
 // Only the outer sibling participates in sorting and folding. Keep the
 // interactive controls on the inner row, including in unwrapped layouts.
@@ -29,31 +29,65 @@ export function nativeRow(marker, id) {
 function clear(item) {
   delete item.dataset.alpsBranch
   delete item.dataset.alpsFolded
+  delete item.dataset.alpsFamily
+  delete item.dataset.alpsFamilyStart
+  delete item.dataset.alpsFamilyEnd
+  delete item.dataset.alpsLive
   item.style.removeProperty('--alps-tree-index')
   item.style.removeProperty('--alps-tree-indent')
 }
 
+export function familyAttributes(frame, activity) {
+  return {
+    'data-alps-family': frame?.tone,
+    'data-alps-family-start': frame?.start ? '' : undefined,
+    'data-alps-family-end': frame?.end ? '' : undefined,
+    'data-alps-live': activity?.ownRunning ? '' : undefined,
+  }
+}
+
+function styleFamily(item, frame, activity) {
+  for (const [attr, value] of Object.entries(familyAttributes(frame, activity))) {
+    if (value === undefined) item.removeAttribute?.(attr)
+    else item.setAttribute?.(attr, String(value))
+  }
+}
+
 export function bindSort(group, state, store) {
-  let source, highlight
+  const sessionDrag = 'application/x-dsh-session'
+  const companionDrag = 'application/x-alps-session-sort'
+  const rowFor = target => target.closest?.('[data-alps-companion],[data-row-key^="session:"]')
+  const idFor = row => row?.dataset.alpsCompanion ?? row?.dataset.rowKey?.slice(8)
+  let source, companion, highlight
   function clearLine() {
     if (highlight) delete highlight.dataset.alpsDrop
     highlight = undefined
   }
   function finish() { source = undefined; clearLine() }
   function start(event) {
-    const id = event.target.dataset?.alpsGrip
-    if (!id || !state.siblings.has(id)) return
+    finish()
+    const row = rowFor(event.target)
+    const id = idFor(row)
+    if (!row?.draggable || !id || !state.siblings.has(id)) return
     source = id
-    event.stopPropagation()
-    event.dataTransfer.effectAllowed = 'move'
-    event.dataTransfer.setData('application/x-alps-session-sort', id)
+    companion = Boolean(row.dataset.alpsCompanion)
+    if (companion) {
+      event.dataTransfer.effectAllowed = 'move'
+      event.dataTransfer.setData(companionDrag, id)
+      // A portal's React events would bubble through the native row hosting it.
+      event.stopPropagation()
+    }
+    // Native dragstart supplies its own preview and payload for drops outside the sidebar.
   }
   function target(event) {
-    if (!source) return
+    const row = rowFor(event.target)
+    if (!source || !row) return
+    const types = event.dataTransfer.types
+    const canReorder = companion ? types.includes(companionDrag) : types.includes(sessionDrag) && types.includes('text/plain')
+    if (!canReorder) return
     event.stopPropagation()
     clearLine()
-    const row = event.target.closest('[data-alps-companion],[data-row-key^="session:"]')
-    const id = row?.dataset.alpsCompanion ?? row?.dataset.rowKey?.slice(8)
+    const id = idFor(row)
     const groupIds = state.siblings.get(source)
     if (!groupIds || source === id || !groupIds.includes(id)) return
     event.preventDefault()
@@ -92,16 +126,17 @@ export function createSidebarAdapter(store) {
       mounted.set(id, { id, row, item, render: state.rows.get(row) })
     }
     const plan = arrange([...mounted.keys()], snapshot.nodes, snapshot.peers)
+    const frames = familyFrames(plan)
     const groupsByParent = new Map()
     state.siblings = new Map()
     for (const part of plan) {
       const peer = snapshot.peers?.get(part.id)
       if (!peer || part.hidden) continue
-      const key = JSON.stringify([peer.workspace, peer.parent])
+      const key = JSON.stringify([peer.workspace, peer.parent, Boolean(peer.pinned)])
       if (!groupsByParent.has(key)) groupsByParent.set(key, [])
       groupsByParent.get(key).push(part.id)
     }
-    for (const ids of groupsByParent.values()) if (ids.length > 1) {
+    for (const ids of groupsByParent.values()) {
       for (const id of ids) state.siblings.set(id, ids)
     }
     const active = plan.some(item => item.node || snapshot.peers?.has(item.id))
@@ -113,7 +148,8 @@ export function createSidebarAdapter(store) {
     for (const [index, part] of plan.entries()) {
       const entry = mounted.get(part.id)
       if (!entry) {
-        if (!part.hidden) extras.push({ node: part.node, index, sortable: state.siblings.has(part.id) })
+        if (!part.hidden) extras.push({ node: part.node, index, frame: frames.get(part.id),
+          sortable: (state.siblings.get(part.id)?.length ?? 0) > 1 })
         continue
       }
       if (entry.render) first ??= entry
@@ -125,13 +161,14 @@ export function createSidebarAdapter(store) {
         else delete item.dataset.alpsFolded
         item.style.setProperty('--alps-tree-index', String(index + 1))
         item.style.setProperty('--alps-tree-indent', treeIndent(part.node?.depth ?? 0))
+        styleFamily(item, frames.get(part.id), snapshot.sessionActivity?.get(part.id) ?? part.node)
       }
       entry.node = part.node
     }
     for (const item of state.styled) if (!styled.has(item)) clear(item)
     state.styled = styled
     for (const entry of mounted.values()) {
-      entry.render?.(active ? { ...snapshot, node: entry.node, row: entry.row, group, sortable: state.siblings.has(entry.id),
+      entry.render?.(active ? { ...snapshot, node: entry.node, row: entry.row, group,
         extras: entry === first ? extras : undefined } : null)
     }
   }

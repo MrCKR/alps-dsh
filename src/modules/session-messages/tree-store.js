@@ -60,8 +60,9 @@ export function validView(view) {
 function restore(root) {
   const rows = new Map()
   const views = new Map()
+  const failures = new Map()
   const { file, exists } = checkedPath(root, false)
-  if (!exists) return { rows, views }
+  if (!exists) return { rows, views, failures }
   const data = JSON.parse(readFileSync(file, 'utf8'))
   const v2 = data?.version === 2 && Array.isArray(data.views)
   if ((!v2 && data?.version !== 1) || !Array.isArray(data.rows)) throw new Error('Invalid session tree')
@@ -80,12 +81,17 @@ function restore(root) {
       || ((rank === undefined || Object.keys(flags).length > 1) && !validView(flags))) throw new Error('Invalid session view')
     views.set(view.id, view)
   }
-  return { rows, views }
+  for (const { id, token } of data.failures ?? []) {
+    if (!validId(id) || !validId(token) || failures.has(id)) throw new Error('Invalid failure marker')
+    failures.set(id, token)
+  }
+  return { rows, views, failures }
 }
 
-async function save(root, rows, views) {
+async function save(root, rows, views, failures) {
   const version = [...rows.values()].some(row => row.creator !== undefined) ? 2 : 1
-  const data = JSON.stringify({ version, rows: Array.from(rows, ([id, { source, depth, creator }]) => ({ id, source, depth, creator })), views: [...views.values()] })
+  const data = JSON.stringify({ version, rows: Array.from(rows, ([id, { source, depth, creator }]) => ({ id, source, depth, creator })),
+    views: [...views.values()], failures: Array.from(failures, ([id, token]) => ({ id, token })) })
   if (Buffer.byteLength(data) > MAX_BYTES) throw new Error('Session tree too large')
   const { file } = checkedPath(root, true)
   const temp = `${file}.${randomUUID()}.tmp`
@@ -108,6 +114,7 @@ export function createTreeStore(ctx) {
   let root
   let rows = new Map()
   let views = new Map()
+  let failures = new Map()
   let warned = false
   const warn = () => {
     if (warned) return
@@ -121,12 +128,38 @@ export function createTreeStore(ctx) {
     const data = restore(root)
     rows = data.rows
     views = data.views
+    failures = data.failures
   } catch {
     // Never overwrite a corrupt file, an unknown format, or data behind a link.
     root = undefined
     warn()
   }
   let pending = Promise.resolve()
+  // Capture errors even if the conversation is already open. A stale menu
+  // action can acknowledge only the failure visible when the menu was drawn.
+  function saveFailures() {
+    if (root) pending = pending.then(() => save(root, rows, views, failures)).catch(warn)
+  }
+  function fail(ids) {
+    if (!ids.length || !ids.every(validId)) return
+    for (const id of ids) failures.set(id, randomUUID())
+    saveFailures()
+  }
+  function clearFailure(id) {
+    if (failures.delete(id)) saveFailures()
+  }
+  function acknowledge(id, token, guard) {
+    const write = pending.then(async () => {
+      guard()
+      if (!root || failures.get(id) !== token) throw new Error('Failure changed or storage unavailable')
+      const next = new Map(failures)
+      next.delete(id)
+      await save(root, rows, views, next)
+      if (failures.get(id) === token) failures.delete(id)
+    })
+    pending = write.catch(() => {})
+    return write
+  }
   let saved = rows.size
   const creating = new Map()
   let moving
@@ -152,7 +185,7 @@ export function createTreeStore(ctx) {
         const nextViews = new Map(views)
         const view = views.get(command.id)
         if (view) nextViews.set(view.id, { id: view.id, collapsed: view.collapsed, detached: false })
-        await save(root, next, nextViews)
+        await save(root, next, nextViews, failures)
         // Keep unrelated sessions recorded while the file was being written.
         for (const [key, row] of changes) rows.set(key, row)
         views = nextViews
@@ -171,7 +204,7 @@ export function createTreeStore(ctx) {
         if ((rows.get(id)?.source ?? null) !== parent || views.get(id)?.detached) throw new Error('Expected siblings')
         next.set(id, { ...views.get(id), id, rank })
       }
-      await save(root, rows, next)
+      await save(root, rows, next, failures)
       views = next
     })
     pending = write.catch(() => {})
@@ -186,7 +219,7 @@ export function createTreeStore(ctx) {
       if (view) next.set(view.id, { ...next.get(view.id), ...view })
       try {
         if (!root) throw new Error('Storage unavailable')
-        await save(root, rows, next)
+        await save(root, rows, next, failures)
         views = next
         saved = count
       } catch (error) {
@@ -200,6 +233,8 @@ export function createTreeStore(ctx) {
   return {
     get: id => rows.get(id),
     view: id => views.get(id),
+    failure: id => failures.get(id),
+    fail, clearFailure, acknowledge,
     update: enqueue,
     move, reserve, sort,
     record(id, { source, depth }) {

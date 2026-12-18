@@ -1,4 +1,4 @@
-import { forest } from './tree-model.js'
+import { activityOf, forest } from './tree-model.js'
 
 export async function requestTree(payload, signal) {
   const response = await fetch(new URL('api/alps-dsh/session-tree', document.baseURI), {
@@ -15,6 +15,7 @@ export function createTreeClient(ctx, form, request = requestTree, notify = () =
   const statuses = ctx.uiSession.sessionStatus
   const lifetime = new AbortController()
   let views = new Map()
+  let failures = new Map()
   let edges = []
   let snapshot = { nodes: new Map() }
   let generation = 0
@@ -51,7 +52,8 @@ export function createTreeClient(ctx, form, request = requestTree, notify = () =
     const ids = visible.map(item => item.id).filter(id => /^[a-zA-Z0-9_:-]{1,128}$/.test(id)).sort()
     // A tool can reparent existing sessions without changing the list of IDs.
     const activity = statuses.getSnapshot()
-    const nextKey = JSON.stringify([ids, ids.filter(id => activity.get(id)?.running ?? list[id].running), projects.archivedSessionIds, projects.items.map(item => [item.workspaceId, item.sessionIds])])
+    const nextKey = JSON.stringify([ids, ids.filter(id => activity.get(id)?.running ?? list[id].running),
+      ids.filter(id => activity.get(id)?.completionFailed), projects.archivedSessionIds, projects.items.map(item => [item.workspaceId, item.sessionIds])])
     if (nextKey !== idsKey) {
       idsKey = nextKey
       clearTimeout(timer)
@@ -62,7 +64,7 @@ export function createTreeClient(ctx, form, request = requestTree, notify = () =
     const merged = new Map(views)
     for (const [id, patch] of local) merged.set(id, { ...views.get(id), ...patch })
     const projections = sessions.getSnapshot().projectionsBySession
-    const nodes = forest({ sessions: list, workspaces: projects, statuses: activity, edges, projections,
+    const nodes = forest({ sessions: list, workspaces: projects, statuses: activity, edges, projections, failures,
       selected, views: merged, expand: values.sessionTreeExpandEnabled !== false })
     // Reveal a search/navigation target once. A subsequent manual collapse wins.
     if (reveal && nodes.has(reveal)) {
@@ -76,23 +78,30 @@ export function createTreeClient(ctx, form, request = requestTree, notify = () =
     }
     const peers = new Map()
     const archived = new Set(projects.archivedSessionIds)
+    const pinned = new Set(projects.pinnedSessionIds)
     if (ready) for (const project of projects.items) for (const id of project.sessionIds) {
       if (!Object.hasOwn(list, id) || archived.has(id) || list[id].origin === 'subagent' || merged.get(id)?.detached) continue
-      peers.set(id, { workspace: project.workspaceId, parent: nodes.get(id)?.creator ?? null, rank: merged.get(id)?.rank })
+      peers.set(id, { workspace: project.workspaceId, parent: nodes.get(id)?.creator ?? null,
+        rank: merged.get(id)?.rank, pinned: pinned.has(id) })
     }
-    snapshot = { nodes, peers,
+    const sessionActivity = new Map(ids.map(id => [id, nodes.get(id) ?? activityOf(id, list, activity, projections, failures)]))
+    // Suppress stale persisted and native failures as soon as a new turn is visible.
+    const visibleFailures = new Map([...failures].filter(([id]) => !sessionActivity.get(id)?.ownRunning))
+    snapshot = { nodes, peers, failures: visibleFailures, sessionActivity,
       count: values.sessionTreeCountEnabled !== false, status: values.sessionTreeStatusEnabled !== false }
     publish()
   }
   async function load(ids, token, retry = true) {
     const relations = []
     const nextViews = new Map()
+    const nextFailures = new Map()
     try {
       for (let i = 0; i < ids.length; i += 2048) {
         const batch = await request({ sessionIds: ids.slice(i, i + 2048) }, lifetime.signal)
         if (token !== generation) return
         relations.push(...batch.relations)
         for (const view of batch.views) nextViews.set(view.id, view)
+        for (const { id, token } of batch.failures ?? []) nextFailures.set(id, token)
       }
       if (token !== generation) return
       const prior = new Map(edges.map(edge => [edge.id, edge.source]))
@@ -100,6 +109,7 @@ export function createTreeClient(ctx, form, request = requestTree, notify = () =
       for (const [id, patch] of local) if (prior.get(id) !== next.get(id)) delete patch.detached
       edges = relations
       views = nextViews
+      failures = nextFailures
       ready = true
       update()
     } catch (error) {
@@ -113,6 +123,26 @@ export function createTreeClient(ctx, form, request = requestTree, notify = () =
         notify('loadFailed', () => { if (token === generation) { idsKey = undefined; update() } })
       }
     }
+  }
+  function acknowledge(id, token) {
+    if (!active || !token || failures.get(id) !== token) return
+    writing = writing.then(async () => {
+      if (!active || failures.get(id) !== token) return
+      try {
+        await request({ sessionIds: [id], ackFailure: token }, lifetime.signal)
+      } catch (error) {
+        if (!active) return
+        ctx.logger?.warn?.(error)
+        notify('ackFailed', () => {
+          if (failures.get(id) === token) return acknowledge(id, token)
+          idsKey = undefined
+          update()
+        })
+      }
+      idsKey = undefined
+      update()
+    })
+    return writing
   }
   function sort(sessionIds, sortParent) {
     if (!active || !ready) return
@@ -161,7 +191,7 @@ export function createTreeClient(ctx, form, request = requestTree, notify = () =
   return {
     getSnapshot: () => snapshot,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
-    change, sort,
+    change, sort, acknowledge,
     menu(id, title, point) {
       if (active && snapshot.nodes.has(id)) ctx.contextMenus.open({ kind: 'session', value: { sessionId: id, displayTitle: title } }, point)
     },

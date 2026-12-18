@@ -6433,19 +6433,43 @@ var import_react13 = __toESM(require("react"), 1);
 var import_react_dom4 = require("react-dom");
 
 // src/modules/session-messages/tree-model.js
-var treeIndent = (depth) => `${depth * 14}px`;
-function activityOf(id2, sessions, statuses, projections) {
+var treeIndent = (depth) => `${depth * 8}px`;
+function activityOf(id2, sessions, statuses, projections, failures) {
   const status = statuses.get(id2);
-  const running = !status?.pendingInteraction && Boolean((status?.running ?? sessions[id2]?.running) || projections?.[id2]?.values?.subagentCatalog?.some((child) => statuses.get(child.id)?.running ?? sessions[child.id]?.running));
-  const reminder = status?.pendingInteraction ? 3 : status?.completionFailed ? 2 : status?.completionUnread ? 1 : 0;
-  return { reminder, running, runningBelow: 0 };
+  const ownRunning = Boolean(status?.running ?? sessions[id2]?.running);
+  const running = !status?.pendingInteraction && Boolean(ownRunning || projections?.[id2]?.values?.subagentCatalog?.some((child) => statuses.get(child.id)?.running ?? sessions[child.id]?.running));
+  const failed = !ownRunning && (failures.has(id2) || Boolean(status?.completionFailed));
+  const pending = Boolean(status?.pendingInteraction);
+  const unread = Boolean(status?.completionUnread && !status?.completionFailed);
+  return { failed, pending, unread, running, ownRunning, runningBelow: 0, failedBelow: false, pendingBelow: false, unreadBelow: false };
 }
 function branchStatus(node, { count, status }) {
   const running = status ? node.runningBelow : 0;
-  const badge = node.collapsed && count && node.size ? running ? `${running}/${node.size}` : String(node.size) : "";
-  return { running, badge };
+  const total = count ? node.size : 0;
+  const reminders = [];
+  if (node.collapsed && status) {
+    if (node.failedBelow) reminders.push("executionError");
+    if (node.pendingBelow) reminders.push("pending");
+    if (node.unreadBelow) reminders.push("unread");
+    if (running) reminders.push("descendantsRunning");
+  }
+  return { running, total, reminders };
 }
-function forest({ sessions, workspaces, edges, views, expand, statuses, selected, projections }) {
+function familyFrames(plan) {
+  const visible = plan.filter((part) => !part.hidden);
+  const frames = /* @__PURE__ */ new Map();
+  for (const [index, part] of visible.entries()) {
+    const root = part.node?.root;
+    if (!root?.size) continue;
+    const start = visible[index - 1]?.node?.root !== root;
+    const end = visible[index + 1]?.node?.root !== root;
+    let hash = 0;
+    for (const char of root.id) hash = Math.imul(hash, 31) + char.charCodeAt(0) >>> 0;
+    frames.set(part.id, { start, end, tone: hash % 3 });
+  }
+  return frames;
+}
+function forest({ sessions, workspaces, edges, views, expand, statuses, selected, projections, failures = /* @__PURE__ */ new Map() }) {
   const owners = /* @__PURE__ */ new Map();
   for (const workspace of workspaces.items) for (const id2 of workspace.sessionIds) owners.set(id2, workspace.workspaceId);
   const archived = new Set(workspaces.archivedSessionIds);
@@ -6457,10 +6481,9 @@ function forest({ sessions, workspaces, edges, views, expand, statuses, selected
         id: id2,
         session: sessions[id2],
         children: [],
-        ...activityOf(id2, sessions, statuses, projections),
+        ...activityOf(id2, sessions, statuses, projections, failures),
         parent: null,
         size: 0,
-        summary: 0,
         collapsed: views.get(id2)?.collapsed ?? !expand,
         selected: id2 === selected,
         containsSelection: false
@@ -6486,7 +6509,9 @@ function forest({ sessions, workspaces, edges, views, expand, statuses, selected
     for (const child of node.children) {
       if (!visit(child, depth + 1, root)) return false;
       node.size += 1 + child.size;
-      node.summary = Math.max(node.summary, child.reminder, child.summary);
+      node.failedBelow ||= child.failed || child.failedBelow;
+      node.pendingBelow ||= child.pending || child.pendingBelow;
+      node.unreadBelow ||= child.unread || child.unreadBelow;
       node.runningBelow += Number(child.running) + child.runningBelow;
       node.containsSelection ||= child.selected || child.containsSelection;
     }
@@ -6522,8 +6547,9 @@ function arrange(ids, nodes, peers) {
     }
     const peer = peers.get(row.id);
     if (peer && peer.parent === null && peer.rank !== void 0) {
-      if (!groups2.has(peer.workspace)) groups2.set(peer.workspace, []);
-      groups2.get(peer.workspace).push(blocks.length);
+      const key2 = JSON.stringify([peer.workspace, Boolean(peer.pinned)]);
+      if (!groups2.has(key2)) groups2.set(key2, []);
+      groups2.get(key2).push(blocks.length);
     }
     blocks.push([row]);
   }
@@ -6558,11 +6584,33 @@ function nativeRow(marker, id2) {
 function clear(item) {
   delete item.dataset.alpsBranch;
   delete item.dataset.alpsFolded;
+  delete item.dataset.alpsFamily;
+  delete item.dataset.alpsFamilyStart;
+  delete item.dataset.alpsFamilyEnd;
+  delete item.dataset.alpsLive;
   item.style.removeProperty("--alps-tree-index");
   item.style.removeProperty("--alps-tree-indent");
 }
+function familyAttributes(frame, activity) {
+  return {
+    "data-alps-family": frame?.tone,
+    "data-alps-family-start": frame?.start ? "" : void 0,
+    "data-alps-family-end": frame?.end ? "" : void 0,
+    "data-alps-live": activity?.ownRunning ? "" : void 0
+  };
+}
+function styleFamily(item, frame, activity) {
+  for (const [attr, value] of Object.entries(familyAttributes(frame, activity))) {
+    if (value === void 0) item.removeAttribute?.(attr);
+    else item.setAttribute?.(attr, String(value));
+  }
+}
 function bindSort(group, state, store) {
-  let source, highlight;
+  const sessionDrag = "application/x-dsh-session";
+  const companionDrag = "application/x-alps-session-sort";
+  const rowFor = (target2) => target2.closest?.('[data-alps-companion],[data-row-key^="session:"]');
+  const idFor = (row) => row?.dataset.alpsCompanion ?? row?.dataset.rowKey?.slice(8);
+  let source, companion, highlight;
   function clearLine() {
     if (highlight) delete highlight.dataset.alpsDrop;
     highlight = void 0;
@@ -6572,19 +6620,27 @@ function bindSort(group, state, store) {
     clearLine();
   }
   function start(event) {
-    const id2 = event.target.dataset?.alpsGrip;
-    if (!id2 || !state.siblings.has(id2)) return;
+    finish();
+    const row = rowFor(event.target);
+    const id2 = idFor(row);
+    if (!row?.draggable || !id2 || !state.siblings.has(id2)) return;
     source = id2;
-    event.stopPropagation();
-    event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData("application/x-alps-session-sort", id2);
+    companion = Boolean(row.dataset.alpsCompanion);
+    if (companion) {
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData(companionDrag, id2);
+      event.stopPropagation();
+    }
   }
   function target(event) {
-    if (!source) return;
+    const row = rowFor(event.target);
+    if (!source || !row) return;
+    const types = event.dataTransfer.types;
+    const canReorder = companion ? types.includes(companionDrag) : types.includes(sessionDrag) && types.includes("text/plain");
+    if (!canReorder) return;
     event.stopPropagation();
     clearLine();
-    const row = event.target.closest('[data-alps-companion],[data-row-key^="session:"]');
-    const id2 = row?.dataset.alpsCompanion ?? row?.dataset.rowKey?.slice(8);
+    const id2 = idFor(row);
     const groupIds = state.siblings.get(source);
     if (!groupIds || source === id2 || !groupIds.includes(id2)) return;
     event.preventDefault();
@@ -6621,16 +6677,17 @@ function createSidebarAdapter(store) {
       mounted.set(id2, { id: id2, row, item, render: state.rows.get(row) });
     }
     const plan = arrange([...mounted.keys()], snapshot.nodes, snapshot.peers);
+    const frames = familyFrames(plan);
     const groupsByParent = /* @__PURE__ */ new Map();
     state.siblings = /* @__PURE__ */ new Map();
     for (const part of plan) {
       const peer = snapshot.peers?.get(part.id);
       if (!peer || part.hidden) continue;
-      const key2 = JSON.stringify([peer.workspace, peer.parent]);
+      const key2 = JSON.stringify([peer.workspace, peer.parent, Boolean(peer.pinned)]);
       if (!groupsByParent.has(key2)) groupsByParent.set(key2, []);
       groupsByParent.get(key2).push(part.id);
     }
-    for (const ids of groupsByParent.values()) if (ids.length > 1) {
+    for (const ids of groupsByParent.values()) {
       for (const id2 of ids) state.siblings.set(id2, ids);
     }
     const active = plan.some((item) => item.node || snapshot.peers?.has(item.id));
@@ -6642,7 +6699,12 @@ function createSidebarAdapter(store) {
     for (const [index, part] of plan.entries()) {
       const entry = mounted.get(part.id);
       if (!entry) {
-        if (!part.hidden) extras.push({ node: part.node, index, sortable: state.siblings.has(part.id) });
+        if (!part.hidden) extras.push({
+          node: part.node,
+          index,
+          frame: frames.get(part.id),
+          sortable: (state.siblings.get(part.id)?.length ?? 0) > 1
+        });
         continue;
       }
       if (entry.render) first ??= entry;
@@ -6654,6 +6716,7 @@ function createSidebarAdapter(store) {
         else delete item.dataset.alpsFolded;
         item.style.setProperty("--alps-tree-index", String(index + 1));
         item.style.setProperty("--alps-tree-indent", treeIndent(part.node?.depth ?? 0));
+        styleFamily(item, frames.get(part.id), snapshot.sessionActivity?.get(part.id) ?? part.node);
       }
       entry.node = part.node;
     }
@@ -6665,7 +6728,6 @@ function createSidebarAdapter(store) {
         node: entry.node,
         row: entry.row,
         group,
-        sortable: state.siblings.has(entry.id),
         extras: entry === first ? extras : void 0
       } : null);
     }
@@ -6731,6 +6793,7 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
   const statuses = ctx.uiSession.sessionStatus;
   const lifetime = new AbortController();
   let views = /* @__PURE__ */ new Map();
+  let failures = /* @__PURE__ */ new Map();
   let edges = [];
   let snapshot = { nodes: /* @__PURE__ */ new Map() };
   let generation = 0;
@@ -6768,7 +6831,13 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
     if (selected !== current) reveal = current = selected;
     const ids = visible.map((item) => item.id).filter((id2) => /^[a-zA-Z0-9_:-]{1,128}$/.test(id2)).sort();
     const activity = statuses.getSnapshot();
-    const nextKey = JSON.stringify([ids, ids.filter((id2) => activity.get(id2)?.running ?? list[id2].running), projects.archivedSessionIds, projects.items.map((item) => [item.workspaceId, item.sessionIds])]);
+    const nextKey = JSON.stringify([
+      ids,
+      ids.filter((id2) => activity.get(id2)?.running ?? list[id2].running),
+      ids.filter((id2) => activity.get(id2)?.completionFailed),
+      projects.archivedSessionIds,
+      projects.items.map((item) => [item.workspaceId, item.sessionIds])
+    ]);
     if (nextKey !== idsKey) {
       idsKey = nextKey;
       clearTimeout(timer);
@@ -6784,6 +6853,7 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
       statuses: activity,
       edges,
       projections,
+      failures,
       selected,
       views: merged,
       expand: values.sessionTreeExpandEnabled !== false
@@ -6799,13 +6869,23 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
     }
     const peers = /* @__PURE__ */ new Map();
     const archived = new Set(projects.archivedSessionIds);
+    const pinned = new Set(projects.pinnedSessionIds);
     if (ready) for (const project of projects.items) for (const id2 of project.sessionIds) {
       if (!Object.hasOwn(list, id2) || archived.has(id2) || list[id2].origin === "subagent" || merged.get(id2)?.detached) continue;
-      peers.set(id2, { workspace: project.workspaceId, parent: nodes.get(id2)?.creator ?? null, rank: merged.get(id2)?.rank });
+      peers.set(id2, {
+        workspace: project.workspaceId,
+        parent: nodes.get(id2)?.creator ?? null,
+        rank: merged.get(id2)?.rank,
+        pinned: pinned.has(id2)
+      });
     }
+    const sessionActivity = new Map(ids.map((id2) => [id2, nodes.get(id2) ?? activityOf(id2, list, activity, projections, failures)]));
+    const visibleFailures = new Map([...failures].filter(([id2]) => !sessionActivity.get(id2)?.ownRunning));
     snapshot = {
       nodes,
       peers,
+      failures: visibleFailures,
+      sessionActivity,
       count: values.sessionTreeCountEnabled !== false,
       status: values.sessionTreeStatusEnabled !== false
     };
@@ -6814,12 +6894,14 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
   async function load(ids, token, retry = true) {
     const relations = [];
     const nextViews = /* @__PURE__ */ new Map();
+    const nextFailures = /* @__PURE__ */ new Map();
     try {
       for (let i = 0; i < ids.length; i += 2048) {
         const batch = await request2({ sessionIds: ids.slice(i, i + 2048) }, lifetime.signal);
         if (token !== generation) return;
         relations.push(...batch.relations);
         for (const view of batch.views) nextViews.set(view.id, view);
+        for (const { id: id2, token: token2 } of batch.failures ?? []) nextFailures.set(id2, token2);
       }
       if (token !== generation) return;
       const prior = new Map(edges.map((edge) => [edge.id, edge.source]));
@@ -6827,6 +6909,7 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
       for (const [id2, patch] of local) if (prior.get(id2) !== next.get(id2)) delete patch.detached;
       edges = relations;
       views = nextViews;
+      failures = nextFailures;
       ready = true;
       update();
     } catch (error) {
@@ -6845,6 +6928,26 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
         });
       }
     }
+  }
+  function acknowledge(id2, token) {
+    if (!active || !token || failures.get(id2) !== token) return;
+    writing = writing.then(async () => {
+      if (!active || failures.get(id2) !== token) return;
+      try {
+        await request2({ sessionIds: [id2], ackFailure: token }, lifetime.signal);
+      } catch (error) {
+        if (!active) return;
+        ctx.logger?.warn?.(error);
+        notify("ackFailed", () => {
+          if (failures.get(id2) === token) return acknowledge(id2, token);
+          idsKey = void 0;
+          update();
+        });
+      }
+      idsKey = void 0;
+      update();
+    });
+    return writing;
   }
   function sort(sessionIds, sortParent) {
     if (!active || !ready) return;
@@ -6901,6 +7004,7 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
     },
     change,
     sort,
+    acknowledge,
     menu(id2, title, point) {
       if (active && snapshot.nodes.has(id2)) ctx.contextMenus.open({ kind: "session", value: { sessionId: id2, displayTitle: title } }, point);
     },
@@ -6920,57 +7024,240 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
   };
 }
 
+// src/modules/session-messages/title-loop.js
+var HOVER_DELAY = 300;
+var SPEED = 26;
+var GAP = 24;
+function bindTitleLoop(row, title, { native = false } = {}) {
+  const doc = title?.ownerDocument;
+  const view = doc?.defaultView;
+  const source = title?.firstElementChild;
+  if (!row || !view || !source || title.dataset.alpsTitleLoop !== void 0) return () => {
+  };
+  const motion = view.matchMedia?.("(prefers-reduced-motion: reduce)");
+  let timer, watchingSize, watchingText, loop;
+  let disposed = false;
+  title.dataset.alpsTitleLoop = native ? "native" : "companion";
+  function restore() {
+    if (!loop) return;
+    loop.animation.cancel();
+    loop.overlay.remove();
+    delete title.dataset.alpsTitleLoopActive;
+    loop = void 0;
+  }
+  function sync() {
+    const text = source.textContent;
+    const width = title.clientWidth;
+    if (!text || !title.isConnected || !width || title.scrollWidth <= width) {
+      restore();
+      return;
+    }
+    if (loop?.text === text) return;
+    restore();
+    const overlay = doc.createElement("span");
+    overlay.dataset.alpsTitleLoopOverlay = "";
+    overlay.setAttribute("aria-hidden", "true");
+    const track = doc.createElement("span");
+    track.dataset.alpsTitleLoopTrack = "";
+    track.style.columnGap = `${GAP}px`;
+    track.style.direction = "ltr";
+    const first = doc.createElement("span");
+    const second = doc.createElement("span");
+    first.textContent = second.textContent = text;
+    first.dir = second.dir = view.getComputedStyle(source).direction;
+    track.append(first, second);
+    overlay.append(track);
+    if (typeof track.animate !== "function") return;
+    title.append(overlay);
+    const copyWidth = Number.parseFloat(view.getComputedStyle(first).width);
+    if (!(copyWidth > 0)) {
+      overlay.remove();
+      return;
+    }
+    const distance = copyWidth + GAP;
+    const animation = track.animate([
+      { transform: "translateX(0px)" },
+      { transform: `translateX(${-distance}px)` }
+    ], { duration: distance * 1e3 / SPEED, iterations: Infinity, easing: "linear" });
+    loop = { text, overlay, animation };
+    title.dataset.alpsTitleLoopActive = "";
+  }
+  function start() {
+    timer = void 0;
+    if (motion?.matches || !title.isConnected) return;
+    if (view.ResizeObserver) {
+      watchingSize = new view.ResizeObserver(sync);
+      watchingSize.observe(title);
+    }
+    if (view.MutationObserver) {
+      watchingText = new view.MutationObserver(sync);
+      watchingText.observe(source, { childList: true, characterData: true, subtree: true });
+    }
+    sync();
+  }
+  function stop2() {
+    if (timer !== void 0) view.clearTimeout(timer);
+    timer = void 0;
+    watchingSize?.disconnect();
+    watchingText?.disconnect();
+    watchingSize = watchingText = void 0;
+    restore();
+  }
+  function dwell() {
+    stop2();
+    if (!motion?.matches) timer = view.setTimeout(start, HOVER_DELAY);
+  }
+  function enter(event) {
+    if (event.pointerType === "touch") return;
+    motion?.addEventListener("change", dwell);
+    dwell();
+  }
+  function leave() {
+    motion?.removeEventListener("change", dwell);
+    stop2();
+  }
+  row.addEventListener("pointerenter", enter);
+  row.addEventListener("pointerleave", leave);
+  row.addEventListener("pointercancel", leave);
+  row.addEventListener("dragstart", leave, true);
+  return () => {
+    if (disposed) return;
+    disposed = true;
+    row.removeEventListener("pointerenter", enter);
+    row.removeEventListener("pointerleave", leave);
+    row.removeEventListener("pointercancel", leave);
+    row.removeEventListener("dragstart", leave, true);
+    leave();
+    delete title.dataset.alpsTitleLoop;
+  };
+}
+
 // src/modules/session-messages/tree.css
 var tree_default = `/* DSH 0.3.0-rc.3. The project header and nested project groups keep order 0. */
 [data-alps-tree]{display:flex;flex-direction:column}
 [data-alps-tree] > [data-alps-branch], [data-alps-tree] > .alps-tree-companion{order:var(--alps-tree-index);flex:none;min-width:0}
 [data-alps-tree] > [data-row-key^="overflow:"]{order:2147483647}
 [data-alps-tree] > [data-alps-folded]{display:none!important}
-[data-alps-grip]{position:absolute;inset-inline-start:0;display:grid;place-items:center;width:14px;height:24px;cursor:grab;user-select:none;color:var(--dsw-alias-label-secondary);opacity:0;pointer-events:none}
-[role="treeitem"]:hover>[data-alps-grip]{opacity:.85;pointer-events:auto}
-[data-alps-grip]:active{cursor:grabbing}
 [data-alps-drop="before"]{box-shadow:inset 0 2px var(--dsw-alias-state-business-primary,currentColor)}
 [data-alps-drop="after"]{box-shadow:inset 0 -2px var(--dsw-alias-state-business-primary,currentColor)}
 [data-alps-tree] > [data-alps-branch][role="treeitem"],
 [data-alps-tree] > [data-alps-branch] > [role="treeitem"][data-row-key^="session:"],
 [data-alps-tree] > .alps-tree-companion{
-  --alps-tree-start:calc(max(14px,var(--dsh-sidebar-row-padding,12px) - var(--dsh-sidebar-paint-inset,0px) + var(--dsh-workspace-indent,0px)) + var(--alps-tree-indent));
-  padding-inline-start:calc(var(--alps-tree-start) + 16px);position:relative
+  --alps-tree-start:calc(max(10px,var(--dsh-sidebar-row-padding,12px) - var(--dsh-sidebar-paint-inset,0px) + var(--dsh-workspace-indent,0px)) + var(--alps-tree-indent) - var(--alps-row-inset,0px));
+  --alps-gutter:calc(var(--alps-tree-start) + 15px);
+  padding-inline-start:var(--alps-gutter);position:relative
+}
+[data-alps-family="0"]{--alps-family-color:#a3ffe8}
+[data-alps-family="1"]{--alps-family-color:#9ec3ff}
+[data-alps-family="2"]{--alps-family-color:#e5a8ff}
+[data-alps-tree] > [data-alps-family]{
+  position:relative;
+  --alps-family-ink:color-mix(in srgb,var(--alps-family-color) 44%,var(--dsw-alias-label-primary))
+}
+[data-alps-tree] > [data-alps-family]:not(:where([data-alps-family-start][data-alps-family-end]))::after{
+  content:'';position:absolute;pointer-events:none;inset:0 2px;
+  border-inline:1px solid color-mix(in srgb,var(--alps-family-ink) 28%,transparent)
+}
+[data-alps-tree] > [data-alps-family]:not(:where([data-alps-family-start][data-alps-family-end])):is(.alps-tree-companion,[data-row-key^="session:"]),
+[data-alps-tree] > [data-alps-family]:not(:where([data-alps-family-start][data-alps-family-end])) > [data-row-key^="session:"]{
+  --alps-row-inset:4px;
+  margin-inline:var(--alps-row-inset)
+}
+/* Direct rows paint from inside their margin and transparent border. */
+[data-alps-tree] > [data-alps-family]:not(:where([data-alps-family-start][data-alps-family-end])):is(.alps-tree-companion,[data-row-key^="session:"])::after{
+  inset-inline:calc(2px - var(--alps-row-inset) - var(--dsh-sidebar-paint-inset,0px))
+}
+[data-alps-tree] > [data-alps-family]:not([data-alps-family-end])::after{inset-block-end:-2px}
+[data-alps-tree] > [data-alps-family-start]:not([data-alps-family-end]){margin-block-start:6px}
+[data-alps-tree] > [data-alps-family-end]:not([data-alps-family-start]){margin-block-end:4px}
+[data-alps-tree] > [data-alps-family-start]:not([data-alps-family-end])::after{
+  inset-block-start:-4px;border-block-start:1px solid color-mix(in srgb,var(--alps-family-ink) 28%,transparent);
+  border-start-start-radius:8px;border-start-end-radius:8px
+}
+[data-alps-tree] > [data-alps-family-end]:not([data-alps-family-start])::after{
+  inset-block-end:-4px;border-block-end:1px solid color-mix(in srgb,var(--alps-family-ink) 28%,transparent);
+  border-end-start-radius:8px;border-end-end-radius:8px
 }
 /* The first span is the native status/schedule cell. Keep its accessible text,
    pending/error indicators and schedule badges; move it after the action strip. */
 [data-alps-tree] :is([data-alps-branch], [data-alps-branch] > [role="treeitem"])[data-row-key^="session:"] > span:first-child{order:3;width:14px;margin-inline-start:3px}
 [data-alps-tree] [data-row-key^="session:"] > span:first-child:empty{display:none}
-[data-alps-tree] [data-row-key^="session:"] > span:nth-child(2){margin-inline:var(--dsh-sidebar-label-gap,6px) 6px;min-width:0}
-[data-alps-tree] [data-row-key^="session:"]:has(> span:first-child > [data-state="ongoing"]) > span:nth-child(3) > span:first-child:not([aria-hidden]){display:none}
-.alps-tree-guide{pointer-events:none;position:absolute;inset-block:-1px;inset-inline-start:calc(var(--alps-tree-start) - 6px);border-inline-start:1px solid var(--dsw-alias-border-l2)}
-.alps-tree-guide::after{content:'';position:absolute;inset-block-start:50%;width:6px;border-block-start:1px solid var(--dsw-alias-border-l2)}
+[data-alps-tree] [data-row-key^="session:"] > span:nth-child(2){margin-inline:0 6px;min-width:0}
+[data-alps-tree] [data-row-key^="session:"]:has(> .alps-tree-orbit) > span:first-child:has(> [data-state="ongoing"]){width:0;margin:0}
+[data-alps-tree] [data-row-key^="session:"]:has(> .alps-tree-orbit) > span:first-child > [data-state="ongoing"]{display:none}
+[data-alps-tree] [data-alps-live][data-row-key^="session:"] > span:first-child:has(> [data-state="error"]),
+[data-alps-tree] [data-alps-live] > [data-row-key^="session:"] > span:first-child:has(> [data-state="error"]){display:none}
 .alps-tree-toggle,.alps-tree-menu,.alps-tree-companion>button{color:inherit;font:inherit;border:0;background:none;cursor:pointer;padding:0}
-.alps-tree-toggle,.alps-tree-companion>.alps-tree-toggle{position:absolute;inset-inline-start:var(--alps-tree-start);display:grid;place-items:center;color:var(--dsw-alias-label-secondary);width:16px;height:24px;border-radius:var(--dsw-radius-md)}
+.alps-tree-toggle,.alps-tree-companion>.alps-tree-toggle{
+  position:absolute;box-sizing:border-box;inset-block:0;inset-inline-start:0;display:grid;align-items:center;justify-items:start;
+  color:var(--alps-family-ink,var(--dsw-alias-label-secondary));
+  width:var(--alps-gutter);padding-inline-start:var(--alps-tree-start);border-radius:var(--dsw-radius-md)
+}
 .alps-tree-toggle[data-current]{background-color:var(--dsw-alias-interactive-bg-hover)}
-.alps-tree-toggle[data-running],.alps-tree-companion>.alps-tree-toggle[data-running]{color:var(--dsw-alias-state-business-primary)}
+.alps-tree-toggle[data-running] > svg{animation:alps-tree-chevron-breathe 2.8s ease-in-out infinite}
+@keyframes alps-tree-chevron-breathe{
+  0%,100%{filter:drop-shadow(0 0 0 transparent)}
+  50%{filter:drop-shadow(0 0 2px var(--alps-family-color,currentColor))}
+}
 .alps-tree-toggle:hover,.alps-tree-menu:hover,.alps-tree-menu:focus-visible,.alps-tree-companion:hover,.alps-tree-companion[aria-selected=true]{background-color:var(--dsw-alias-interactive-bg-hover)}
 .alps-tree-toggle:focus-visible,.alps-tree-companion button:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:-2px}
-.alps-tree-count,.alps-tree-error{flex:none;display:inline-flex;align-items:center;gap:4px;min-width:16px;justify-content:center;padding:0 4px;border-radius:8px;background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;margin-inline-start:4px}
+.alps-tree-reminders{order:5;flex:none;display:inline-flex;align-items:center;gap:3px;margin-inline-start:4px}
+.alps-tree-error{flex:none;display:inline-flex;align-items:center;min-width:16px;justify-content:center;padding:0 4px;border-radius:8px;background:var(--dsw-alias-bg-layer-3);font-size:11px;line-height:16px;margin-inline-start:4px}
 .alps-tree-error{color:var(--dsw-alias-state-error-primary)}
 .alps-tree-dot{display:grid;place-items:center;order:4;flex:none;width:14px;height:20px;margin-inline-start:3px;color:var(--dsw-alias-state-success-primary)}
 .alps-tree-dot::before{content:'';box-sizing:border-box;width:6px;height:6px;border-radius:50%;background:currentColor}
-/* Paginated companions have no native status cell. Native rows keep StateDot. */
-.alps-tree-companion>.alps-tree-dot[data-activity=running]::before{background:transparent;width:12px;height:12px;color:var(--dsw-alias-label-tertiary);border:1.2px solid color-mix(in srgb,currentColor 25%,transparent);border-block-start-color:currentColor;border-inline-end-color:currentColor}
-@media (prefers-reduced-motion:no-preference){
-  .alps-tree-companion>.alps-tree-dot[data-activity=running]::before{animation:alps-tree-rotate 1.5s linear infinite}
+.alps-tree-dot[data-activity=descendantsRunning]{color:#49a6ff}
+.alps-tree-orbit {
+  --alps-orbit-radius: var(--dsw-radius-md, 8px);
+  --alps-orbit-radius-inline: max(0px, calc(var(--alps-orbit-radius) - var(--dsh-sidebar-paint-inset, 0px)));
+  position: absolute;
+  /* The native row paints its gray background up to the padding edge. */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 round var(--alps-orbit-radius-inline) / var(--alps-orbit-radius));
+  pointer-events: none;
+  color: #49a6ff;
 }
-@keyframes alps-tree-rotate{to{transform:rotate(360deg)}}
+.alps-tree-orbit rect {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.1px;
+  rx: max(0px, calc(var(--alps-orbit-radius-inline) - 1px));
+  ry: max(0px, calc(var(--alps-orbit-radius) - 1px));
+}
+.alps-tree-orbit-outline{opacity:.1}
+[data-alps-tree] > [data-alps-family]:not(:where([data-alps-family-start][data-alps-family-end])) .alps-tree-orbit-outline {
+  display: none;
+}
+.alps-tree-orbit-halo{filter:blur(2.5px);opacity:.77}
+.alps-tree-orbit-halo rect{stroke-width:4px}
+.alps-tree-trail{stroke-dasharray:var(--alps-orbit-length) calc(100px - var(--alps-orbit-length));animation:alps-tree-orbit 2.7s linear infinite}
+@keyframes alps-tree-orbit{from{stroke-dashoffset:var(--alps-orbit-start)}to{stroke-dashoffset:calc(var(--alps-orbit-start) - 100px)}}
+@media (prefers-reduced-motion:reduce){
+  .alps-tree-trail{animation:none;stroke-dashoffset:var(--alps-orbit-start)}
+}
 .alps-tree-dot[data-activity=pending]{color:var(--dsw-alias-state-warn-primary)}
-.alps-tree-dot[data-activity=executionError]{color:var(--dsw-alias-state-error-primary)}
-.alps-tree-count>.alps-tree-dot{width:8px;height:12px;margin:0;order:0}
+.alps-tree-dot:is([data-activity=executionError],[data-activity=unhandled]){color:var(--dsw-alias-state-error-primary)}
+[data-alps-tree] [data-row-key^="session:"]:has(> [data-activity="unhandled"]) > span:first-child:has(> [data-state="error"]){display:none}
+.alps-tree-reminders>.alps-tree-dot{width:8px;height:12px;margin:0;order:0}
 .alps-tree-companion{display:flex;align-items:center;box-sizing:border-box;height:32px;margin-block-start:2px;padding-inline-end:8px;border-inline:var(--dsh-sidebar-paint-inset,0px) solid transparent;border-radius:var(--dsw-radius-md);background-clip:padding-box;color:var(--dsw-alias-label-primary)}
-.alps-tree-companion>.alps-tree-open{display:flex;align-items:center;margin-inline-start:var(--dsh-sidebar-label-gap,6px);min-width:0;flex:1;text-align:start;height:100%;font-size:14px}
-.alps-tree-companion>.alps-tree-open span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.alps-tree-companion>.alps-tree-open{display:flex;align-items:center;min-width:0;flex:1;text-align:start;height:100%;font-size:14px}
+.alps-tree-companion>.alps-tree-open>span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .alps-tree-companion>.alps-tree-more{order:2;min-width:26px;height:28px;flex:none;border-radius:var(--dsw-radius-md)}
 .alps-tree-more:hover{background:var(--dsw-alias-interactive-bg-hover)}
-.alps-tree-companion>.alps-tree-count{order:1}
 .alps-tree-menu{display:flex;width:100%;text-align:start;color:var(--dsw-alias-label-primary);padding:7px 12px;border-radius:var(--dsw-radius-md)}
+
+/* The native overflow component owns the real title. Only the transient overlay moves. */
+[data-alps-title-loop]{position:relative}
+[data-alps-title-loop="native"]:not([data-alps-title-loop-active]){text-overflow:ellipsis!important}
+[data-alps-title-loop="native"][data-marquee]{mask-image:none!important;animation:none!important}
+[data-alps-title-loop="native"][data-marquee]>:first-child{display:inline!important;animation:none!important;transform:none!important}
+[data-alps-title-loop-active]{text-overflow:clip!important}
+[data-alps-title-loop-active]>:first-child{opacity:0}
+[data-alps-title-loop-overlay]{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+[data-alps-title-loop-track]{display:flex;width:max-content;white-space:nowrap}
 `;
 
 // src/modules/session-messages/client.js
@@ -6986,8 +7273,13 @@ var dictionaries = {
     detach: "\u79FB\u51FA\u5206\u7EC4",
     attach: "\u653E\u56DE\u5206\u7EC4",
     runningBelow: "\u5176\u4E2D {n} \u4E2A\u8FD0\u884C\u4E2D",
+    descendantsRunning: "\u6709\u4E0B\u7EA7\u4F1A\u8BDD\u8FD0\u884C\u4E2D",
     executionError: "\u6267\u884C\u5931\u8D25",
-    sort: "\u62D6\u52A8\u8C03\u6574\u540C\u7EA7\u987A\u5E8F",
+    failureBelow: "\u4E0B\u7EA7\u4F1A\u8BDD\u6709\u672A\u5904\u7406\u7684\u5931\u8D25\uFF0C\u5C55\u5F00\u540E\u8BF7\u5728\u5BF9\u5E94\u4F1A\u8BDD\u83DC\u5355\u4E2D\u6807\u8BB0\u5DF2\u5904\u7406",
+    pendingBelow: "\u5C55\u5F00\u540E\u8BF7\u6253\u5F00\u5BF9\u5E94\u7684\u4E0B\u7EA7\u4F1A\u8BDD\u5B8C\u6210\u64CD\u4F5C",
+    unhandled: "\u5931\u8D25\u672A\u5904\u7406\uFF0C\u53EF\u5728\u4F1A\u8BDD\u83DC\u5355\u4E2D\u6807\u8BB0\u5DF2\u5904\u7406",
+    acknowledge: "\u6807\u8BB0\u5931\u8D25\u5DF2\u5904\u7406",
+    ackFailed: "\u5904\u7406\u72B6\u6001\u672A\u4FDD\u5B58\u6216\u5DF2\u6709\u65B0\u7684\u5931\u8D25\uFF0C\u8BF7\u6838\u5BF9\u4F1A\u8BDD",
     count: "{n} \u4E2A\u4E0B\u7EA7\u4F1A\u8BDD",
     pending: "\u7B49\u5F85\u64CD\u4F5C",
     running: "\u8FD0\u884C\u4E2D",
@@ -7005,8 +7297,13 @@ var dictionaries = {
     detach: "Remove from group",
     attach: "Return to group",
     runningBelow: "{n} running",
+    descendantsRunning: "Descendant sessions are running",
     executionError: "Execution failed",
-    sort: "Drag to reorder siblings",
+    failureBelow: "Expand and mark the failure as handled in the affected session\u2019s menu.",
+    pendingBelow: "Expand and open the waiting session to respond.",
+    unhandled: "Unresolved failure. Mark as handled in the session menu.",
+    acknowledge: "Mark failure as handled",
+    ackFailed: "Could not acknowledge this failure. Check for a newer failure.",
     count: "{n} descendant sessions",
     pending: "Waiting for input",
     running: "Running",
@@ -7015,26 +7312,54 @@ var dictionaries = {
     failed: "Session tree preference could not be saved. Try again."
   }
 };
-var reminderKeys = ["", "unread", "executionError", "pending"];
 var stop = (event) => event.stopPropagation();
-function grip(id2, t) {
-  return (0, import_react13.createElement)("span", { draggable: true, "data-alps-grip": id2, title: t("sort"), onMouseDown: stop, onClick: stop, onDoubleClick: stop }, "\u283F");
-}
-function indicator(key2, t) {
+function indicator(key2, t, grouped = false, runningCount) {
   if (!key2) return null;
-  const label = t(key2);
-  return (0, import_react13.createElement)("span", { className: "alps-tree-dot", role: "img", title: label, "aria-label": label, "data-activity": key2 });
+  const label = runningCount ? t("runningBelow", { n: runningCount }) : t(grouped && key2 === "executionError" ? "failureBelow" : grouped && key2 === "pending" ? "pendingBelow" : key2);
+  return (0, import_react13.createElement)("span", { key: key2, className: "alps-tree-dot", role: "img", title: label, "aria-label": label, "data-activity": key2 });
+}
+function orbit(t) {
+  const shape = { x: 1, y: 1, width: "calc(100% - 2px)", height: "calc(100% - 2px)", pathLength: 100 };
+  const trails = Array.from({ length: 12 }, (_, index) => {
+    const fraction = index / 11;
+    const length = 68 - 60 * fraction;
+    return (0, import_react13.createElement)("rect", { ...shape, key: index, className: "alps-tree-trail", style: {
+      "--alps-orbit-length": `${length}px`,
+      "--alps-orbit-start": `${length / 2}px`,
+      opacity: 0.07 + 0.13 * fraction
+    } });
+  });
+  return (0, import_react13.createElement)(
+    "svg",
+    { className: "alps-tree-orbit", role: "img", "aria-label": t("running") },
+    (0, import_react13.createElement)("rect", { ...shape, className: "alps-tree-orbit-outline" }),
+    (0, import_react13.createElement)("g", { className: "alps-tree-orbit-halo" }, trails),
+    (0, import_react13.createElement)("g", null, trails)
+  );
+}
+function CompanionTitle({ id: id2, title, open }) {
+  const button3 = (0, import_react13.useRef)(null);
+  const clipping = (0, import_react13.useRef)(null);
+  (0, import_react13.useLayoutEffect)(() => bindTitleLoop(button3.current?.parentElement, clipping.current), [id2]);
+  return (0, import_react13.createElement)(
+    "button",
+    { ref: button3, type: "button", className: "alps-tree-open", title, onClick: open },
+    (0, import_react13.createElement)("span", { ref: clipping }, (0, import_react13.createElement)("span", null, title))
+  );
 }
 function controls(node, state, store, t) {
   const folded = node.size && node.collapsed;
-  const { running, badge } = branchStatus(node, state);
-  const reminder = folded && state.status && reminderKeys[node.summary];
-  const summary = [t("count", { n: node.size }), running && t("runningBelow", { n: running }), reminder && t(reminder)].filter(Boolean).join(" \xB7 ");
-  const label = `${t(folded ? "expand" : "collapse")} \xB7 ${summary}`;
+  const { running, total, reminders } = branchStatus(node, state);
+  const runningLabel = total ? t("runningBelow", { n: running }) : t("descendantsRunning");
+  const label = [
+    t(folded ? "expand" : "collapse"),
+    total && t("count", { n: total }),
+    running && runningLabel,
+    ...reminders.filter((key2) => key2 !== "descendantsRunning").map((key2) => t(key2))
+  ].filter(Boolean).join(" \xB7 ");
   return (0, import_react13.createElement)(
     import_react13.default.Fragment,
     null,
-    node.depth ? (0, import_react13.createElement)("span", { className: "alps-tree-guide", "aria-hidden": true }) : null,
     node.size ? (0, import_react13.createElement)("button", {
       type: "button",
       className: "alps-tree-toggle",
@@ -7055,15 +7380,16 @@ function controls(node, state, store, t) {
       }
     }, (0, import_react13.createElement)(
       "svg",
-      { width: 14, height: 14, viewBox: "0 0 16 16", "aria-hidden": true },
+      { width: 12, height: 12, viewBox: "0 0 16 16", "aria-hidden": true },
       (0, import_react13.createElement)("path", { d: folded ? "M6 3.5 10.5 8 6 12.5" : "M3.5 6 8 10.5 12.5 6", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" })
     )) : null,
-    badge || reminder ? (0, import_react13.createElement)("span", { className: "alps-tree-count", title: summary }, indicator(reminder, t), badge) : null,
+    reminders.length ? (0, import_react13.createElement)("span", { className: "alps-tree-reminders" }, reminders.map((key2) => indicator(key2, t, true, key2 === "descendantsRunning" && total ? running : void 0))) : null,
     state.saveFailed === node.id ? (0, import_react13.createElement)("span", { className: "alps-tree-error", role: "alert", title: t("failed"), "aria-label": t("failed") }, "!") : null
   );
 }
-function companion({ node, index, sortable }, state, store, t) {
+function Companion({ extra: { node, index, sortable, frame }, state, store, t, useSessionAccess }) {
   const title = node.session.title || t("untitled");
+  const reorderable = useSessionAccess(node.id, "workspace/insertSessionBefore");
   const showMenu = (event) => {
     event.preventDefault();
     stop(event);
@@ -7078,23 +7404,23 @@ function companion({ node, index, sortable }, state, store, t) {
       "data-alps-companion": node.id,
       "aria-selected": node.selected,
       className: "alps-tree-companion",
+      ...familyAttributes(frame, node),
+      draggable: sortable && !node.session.blank && reorderable,
       style: { "--alps-tree-index": index + 1, "--alps-tree-indent": treeIndent(node.depth) },
       onClick: stop,
       onDoubleClick: stop,
+      onDragEnd: stop,
       onContextMenu: node.session.blank ? stop : showMenu,
       onKeyDown: (event) => {
         stop(event);
         if (!node.session.blank && (event.key === "ContextMenu" || event.shiftKey && event.key === "F10")) showMenu(event);
       }
     },
-    sortable && grip(node.id, t),
     controls(node, state, store, t),
-    (0, import_react13.createElement)(
-      "button",
-      { type: "button", className: "alps-tree-open", title, onClick: () => store.open(node.id) },
-      (0, import_react13.createElement)("span", null, title)
-    ),
-    indicator(node.running ? "running" : reminderKeys[node.reminder], t),
+    (0, import_react13.createElement)(CompanionTitle, { id: node.id, title, open: () => store.open(node.id) }),
+    node.running ? orbit(t) : null,
+    indicator(node.pending ? "pending" : node.unread ? "unread" : void 0, t),
+    node.failed && indicator(state.failures.has(node.id) ? "unhandled" : "executionError", t),
     !node.session.blank && (0, import_react13.createElement)("button", { type: "button", className: "alps-tree-more", "aria-label": t("more"), onClick: showMenu }, "\u2026")
   );
 }
@@ -7111,24 +7437,35 @@ function apply7(ctx) {
     adapter.dispose();
     store.dispose();
   }, "session tree: rows and subscriptions");
-  function Row({ sessionId, t }) {
+  function Row({ sessionId, t, useSessionAccess }) {
     const marker = (0, import_react13.useRef)(null);
     const [state, render] = (0, import_react13.useState)(null);
     (0, import_react13.useLayoutEffect)(() => adapter.mount(marker.current, sessionId, render), [sessionId]);
+    const row = state?.row;
+    (0, import_react13.useLayoutEffect)(() => {
+      const title = row?.children[1];
+      if (title?.localName === "span") return bindTitleLoop(row, title, { native: true });
+    }, [row]);
     return (0, import_react13.createElement)(
       import_react13.default.Fragment,
       null,
       (0, import_react13.createElement)("span", { hidden: true, ref: marker }),
-      state?.sortable ? (0, import_react_dom4.createPortal)(grip(sessionId, t), state.row) : null,
       state?.node ? (0, import_react_dom4.createPortal)(controls(state.node, state, store, t), state.row) : null,
+      state?.sessionActivity?.get(sessionId)?.running ? (0, import_react_dom4.createPortal)(orbit(t), state.row) : null,
+      state?.failures.has(sessionId) ? (0, import_react_dom4.createPortal)(indicator("unhandled", t), state.row) : null,
       state?.extras ? (0, import_react13.createElement)("style", null, tree_default) : null,
-      state?.extras?.length ? (0, import_react_dom4.createPortal)(state.extras.map((extra) => companion(extra, state, store, t)), state.group) : null
+      state?.extras?.length ? (0, import_react_dom4.createPortal)(state.extras.map((extra) => (0, import_react13.createElement)(
+        Companion,
+        { key: extra.node.id, extra, state, store, t, useSessionAccess }
+      )), state.group) : null
     );
   }
   function Menu({ sessionId, useMenuOpenState, t }) {
     const [, setOpen] = useMenuOpenState();
-    const node = (0, import_react13.useSyncExternalStore)(store.subscribe, store.getSnapshot).nodes.get(sessionId);
-    if (!node?.creator) return null;
+    const state = (0, import_react13.useSyncExternalStore)(store.subscribe, store.getSnapshot);
+    const node = state.nodes.get(sessionId);
+    const failure = state.failures?.get(sessionId);
+    if (!node?.creator && !failure) return null;
     const item = (key2, action) => (0, import_react13.createElement)("button", {
       type: "button",
       role: "menuitem",
@@ -7142,8 +7479,9 @@ function apply7(ctx) {
       import_react13.default.Fragment,
       null,
       (0, import_react13.createElement)("style", null, tree_default),
-      item("parent", () => store.open(node.creator)),
-      item(node.parent ? "detach" : "attach", () => store.change(sessionId, { detached: Boolean(node.parent) }))
+      failure && item("acknowledge", () => store.acknowledge(sessionId, failure)),
+      node?.creator && item("parent", () => store.open(node.creator)),
+      node?.creator && item(node.parent ? "detach" : "attach", () => store.change(sessionId, { detached: Boolean(node.parent) }))
     );
   }
   for (const [name2, component] of [["sidebar.session.row.trailing", Row], ["sidebar.workspaces.session.menu.item", Menu]]) {

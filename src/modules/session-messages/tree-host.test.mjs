@@ -16,7 +16,9 @@ async function fixture(t) {
   let removed = 0
   let current
   let route
+  let observe
   const ctx = { profileContext: { dir }, workspaceRegistry: registry, logger: { warn: value => warnings.push(value) },
+    on(name, fn) { assert.equal(name, 'session/event'); observe = fn; return () => { observe = undefined } },
     sessionController: { list: async () => ({ items: projects.flatMap(p => p.sessionIds.map(sessionId => ({ sessionId }))) }) },
     connection: { fetch: { register(entry) { route = entry; return () => { removed++ } } } } }
   t.after(async () => {
@@ -44,8 +46,116 @@ async function fixture(t) {
   projects[0].sessionIds.push('operator')
   const move = (id, parent) => current.move({ session_id: id, ...(parent === null ? { to_root: true } : { parent_id: parent }) },
     'operator', new AbortController().signal, () => {})
-  return { ctx, start, registry, projects, warnings, dir, post, read, move, route: () => route, removed: () => removed, disable() { active = false } }
+  const end = (id, kind, origin, turn = 1) => observe?.({ id, header: { origin } }, { type: 'turn/end', data: { turn, reason: { kind } } })
+  const retry = (id, turn) => observe?.({ id, header: {} }, { type: 'turn/start', data: { turn } })
+  return { ctx, start, registry, projects, warnings, dir, post, read, move, end, retry, route: () => route, removed: () => removed, disable() { active = false } }
 }
+
+test('hot reload imports unread failures without reviving old read errors or importing unrelated rows', async t => {
+  const f = await fixture(t)
+  let closed = false
+  f.ctx.get = key => key === 'sessionStatus' && { async *follow() {
+    try {
+      yield { type: 'baseline', items: [
+        { sessionId: 'a', failed: true, completedTurn: 3, readTurn: 2 },
+        { sessionId: 'b', failed: true, completedTurn: 3, readTurn: 3 },
+        { sessionId: 'c', failed: false, completedTurn: 3, readTurn: 2 },
+        { sessionId: 'outside', failed: true, manualUnread: true },
+      ] }
+    } finally { closed = true }
+  } }
+  f.start()
+  const snapshot = await f.read(['a', 'b', 'c'])
+  assert.equal(closed, true)
+  assert.deepEqual(snapshot.failures.map(item => item.id), ['a'])
+})
+
+test('failed read sync leaves the error actionable, and newer completions are never marked read', async t => {
+  const f = await fixture(t)
+  const marks = []
+  f.ctx.get = () => ({ async mark(id, action) {
+    marks.push([id, action])
+    if (marks.length === 1) throw new Error('sync failed')
+    if (marks.length === 2) f.end('a', 'error', undefined, 8)
+  } })
+  f.start()
+  f.end('a', 'error', undefined, 7)
+  const token = async () => (await f.read(['a'])).failures?.[0]?.token
+  const ack = ackFailure => f.post({ sessionIds: ['a'], ackFailure })
+  const first = await token()
+  assert.equal((await ack(first)).ok, false)
+  assert.equal(await token(), first)
+  assert.equal((await ack(first)).ok, false)
+  const second = await token()
+  assert.notEqual(first, second)
+  f.end('b', 'completed', undefined, 9)
+  assert.equal((await ack(second)).ok, true)
+  assert.equal(await token(), undefined)
+  assert.deepEqual(marks, [7, 7, 8].map(throughTurn => ['a', { type: 'read', throughTurn }]))
+})
+
+test('errors persist until handled or retried, never clear a newer error, and survive restart', async t => {
+  const f = await fixture(t)
+  const tree = f.start()
+  const failures = async () => (await f.read(['a', 'b'])).failures ?? []
+  const ack = token => f.post({ sessionIds: ['a'], ackFailure: token })
+  f.end('a', 'error')
+  f.end('b', 'error', 'subagent')
+  const [first] = await failures()
+  assert.equal(first.id, 'a')
+  await f.read(['a'], { id: 'a', detached: true })
+  await tree.dispose()
+  f.end('b', 'error')
+  const next = f.start()
+  assert.deepEqual(await failures(), [first])
+  f.end('a', 'error')
+  assert.equal((await ack(first.token)).ok, false)
+  const [second] = await failures()
+  assert.notEqual(second.token, first.token)
+  assert.equal((await f.post({ sessionIds: ['b'], ackFailure: second.token })).ok, false)
+  assert.equal((await f.post({ sessionIds: ['a', 'b'], ackFailure: second.token })).status, 400)
+  f.registry.archivedSessionIds.push('a')
+  assert.equal((await ack(second.token)).ok, false)
+  f.registry.archivedSessionIds = []
+  assert.deepEqual(await failures(), [second])
+  assert.equal((await ack(second.token)).ok, true)
+  await next.dispose()
+  f.start()
+  assert.deepEqual(await failures(), [])
+})
+
+test('retry clears old failures durably, and another failure raises a new token', async t => {
+  const f = await fixture(t)
+  const tree = f.start()
+  f.end('a', 'error', undefined, 7)
+  const [{ token }] = (await f.read(['a'])).failures
+  f.retry('a', 8)
+  assert.equal((await f.read(['a'])).failures, undefined)
+  f.end('a', 'error', undefined, 8)
+  assert.notEqual((await f.read(['a'])).failures[0].token, token)
+  f.retry('a', 9)
+  f.end('a', 'completed', undefined, 9)
+  await tree.dispose()
+  f.start()
+  assert.equal((await f.read(['a'])).failures, undefined)
+})
+
+test('hot reload clears previously stored failures when the session has retried', async t => {
+  const f = await fixture(t)
+  const tree = f.start()
+  f.end('a', 'error')
+  f.end('b', 'error')
+  await tree.dispose()
+  f.ctx.agents = { get: id => id === 'a' ? { status: 'running' } : undefined }
+  f.ctx.get = key => key === 'sessionStatus' && { async *follow() {
+    yield { type: 'baseline', items: [
+      { sessionId: 'a', failed: true, completedTurn: 1, readTurn: 0 },
+      { sessionId: 'b', failed: false, completedTurn: 2, readTurn: 0 },
+    ] }
+  } }
+  f.start()
+  assert.equal((await f.read(['a', 'b'])).failures, undefined)
+})
 
 test('promote a live grandchild, create below it and preserve original creator across restarts', async t => {
   const f = await fixture(t)

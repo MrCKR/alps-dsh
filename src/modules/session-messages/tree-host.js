@@ -45,12 +45,14 @@ async function parseRequest(request, signal) {
   }
   const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, size)))
   if (!Array.isArray(data?.sessionIds) || data.sessionIds.length > MAX_IDS || !data.sessionIds.every(validId)
-    || Object.keys(data).some(key => !['sessionIds', 'view', 'sortParent'].includes(key))
+    || Object.keys(data).some(key => !['sessionIds', 'view', 'sortParent', 'ackFailure'].includes(key))
     || (data.view !== undefined && (!validView(data.view) || !data.sessionIds.includes(data.view.id)))) {
     throw new Error('Invalid request')
   }
   if (data.sortParent !== undefined && (data.view !== undefined || !(data.sortParent === null || validId(data.sortParent))
     || data.sessionIds.length < 2 || new Set(data.sessionIds).size !== data.sessionIds.length)) throw new Error('Invalid sort')
+  if (data.ackFailure !== undefined && (!validId(data.ackFailure) || data.sessionIds.length !== 1
+    || data.view !== undefined || data.sortParent !== undefined)) throw new Error('Invalid acknowledgement')
   return data
 }
 
@@ -78,6 +80,7 @@ function snapshot(registry, store, sessionIds) {
   const members = membership(registry, endpoints)
   const relations = []
   const views = []
+  const failures = []
   for (const id of ids) {
     const workspace = members.get(id)
     if (!workspace) continue
@@ -85,14 +88,67 @@ function snapshot(registry, store, sessionIds) {
     if (row && members.get(row.source) === workspace) relations.push({ id, source: row.source, depth: row.depth, order: row.order })
     const view = store.view(id)
     if (view) views.push(view)
+    const token = store.failure(id)
+    if (token) failures.push({ id, token })
   }
-  return { relations, views }
+  return { relations, views, ...(failures.length && { failures }) }
 }
 
 export function createTreeHost(ctx, enabled) {
   const lifetime = new AbortController()
   const store = createTreeStore(ctx)
   const active = () => !lifetime.signal.aborted && enabled()
+  const failedTurns = new Map()
+  const observed = new Set()
+  let importing = true
+  const off = ctx.on?.('session/event', (session, event) => {
+    if (!active() || (event.type !== 'turn/end' && event.type !== 'turn/start') || session.header.origin === 'subagent') return
+    if (importing) observed.add(session.id)
+    failedTurns.delete(session.id)
+    if (event.type === 'turn/start' || event.data.reason.kind === 'completed') {
+      store.clearFailure(session.id)
+      return
+    }
+    if (event.data.reason.kind !== 'error') return
+    failedTurns.set(session.id, event.data.turn)
+    store.fail([session.id])
+  })
+  // On a hot reload, adopt failures that still have a native unread marker.
+  // Only read the initial baseline. Future failures come from turn/end, even
+  // for an open session whose native marker can be acknowledged immediately.
+  async function adoptUnread() {
+    const status = ctx.get?.('sessionStatus')
+    if (!status?.follow || !active()) return
+    const stop = new AbortController()
+    const signal = AbortSignal.any([stop.signal, lifetime.signal, AbortSignal.timeout(2000)])
+    try {
+      for await (const frame of status.follow(signal)) {
+        stop.abort()
+        if (frame.type !== 'baseline' || !active()) break
+        const members = membership(ctx.workspaceRegistry, new Set(frame.items.map(item => item.sessionId)))
+        const missing = []
+        for (const { sessionId: id, completedTurn, failed, readTurn, manualUnread } of frame.items) {
+          if (!validId(id) || !members.get(id) || observed.has(id)) continue
+          const running = ctx.agents?.get?.(id)?.status === 'running'
+          if (running || (!failed && completedTurn > 0)) {
+            store.clearFailure(id)
+            continue
+          }
+          if (!failed || !(manualUnread || completedTurn > readTurn || store.failure(id))) continue
+          failedTurns.set(id, completedTurn)
+          if (!store.failure(id)) missing.push(id)
+        }
+        store.fail(missing)
+        break
+      }
+    } finally { stop.abort() }
+  }
+  const baseline = adoptUnread().catch(() => {
+    if (active()) ctx.logger?.warn?.('Could not import existing unread failures. New errors are still tracked.')
+  }).finally(() => {
+    importing = false
+    observed.clear()
+  })
   const reply = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
   const unavailable = () => reply({ error: 'Session tree unavailable' }, 503)
   async function checkMembers(signal) {
@@ -133,6 +189,22 @@ export function createTreeHost(ctx, enabled) {
     try { data = await parseRequest(request, signal) }
     catch { return signal.aborted ? unavailable() : reply({ error: 'Invalid session tree request' }, 400) }
     try {
+      await baseline
+      if (!active() || signal.aborted) return unavailable()
+      if (data.ackFailure !== undefined) {
+        const [id] = data.sessionIds
+        const guard = () => {
+          if (!active() || signal.aborted || !membership(ctx.workspaceRegistry, new Set([id])).get(id)) throw new Error('Session unavailable')
+          if (store.failure(id) !== data.ackFailure) throw new Error('Failure changed')
+        }
+        guard()
+        // Acknowledge only the observed error turn. A later successful result
+        // may still be unread. Never advance its read position here.
+        const turn = failedTurns.get(id)
+        if (Number.isSafeInteger(turn)) await ctx.get?.('sessionStatus')?.mark(id, { type: 'read', throughTurn: turn })
+        await store.acknowledge(id, data.ackFailure, guard)
+        if (!store.failure(id)) failedTurns.delete(id)
+      }
       if (data.sortParent !== undefined) {
         const check = await checkMembers(signal)
         await store.sort(data.sessionIds, data.sortParent, check)
@@ -162,6 +234,7 @@ export function createTreeHost(ctx, enabled) {
     dispose() {
       if (!lifetime.signal.aborted) {
         lifetime.abort()
+        off?.()
         unregister?.()
       }
       return store.flush()
