@@ -2,7 +2,57 @@ export const route = '/api/alps-dsh/git-sidebar'
 export const prefix = 'dsh-resource://alps-git/'
 export const gitKind = 'alps-git'
 export const diffKind = 'alps-git-diff'
+export const viewStorageKey = 'alps-dsh.git-sidebar.view.v1'
 export const address = data => prefix + encodeURIComponent(JSON.stringify(data))
+export function readTreeViewPreference(storage = globalThis.localStorage, fallback = false) {
+  if (!storage || typeof storage.getItem !== 'function') return fallback
+  try {
+    const raw = storage.getItem(viewStorageKey)
+    if (raw === null || raw === undefined) return false
+    if (raw === 'tree' || raw === 'true') return true
+    if (raw === 'list' || raw === 'false') return false
+    const parsed = JSON.parse(raw)
+    if (typeof parsed?.asTree === 'boolean') return parsed.asTree
+    return false
+  } catch {
+    return fallback
+  }
+}
+export function writeTreeViewPreference(asTree, storage = globalThis.localStorage) {
+  const next = Boolean(asTree)
+  try { storage?.setItem?.(viewStorageKey, JSON.stringify({ asTree: next })) } catch {}
+  return next
+}
+export function createTreeViewStore(storage = () => globalThis.localStorage, target = () => globalThis.window) {
+  let cached = readTreeViewPreference(storage(), false)
+  const listeners = new Set()
+  const emit = () => { for (const fn of listeners) fn() }
+  return {
+    get() {
+      if (listeners.size === 0) cached = readTreeViewPreference(storage(), cached)
+      return cached
+    },
+    set(next) {
+      const value = writeTreeViewPreference(next, storage())
+      if (value !== cached) { cached = value; emit() }
+    },
+    subscribe(fn) {
+      if (listeners.size === 0) cached = readTreeViewPreference(storage(), cached)
+      listeners.add(fn)
+      const win = target()
+      const onStorage = event => {
+        if (event && event.key !== null && event.key !== viewStorageKey) return
+        const next = readTreeViewPreference(storage(), cached)
+        if (next !== cached) { cached = next; emit() }
+      }
+      win?.addEventListener?.('storage', onStorage)
+      return () => {
+        listeners.delete(fn)
+        win?.removeEventListener?.('storage', onStorage)
+      }
+    },
+  }
+}
 // Verified against @deepseek-ai/dsh-client-ui-sidebar-right@0.2.2-rc.5 (dsh-desktop-next 2.0.24-next):
 // TabDomain.sync sets occurrence.paneId for docked tabs and undefined for floating tabs.
 // Once DSH reaches its two-pane limit, preferNewPane alone falls back to Source Control's own pane;

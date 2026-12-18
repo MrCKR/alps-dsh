@@ -7,7 +7,57 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { MODULES } from '../../shared/modules.js'
 import { apply } from './host.js'
-import { address, createGitVisibility, decode, fileAddress, groups, lanes, previewPlacement, route, siblingDockPane, toggleGitSidebar, tree } from './model.js'
+import { address, createGitVisibility, createTreeViewStore, decode, fileAddress, groups, lanes, previewPlacement, readTreeViewPreference, route, siblingDockPane, toggleGitSidebar, tree, viewStorageKey, writeTreeViewPreference } from './model.js'
+
+test('tree/list view preference persists globally in localStorage, syncs across sessions/windows, and degrades cleanly', () => {
+  const data = new Map()
+  const storage = {
+    getItem: key => data.has(key) ? data.get(key) : null,
+    setItem: (key, value) => { data.set(key, String(value)) },
+  }
+  const handlers = new Set()
+  const win = {
+    addEventListener: (type, fn) => { if (type === 'storage') handlers.add(fn) },
+    removeEventListener: (type, fn) => { if (type === 'storage') handlers.delete(fn) },
+  }
+  assert.equal(readTreeViewPreference(storage), false)
+  const storeA = createTreeViewStore(() => storage, () => win)
+  assert.equal(storeA.get(), false)
+
+  const seen = []
+  const unsub = storeA.subscribe(() => seen.push(storeA.get()))
+  assert.equal(handlers.size, 1)
+
+  // Toggling to tree persists to localStorage and notifies mounted panels immediately
+  storeA.set(true)
+  assert.equal(storeA.get(), true)
+  assert.deepEqual(seen, [true])
+  assert.equal(readTreeViewPreference(storage), true)
+
+  // A freshly mounted store (e.g. after DSH restart or reopening tab) restores the saved global tree view
+  const storeB = createTreeViewStore(() => storage, () => win)
+  assert.equal(storeB.get(), true)
+
+  // Cross-window localStorage event updates subscribed panels and ignores unrelated keys
+  writeTreeViewPreference(false, storage)
+  for (const fn of handlers) fn({ key: 'unrelated.key' })
+  assert.equal(storeA.get(), true)
+  for (const fn of handlers) fn({ key: viewStorageKey })
+  assert.equal(storeA.get(), false)
+  assert.deepEqual(seen, [true, false])
+
+  // Unsubscribing cleans up window storage listeners without losing persisted user preference
+  unsub()
+  assert.equal(handlers.size, 0)
+  assert.equal(readTreeViewPreference(storage), false)
+
+  // Blocked/throwing storage still toggles in memory without throwing
+  const broken = { getItem() { throw new Error('denied') }, setItem() { throw new Error('denied') } }
+  const fallback = createTreeViewStore(() => broken, () => null)
+  assert.equal(fallback.get(), false)
+  fallback.set(true)
+  assert.equal(fallback.get(), true)
+})
 
 test('header toggle opens, reveals covered tab without duplicating, and hides visible Git sidebar', () => {
   const calls = []

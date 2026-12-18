@@ -7646,7 +7646,68 @@ var route2 = "/api/alps-dsh/git-sidebar";
 var prefix = "dsh-resource://alps-git/";
 var gitKind = "alps-git";
 var diffKind = "alps-git-diff";
+var viewStorageKey = "alps-dsh.git-sidebar.view.v1";
 var address = (data) => prefix + encodeURIComponent(JSON.stringify(data));
+function readTreeViewPreference(storage = globalThis.localStorage, fallback = false) {
+  if (!storage || typeof storage.getItem !== "function") return fallback;
+  try {
+    const raw = storage.getItem(viewStorageKey);
+    if (raw === null || raw === void 0) return false;
+    if (raw === "tree" || raw === "true") return true;
+    if (raw === "list" || raw === "false") return false;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.asTree === "boolean") return parsed.asTree;
+    return false;
+  } catch {
+    return fallback;
+  }
+}
+function writeTreeViewPreference(asTree, storage = globalThis.localStorage) {
+  const next = Boolean(asTree);
+  try {
+    storage?.setItem?.(viewStorageKey, JSON.stringify({ asTree: next }));
+  } catch {
+  }
+  return next;
+}
+function createTreeViewStore(storage = () => globalThis.localStorage, target = () => globalThis.window) {
+  let cached = readTreeViewPreference(storage(), false);
+  const listeners = /* @__PURE__ */ new Set();
+  const emit = () => {
+    for (const fn of listeners) fn();
+  };
+  return {
+    get() {
+      if (listeners.size === 0) cached = readTreeViewPreference(storage(), cached);
+      return cached;
+    },
+    set(next) {
+      const value = writeTreeViewPreference(next, storage());
+      if (value !== cached) {
+        cached = value;
+        emit();
+      }
+    },
+    subscribe(fn) {
+      if (listeners.size === 0) cached = readTreeViewPreference(storage(), cached);
+      listeners.add(fn);
+      const win = target();
+      const onStorage = (event) => {
+        if (event && event.key !== null && event.key !== viewStorageKey) return;
+        const next = readTreeViewPreference(storage(), cached);
+        if (next !== cached) {
+          cached = next;
+          emit();
+        }
+      };
+      win?.addEventListener?.("storage", onStorage);
+      return () => {
+        listeners.delete(fn);
+        win?.removeEventListener?.("storage", onStorage);
+      };
+    }
+  };
+}
 function siblingDockPane(sidebarRight, sessionId, currentPaneId) {
   if (!currentPaneId) return void 0;
   for (const item of sidebarRight?.tabsIn?.(sessionId) || []) {
@@ -8348,7 +8409,8 @@ function AiButton({ call, onMessage, t, disabled }) {
 var panel_default = ".alps-scm { --hover:color-mix(in srgb,currentColor 8%,transparent); --border:color-mix(in srgb,currentColor 15%,transparent); --blue:var(--color-accent,#1376ba); height:100%; min-width:0; overflow:auto; font:13px/1.45 'Segoe UI',system-ui,sans-serif; color:inherit; text-align:left; }\n.alps-scm * { box-sizing:border-box }\n.alps-scm button,.alps-scm summary { cursor:pointer; font:inherit; background:none; color:inherit; border:0; border-radius:3px; text-align:left; padding:2px 6px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }\n.alps-scm button:disabled { opacity:.45; cursor:default }\n.alps-scm button:enabled:hover,.alps-scm summary:hover,.alps-scm .sc-file:hover { background:var(--hover) }\n.alps-scm button:focus-visible,.alps-scm textarea:focus,.alps-scm input:focus { outline:1px solid var(--blue); outline-offset:-1px }\n.alps-scm p { margin:8px 14px; opacity:.75 }\n.alps-scm .sc-row { display:flex; align-items:center; width:100%; min-height:22px; gap:2px; padding:0 6px }\n.alps-scm .sc-row>button:first-child,.alps-scm .sc-row>strong { flex:1; overflow:hidden; text-overflow:ellipsis }\n.alps-scm .sc-row button,.alps-scm .sc-commit>div>button { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:24px; padding:4px; border-radius:5px; flex:none }\n.alps-scm .sc-row>button:first-child { justify-content:flex-start }\n.alps-scm .sc-row span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }\n.alps-scm .sc-top,.alps-scm .sc-toolbar { padding:0 10px; gap:4px }\n.alps-scm .sc-top { height:38px; border-bottom:1px solid var(--border) }\n.alps-scm .sc-top .sc-repo { font-weight:600; font-size:14px; gap:8px }\n.alps-scm .sc-toolbar { height:35px; font-size:12px }\n.alps-scm .sc-toolbar button:first-child { color:light-dark(#155fa8,#82bfff) }\n.alps-scm .sc-heading { min-height:30px; padding:0 10px 0 6px; gap:2px }\n.alps-scm .sc-heading>button:first-child { font-weight:600; font-size:12px; gap:5px }\n.alps-scm .major>.sc-heading { border-top:1px solid var(--border); margin-top:12px; height:36px }\n.alps-scm .sc-row small { display:inline-flex; align-items:center; justify-content:center; min-width:18px; font:500 11px/18px system-ui; padding:0 5px; border-radius:9px; background:var(--hover) }\n.alps-scm .sc-file[data-selected=true],.alps-scm .sc-node[aria-expanded=true] { background:color-mix(in srgb,var(--blue) 19%,transparent) }\n.alps-scm .sc-changes section+section { margin-top:6px }\n.alps-scm .sc-empty,.alps-scm .sc-commit { display:grid; gap:6px; padding:6px 12px 8px }\n.alps-scm .sc-commit>div { display:flex; align-items:start; border-radius:6px }\n.alps-scm .sc-commit>div:first-child { border:1px solid var(--border); background:light-dark(#fff,#ffffff08); padding:3px }\n.alps-scm .sc-commit>div:first-child:focus-within { border-color:var(--blue) }\n.alps-scm .sc-commit>div>textarea { flex:1; min-width:0; background:transparent; font:inherit; color:inherit; border:none; outline:none; padding:4px 6px; resize:vertical; min-height:30px }\n.alps-scm .sc-commit textarea::placeholder { color:currentColor; opacity:.6 }\n.alps-scm .primary { background:var(--blue); color:white; border-radius:6px; text-align:center; overflow:hidden }\n.alps-scm .sc-commit .primary button { height:30px; padding:0 9px; border-radius:0; font-weight:500 }\n.alps-scm .primary button:first-child { flex:1; border-right:1px solid #fff4 }\n.alps-scm .primary button:hover:enabled { background:#ffffff18 }\n.alps-scm .sc-file { padding:0 10px 0 23px; height:26px }\n.alps-scm .sc-type { flex:none; width:16px; display:grid; place-items:center; font:700 11px/1 system-ui; color:light-dark(#667182,#aab4c4) }\n.alps-scm [data-type=TS],.alps-scm [data-type=md] { color:light-dark(#1665ab,#67b5ff) }\n.alps-scm [data-type=JS],.alps-scm [data-type=json] { color:light-dark(#8e6404,#e4c651) }\n.alps-scm [data-type=code] { color:light-dark(#b44527,#ed906c) }\n.alps-scm [data-type=css] { color:light-dark(#8543b7,#c697f3) }\n.alps-scm details { padding-left:12px }\n.alps-scm .sc-file>button:first-child { display:flex; align-items:center; gap:5px; padding:1px 2px; color:var(--mark,inherit) }\n.alps-scm .sc-file span,.alps-scm em,.alps-scm .sc-node span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }\n.alps-scm svg { flex:none }\n.alps-scm em { opacity:.65; font-style:normal; font-size:12px; flex:1; min-width:0 }\n.alps-scm .sc-hover { display:none }\n.alps-scm .sc-file:hover .sc-hover,.alps-scm .sc-file:focus-within .sc-hover { display:flex }\n@media(hover:none){.alps-scm .sc-hover { display:flex }}\n.alps-scm [data-mark=M] { --mark:light-dark(#946112,#dfbd87) }\n.alps-scm [data-mark=A],.alps-scm [data-mark=U] { --mark:light-dark(#237242,#7fbe89) }\n.alps-scm [data-mark=D],.alps-scm [data-mark='!'] { --mark:light-dark(#ac3737,#ed8484) }\n.alps-scm [data-mark=D] span { text-decoration:line-through }\n.alps-scm .sc-file b { text-align:center; color:var(--mark); width:18px; font-size:11px }\n.alps-scm .sc-log { padding-bottom:10px }\n.alps-scm .sc-node { height:26px; gap:8px; padding:0 12px; border-radius:0 }\n.alps-scm .sc-node>svg { height:26px; max-width:38% }\n.alps-scm .sc-node span { flex:1 }\n.alps-scm .sc-node small { color:light-dark(#1960a7,#8ec6ff); background:light-dark(#deedff,#243d59); max-width:35%; overflow:hidden; gap:4px; justify-content:start; padding:0 7px; border-radius:5px }\n.alps-scm .sc-node em { text-align:right; flex:0 1 auto; max-width:30%; margin-left:auto }\n.alps-scm .sc-file>button:first-child { gap:8px; color:inherit; background:transparent }\n.alps-scm .sc-file span { flex:none; max-width:calc(100% - 25px) }\n.alps-scm .sc-file em { color:inherit; opacity:.55; flex:1 1 0 }\n.alps-scm .sc-node small span { flex:0 1 auto }\n.alps-scm .sc-commit>div>textarea { resize:none; field-sizing:content; min-height:42px; max-height:140px }\n.alps-scm .sc-file b { flex:none; font-size:12px; font-weight:600 }\n.alps-scm .sc-file .sc-hover { flex:none }\n.alps-scm .sc-file .sc-hover button { padding:3px }\n.alps-scm .sc-file:is(:hover,:focus-within) em { display:none }\n.alps-scm .sc-heading:not(:hover,:focus-within)>button:not(:first-child) { opacity:.65 }\n.alps-scm .sc-detail { background:var(--hover); padding:6px 16px }\n.alps-scm pre { margin:4px 0; font:inherit; white-space:pre-wrap; overflow-wrap:anywhere }\n.alps-scm .sc-detail button { display:block; width:100% }\n.alps-scm .sc-error { padding:8px; color:light-dark(#a13333,#f59797); overflow-wrap:anywhere; white-space:pre-wrap; max-height:140px; overflow:auto }\n.alps-scm .sc-error button { float:right }\n.alps-scm progress { width:100%; height:3px; display:block }\n.alps-scm dialog { margin:auto; color:CanvasText; background:Canvas }\n.alps-scm dialog::backdrop { background:#0003 }\n.alps-scm .sc-dialog { border:1px solid var(--border); border-radius:6px; padding:0; width:min(390px,90vw); max-height:80vh; box-shadow:0 8px 30px #0003 }\n.alps-scm .sc-dialog.sc-context { width:min(245px,90vw) }\n.alps-scm .sc-dialog.sc-context::backdrop { background:transparent }\n.alps-scm .sc-context .sc-row,.alps-scm .sc-context input { display:none }\n.alps-scm .sc-dialog.sc-context form { padding:4px }\n.alps-scm .sc-options button:focus-visible { background:var(--blue); color:white }\n.alps-scm .sc-dialog form { padding:10px; display:grid; gap:8px; grid-template-columns:minmax(0,1fr) }\n.alps-scm .sc-dialog input { display:block; width:100%; background:var(--hover); color:inherit; font:inherit; border:1px solid var(--border); padding:6px }\n.alps-scm .sc-options { max-height:55vh; overflow:auto }\n.alps-scm .sc-options button { width:100%; display:block; padding:5px 8px }\n.alps-scm .sc-dialog footer { display:flex; gap:8px; justify-content:end }\n";
 
 // src/modules/git-sidebar/panel.jsx
-function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
+var defaultTreeView = createTreeViewStore();
+function Panel({ sessionId, cwd, tab, call, changes, t, open, treeView = defaultTreeView }) {
   const [repos, setRepos] = (0, import_react21.useState)(null);
   const [repo, choose] = (0, import_react21.useState)("");
   const [error, report] = (0, import_react21.useState)("");
@@ -8356,6 +8418,8 @@ function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
   const [busy, setBusy] = (0, import_react21.useState)(false);
   const [version, update] = (0, import_react21.useState)(0);
   const [messages, setMessages] = (0, import_react21.useState)(/* @__PURE__ */ new Map());
+  const asTree = (0, import_react21.useSyncExternalStore)(treeView.subscribe, treeView.get, () => false);
+  const toggleTree = (0, import_react21.useCallback)(() => treeView.set(!treeView.get()), [treeView]);
   const refresh = (0, import_react21.useCallback)(() => update((n) => n + 1), []);
   const scanId = (0, import_react21.useRef)(0);
   const scan = (0, import_react21.useCallback)(async (preferred) => {
@@ -8422,7 +8486,7 @@ function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
     Repository,
     {
       key: repo,
-      ...{ t, version, run, show, report, busy, refresh },
+      ...{ t, version, run, show, report, busy, refresh, asTree, toggleTree },
       visible: tab.visible,
       call: local,
       open: (data, mode) => open({ ...data, repo }, mode),
@@ -8432,10 +8496,9 @@ function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
   )), dialog && /* @__PURE__ */ import_react21.default.createElement(Dialog, { key: dialog.title, spec: dialog, close: () => show(null), t }));
 }
 function Repository(props) {
-  const { t, call, version, visible, open, run, report, message, setMessage, busy } = props;
+  const { t, call, version, visible, open, run, report, message, setMessage, busy, asTree, toggleTree } = props;
   const [status, setStatus] = (0, import_react21.useState)(null);
   const [refs, setRefs] = (0, import_react21.useState)(null);
-  const [asTree, toggle3] = (0, import_react21.useState)(false);
   (0, import_react21.useEffect)(() => {
     if (!visible || busy) return;
     let active = true, timer;
@@ -8478,7 +8541,7 @@ function Repository(props) {
   const branchTitle = status.branch || status.head.slice(0, 8) || "HEAD";
   const commitTitle = t("\u63D0\u4EA4", "Commit");
   const sync = network.at(-1);
-  return /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-row sc-toolbar" }, /* @__PURE__ */ import_react21.default.createElement("button", { title: branchTitle, onClick: () => menu(t("\u5206\u652F", "Branch"), branch) }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "branch" }), /* @__PURE__ */ import_react21.default.createElement("span", null, branchTitle)), /* @__PURE__ */ import_react21.default.createElement("button", { title: sync[0], onClick: sync[1] }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "sync" }), !!(status.behind || status.ahead) && `${status.behind}\u2193 ${status.ahead}\u2191`), /* @__PURE__ */ import_react21.default.createElement("button", { title: asTree ? t("\u5217\u8868", "List") : t("\u76EE\u5F55\u6811", "Tree"), onClick: () => toggle3(!asTree) }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: asTree ? "list" : "tree" })), /* @__PURE__ */ import_react21.default.createElement("button", { title: t("\u66F4\u591A\u64CD\u4F5C", "More Actions"), onClick: () => menu("Git", more) }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "more" }))), /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-changes" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-commit" }, /* @__PURE__ */ import_react21.default.createElement("div", null, /* @__PURE__ */ import_react21.default.createElement("textarea", { rows: "2", value: message, "aria-label": t("\u63D0\u4EA4\u6D88\u606F", "Commit message"), placeholder: t("\u6D88\u606F (Ctrl+Enter \u63D0\u4EA4)", "Message (Ctrl+Enter to commit)"), onChange: (e) => setMessage(e.target.value), onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-row sc-toolbar" }, /* @__PURE__ */ import_react21.default.createElement("button", { title: branchTitle, onClick: () => menu(t("\u5206\u652F", "Branch"), branch) }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "branch" }), /* @__PURE__ */ import_react21.default.createElement("span", null, branchTitle)), /* @__PURE__ */ import_react21.default.createElement("button", { title: sync[0], onClick: sync[1] }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "sync" }), !!(status.behind || status.ahead) && `${status.behind}\u2193 ${status.ahead}\u2191`), /* @__PURE__ */ import_react21.default.createElement("button", { title: asTree ? t("\u5217\u8868", "List") : t("\u76EE\u5F55\u6811", "Tree"), "aria-pressed": asTree, onClick: toggleTree }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: asTree ? "list" : "tree" })), /* @__PURE__ */ import_react21.default.createElement("button", { title: t("\u66F4\u591A\u64CD\u4F5C", "More Actions"), onClick: () => menu("Git", more) }, /* @__PURE__ */ import_react21.default.createElement(Icon, { name: "more" }))), /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-changes" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-commit" }, /* @__PURE__ */ import_react21.default.createElement("div", null, /* @__PURE__ */ import_react21.default.createElement("textarea", { rows: "2", value: message, "aria-label": t("\u63D0\u4EA4\u6D88\u606F", "Commit message"), placeholder: t("\u6D88\u606F (Ctrl+Enter \u63D0\u4EA4)", "Message (Ctrl+Enter to commit)"), onChange: (e) => setMessage(e.target.value), onKeyDown: (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
       e.stopPropagation();

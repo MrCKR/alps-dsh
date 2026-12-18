@@ -1,13 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Icon } from './icons.jsx'
-import { groups } from './model.js'
+import { createTreeViewStore, groups } from './model.js'
 import { Section, Dialog, actions } from './controls.jsx'
 import { Files } from './files.jsx'
 import { Graph } from './graph.jsx'
 import { AiButton } from './ai-client.js'
 import css from './panel.css'
 
-export function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
+const defaultTreeView = createTreeViewStore()
+
+export function Panel({ sessionId, cwd, tab, call, changes, t, open, treeView = defaultTreeView }) {
   const [repos,setRepos] = useState(null)
   const [repo,choose] = useState('')
   const [error,report] = useState('')
@@ -15,6 +17,8 @@ export function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
   const [busy,setBusy] = useState(false)
   const [version,update] = useState(0)
   const [messages,setMessages] = useState(new Map())
+  const asTree = useSyncExternalStore(treeView.subscribe, treeView.get, () => false)
+  const toggleTree = useCallback(() => treeView.set(!treeView.get()), [treeView])
   const refresh = useCallback(() => update(n => n+1),[])
   const scanId = useRef(0)
   const scan = useCallback(async preferred => {
@@ -67,7 +71,7 @@ export function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
         {!repos && !error && <p>{t('正在查找仓库…','Searching for repositories…')}</p>}
         {repos?.truncated && <p>{t('部分目录未扫描或仓库不可用。','Some folders or repositories were skipped.')}</p>}
         {repos && !repo && <div className="sc-empty"><p>{t('此工作区中没有可用的 Git 仓库。','No Git repositories found in this workspace.')}</p><button className="primary" onClick={() => create(false)}>{init}</button><button onClick={() => create(true)}>{clone}</button></div>}
-      {repo && <Repository key={repo} {...{t,version,run,show,report,busy,refresh}} visible={tab.visible} call={local} open={(data, mode) => open({...data,repo}, mode)}
+      {repo && <Repository key={repo} {...{t,version,run,show,report,busy,refresh,asTree,toggleTree}} visible={tab.visible} call={local} open={(data, mode) => open({...data,repo}, mode)}
         message={messages.get(repo) || ''} setMessage={text => setMessages(old => new Map(old).set(repo,text))}/>}
     </div>
     {dialog && <Dialog key={dialog.title} spec={dialog} close={() => show(null)} t={t}/>}
@@ -75,10 +79,9 @@ export function Panel({ sessionId, cwd, tab, call, changes, t, open }) {
 }
 
 function Repository(props) {
-  const { t, call, version, visible, open, run, report, message, setMessage, busy } = props
+  const { t, call, version, visible, open, run, report, message, setMessage, busy, asTree, toggleTree } = props
   const [status,setStatus] = useState(null)
   const [refs,setRefs] = useState(null)
-  const [asTree,toggle] = useState(false)
   useEffect(() => {
     if (!visible || busy) return
     let active = true, timer
@@ -109,7 +112,7 @@ function Repository(props) {
     <div className="sc-row sc-toolbar">
       <button title={branchTitle} onClick={() => menu(t('分支','Branch'),branch)}><Icon name="branch"/><span>{branchTitle}</span></button>
       <button title={sync[0]} onClick={sync[1]}><Icon name="sync"/>{!!(status.behind || status.ahead) && `${status.behind}↓ ${status.ahead}↑`}</button>
-      <button title={asTree ? t('列表','List') : t('目录树','Tree')} onClick={() => toggle(!asTree)}><Icon name={asTree ? 'list' : 'tree'}/></button>
+      <button title={asTree ? t('列表','List') : t('目录树','Tree')} aria-pressed={asTree} onClick={toggleTree}><Icon name={asTree ? 'list' : 'tree'}/></button>
       <button title={t('更多操作','More Actions')} onClick={() => menu('Git', more)}><Icon name="more"/></button>
     </div>
     <div className="sc-changes">
