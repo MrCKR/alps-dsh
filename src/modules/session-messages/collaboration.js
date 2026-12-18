@@ -1,13 +1,15 @@
 import { createRecovery, intentOf } from './recovery.js'
 import { messageId, sendSessionMessage } from './send-message.js'
-import { createSession, listSessions, verifyTarget } from './sessions.js'
+import { configureSession, createSession, listSessions, verifyTarget } from './sessions.js'
+
+export const managementTools = new Set(['session_create', 'session_move', 'session_configure'])
 
 // Only active Host dispatches are coordinated. Never infer a task outcome from idle state.
 export function createCollaboration(ctx, enabled, settings) {
   const tasks = new Map()
   const liveParents = new Map()
   const parents = {
-    get: id => liveParents.get(id) ?? settings.tree?.()?.get(id),
+    get: id => settings.tree?.()?.get(id) ?? liveParents.get(id),
     set(id, edge) {
       liveParents.set(id, edge)
       return settings.tree?.()?.record(id, edge)
@@ -152,12 +154,19 @@ export function createCollaboration(ctx, enabled, settings) {
   async function execute(name, args, invocation) {
     const exec = { agent: invocation.agent, callId: invocation.callId, signal: AbortSignal.any([invocation.signal, lifetime.signal]) }
     function guard() {
-      if (disposed || !enabled() || (name === 'session_create' && !settings.canCreate())) throw new Error('Session collaboration is disabled')
+      if (disposed || !enabled() || (managementTools.has(name) && !settings.canCreate())) throw new Error('Session collaboration is disabled')
       exec.signal.throwIfAborted()
       if (!exec.agent?.id || !exec.callId) throw new Error('An originating agent session and call ID are required')
     }
     guard()
     if (name === 'session_list') return listSessions(ctx, args, exec, parents)
+    if (name === 'session_configure') return configureSession(ctx, args, exec, guard)
+    if (name === 'session_move') {
+      const tree = settings.tree?.()
+      if (!tree) throw new Error('Session tree unavailable')
+      if (exec.agent.session.header.origin === 'subagent') throw new Error('Expected an ordinary session')
+      return tree.move(args, exec.agent.id, exec.signal, guard)
+    }
     if (name === 'session_wait') return wait(args, exec)
     if (name === 'session_send_message') return send(args, exec, guard)
     if (name !== 'session_create') throw new Error('Unknown session operation')
@@ -173,12 +182,13 @@ export function createCollaboration(ctx, enabled, settings) {
     const previous = intent && recovery.replay(creations.values(), source, turn, intent)
     if (previous) return previous.promise
     const entry = { source, turn, callId: exec.callId, intent }
+    const release = settings.tree?.()?.reserve?.(source)
     entry.promise = createSession(ctx, request, exec, id => {
       entry.id = id
       const recorded = parents.set(id, { source, depth })
       recovery.changed()
       return recorded
-    }, guard, (message, permission) => send(message, exec, guard, permission))
+    }, guard, (message, permission) => send(message, exec, guard, permission)).finally(release)
     creations.set(key, entry)
     entry.promise.then(() => { entry.ready = true; recovery.changed() }, () => { if (!entry.id) creations.delete(key) })
     return entry.promise

@@ -1,4 +1,4 @@
-// DSH 0.2.2-rc.5. Keep native Session/Agent access in this adapter.
+// DSH 0.3.0-rc.3. Keep native Session/Agent access in this adapter.
 export const PERMISSIONS = ['default', 'inherit', 'read-only', 'workspace-write', 'danger-full-access']
 const levels = ['read-only', 'workspace-write', 'danger-full-access']
 
@@ -35,9 +35,9 @@ export function permissionFor(ctx, agent, choice = 'default') {
   return checkPermission(ctx, agent.session, name)
 }
 
-export async function verifyTarget(ctx, agent, target, signal) {
+async function resolveTarget(ctx, agent, target, signal) {
   const { workspace, cwd } = workspaceOf(ctx, agent)
-  if (target === agent.id) throw new Error('Cannot message the originating session')
+  if (!target?.trim() || target === agent.id) throw new Error('Expected another session, not the originating session')
   if (ctx.workspaceRegistry.archivedSessionIds.includes(target) || (workspace && !workspace.sessionIds.includes(target))) {
     throw new Error('Target is archived or outside this workspace')
   }
@@ -48,7 +48,17 @@ export async function verifyTarget(ctx, agent, target, signal) {
   if (session.header.cwd !== cwd || session.header.origin === 'subagent') throw new Error('Expected an ordinary session in this workspace')
   const effective = ctx.permissionPresets.current(session)
   checkPermission(ctx, agent.session, effective)
-  return effective
+  return { target: result.agent, permission: effective }
+}
+
+export async function verifyTarget(ctx, agent, target, signal) {
+  return (await resolveTarget(ctx, agent, target, signal)).permission
+}
+
+function modelFields(selection) {
+  if (!selection) return {}
+  const { provider, model, reasoningEffort } = selection
+  return { provider, model, ...(reasoningEffort && { reasoning_effort: reasoningEffort }) }
 }
 
 export async function listSessions(ctx, args, exec, parents) {
@@ -67,31 +77,88 @@ export async function listSessions(ctx, args, exec, parents) {
     const hints = row.projections?.values
     const title = hints?.title ?? ''
     const status = row.running ? 'running' : row.agentAvailable ? 'idle' : 'inactive'
-    const creator = parents.get(id)?.source
+    const relation = parents.get(id)
+    const creator = relation?.creator === undefined ? relation?.source : relation.creator
     if (args.query && !`${title} ${id}`.toLowerCase().includes(args.query.toLowerCase())) continue
     if (args.status && args.status !== status) continue
     if (args.created_by && creator !== args.created_by) continue
     rows.push({ session_id: id, title, status, updated_at: row.updatedAt, blank: row.blank,
-      ...(creator && { created_by: creator }), ...(hints?.permissions && { permission: hints.permissions.currentValue }) })
+      ...(creator && { created_by: creator }), ...(relation?.source && { parent_id: relation.source }),
+      depth: relation?.depth ?? 0, ...(hints?.permissions && { permission: hints.permissions.currentValue }),
+      ...modelFields(hints?.modelSelection?.next ?? ctx.agents.get?.(id)?.model.current()) })
   }
   const page = rows.slice(offset, offset + limit)
   return { source_session_id: exec.agent.id, cwd, items: page, ...(rows.length > offset + limit && { next_offset: offset + limit }) }
 }
 
-async function modelFor(ctx, agent, args) {
-  if (args.provider !== undefined || (args.model !== undefined && args.model !== 'inherit')) {
-    if (!args.provider?.trim() || !args.model?.trim() || args.model === 'inherit') throw new Error('Specify both provider and model')
-    const modelController = typeof ctx.get === 'function' ? ctx.get('modelController') : ctx.modelController
-    if (!modelController?.catalog) throw new Error('Model catalog unavailable')
-    const catalog = await modelController.catalog()
-    const model = catalog.groups.find(group => group.id === args.provider)?.models.find(item => item.id === args.model)
-    if (!model || !catalog.routableProviders.includes(args.provider)) throw new Error('Model route unavailable')
-    if (args.reasoning_effort && !model.reasoning?.efforts.some(item => item.id === args.reasoning_effort)) throw new Error('Unsupported reasoning effort')
-    const effort = args.reasoning_effort ?? model.reasoning?.defaultEffort
-    return { provider: args.provider, model: args.model, ...(effort && { reasoningEffort: effort }) }
-  }
-  if (args.reasoning_effort !== undefined) throw new Error('Specify provider and model with reasoning_effort')
-  return agent.model.current()
+async function modelFor(ctx, agent, args, editing = false) {
+  const current = agent.model.current()
+  const changeRoute = args.provider !== undefined || (args.model !== undefined && (editing || args.model !== 'inherit'))
+  if (!changeRoute && args.reasoning_effort === undefined) return current
+  const { provider, model } = changeRoute ? args : current ?? {}
+  if (!provider?.trim() || !model?.trim() || model === 'inherit') throw new Error('Specify both provider and model')
+  const controller = typeof ctx.get === 'function' ? ctx.get('modelController') : ctx.modelController
+  if (!controller?.catalog) throw new Error('Model catalog unavailable')
+  const catalog = await controller.catalog()
+  const entry = catalog.groups.find(group => group.id === provider)?.models.find(item => item.id === model)
+  if (!entry || !catalog.routableProviders.includes(provider)) throw new Error('Model route unavailable')
+  const efforts = entry.reasoning?.efforts.map(item => item.id) ?? []
+  let effort = args.reasoning_effort
+  if (effort === 'default') effort = undefined
+  else if (effort !== undefined) {
+    if (!efforts.includes(effort)) throw new Error(`Unsupported reasoning effort. Available: ${[...efforts, 'default'].join(', ')}`)
+  } else if (editing && current?.provider === provider && current.model === model) effort = current.reasoningEffort
+  else if (editing && efforts.includes(current?.reasoningEffort)) effort = current.reasoningEffort
+  else effort = entry.reasoning?.defaultEffort
+  return { provider, model, ...(effort && { reasoningEffort: effort }) }
+}
+
+function sameModel(a, b) {
+  return a?.provider === b?.provider && a?.model === b?.model && a?.reasoningEffort === b?.reasoningEffort
+}
+
+export async function configureSession(ctx, args, exec, guard) {
+  const { agent, signal } = exec
+  const id = args.session_id
+  const changeModel = args.provider !== undefined || args.model !== undefined || args.reasoning_effort !== undefined
+  if (!changeModel && args.permission === undefined) throw new Error('Provide permission, provider and model, or reasoning_effort')
+  const { target, permission: before } = await resolveTarget(ctx, agent, id, signal)
+  if (target.status !== 'idle') throw new Error('Target session is busy')
+  const permission = args.permission === undefined ? before : permissionFor(ctx, agent, args.permission)
+  const previous = target.model.current()
+  const selected = changeModel ? await modelFor(ctx, target, args, true) : previous
+  if (changeModel) await ctx.llm.resolveCallConfig(selected)
+  guard()
+  // Claim idle only after asynchronous catalog checks. No global model setter,
+  // no interruption of active turns and no interleaved prompts during writes.
+  return target.runMaintenance(async maintenance => {
+    maintenance.throwIfAborted()
+    guard()
+    const { workspace, cwd } = workspaceOf(ctx, agent)
+    const permissions = ctx.permissionPresets
+    const session = target.session
+    if (ctx.agents.get(id) !== target || ctx.workspaceRegistry.archivedSessionIds.includes(id)
+      || !workspace?.sessionIds.includes(id) || session.header.cwd !== cwd || session.header.origin === 'subagent'
+      || permissions.current(session) !== before || !sameModel(previous, target.model.current())) {
+      throw new Error('Target changed during validation. Refresh session_list and retry.')
+    }
+    checkPermission(ctx, agent.session, before)
+    checkPermission(ctx, agent.session, permission)
+    try {
+      if (permission !== before) permissions.set(session, permission)
+      if (permissions.current(session) !== permission) throw new Error('Permission verification failed')
+      if (changeModel && !sameModel(previous, selected)) target.model.select(selected)
+      if (!sameModel(target.model.current(), selected)) throw new Error('Model verification failed')
+    } catch (error) {
+      try {
+        if (permissions.current(session) !== before) permissions.set(session, before)
+        if (previous && !sameModel(target.model.current(), previous)) target.model.select(previous)
+        if (permissions.current(session) !== before || !sameModel(target.model.current(), previous)) throw new Error('Verification failed')
+      } catch { throw new Error(`Session ${id} may be partially configured. Check its settings. ${error.message}`) }
+      throw error
+    }
+    return { session_id: id, permission, ...modelFields(selected) }
+  })
 }
 
 export async function createSession(ctx, args, exec, record, guard, send) {

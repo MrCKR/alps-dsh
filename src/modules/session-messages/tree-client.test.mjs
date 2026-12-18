@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { forest, arrange } from './tree-model.js'
+import { forest, arrange, branchStatus, treeIndent } from './tree-model.js'
 import { createTreeClient } from './tree-client.js'
-import { createSidebarAdapter, nativeRow } from './sidebar-adapter.js'
+import { bindSort, createSidebarAdapter, nativeRow } from './sidebar-adapter.js'
 
 const ids = ['root', 'a', 'b', 'nested', 'other']
 const edges = [
@@ -19,6 +19,80 @@ function fixture() {
 }
 const shown = (native, model) => arrange(native, forest(model)).filter(row => !row.hidden).map(row => row.id)
 
+test('indent depends on depth only, including a leaf next to a parent and a paginated row', () => {
+  const nodes = forest(fixture())
+  const rows = arrange(['nested'], nodes)
+  assert.deepEqual(rows.map(({ node }) => treeIndent(node.depth)), ['0px', '14px', '28px', '14px'])
+})
+
+test('blue arrows count busy descendants only, with fractions restricted to collapsed groups', () => {
+  const data = fixture()
+  const mark = (id, settings) => branchStatus(forest(data).get(id), { status: true, count: true, ...settings })
+  assert.deepEqual(mark('root'), { running: 1, badge: '' })
+  assert.deepEqual(mark('b'), { running: 0, badge: '' })
+  data.views.set('root', { collapsed: true })
+  data.statuses.set('root', { running: true })
+  assert.deepEqual(mark('root'), { running: 1, badge: '1/3' })
+  assert.deepEqual(mark('root', { status: false }), { running: 0, badge: '3' })
+  assert.deepEqual(mark('root', { count: false }), { running: 1, badge: '' })
+  data.statuses.set('root', { completionUnread: true })
+  assert.equal(forest(data).get('root').reminder, 1)
+  assert.equal(mark('root').badge, '1/3')
+  data.statuses.set('b', { running: false, completionUnread: true })
+  assert.deepEqual(mark('root'), { running: 0, badge: '3' })
+  data.statuses.set('nested', { running: true, pendingInteraction: 'approval' })
+  assert.equal(mark('root').running, 0)
+  data.statuses.set('nested', { running: true })
+  assert.equal(mark('a').running, 1)
+  assert.equal(mark('root').badge, '1/3')
+  data.views.set('a', { collapsed: true })
+  data.statuses.set('a', { running: true })
+  assert.equal(mark('a').badge, '1/1')
+  assert.equal(mark('root').badge, '2/3')
+  data.views.set('nested', { detached: true })
+  assert.equal(mark('root').badge, '1/2')
+  data.projections = { a: { values: { subagentCatalog: [{ id: 'worker' }] } } }
+  data.statuses.set('worker', { running: true })
+  assert.equal(mark('root').badge, '1/2')
+  data.statuses.delete('a')
+  assert.equal(mark('root').badge, '1/2')
+  assert.equal(mark('a').running, 0)
+})
+
+test('manual root order moves a whole branch and child ranks stay within their parent', () => {
+  const model = fixture()
+  model.views.set('b', { rank: 0 })
+  model.views.set('a', { rank: 1 })
+  const peers = new Map([['root', { parent: null, workspace: 'w', rank: 1 }], ['other', { parent: null, workspace: 'w', rank: 0 }]])
+  assert.deepEqual(arrange(ids, forest(model), peers).map(row => row.id), ['other', 'root', 'b', 'a', 'nested'])
+})
+
+test('grip drag sorts siblings only, leaves native drags alone and releases listeners', () => {
+  const handlers = new Map()
+  const group = { addEventListener: (key, fn) => handlers.set(key, fn), removeEventListener: key => handlers.delete(key) }
+  const calls = []
+  const store = { getSnapshot: () => ({ peers: new Map([['a', { parent: 'root' }]]) }), sort: (...args) => calls.push(args) }
+  const dispose = bindSort(group, { siblings: new Map([['a', ['a', 'b', 'c']]]) }, store)
+  const row = { dataset: { rowKey: 'session:b' }, getBoundingClientRect: () => ({ top: 10, height: 30 }) }
+  const event = { target: { dataset: {}, closest: () => row }, dataTransfer: { setData() {} }, clientY: 30, preventDefault() {}, stopPropagation() {} }
+  handlers.get('dragstart')(event)
+  handlers.get('drop')(event)
+  assert.deepEqual(calls, [])
+  event.target.dataset.alpsGrip = 'a'
+  handlers.get('dragstart')(event)
+  handlers.get('dragover')({ ...event, type: 'dragover' })
+  assert.equal(row.dataset.alpsDrop, 'after')
+  handlers.get('drop')(event)
+  assert.deepEqual(calls, [[['b', 'a', 'c'], 'root']])
+  row.dataset.rowKey = 'session:nested'
+  handlers.get('dragstart')(event)
+  handlers.get('drop')(event)
+  assert.equal(calls.length, 1)
+  dispose()
+  assert.equal(handlers.size, 0)
+  assert.equal(row.dataset.alpsDrop, undefined)
+})
+
 test('stable nested siblings, one family across pagination, unrelated sessions stay in order', () => {
   const model = fixture()
   assert.deepEqual(shown(['other', 'b', 'a', 'root'], model), ['other', 'root', 'a', 'nested', 'b'])
@@ -30,13 +104,24 @@ test('stable nested siblings, one family across pagination, unrelated sessions s
   assert.equal(root.containsSelection, true)
   model.statuses = new Map([['worker', { running: true }]])
   model.projections = { a: { values: { subagentCatalog: [{ id: 'worker' }] } } }
-  assert.equal(forest(model).get('root').summary, 2)
+  assert.equal(forest(model).get('root').runningBelow, 1)
   model.views.set('a', { collapsed: true })
   assert.deepEqual(shown(ids, model), ['root', 'a', 'b', 'other'])
   model.views.set('root', { collapsed: true })
   assert.deepEqual(shown(ids, model), ['root', 'other'])
   model.views.set('root', { collapsed: false })
   assert.deepEqual(shown(ids, model), ['root', 'a', 'b', 'other'])
+})
+
+test('folded groups keep reminders alongside running descendants', () => {
+  const data = fixture()
+  data.views.set('root', { collapsed: true })
+  for (const [status, summary] of [[{ completionUnread: true }, 1], [{ completionFailed: true }, 2], [{ pendingInteraction: 'question' }, 3]]) {
+    data.statuses.set('nested', status)
+    const root = forest(data).get('root')
+    assert.equal(root.summary, summary)
+    assert.equal(branchStatus(root, { status: true, count: true }).badge, '1/3')
+  }
 })
 
 test('detach keeps creator and grandchildren, hidden or missing parents never swallow children', () => {
@@ -161,7 +246,7 @@ for (const mode of ['workspace', 'flat']) {
     store.emit()
     for (const id of ['a', 'b', 'nested']) {
       assert.equal(cards.get(id).dataset.alpsFolded, '')
-      assert.equal(cards.get(id).style['--alps-tree-indent'], '16px')
+      assert.equal(cards.get(id).style['--alps-tree-indent'], '14px')
     }
     assert.equal(cards.get('other').dataset.alpsFolded, undefined)
     adapter.dispose()
@@ -191,7 +276,7 @@ test('a mounted blank child is not backfilled and folding/disposal preserves nat
   let state
   adapter.mount({ closest: () => rows[0] }, 'root', value => { state = value })
   assert.deepEqual(state.extras.map(extra => extra.node.id), ['nested', 'b'])
-  assert.equal(rows[1].style['--alps-tree-indent'], '16px')
+  assert.equal(rows[1].style['--alps-tree-indent'], '14px')
   store.getSnapshot().nodes.get('root').collapsed = true
   store.emit()
   assert.equal(rows[1].dataset.alpsFolded, '')

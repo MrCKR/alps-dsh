@@ -11,7 +11,9 @@ function fixture() {
   let count = 0
   function add(id, permission = 'workspace-write') {
     const session = { id, header: { cwd: workspace.path }, permission, turn: 1 }
-    const agent = { id, session, model: { current: () => ({ provider: 'p', model: 'm' }), select: selected => events.push(['select', selected]) } }
+    let selection = { provider: 'p', model: 'm' }
+    const agent = { id, session, status: 'idle', runMaintenance: fn => fn(new AbortController().signal),
+      model: { current: () => selection, select(selected) { selection = selected; events.push(['select', selected]) } } }
     agents.set(id, agent)
     workspace.sessionIds.push(id)
     return agent
@@ -21,7 +23,7 @@ function fixture() {
   const ctx = {
     workspaceRegistry: { list: () => [workspace], archivedSessionIds: [] },
     agentPresets: { presetForSession: () => 'standard' },
-    agents: { turnBoundaryOf: session => ({ lastTurn: session.turn }) },
+    agents: { get: id => agents.get(id), turnBoundaryOf: session => ({ lastTurn: session.turn }) },
     llm: { resolveCallConfig: async () => ({}) },
     permissionPresets: {
       defaultPreset: 'workspace-write', current: session => session.permission,
@@ -29,7 +31,7 @@ function fixture() {
       set(session, name) { events.push(['permission', name]); session.permission = name },
     },
     modelController: {
-      async catalog() { return { routableProviders: ['p'], groups: [{ id: 'p', models: [{ id: 'other', reasoning: { efforts: [{ id: 'high' }] } }] }] } },
+      async catalog() { return { routableProviders: ['p'], groups: [{ id: 'p', models: ['m', 'other'].map(id => ({ id, reasoning: { efforts: [{ id: 'high' }] } })) }] } },
     },
     sessionController: {
       async create(request) { events.push(['create', request]); return { sessionId: add('child-' + ++count, ctx.permissionPresets.defaultPreset).id, agentPreset: request.agentPreset } },
@@ -47,6 +49,51 @@ function fixture() {
   function end(reason = 'completed', agent = target) { service.observe(agent.session, { type: 'turn/end', data: { turn: agent.session.turn, reason: { kind: reason } } }) }
   return { ctx, events, prompts, root, target, agents, flags, service, run, send, claim, end }
 }
+
+test('configure another session independently, carry compatible effort and reset to model default', async () => {
+  const f = fixture()
+  const configure = args => f.run('configure', { session_id: 'target', ...args })
+  const first = await configure({ permission: 'read-only' })
+  assert.deepEqual(first, { session_id: 'target', provider: 'p', model: 'm', permission: 'read-only' })
+  assert.deepEqual(f.events, [['permission', 'read-only']])
+  assert.deepEqual(await configure({ reasoning_effort: 'high' }), { ...first, reasoning_effort: 'high' })
+  const updated = await configure({ provider: 'p', model: 'other', permission: 'workspace-write' })
+  assert.deepEqual(updated, { ...first, permission: 'workspace-write', model: 'other', reasoning_effort: 'high' })
+  const row = (await f.run('list', { query: 'target' })).items[0]
+  assert.equal(row.model, 'other')
+  assert.equal(row.reasoning_effort, 'high')
+  assert.equal((await configure({ reasoning_effort: 'default' })).reasoning_effort, undefined)
+  assert.deepEqual(f.root.model.current(), { provider: 'p', model: 'm' })
+  assert.equal(f.prompts.length, 0)
+})
+
+test('configuration rejects invalid routes, busy targets, escalation and cross-workspace writes before mutation', async () => {
+  const f = fixture()
+  const configure = args => f.run('configure', { session_id: 'target', ...args })
+  await assert.rejects(configure({}), /Provide/)
+  await assert.rejects(configure({ session_id: 'root', permission: 'read-only' }), /originating/)
+  await assert.rejects(configure({ session_id: 'external', permission: 'read-only' }), /outside/)
+  await assert.rejects(configure({ permission: 'read-only', model: 'other' }), /both/)
+  await assert.rejects(configure({ provider: 'p', model: 'missing' }), /unavailable/)
+  await assert.rejects(configure({ permission: 'read-only', reasoning_effort: 'invalid' }), /Unsupported/)
+  f.target.status = 'running'
+  await assert.rejects(configure({ permission: 'read-only' }), /busy/)
+  f.target.status = 'idle'
+  f.root.session.permission = 'workspace-write'
+  await assert.rejects(configure({ permission: 'danger-full-access' }), /Cannot delegate/)
+  f.ctx.llm.resolveCallConfig = async () => { f.ctx.workspaceRegistry.archivedSessionIds.push('target') }
+  await assert.rejects(configure({ reasoning_effort: 'high' }), /changed/)
+  assert.deepEqual(f.events, [])
+})
+
+test('failed model write restores the previous permission and selection', async () => {
+  const f = fixture()
+  const select = f.target.model.select
+  f.target.model.select = value => { select(value); if (value.model === 'other') throw new Error('write failed') }
+  await assert.rejects(f.run('configure', { session_id: 'target', provider: 'p', model: 'other', permission: 'read-only' }), /write failed/)
+  assert.equal(f.target.session.permission, 'workspace-write')
+  assert.deepEqual(f.target.model.current(), { provider: 'p', model: 'm' })
+})
 
 test('independent creation follows the workspace, DSH defaults and local model without sending a task', async () => {
   const f = fixture()

@@ -3074,7 +3074,7 @@ function writeWallpaperStrength(storage, strength) {
 }
 
 // src/modules/godot-web/godot-web.css
-var godot_web_default = "/* DSH 0.2.2\u20130.3.0: only the main Conversation in Hero or Chat opts in (with or without factory slot wrapper). */\r\n.alps-godot-seat, .alps-godot-scope { display: none; }\r\n@scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],\r\n        [data-phase='hero'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='hero'],\r\n        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]),\r\n        [data-phase='active'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))\r\n        to ([data-conversation-content]) {\r\n  .alps-godot-scope {\r\n    display: block; position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px;\r\n    visibility: hidden; pointer-events: none;\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\r\n  /* AppFrame paints its theme ground below the positioned underlay. The\r\n     overlay, controls and columns keep their native order above it. These\r\n     paint-only rules never apply to a different view or an opaque modal. */\r\n  @scope (:has(> [data-shell-overlay]):not([data-rightbar-fullscreen]):has(> .alps-godot-seat[data-godot-wallpaper][open])) {\r\n    :scope { isolation: isolate; }\r\n\r\n    :scope > .alps-godot-seat[data-godot-wallpaper][open] {\r\n      display: block; position: absolute; inset: 0; z-index: -1;\r\n      width: auto; height: auto; max-width: none; max-height: none;\r\n      margin: 0; padding: 0; border: 0; overflow: clip;\r\n      background: transparent; pointer-events: none; -webkit-app-region: initial;\r\n    }\r\n    :scope > .alps-godot-seat > .alps-godot-web-stage {\r\n      opacity: clamp(0, var(--godot-strength, .55), 1);\r\n    }\r\n\r\n    /* These frames paint above the underlay. The opacity control blends the\r\n       program once against the shell's theme background. Drawer chrome and\r\n       independent panels have their own backgrounds. */\r\n    :scope > :has(> div > [data-slot='main']),\r\n    :scope > [data-rightbar-col],\r\n    :scope > [data-shell-bottom],\r\n    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope, > [data-slot-factory='conversation.content'] > [data-conversation-content] .alps-godot-scope),\r\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']),\r\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] > *,\r\n    :scope > [data-rightbar-col] [data-sidebar-right-panel='push'][data-sidebar-right-open]\r\n      [data-dockkit-host='dock'][data-dockkit-pane],\r\n    html[data-windows-titlebar] :scope::before {\r\n      background: transparent;\r\n    }\r\n  }\r\n}\r\n\r\n/* One iframe stays mounted when the dialog is promoted to the top layer. */\r\n.alps-godot-web-stage { position: absolute; inset: 0; }\r\n.alps-godot-web-stage > iframe {\r\n  position: absolute; inset: 0;\r\n  width: 100%; height: 100%;\r\n  border: 0; display: block;\r\n}\r\n.alps-godot-seat:not([data-godot-full]) .alps-godot-web-stage,\r\n.alps-godot-web-stage > iframe[data-active='false'] { pointer-events: none; }\r\n.alps-godot-entry-icon { display: none; }\r\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-label { display: none; }\r\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-icon { display: inline; }\r\n.alps-godot-entry[data-godot-compact] > .alps-godot-entry-trigger { width: 34px; padding-inline: 0; }\r\n.alps-godot-entry button:disabled { opacity: .55; cursor: default; }\r\n.alps-godot-seat[data-godot-full][open] {\r\n  display: block; position: fixed; inset: 0; margin: 0; border: 0; padding: 0;\r\n  width: 100%; height: 100%; max-width: none; max-height: none; overflow: clip;\r\n  background: #000; color: var(--dsw-alias-label-primary); outline: none;\r\n}\r\n.alps-godot-seat[data-godot-full]::backdrop { background: #000; }\r\n.alps-godot-exit {\r\n  position: absolute; inset-block-start: 12px; inset-inline-start: 50%;\r\n  translate: -50% 0; z-index: 1; padding: 7px 12px;\r\n  border: 1px solid var(--dsw-alias-border-l3); border-radius: 8px;\r\n  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);\r\n  font: inherit; cursor: pointer; -webkit-app-region: no-drag;\r\n}\r\n.alps-godot-exit:hover { background: var(--dsw-alias-bg-layer-2); }\r\n.alps-godot-entry { display: inline-flex; gap: 4px; align-items: center; z-index: 0; white-space: nowrap; }\r\n.alps-godot-entry-hero { position: absolute; inset-block-start: 9px; inset-inline-end: 12px; }\r\n.alps-godot-entry button {\r\n  box-sizing: border-box; min-height: 28px; padding: 3px 8px; border-radius: 6px;\r\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\r\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); font: inherit; font-size: 12px; cursor: pointer;\r\n  -webkit-app-region: no-drag;\r\n}\r\n.alps-godot-entry button:hover { background: var(--dsw-alias-bg-layer-2, #ecefed); }\r\n.alps-godot-settings {\r\n  position: fixed; inset: var(--godot-settings-top, 40px) var(--godot-settings-right, 12px) auto auto; margin: 0;\r\n  box-sizing: border-box; width: min(240px, calc(100vw - 16px)); padding: 12px; border-radius: 8px;\r\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\r\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); box-shadow: 0 6px 22px #0003;\r\n  font-size: 13px; white-space: normal;\r\n  max-height: max(0px, calc(100dvh - var(--godot-settings-top, 40px) - 8px));\r\n  overflow-y: auto; overscroll-behavior: contain;\r\n}\r\n.alps-godot-entry-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }\r\n.alps-godot-settings .alps-godot-enter { width: 100%; margin-block-end: 10px; }\r\n.alps-godot-settings label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; }\r\n.alps-godot-settings input { grid-column: 1 / -1; width: 100%; margin: 0; }\r\n.alps-godot-strength-value { font-variant-numeric: tabular-nums; }\r\n.alps-godot-settings p { margin: 6px 0 0; }\r\n@media (pointer: coarse) { .alps-godot-entry button { min-height: 36px; } }\r\n";
+var godot_web_default = "/* DSH 0.2.2\u20130.3.0: only the main Conversation in Hero or Chat opts in (with or without factory slot wrapper). */\n.alps-godot-seat, .alps-godot-scope { display: none; }\n@scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],\n        [data-phase='hero'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='hero'],\n        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]),\n        [data-phase='active'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))\n        to ([data-conversation-content]) {\n  .alps-godot-scope {\n    display: block; position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px;\n    visibility: hidden; pointer-events: none;\n  }\n}\n\n@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  /* AppFrame paints its theme ground below the positioned underlay. The\n     overlay, controls and columns keep their native order above it. These\n     paint-only rules never apply to a different view or an opaque modal. */\n  @scope (:has(> [data-shell-overlay]):not([data-rightbar-fullscreen]):has(> .alps-godot-seat[data-godot-wallpaper][open])) {\n    :scope { isolation: isolate; }\n\n    :scope > .alps-godot-seat[data-godot-wallpaper][open] {\n      display: block; position: absolute; inset: 0; z-index: -1;\n      width: auto; height: auto; max-width: none; max-height: none;\n      margin: 0; padding: 0; border: 0; overflow: clip;\n      background: transparent; pointer-events: none; -webkit-app-region: initial;\n    }\n    :scope > .alps-godot-seat > .alps-godot-web-stage {\n      opacity: clamp(0, var(--godot-strength, .55), 1);\n    }\n\n    /* These frames paint above the underlay. The opacity control blends the\n       program once against the shell's theme background. Drawer chrome and\n       independent panels have their own backgrounds. */\n    :scope > :has(> div > [data-slot='main']),\n    :scope > [data-rightbar-col],\n    :scope > [data-shell-bottom],\n    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope, > [data-slot-factory='conversation.content'] > [data-conversation-content] .alps-godot-scope),\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']),\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] > *,\n    :scope > [data-rightbar-col] [data-sidebar-right-panel='push'][data-sidebar-right-open]\n      [data-dockkit-host='dock'][data-dockkit-pane],\n    html[data-windows-titlebar] :scope::before {\n      background: transparent;\n    }\n  }\n}\n\n/* One iframe stays mounted when the dialog is promoted to the top layer. */\n.alps-godot-web-stage { position: absolute; inset: 0; }\n.alps-godot-web-stage > iframe {\n  position: absolute; inset: 0;\n  width: 100%; height: 100%;\n  border: 0; display: block;\n}\n.alps-godot-seat:not([data-godot-full]) .alps-godot-web-stage,\n.alps-godot-web-stage > iframe[data-active='false'] { pointer-events: none; }\n.alps-godot-entry-icon { display: none; }\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-label { display: none; }\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-icon { display: inline; }\n.alps-godot-entry[data-godot-compact] > .alps-godot-entry-trigger { width: 34px; padding-inline: 0; }\n.alps-godot-entry button:disabled { opacity: .55; cursor: default; }\n.alps-godot-seat[data-godot-full][open] {\n  display: block; position: fixed; inset: 0; margin: 0; border: 0; padding: 0;\n  width: 100%; height: 100%; max-width: none; max-height: none; overflow: clip;\n  background: #000; color: var(--dsw-alias-label-primary); outline: none;\n}\n.alps-godot-seat[data-godot-full]::backdrop { background: #000; }\n.alps-godot-exit {\n  position: absolute; inset-block-start: 12px; inset-inline-start: 50%;\n  translate: -50% 0; z-index: 1; padding: 7px 12px;\n  border: 1px solid var(--dsw-alias-border-l3); border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);\n  font: inherit; cursor: pointer; -webkit-app-region: no-drag;\n}\n.alps-godot-exit:hover { background: var(--dsw-alias-bg-layer-2); }\n.alps-godot-entry { display: inline-flex; gap: 4px; align-items: center; z-index: 0; white-space: nowrap; }\n.alps-godot-entry-hero { position: absolute; inset-block-start: 9px; inset-inline-end: 12px; }\n.alps-godot-entry button {\n  box-sizing: border-box; min-height: 28px; padding: 3px 8px; border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); font: inherit; font-size: 12px; cursor: pointer;\n  -webkit-app-region: no-drag;\n}\n.alps-godot-entry button:hover { background: var(--dsw-alias-bg-layer-2, #ecefed); }\n.alps-godot-settings {\n  position: fixed; inset: var(--godot-settings-top, 40px) var(--godot-settings-right, 12px) auto auto; margin: 0;\n  box-sizing: border-box; width: min(240px, calc(100vw - 16px)); padding: 12px; border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); box-shadow: 0 6px 22px #0003;\n  font-size: 13px; white-space: normal;\n  max-height: max(0px, calc(100dvh - var(--godot-settings-top, 40px) - 8px));\n  overflow-y: auto; overscroll-behavior: contain;\n}\n.alps-godot-entry-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }\n.alps-godot-settings .alps-godot-enter { width: 100%; margin-block-end: 10px; }\n.alps-godot-settings label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; }\n.alps-godot-settings input { grid-column: 1 / -1; width: 100%; margin: 0; }\n.alps-godot-strength-value { font-variant-numeric: tabular-nums; }\n.alps-godot-settings p { margin: 6px 0 0; }\n@media (pointer: coarse) { .alps-godot-entry button { min-height: 36px; } }\n";
 
 // src/modules/godot-web/index.js
 var { createElement: h5, useCallback, useId: useId2, useLayoutEffect: useLayoutEffect4, useMemo: useMemo2, useRef: useRef4, useState: useState2, useSyncExternalStore: useSyncExternalStore2 } = import_react8.default;
@@ -6433,6 +6433,18 @@ var import_react13 = __toESM(require("react"), 1);
 var import_react_dom4 = require("react-dom");
 
 // src/modules/session-messages/tree-model.js
+var treeIndent = (depth) => `${depth * 14}px`;
+function activityOf(id2, sessions, statuses, projections) {
+  const status = statuses.get(id2);
+  const running = !status?.pendingInteraction && Boolean((status?.running ?? sessions[id2]?.running) || projections?.[id2]?.values?.subagentCatalog?.some((child) => statuses.get(child.id)?.running ?? sessions[child.id]?.running));
+  const reminder = status?.pendingInteraction ? 3 : status?.completionFailed ? 2 : status?.completionUnread ? 1 : 0;
+  return { reminder, running, runningBelow: 0 };
+}
+function branchStatus(node, { count, status }) {
+  const running = status ? node.runningBelow : 0;
+  const badge = node.collapsed && count && node.size ? running ? `${running}/${node.size}` : String(node.size) : "";
+  return { running, badge };
+}
 function forest({ sessions, workspaces, edges, views, expand, statuses, selected, projections }) {
   const owners = /* @__PURE__ */ new Map();
   for (const workspace of workspaces.items) for (const id2 of workspace.sessionIds) owners.set(id2, workspace.workspaceId);
@@ -6441,16 +6453,11 @@ function forest({ sessions, workspaces, edges, views, expand, statuses, selected
   const nodes = /* @__PURE__ */ new Map();
   function get(id2) {
     if (!nodes.has(id2)) {
-      const status = statuses.get(id2);
-      const running = (status?.running ?? sessions[id2].running) || projections?.[id2]?.values?.subagentCatalog?.some(
-        (child) => statuses.get(child.id)?.running ?? sessions[child.id]?.running
-      );
-      const activity = status?.pendingInteraction ? 3 : running ? 2 : status?.completionUnread ? 1 : 0;
       nodes.set(id2, {
         id: id2,
         session: sessions[id2],
         children: [],
-        activity,
+        ...activityOf(id2, sessions, statuses, projections),
         parent: null,
         size: 0,
         summary: 0,
@@ -6475,11 +6482,12 @@ function forest({ sessions, workspaces, edges, views, expand, statuses, selected
     if (depth > 2) return false;
     node.root = root;
     node.depth = depth;
-    node.children.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+    node.children.sort((a, b) => (views.get(a.id)?.rank ?? Infinity) - (views.get(b.id)?.rank ?? Infinity) || a.order - b.order || a.id.localeCompare(b.id));
     for (const child of node.children) {
       if (!visit(child, depth + 1, root)) return false;
       node.size += 1 + child.size;
-      node.summary = Math.max(node.summary, child.activity, child.summary);
+      node.summary = Math.max(node.summary, child.reminder, child.summary);
+      node.runningBelow += Number(child.running) + child.runningBelow;
       node.containsSelection ||= child.selected || child.containsSelection;
     }
     return true;
@@ -6490,7 +6498,7 @@ function forest({ sessions, workspaces, edges, views, expand, statuses, selected
   for (const [id2, node] of nodes) if (!node.root) nodes.delete(id2);
   return nodes;
 }
-function arrange(ids, nodes) {
+function arrange(ids, nodes, peers) {
   const rows = [];
   const drawn = /* @__PURE__ */ new Set();
   function add(node, hidden) {
@@ -6504,7 +6512,28 @@ function arrange(ids, nodes) {
     if (node?.root.size) add(node.root, false);
     else rows.push({ id: id2, hidden: false });
   }
-  return rows;
+  if (!peers) return rows;
+  const blocks = [];
+  const groups2 = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    if (row.node?.parent) {
+      blocks.at(-1).push(row);
+      continue;
+    }
+    const peer = peers.get(row.id);
+    if (peer && peer.parent === null && peer.rank !== void 0) {
+      if (!groups2.has(peer.workspace)) groups2.set(peer.workspace, []);
+      groups2.get(peer.workspace).push(blocks.length);
+    }
+    blocks.push([row]);
+  }
+  for (const slots of groups2.values()) {
+    const sorted = slots.map((i) => blocks[i]).sort((a, b) => peers.get(a[0].id).rank - peers.get(b[0].id).rank);
+    slots.forEach((i, j) => {
+      blocks[i] = sorted[j];
+    });
+  }
+  return blocks.flat();
 }
 
 // src/modules/session-messages/sidebar-adapter.js
@@ -6532,6 +6561,54 @@ function clear(item) {
   item.style.removeProperty("--alps-tree-index");
   item.style.removeProperty("--alps-tree-indent");
 }
+function bindSort(group, state, store) {
+  let source, highlight;
+  function clearLine() {
+    if (highlight) delete highlight.dataset.alpsDrop;
+    highlight = void 0;
+  }
+  function finish() {
+    source = void 0;
+    clearLine();
+  }
+  function start(event) {
+    const id2 = event.target.dataset?.alpsGrip;
+    if (!id2 || !state.siblings.has(id2)) return;
+    source = id2;
+    event.stopPropagation();
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("application/x-alps-session-sort", id2);
+  }
+  function target(event) {
+    if (!source) return;
+    event.stopPropagation();
+    clearLine();
+    const row = event.target.closest('[data-alps-companion],[data-row-key^="session:"]');
+    const id2 = row?.dataset.alpsCompanion ?? row?.dataset.rowKey?.slice(8);
+    const groupIds = state.siblings.get(source);
+    if (!groupIds || source === id2 || !groupIds.includes(id2)) return;
+    event.preventDefault();
+    const rect = row.getBoundingClientRect();
+    const after = event.clientY > rect.top + rect.height / 2;
+    if (event.type === "dragover") {
+      event.dataTransfer.dropEffect = "move";
+      highlight = row;
+      row.dataset.alpsDrop = after ? "after" : "before";
+    } else {
+      const ids = groupIds.filter((key2) => key2 !== source);
+      ids.splice(ids.indexOf(id2) + Number(after), 0, source);
+      const peer = store.getSnapshot().peers?.get(source);
+      finish();
+      if (peer && ids.some((key2, index) => key2 !== groupIds[index])) void store.sort(ids, peer.parent);
+    }
+  }
+  const events = { dragstart: start, dragover: target, drop: target, dragend: finish, dragleave: clearLine };
+  for (const [name2, fn] of Object.entries(events)) group.addEventListener?.(name2, fn, true);
+  return () => {
+    finish();
+    for (const [name2, fn] of Object.entries(events)) group.removeEventListener?.(name2, fn, true);
+  };
+}
 function createSidebarAdapter(store) {
   const groups2 = /* @__PURE__ */ new Map();
   function refresh(group, state) {
@@ -6543,8 +6620,20 @@ function createSidebarAdapter(store) {
       const id2 = row.dataset.rowKey.slice(8);
       mounted.set(id2, { id: id2, row, item, render: state.rows.get(row) });
     }
-    const plan = arrange([...mounted.keys()], snapshot.nodes);
-    const active = plan.some((item) => item.node);
+    const plan = arrange([...mounted.keys()], snapshot.nodes, snapshot.peers);
+    const groupsByParent = /* @__PURE__ */ new Map();
+    state.siblings = /* @__PURE__ */ new Map();
+    for (const part of plan) {
+      const peer = snapshot.peers?.get(part.id);
+      if (!peer || part.hidden) continue;
+      const key2 = JSON.stringify([peer.workspace, peer.parent]);
+      if (!groupsByParent.has(key2)) groupsByParent.set(key2, []);
+      groupsByParent.get(key2).push(part.id);
+    }
+    for (const ids of groupsByParent.values()) if (ids.length > 1) {
+      for (const id2 of ids) state.siblings.set(id2, ids);
+    }
+    const active = plan.some((item) => item.node || snapshot.peers?.has(item.id));
     if (active) group.dataset.alpsTree = "";
     else delete group.dataset.alpsTree;
     const styled = /* @__PURE__ */ new Set();
@@ -6553,7 +6642,7 @@ function createSidebarAdapter(store) {
     for (const [index, part] of plan.entries()) {
       const entry = mounted.get(part.id);
       if (!entry) {
-        if (!part.hidden) extras.push({ node: part.node, index });
+        if (!part.hidden) extras.push({ node: part.node, index, sortable: state.siblings.has(part.id) });
         continue;
       }
       if (entry.render) first ??= entry;
@@ -6564,7 +6653,7 @@ function createSidebarAdapter(store) {
         if (part.hidden) item.dataset.alpsFolded = "";
         else delete item.dataset.alpsFolded;
         item.style.setProperty("--alps-tree-index", String(index + 1));
-        item.style.setProperty("--alps-tree-indent", `${(part.node?.depth ?? 0) * 16}px`);
+        item.style.setProperty("--alps-tree-indent", treeIndent(part.node?.depth ?? 0));
       }
       entry.node = part.node;
     }
@@ -6576,11 +6665,13 @@ function createSidebarAdapter(store) {
         node: entry.node,
         row: entry.row,
         group,
+        sortable: state.siblings.has(entry.id),
         extras: entry === first ? extras : void 0
       } : null);
     }
   }
   function drop(group, state) {
+    state.unbind();
     state.observer.disconnect();
     delete group.dataset.alpsTree;
     for (const item of state.styled) clear(item);
@@ -6601,6 +6692,7 @@ function createSidebarAdapter(store) {
         });
         observer.observe(group, { childList: true });
         state = { rows: /* @__PURE__ */ new Map(), styled: /* @__PURE__ */ new Set(), observer };
+        state.unbind = bindSort(group, state, store);
         groups2.set(group, state);
       }
       state.rows.set(row, render);
@@ -6647,6 +6739,7 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
   let current;
   let reveal;
   let active = false;
+  let ready = false;
   let writing = Promise.resolve();
   const local = /* @__PURE__ */ new Map();
   const publish = () => {
@@ -6661,6 +6754,8 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
     if (!active) {
       clearTimeout(timer);
       idsKey = void 0;
+      ready = false;
+      local.clear();
       generation++;
       snapshot = { nodes: /* @__PURE__ */ new Map() };
       publish();
@@ -6672,7 +6767,8 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
     const selected = visible.find((item) => item.retainedBy?.mainView > 0)?.id;
     if (selected !== current) reveal = current = selected;
     const ids = visible.map((item) => item.id).filter((id2) => /^[a-zA-Z0-9_:-]{1,128}$/.test(id2)).sort();
-    const nextKey = JSON.stringify([ids, projects.archivedSessionIds, projects.items.map((item) => [item.workspaceId, item.sessionIds])]);
+    const activity = statuses.getSnapshot();
+    const nextKey = JSON.stringify([ids, ids.filter((id2) => activity.get(id2)?.running ?? list[id2].running), projects.archivedSessionIds, projects.items.map((item) => [item.workspaceId, item.sessionIds])]);
     if (nextKey !== idsKey) {
       idsKey = nextKey;
       clearTimeout(timer);
@@ -6681,12 +6777,13 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
     }
     const merged = new Map(views);
     for (const [id2, patch] of local) merged.set(id2, { ...views.get(id2), ...patch });
+    const projections = sessions.getSnapshot().projectionsBySession;
     const nodes = forest({
       sessions: list,
       workspaces: projects,
-      statuses: statuses.getSnapshot(),
+      statuses: activity,
       edges,
-      projections: sessions.getSnapshot().projectionsBySession,
+      projections,
       selected,
       views: merged,
       expand: values.sessionTreeExpandEnabled !== false
@@ -6700,7 +6797,18 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
       }
       reveal = void 0;
     }
-    snapshot = { nodes, count: values.sessionTreeCountEnabled !== false, status: values.sessionTreeStatusEnabled !== false };
+    const peers = /* @__PURE__ */ new Map();
+    const archived = new Set(projects.archivedSessionIds);
+    if (ready) for (const project of projects.items) for (const id2 of project.sessionIds) {
+      if (!Object.hasOwn(list, id2) || archived.has(id2) || list[id2].origin === "subagent" || merged.get(id2)?.detached) continue;
+      peers.set(id2, { workspace: project.workspaceId, parent: nodes.get(id2)?.creator ?? null, rank: merged.get(id2)?.rank });
+    }
+    snapshot = {
+      nodes,
+      peers,
+      count: values.sessionTreeCountEnabled !== false,
+      status: values.sessionTreeStatusEnabled !== false
+    };
     publish();
   }
   async function load(ids, token, retry = true) {
@@ -6714,14 +6822,19 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
         for (const view of batch.views) nextViews.set(view.id, view);
       }
       if (token !== generation) return;
+      const prior = new Map(edges.map((edge) => [edge.id, edge.source]));
+      const next = new Map(relations.map((edge) => [edge.id, edge.source]));
+      for (const [id2, patch] of local) if (prior.get(id2) !== next.get(id2)) delete patch.detached;
       edges = relations;
       views = nextViews;
+      ready = true;
       update();
     } catch (error) {
       if (token !== generation) return;
       if (retry) timer = setTimeout(() => void load(ids, token, false), 900);
       else {
         edges = [];
+        ready = false;
         update();
         ctx.logger?.warn?.(error);
         notify("loadFailed", () => {
@@ -6732,6 +6845,24 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
         });
       }
     }
+  }
+  function sort(sessionIds, sortParent) {
+    if (!active || !ready) return;
+    writing = writing.then(async () => {
+      if (!active) return;
+      try {
+        const result = await request2({ sessionIds, sortParent }, lifetime.signal);
+        if (!active) return;
+        for (const view of result.views) views.set(view.id, view);
+      } catch (error) {
+        if (!active) return;
+        notify("failed", () => sort(sessionIds, sortParent));
+        ctx.logger?.warn?.(error);
+      }
+      idsKey = void 0;
+      update();
+    });
+    return writing;
   }
   function change(id2, patch) {
     if (!active || !snapshot.nodes.has(id2)) return;
@@ -6769,6 +6900,7 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
       return () => listeners.delete(fn);
     },
     change,
+    sort,
     menu(id2, title, point) {
       if (active && snapshot.nodes.has(id2)) ctx.contextMenus.open({ kind: "session", value: { sessionId: id2, displayTitle: title } }, point);
     },
@@ -6789,7 +6921,57 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
 }
 
 // src/modules/session-messages/tree.css
-var tree_default = '/* DSH 0.2.2-rc.5. The project header and nested project groups keep order 0. */\n[data-alps-tree]{display:flex;flex-direction:column}\n[data-alps-tree] > [data-alps-branch], [data-alps-tree] > .alps-tree-companion{order:var(--alps-tree-index);flex:none;min-width:0}\n[data-alps-tree] > [data-row-key^="overflow:"]{order:2147483647}\n[data-alps-tree] > [data-alps-folded]{display:none!important}\n[data-alps-tree] > [data-alps-branch="member"][role="treeitem"],\n[data-alps-tree] > [data-alps-branch="member"] > [role="treeitem"][data-row-key^="session:"],\n[data-alps-tree] > .alps-tree-companion{\n  --alps-tree-start:calc(var(--dsh-sidebar-row-padding,12px) - var(--dsh-sidebar-paint-inset,0px) + var(--dsh-workspace-indent,0px) + var(--alps-tree-indent));\n  padding-inline-start:var(--alps-tree-start);position:relative\n}\n.alps-tree-guide{pointer-events:none;position:absolute;inset-block:0;inset-inline-start:calc(var(--alps-tree-start) - 8px);border-inline-start:1px solid var(--dsw-alias-border-l2)}\n.alps-tree-toggle,.alps-tree-menu,.alps-tree-companion>button{color:inherit;font:inherit;border:0;background:none;cursor:pointer;padding:0}\n.alps-tree-toggle,.alps-tree-companion>.alps-tree-toggle{display:inline-flex;align-items:center;justify-content:center;order:-1;color:var(--dsw-alias-label-secondary);flex:0 0 20px;height:24px;margin-inline:-2px 0;border-radius:var(--dsw-radius-md)}\n.alps-tree-toggle[data-current]{color:var(--dsw-alias-state-business-primary)}\n.alps-tree-toggle:hover,.alps-tree-menu:hover,.alps-tree-menu:focus-visible,.alps-tree-companion:hover,.alps-tree-companion[aria-selected=true]{background-color:var(--dsw-alias-interactive-bg-hover)}\n.alps-tree-toggle:focus-visible,.alps-tree-companion button:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:-2px}\n.alps-tree-count,.alps-tree-error{flex:none;display:inline-flex;align-items:center;gap:4px;min-width:16px;justify-content:center;padding:0 4px;border-radius:8px;background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;margin-inline-start:4px}\n.alps-tree-error{color:var(--dsw-alias-state-error-primary)}\n.alps-tree-count i,.alps-tree-dot i{display:block;width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-business-primary)}\n.alps-tree-count i[data-activity=pending],.alps-tree-dot i[data-activity=pending]{background:var(--dsw-alias-state-warning-primary,var(--dsw-alias-state-error-primary))}\n.alps-tree-count i[data-activity=unread],.alps-tree-dot i[data-activity=unread]{background:var(--dsw-alias-state-success-primary,var(--dsw-alias-label-secondary))}\n.alps-tree-companion{display:flex;align-items:center;box-sizing:border-box;height:32px;margin-block-start:2px;padding-inline-end:8px;border-inline:var(--dsh-sidebar-paint-inset,0px) solid transparent;border-radius:var(--dsw-radius-md);background-clip:padding-box;color:var(--dsw-alias-label-primary)}\n.alps-tree-companion>.alps-tree-open{display:flex;align-items:center;gap:var(--dsh-sidebar-label-gap,6px);min-width:0;flex:1;text-align:start;height:100%;font-size:13px}\n.alps-tree-companion>.alps-tree-open span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}\n.alps-tree-companion>.alps-tree-more{order:2;min-width:26px;height:28px;flex:none;border-radius:var(--dsw-radius-md)}\n.alps-tree-more:hover{background:var(--dsw-alias-interactive-bg-hover)}\n.alps-tree-companion>.alps-tree-count{order:1}\n.alps-tree-dot{display:grid;place-items:center;flex:none;width:16px}\n.alps-tree-menu{display:flex;width:100%;text-align:start;color:var(--dsw-alias-label-primary);padding:7px 12px;border-radius:var(--dsw-radius-md)}\n';
+var tree_default = `/* DSH 0.3.0-rc.3. The project header and nested project groups keep order 0. */
+[data-alps-tree]{display:flex;flex-direction:column}
+[data-alps-tree] > [data-alps-branch], [data-alps-tree] > .alps-tree-companion{order:var(--alps-tree-index);flex:none;min-width:0}
+[data-alps-tree] > [data-row-key^="overflow:"]{order:2147483647}
+[data-alps-tree] > [data-alps-folded]{display:none!important}
+[data-alps-grip]{position:absolute;inset-inline-start:0;display:grid;place-items:center;width:14px;height:24px;cursor:grab;user-select:none;color:var(--dsw-alias-label-secondary);opacity:0;pointer-events:none}
+[role="treeitem"]:hover>[data-alps-grip]{opacity:.85;pointer-events:auto}
+[data-alps-grip]:active{cursor:grabbing}
+[data-alps-drop="before"]{box-shadow:inset 0 2px var(--dsw-alias-state-business-primary,currentColor)}
+[data-alps-drop="after"]{box-shadow:inset 0 -2px var(--dsw-alias-state-business-primary,currentColor)}
+[data-alps-tree] > [data-alps-branch][role="treeitem"],
+[data-alps-tree] > [data-alps-branch] > [role="treeitem"][data-row-key^="session:"],
+[data-alps-tree] > .alps-tree-companion{
+  --alps-tree-start:calc(max(14px,var(--dsh-sidebar-row-padding,12px) - var(--dsh-sidebar-paint-inset,0px) + var(--dsh-workspace-indent,0px)) + var(--alps-tree-indent));
+  padding-inline-start:calc(var(--alps-tree-start) + 16px);position:relative
+}
+/* The first span is the native status/schedule cell. Keep its accessible text,
+   pending/error indicators and schedule badges; move it after the action strip. */
+[data-alps-tree] :is([data-alps-branch], [data-alps-branch] > [role="treeitem"])[data-row-key^="session:"] > span:first-child{order:3;width:14px;margin-inline-start:3px}
+[data-alps-tree] [data-row-key^="session:"] > span:first-child:empty{display:none}
+[data-alps-tree] [data-row-key^="session:"] > span:nth-child(2){margin-inline:var(--dsh-sidebar-label-gap,6px) 6px;min-width:0}
+[data-alps-tree] [data-row-key^="session:"]:has(> span:first-child > [data-state="ongoing"]) > span:nth-child(3) > span:first-child:not([aria-hidden]){display:none}
+.alps-tree-guide{pointer-events:none;position:absolute;inset-block:-1px;inset-inline-start:calc(var(--alps-tree-start) - 6px);border-inline-start:1px solid var(--dsw-alias-border-l2)}
+.alps-tree-guide::after{content:'';position:absolute;inset-block-start:50%;width:6px;border-block-start:1px solid var(--dsw-alias-border-l2)}
+.alps-tree-toggle,.alps-tree-menu,.alps-tree-companion>button{color:inherit;font:inherit;border:0;background:none;cursor:pointer;padding:0}
+.alps-tree-toggle,.alps-tree-companion>.alps-tree-toggle{position:absolute;inset-inline-start:var(--alps-tree-start);display:grid;place-items:center;color:var(--dsw-alias-label-secondary);width:16px;height:24px;border-radius:var(--dsw-radius-md)}
+.alps-tree-toggle[data-current]{background-color:var(--dsw-alias-interactive-bg-hover)}
+.alps-tree-toggle[data-running],.alps-tree-companion>.alps-tree-toggle[data-running]{color:var(--dsw-alias-state-business-primary)}
+.alps-tree-toggle:hover,.alps-tree-menu:hover,.alps-tree-menu:focus-visible,.alps-tree-companion:hover,.alps-tree-companion[aria-selected=true]{background-color:var(--dsw-alias-interactive-bg-hover)}
+.alps-tree-toggle:focus-visible,.alps-tree-companion button:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:-2px}
+.alps-tree-count,.alps-tree-error{flex:none;display:inline-flex;align-items:center;gap:4px;min-width:16px;justify-content:center;padding:0 4px;border-radius:8px;background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;margin-inline-start:4px}
+.alps-tree-error{color:var(--dsw-alias-state-error-primary)}
+.alps-tree-dot{display:grid;place-items:center;order:4;flex:none;width:14px;height:20px;margin-inline-start:3px;color:var(--dsw-alias-state-success-primary)}
+.alps-tree-dot::before{content:'';box-sizing:border-box;width:6px;height:6px;border-radius:50%;background:currentColor}
+/* Paginated companions have no native status cell. Native rows keep StateDot. */
+.alps-tree-companion>.alps-tree-dot[data-activity=running]::before{background:transparent;width:12px;height:12px;color:var(--dsw-alias-label-tertiary);border:1.2px solid color-mix(in srgb,currentColor 25%,transparent);border-block-start-color:currentColor;border-inline-end-color:currentColor}
+@media (prefers-reduced-motion:no-preference){
+  .alps-tree-companion>.alps-tree-dot[data-activity=running]::before{animation:alps-tree-rotate 1.5s linear infinite}
+}
+@keyframes alps-tree-rotate{to{transform:rotate(360deg)}}
+.alps-tree-dot[data-activity=pending]{color:var(--dsw-alias-state-warn-primary)}
+.alps-tree-dot[data-activity=executionError]{color:var(--dsw-alias-state-error-primary)}
+.alps-tree-count>.alps-tree-dot{width:8px;height:12px;margin:0;order:0}
+.alps-tree-companion{display:flex;align-items:center;box-sizing:border-box;height:32px;margin-block-start:2px;padding-inline-end:8px;border-inline:var(--dsh-sidebar-paint-inset,0px) solid transparent;border-radius:var(--dsw-radius-md);background-clip:padding-box;color:var(--dsw-alias-label-primary)}
+.alps-tree-companion>.alps-tree-open{display:flex;align-items:center;margin-inline-start:var(--dsh-sidebar-label-gap,6px);min-width:0;flex:1;text-align:start;height:100%;font-size:14px}
+.alps-tree-companion>.alps-tree-open span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.alps-tree-companion>.alps-tree-more{order:2;min-width:26px;height:28px;flex:none;border-radius:var(--dsw-radius-md)}
+.alps-tree-more:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.alps-tree-companion>.alps-tree-count{order:1}
+.alps-tree-menu{display:flex;width:100%;text-align:start;color:var(--dsw-alias-label-primary);padding:7px 12px;border-radius:var(--dsw-radius-md)}
+`;
 
 // src/modules/session-messages/client.js
 var locale2 = "alpsSessionTree";
@@ -6803,7 +6985,10 @@ var dictionaries = {
     parent: "\u5B9A\u4F4D\u4E3B\u4F1A\u8BDD",
     detach: "\u79FB\u51FA\u5206\u7EC4",
     attach: "\u653E\u56DE\u5206\u7EC4",
-    count: "{n} \u4E2A\u5B50\u4F1A\u8BDD",
+    runningBelow: "\u5176\u4E2D {n} \u4E2A\u8FD0\u884C\u4E2D",
+    executionError: "\u6267\u884C\u5931\u8D25",
+    sort: "\u62D6\u52A8\u8C03\u6574\u540C\u7EA7\u987A\u5E8F",
+    count: "{n} \u4E2A\u4E0B\u7EA7\u4F1A\u8BDD",
     pending: "\u7B49\u5F85\u64CD\u4F5C",
     running: "\u8FD0\u884C\u4E2D",
     unread: "\u6709\u672A\u8BFB\u7ED3\u679C",
@@ -6819,7 +7004,10 @@ var dictionaries = {
     parent: "Go to parent session",
     detach: "Remove from group",
     attach: "Return to group",
-    count: "{n} child sessions",
+    runningBelow: "{n} running",
+    executionError: "Execution failed",
+    sort: "Drag to reorder siblings",
+    count: "{n} descendant sessions",
     pending: "Waiting for input",
     running: "Running",
     unread: "Unread result",
@@ -6827,12 +7015,22 @@ var dictionaries = {
     failed: "Session tree preference could not be saved. Try again."
   }
 };
-var activityKeys = ["", "unread", "running", "pending"];
+var reminderKeys = ["", "unread", "executionError", "pending"];
 var stop = (event) => event.stopPropagation();
+function grip(id2, t) {
+  return (0, import_react13.createElement)("span", { draggable: true, "data-alps-grip": id2, title: t("sort"), onMouseDown: stop, onClick: stop, onDoubleClick: stop }, "\u283F");
+}
+function indicator(key2, t) {
+  if (!key2) return null;
+  const label = t(key2);
+  return (0, import_react13.createElement)("span", { className: "alps-tree-dot", role: "img", title: label, "aria-label": label, "data-activity": key2 });
+}
 function controls(node, state, store, t) {
   const folded = node.size && node.collapsed;
-  const activity = folded && state.status && node.summary;
-  const label = [t(folded ? "expand" : "collapse"), t("count", { n: node.size }), activity ? t(activityKeys[activity]) : ""].filter(Boolean).join(" \xB7 ");
+  const { running, badge } = branchStatus(node, state);
+  const reminder = folded && state.status && reminderKeys[node.summary];
+  const summary = [t("count", { n: node.size }), running && t("runningBelow", { n: running }), reminder && t(reminder)].filter(Boolean).join(" \xB7 ");
+  const label = `${t(folded ? "expand" : "collapse")} \xB7 ${summary}`;
   return (0, import_react13.createElement)(
     import_react13.default.Fragment,
     null,
@@ -6844,6 +7042,7 @@ function controls(node, state, store, t) {
       "aria-label": label,
       "aria-expanded": !folded,
       "data-current": folded && node.containsSelection ? "" : void 0,
+      "data-running": running ? "" : void 0,
       onMouseDown: stop,
       onDoubleClick: stop,
       onDragStart: (event) => {
@@ -6859,16 +7058,11 @@ function controls(node, state, store, t) {
       { width: 14, height: 14, viewBox: "0 0 16 16", "aria-hidden": true },
       (0, import_react13.createElement)("path", { d: folded ? "M6 3.5 10.5 8 6 12.5" : "M3.5 6 8 10.5 12.5 6", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" })
     )) : null,
-    folded && (state.count || activity) ? (0, import_react13.createElement)(
-      "span",
-      { className: "alps-tree-count", title: label },
-      activity ? (0, import_react13.createElement)("i", { "data-activity": activityKeys[activity] }) : null,
-      state.count ? node.size : null
-    ) : null,
+    badge || reminder ? (0, import_react13.createElement)("span", { className: "alps-tree-count", title: summary }, indicator(reminder, t), badge) : null,
     state.saveFailed === node.id ? (0, import_react13.createElement)("span", { className: "alps-tree-error", role: "alert", title: t("failed"), "aria-label": t("failed") }, "!") : null
   );
 }
-function companion({ node, index }, state, store, t) {
+function companion({ node, index, sortable }, state, store, t) {
   const title = node.session.title || t("untitled");
   const showMenu = (event) => {
     event.preventDefault();
@@ -6881,9 +7075,10 @@ function companion({ node, index }, state, store, t) {
     {
       key: node.id,
       role: "treeitem",
+      "data-alps-companion": node.id,
       "aria-selected": node.selected,
       className: "alps-tree-companion",
-      style: { "--alps-tree-index": index + 1, "--alps-tree-indent": `${node.depth * 16}px` },
+      style: { "--alps-tree-index": index + 1, "--alps-tree-indent": treeIndent(node.depth) },
       onClick: stop,
       onDoubleClick: stop,
       onContextMenu: node.session.blank ? stop : showMenu,
@@ -6892,17 +7087,18 @@ function companion({ node, index }, state, store, t) {
         if (!node.session.blank && (event.key === "ContextMenu" || event.shiftKey && event.key === "F10")) showMenu(event);
       }
     },
+    sortable && grip(node.id, t),
     controls(node, state, store, t),
     (0, import_react13.createElement)(
       "button",
       { type: "button", className: "alps-tree-open", title, onClick: () => store.open(node.id) },
-      (0, import_react13.createElement)("span", { className: "alps-tree-dot" }, node.activity ? (0, import_react13.createElement)("i", { "data-activity": activityKeys[node.activity], title: t(activityKeys[node.activity]) }) : null),
       (0, import_react13.createElement)("span", null, title)
     ),
+    indicator(node.running ? "running" : reminderKeys[node.reminder], t),
     !node.session.blank && (0, import_react13.createElement)("button", { type: "button", className: "alps-tree-more", "aria-label": t("more"), onClick: showMenu }, "\u2026")
   );
 }
-var inject7 = ["slots", "configForms", "locale", "sessions", "uiSession", "workspaces", "uiWorkspace", "contextMenus"];
+var inject7 = ["slots", "configForms", "locale", "sessions", "uiSession", "uiSession.sessionStatus", "workspaces", "uiWorkspace", "contextMenus"];
 function apply7(ctx) {
   const form = ctx.configForms.get(SETTINGS_ENTRY);
   ctx.effect(() => ctx.locale.register(locale2, dictionaries), "session tree: translations");
@@ -6923,6 +7119,7 @@ function apply7(ctx) {
       import_react13.default.Fragment,
       null,
       (0, import_react13.createElement)("span", { hidden: true, ref: marker }),
+      state?.sortable ? (0, import_react_dom4.createPortal)(grip(sessionId, t), state.row) : null,
       state?.node ? (0, import_react_dom4.createPortal)(controls(state.node, state, store, t), state.row) : null,
       state?.extras ? (0, import_react13.createElement)("style", null, tree_default) : null,
       state?.extras?.length ? (0, import_react_dom4.createPortal)(state.extras.map((extra) => companion(extra, state, store, t)), state.group) : null

@@ -91,7 +91,10 @@ test('registers collaboration tools with the original send parameters and live s
     events.set('loader/volatile-update', handler)
     return () => events.delete('loader/volatile-update')
   } })
-  assert.deepEqual([...registered.keys()], ['session_send_message', 'session_create', 'session_list', 'session_wait'])
+  const expected = ['session_send_message', 'session_create', 'session_move', 'session_configure', 'session_list', 'session_wait']
+  assert.deepEqual([...registered.keys()], expected)
+  const moveTool = registered.get('session_move')
+  const configureTool = registered.get('session_configure')
   const sendTool = registered.get('session_send_message')
   const createTool = registered.get('session_create')
   assert.deepEqual(Object.keys(sendTool.parameters).slice(0, 3), ['session_id', 'message', 'mode'])
@@ -99,6 +102,10 @@ test('registers collaboration tools with the original send parameters and live s
   create = false
   events.get('loader/volatile-update')()
   assert.equal(registered.has('session_create'), false)
+  assert.equal(registered.has('session_move'), false)
+  assert.equal(registered.has('session_configure'), false)
+  await assert.rejects(configureTool.execute({}, exec('configure')), /disabled/)
+  await assert.rejects(moveTool.execute({}, exec('move')), /disabled/)
   await assert.rejects(createTool.execute({}, exec('1')), /disabled/)
   enabled = false
   events.get('loader/volatile-update')()
@@ -109,7 +116,7 @@ test('registers collaboration tools with the original send parameters and live s
   enabled = true
   events.get('loader/volatile-update')()
   assert.equal(events.has('session/event'), true)
-  assert.deepEqual([...registered.keys()], ['session_send_message', 'session_create', 'session_list', 'session_wait'])
+  assert.deepEqual([...registered.keys()], expected)
   dispose()
   assert.equal(events.size, 0)
   assert.equal(registered.size, 0)

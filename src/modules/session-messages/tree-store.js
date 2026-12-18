@@ -21,11 +21,34 @@ function checkedPath(root, create) {
 function insert(rows, id, source, depth) {
   if (!validId(id) || !validId(source) || id === source || rows.has(id)
     || !Number.isSafeInteger(depth) || depth < 1 || depth > 2) return false
-  // Records are immutable and ordered by creation. A known parent must precede its child.
+  // A new child always follows the current depth of its parent.
   const parent = rows.get(source)
   if (parent && parent.depth + 1 !== depth) return false
   rows.set(id, Object.freeze({ source, depth, order: rows.size + 1 }))
   return true
+}
+
+// source is the current parent. Only moved sessions need a separate creator
+// (null for a manually created root). Map order remains stable across moves.
+function planMove(rows, { id, from, parent }) {
+  const prior = rows.get(id)
+  if ((prior?.source ?? null) !== from || from === parent) throw new Error('Stale parent')
+  const children = new Map()
+  for (const [child, row] of rows) {
+    if (!children.has(row.source)) children.set(row.source, [])
+    children.get(row.source).push(child)
+  }
+  const changes = new Map()
+  function visit(key, depth) {
+    if (key === parent || depth > 2 || changes.has(key)) throw new Error('Invalid session depth')
+    const row = rows.get(key)
+    const moved = key === id ? { source: parent, creator: row?.creator === undefined ? from : row.creator,
+      order: row?.order ?? rows.size + 1 } : row
+    changes.set(key, Object.freeze({ ...moved, depth }))
+    for (const child of children.get(key) ?? []) visit(child, depth + 1)
+  }
+  visit(id, parent === null ? 0 : (rows.get(parent)?.depth ?? 0) + 1)
+  return changes
 }
 
 export function validView(view) {
@@ -40,22 +63,29 @@ function restore(root) {
   const { file, exists } = checkedPath(root, false)
   if (!exists) return { rows, views }
   const data = JSON.parse(readFileSync(file, 'utf8'))
-  if (data?.version !== 1 || !Array.isArray(data.rows)) throw new Error('Invalid session tree')
-  for (const row of data.rows) {
-    if (!insert(rows, row?.id, row?.source, row?.depth)) throw new Error('Invalid session relation')
+  const v2 = data?.version === 2 && Array.isArray(data.views)
+  if ((!v2 && data?.version !== 1) || !Array.isArray(data.rows)) throw new Error('Invalid session tree')
+  for (const { id, source, depth, creator } of data.rows) {
+    if (!validId(id) || rows.has(id) || source === id || !(validId(source) || (v2 && source === null))
+      || !Number.isInteger(depth) || depth < 0 || depth > 2 || (source === null) !== (depth === 0)
+      || (creator !== undefined && (!v2 || creator === id || !(creator === null || validId(creator))))) throw new Error('Invalid session relation')
+    rows.set(id, Object.freeze({ source, depth, order: rows.size + 1, ...(creator !== undefined && { creator }) }))
   }
   for (const { source, depth } of rows.values()) {
     if (rows.has(source) && rows.get(source).depth + 1 !== depth) throw new Error('Invalid session depth')
   }
   for (const view of data.views ?? []) {
-    if (!validView(view) || views.has(view.id)) throw new Error('Invalid session view')
+    const { rank, ...flags } = view
+    if (views.has(view.id) || !validId(view.id) || (rank !== undefined && (!Number.isSafeInteger(rank) || rank < 0))
+      || ((rank === undefined || Object.keys(flags).length > 1) && !validView(flags))) throw new Error('Invalid session view')
     views.set(view.id, view)
   }
   return { rows, views }
 }
 
 async function save(root, rows, views) {
-  const data = JSON.stringify({ version: 1, rows: Array.from(rows, ([id, { source, depth }]) => ({ id, source, depth })), views: [...views.values()] })
+  const version = [...rows.values()].some(row => row.creator !== undefined) ? 2 : 1
+  const data = JSON.stringify({ version, rows: Array.from(rows, ([id, { source, depth, creator }]) => ({ id, source, depth, creator })), views: [...views.values()] })
   if (Buffer.byteLength(data) > MAX_BYTES) throw new Error('Session tree too large')
   const { file } = checkedPath(root, true)
   const temp = `${file}.${randomUUID()}.tmp`
@@ -98,6 +128,55 @@ export function createTreeStore(ctx) {
   }
   let pending = Promise.resolve()
   let saved = rows.size
+  const creating = new Map()
+  let moving
+  function reserve(source) {
+    if (moving?.has(source)) throw new Error('Session is moving. Retry creation.')
+    creating.set(source, (creating.get(source) ?? 0) + 1)
+    return () => {
+      const remaining = creating.get(source) - 1
+      if (remaining) creating.set(source, remaining)
+      else creating.delete(source)
+    }
+  }
+  function move(command, guard) {
+    const write = pending.then(async () => {
+      if (!root) throw new Error('Storage unavailable')
+      const changes = planMove(rows, command)
+      guard(changes)
+      for (const key of changes.keys()) if (creating.has(key)) throw new Error('Creation in progress')
+      moving = changes
+      try {
+        const next = new Map(rows)
+        for (const [key, row] of changes) next.set(key, row)
+        const nextViews = new Map(views)
+        const view = views.get(command.id)
+        if (view) nextViews.set(view.id, { id: view.id, collapsed: view.collapsed, detached: false })
+        await save(root, next, nextViews)
+        // Keep unrelated sessions recorded while the file was being written.
+        for (const [key, row] of changes) rows.set(key, row)
+        views = nextViews
+        return changes.get(command.id).depth
+      } finally { moving = undefined }
+    })
+    pending = write.catch(() => {})
+    return write
+  }
+  function sort(ids, parent, check) {
+    const write = pending.then(async () => {
+      if (!root) throw new Error('Storage unavailable')
+      check(new Set(parent ? [parent, ...ids] : ids))
+      const next = new Map(views)
+      for (const [rank, id] of ids.entries()) {
+        if ((rows.get(id)?.source ?? null) !== parent || views.get(id)?.detached) throw new Error('Expected siblings')
+        next.set(id, { ...views.get(id), id, rank })
+      }
+      await save(root, rows, next)
+      views = next
+    })
+    pending = write.catch(() => {})
+    return write
+  }
   function enqueue(view, guard) {
     const write = pending.then(async () => {
       if (view) guard()
@@ -122,6 +201,7 @@ export function createTreeStore(ctx) {
     get: id => rows.get(id),
     view: id => views.get(id),
     update: enqueue,
+    move, reserve, sort,
     record(id, { source, depth }) {
       if (!insert(rows, id, source, depth) || !root) return pending
       return enqueue()

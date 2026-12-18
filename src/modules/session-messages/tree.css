@@ -1,30 +1,50 @@
-/* DSH 0.2.2-rc.5. The project header and nested project groups keep order 0. */
+/* DSH 0.3.0-rc.3. The project header and nested project groups keep order 0. */
 [data-alps-tree]{display:flex;flex-direction:column}
 [data-alps-tree] > [data-alps-branch], [data-alps-tree] > .alps-tree-companion{order:var(--alps-tree-index);flex:none;min-width:0}
 [data-alps-tree] > [data-row-key^="overflow:"]{order:2147483647}
 [data-alps-tree] > [data-alps-folded]{display:none!important}
-[data-alps-tree] > [data-alps-branch="member"][role="treeitem"],
-[data-alps-tree] > [data-alps-branch="member"] > [role="treeitem"][data-row-key^="session:"],
+[data-alps-grip]{position:absolute;inset-inline-start:0;display:grid;place-items:center;width:14px;height:24px;cursor:grab;user-select:none;color:var(--dsw-alias-label-secondary);opacity:0;pointer-events:none}
+[role="treeitem"]:hover>[data-alps-grip]{opacity:.85;pointer-events:auto}
+[data-alps-grip]:active{cursor:grabbing}
+[data-alps-drop="before"]{box-shadow:inset 0 2px var(--dsw-alias-state-business-primary,currentColor)}
+[data-alps-drop="after"]{box-shadow:inset 0 -2px var(--dsw-alias-state-business-primary,currentColor)}
+[data-alps-tree] > [data-alps-branch][role="treeitem"],
+[data-alps-tree] > [data-alps-branch] > [role="treeitem"][data-row-key^="session:"],
 [data-alps-tree] > .alps-tree-companion{
-  --alps-tree-start:calc(var(--dsh-sidebar-row-padding,12px) - var(--dsh-sidebar-paint-inset,0px) + var(--dsh-workspace-indent,0px) + var(--alps-tree-indent));
-  padding-inline-start:var(--alps-tree-start);position:relative
+  --alps-tree-start:calc(max(14px,var(--dsh-sidebar-row-padding,12px) - var(--dsh-sidebar-paint-inset,0px) + var(--dsh-workspace-indent,0px)) + var(--alps-tree-indent));
+  padding-inline-start:calc(var(--alps-tree-start) + 16px);position:relative
 }
-.alps-tree-guide{pointer-events:none;position:absolute;inset-block:0;inset-inline-start:calc(var(--alps-tree-start) - 8px);border-inline-start:1px solid var(--dsw-alias-border-l2)}
+/* The first span is the native status/schedule cell. Keep its accessible text,
+   pending/error indicators and schedule badges; move it after the action strip. */
+[data-alps-tree] :is([data-alps-branch], [data-alps-branch] > [role="treeitem"])[data-row-key^="session:"] > span:first-child{order:3;width:14px;margin-inline-start:3px}
+[data-alps-tree] [data-row-key^="session:"] > span:first-child:empty{display:none}
+[data-alps-tree] [data-row-key^="session:"] > span:nth-child(2){margin-inline:var(--dsh-sidebar-label-gap,6px) 6px;min-width:0}
+[data-alps-tree] [data-row-key^="session:"]:has(> span:first-child > [data-state="ongoing"]) > span:nth-child(3) > span:first-child:not([aria-hidden]){display:none}
+.alps-tree-guide{pointer-events:none;position:absolute;inset-block:-1px;inset-inline-start:calc(var(--alps-tree-start) - 6px);border-inline-start:1px solid var(--dsw-alias-border-l2)}
+.alps-tree-guide::after{content:'';position:absolute;inset-block-start:50%;width:6px;border-block-start:1px solid var(--dsw-alias-border-l2)}
 .alps-tree-toggle,.alps-tree-menu,.alps-tree-companion>button{color:inherit;font:inherit;border:0;background:none;cursor:pointer;padding:0}
-.alps-tree-toggle,.alps-tree-companion>.alps-tree-toggle{display:inline-flex;align-items:center;justify-content:center;order:-1;color:var(--dsw-alias-label-secondary);flex:0 0 20px;height:24px;margin-inline:-2px 0;border-radius:var(--dsw-radius-md)}
-.alps-tree-toggle[data-current]{color:var(--dsw-alias-state-business-primary)}
+.alps-tree-toggle,.alps-tree-companion>.alps-tree-toggle{position:absolute;inset-inline-start:var(--alps-tree-start);display:grid;place-items:center;color:var(--dsw-alias-label-secondary);width:16px;height:24px;border-radius:var(--dsw-radius-md)}
+.alps-tree-toggle[data-current]{background-color:var(--dsw-alias-interactive-bg-hover)}
+.alps-tree-toggle[data-running],.alps-tree-companion>.alps-tree-toggle[data-running]{color:var(--dsw-alias-state-business-primary)}
 .alps-tree-toggle:hover,.alps-tree-menu:hover,.alps-tree-menu:focus-visible,.alps-tree-companion:hover,.alps-tree-companion[aria-selected=true]{background-color:var(--dsw-alias-interactive-bg-hover)}
 .alps-tree-toggle:focus-visible,.alps-tree-companion button:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:-2px}
 .alps-tree-count,.alps-tree-error{flex:none;display:inline-flex;align-items:center;gap:4px;min-width:16px;justify-content:center;padding:0 4px;border-radius:8px;background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;margin-inline-start:4px}
 .alps-tree-error{color:var(--dsw-alias-state-error-primary)}
-.alps-tree-count i,.alps-tree-dot i{display:block;width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-business-primary)}
-.alps-tree-count i[data-activity=pending],.alps-tree-dot i[data-activity=pending]{background:var(--dsw-alias-state-warning-primary,var(--dsw-alias-state-error-primary))}
-.alps-tree-count i[data-activity=unread],.alps-tree-dot i[data-activity=unread]{background:var(--dsw-alias-state-success-primary,var(--dsw-alias-label-secondary))}
+.alps-tree-dot{display:grid;place-items:center;order:4;flex:none;width:14px;height:20px;margin-inline-start:3px;color:var(--dsw-alias-state-success-primary)}
+.alps-tree-dot::before{content:'';box-sizing:border-box;width:6px;height:6px;border-radius:50%;background:currentColor}
+/* Paginated companions have no native status cell. Native rows keep StateDot. */
+.alps-tree-companion>.alps-tree-dot[data-activity=running]::before{background:transparent;width:12px;height:12px;color:var(--dsw-alias-label-tertiary);border:1.2px solid color-mix(in srgb,currentColor 25%,transparent);border-block-start-color:currentColor;border-inline-end-color:currentColor}
+@media (prefers-reduced-motion:no-preference){
+  .alps-tree-companion>.alps-tree-dot[data-activity=running]::before{animation:alps-tree-rotate 1.5s linear infinite}
+}
+@keyframes alps-tree-rotate{to{transform:rotate(360deg)}}
+.alps-tree-dot[data-activity=pending]{color:var(--dsw-alias-state-warn-primary)}
+.alps-tree-dot[data-activity=executionError]{color:var(--dsw-alias-state-error-primary)}
+.alps-tree-count>.alps-tree-dot{width:8px;height:12px;margin:0;order:0}
 .alps-tree-companion{display:flex;align-items:center;box-sizing:border-box;height:32px;margin-block-start:2px;padding-inline-end:8px;border-inline:var(--dsh-sidebar-paint-inset,0px) solid transparent;border-radius:var(--dsw-radius-md);background-clip:padding-box;color:var(--dsw-alias-label-primary)}
-.alps-tree-companion>.alps-tree-open{display:flex;align-items:center;gap:var(--dsh-sidebar-label-gap,6px);min-width:0;flex:1;text-align:start;height:100%;font-size:13px}
+.alps-tree-companion>.alps-tree-open{display:flex;align-items:center;margin-inline-start:var(--dsh-sidebar-label-gap,6px);min-width:0;flex:1;text-align:start;height:100%;font-size:14px}
 .alps-tree-companion>.alps-tree-open span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .alps-tree-companion>.alps-tree-more{order:2;min-width:26px;height:28px;flex:none;border-radius:var(--dsw-radius-md)}
 .alps-tree-more:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .alps-tree-companion>.alps-tree-count{order:1}
-.alps-tree-dot{display:grid;place-items:center;flex:none;width:16px}
 .alps-tree-menu{display:flex;width:100%;text-align:start;color:var(--dsw-alias-label-primary);padding:7px 12px;border-radius:var(--dsw-radius-md)}

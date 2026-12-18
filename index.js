@@ -7690,9 +7690,9 @@ function permissionFor(ctx, agent, choice = "default") {
   const name7 = choice === "default" ? service2.defaultPreset : choice === "inherit" ? service2.current(agent.session) : choice;
   return checkPermission(ctx, agent.session, name7);
 }
-async function verifyTarget(ctx, agent, target, signal) {
+async function resolveTarget(ctx, agent, target, signal) {
   const { workspace, cwd } = workspaceOf(ctx, agent);
-  if (target === agent.id) throw new Error("Cannot message the originating session");
+  if (!target?.trim() || target === agent.id) throw new Error("Expected another session, not the originating session");
   if (ctx.workspaceRegistry.archivedSessionIds.includes(target) || workspace && !workspace.sessionIds.includes(target)) {
     throw new Error("Target is archived or outside this workspace");
   }
@@ -7703,7 +7703,15 @@ async function verifyTarget(ctx, agent, target, signal) {
   if (session.header.cwd !== cwd || session.header.origin === "subagent") throw new Error("Expected an ordinary session in this workspace");
   const effective = ctx.permissionPresets.current(session);
   checkPermission(ctx, agent.session, effective);
-  return effective;
+  return { target: result.agent, permission: effective };
+}
+async function verifyTarget(ctx, agent, target, signal) {
+  return (await resolveTarget(ctx, agent, target, signal)).permission;
+}
+function modelFields(selection) {
+  if (!selection) return {};
+  const { provider: provider2, model, reasoningEffort } = selection;
+  return { provider: provider2, model, ...reasoningEffort && { reasoning_effort: reasoningEffort } };
 }
 async function listSessions(ctx, args, exec2, parents) {
   const { workspace, cwd } = workspaceOf(ctx, exec2.agent);
@@ -7721,7 +7729,8 @@ async function listSessions(ctx, args, exec2, parents) {
     const hints = row.projections?.values;
     const title = hints?.title ?? "";
     const status2 = row.running ? "running" : row.agentAvailable ? "idle" : "inactive";
-    const creator = parents.get(id2)?.source;
+    const relation = parents.get(id2);
+    const creator = relation?.creator === void 0 ? relation?.source : relation.creator;
     if (args.query && !`${title} ${id2}`.toLowerCase().includes(args.query.toLowerCase())) continue;
     if (args.status && args.status !== status2) continue;
     if (args.created_by && creator !== args.created_by) continue;
@@ -7732,26 +7741,79 @@ async function listSessions(ctx, args, exec2, parents) {
       updated_at: row.updatedAt,
       blank: row.blank,
       ...creator && { created_by: creator },
-      ...hints?.permissions && { permission: hints.permissions.currentValue }
+      ...relation?.source && { parent_id: relation.source },
+      depth: relation?.depth ?? 0,
+      ...hints?.permissions && { permission: hints.permissions.currentValue },
+      ...modelFields(hints?.modelSelection?.next ?? ctx.agents.get?.(id2)?.model.current())
     });
   }
   const page = rows.slice(offset, offset + limit2);
   return { source_session_id: exec2.agent.id, cwd, items: page, ...rows.length > offset + limit2 && { next_offset: offset + limit2 } };
 }
-async function modelFor(ctx, agent, args) {
-  if (args.provider !== void 0 || args.model !== void 0 && args.model !== "inherit") {
-    if (!args.provider?.trim() || !args.model?.trim() || args.model === "inherit") throw new Error("Specify both provider and model");
-    const modelController = typeof ctx.get === "function" ? ctx.get("modelController") : ctx.modelController;
-    if (!modelController?.catalog) throw new Error("Model catalog unavailable");
-    const catalog2 = await modelController.catalog();
-    const model = catalog2.groups.find((group) => group.id === args.provider)?.models.find((item2) => item2.id === args.model);
-    if (!model || !catalog2.routableProviders.includes(args.provider)) throw new Error("Model route unavailable");
-    if (args.reasoning_effort && !model.reasoning?.efforts.some((item2) => item2.id === args.reasoning_effort)) throw new Error("Unsupported reasoning effort");
-    const effort = args.reasoning_effort ?? model.reasoning?.defaultEffort;
-    return { provider: args.provider, model: args.model, ...effort && { reasoningEffort: effort } };
-  }
-  if (args.reasoning_effort !== void 0) throw new Error("Specify provider and model with reasoning_effort");
-  return agent.model.current();
+async function modelFor(ctx, agent, args, editing = false) {
+  const current = agent.model.current();
+  const changeRoute = args.provider !== void 0 || args.model !== void 0 && (editing || args.model !== "inherit");
+  if (!changeRoute && args.reasoning_effort === void 0) return current;
+  const { provider: provider2, model } = changeRoute ? args : current ?? {};
+  if (!provider2?.trim() || !model?.trim() || model === "inherit") throw new Error("Specify both provider and model");
+  const controller = typeof ctx.get === "function" ? ctx.get("modelController") : ctx.modelController;
+  if (!controller?.catalog) throw new Error("Model catalog unavailable");
+  const catalog2 = await controller.catalog();
+  const entry = catalog2.groups.find((group) => group.id === provider2)?.models.find((item2) => item2.id === model);
+  if (!entry || !catalog2.routableProviders.includes(provider2)) throw new Error("Model route unavailable");
+  const efforts2 = entry.reasoning?.efforts.map((item2) => item2.id) ?? [];
+  let effort = args.reasoning_effort;
+  if (effort === "default") effort = void 0;
+  else if (effort !== void 0) {
+    if (!efforts2.includes(effort)) throw new Error(`Unsupported reasoning effort. Available: ${[...efforts2, "default"].join(", ")}`);
+  } else if (editing && current?.provider === provider2 && current.model === model) effort = current.reasoningEffort;
+  else if (editing && efforts2.includes(current?.reasoningEffort)) effort = current.reasoningEffort;
+  else effort = entry.reasoning?.defaultEffort;
+  return { provider: provider2, model, ...effort && { reasoningEffort: effort } };
+}
+function sameModel(a, b) {
+  return a?.provider === b?.provider && a?.model === b?.model && a?.reasoningEffort === b?.reasoningEffort;
+}
+async function configureSession(ctx, args, exec2, guard) {
+  const { agent, signal } = exec2;
+  const id2 = args.session_id;
+  const changeModel = args.provider !== void 0 || args.model !== void 0 || args.reasoning_effort !== void 0;
+  if (!changeModel && args.permission === void 0) throw new Error("Provide permission, provider and model, or reasoning_effort");
+  const { target, permission: before } = await resolveTarget(ctx, agent, id2, signal);
+  if (target.status !== "idle") throw new Error("Target session is busy");
+  const permission = args.permission === void 0 ? before : permissionFor(ctx, agent, args.permission);
+  const previous = target.model.current();
+  const selected = changeModel ? await modelFor(ctx, target, args, true) : previous;
+  if (changeModel) await ctx.llm.resolveCallConfig(selected);
+  guard();
+  return target.runMaintenance(async (maintenance) => {
+    maintenance.throwIfAborted();
+    guard();
+    const { workspace, cwd } = workspaceOf(ctx, agent);
+    const permissions = ctx.permissionPresets;
+    const session = target.session;
+    if (ctx.agents.get(id2) !== target || ctx.workspaceRegistry.archivedSessionIds.includes(id2) || !workspace?.sessionIds.includes(id2) || session.header.cwd !== cwd || session.header.origin === "subagent" || permissions.current(session) !== before || !sameModel(previous, target.model.current())) {
+      throw new Error("Target changed during validation. Refresh session_list and retry.");
+    }
+    checkPermission(ctx, agent.session, before);
+    checkPermission(ctx, agent.session, permission);
+    try {
+      if (permission !== before) permissions.set(session, permission);
+      if (permissions.current(session) !== permission) throw new Error("Permission verification failed");
+      if (changeModel && !sameModel(previous, selected)) target.model.select(selected);
+      if (!sameModel(target.model.current(), selected)) throw new Error("Model verification failed");
+    } catch (error) {
+      try {
+        if (permissions.current(session) !== before) permissions.set(session, before);
+        if (previous && !sameModel(target.model.current(), previous)) target.model.select(previous);
+        if (permissions.current(session) !== before || !sameModel(target.model.current(), previous)) throw new Error("Verification failed");
+      } catch {
+        throw new Error(`Session ${id2} may be partially configured. Check its settings. ${error.message}`);
+      }
+      throw error;
+    }
+    return { session_id: id2, permission, ...modelFields(selected) };
+  });
 }
 async function createSession(ctx, args, exec2, record, guard, send3) {
   const { agent } = exec2;
@@ -7821,6 +7883,29 @@ function insert(rows, id2, source, depth) {
   rows.set(id2, Object.freeze({ source, depth, order: rows.size + 1 }));
   return true;
 }
+function planMove(rows, { id: id2, from, parent }) {
+  const prior = rows.get(id2);
+  if ((prior?.source ?? null) !== from || from === parent) throw new Error("Stale parent");
+  const children = /* @__PURE__ */ new Map();
+  for (const [child, row] of rows) {
+    if (!children.has(row.source)) children.set(row.source, []);
+    children.get(row.source).push(child);
+  }
+  const changes = /* @__PURE__ */ new Map();
+  function visit(key, depth) {
+    if (key === parent || depth > 2 || changes.has(key)) throw new Error("Invalid session depth");
+    const row = rows.get(key);
+    const moved = key === id2 ? {
+      source: parent,
+      creator: row?.creator === void 0 ? from : row.creator,
+      order: row?.order ?? rows.size + 1
+    } : row;
+    changes.set(key, Object.freeze({ ...moved, depth }));
+    for (const child of children.get(key) ?? []) visit(child, depth + 1);
+  }
+  visit(id2, parent === null ? 0 : (rows.get(parent)?.depth ?? 0) + 1);
+  return changes;
+}
 function validView(view) {
   if (!validId3(view?.id)) return false;
   const fields2 = Object.keys(view).filter((key) => key !== "id");
@@ -7832,21 +7917,25 @@ function restore(root) {
   const { file, exists } = checkedPath(root, false);
   if (!exists) return { rows, views };
   const data = JSON.parse(readFileSync(file, "utf8"));
-  if (data?.version !== 1 || !Array.isArray(data.rows)) throw new Error("Invalid session tree");
-  for (const row of data.rows) {
-    if (!insert(rows, row?.id, row?.source, row?.depth)) throw new Error("Invalid session relation");
+  const v2 = data?.version === 2 && Array.isArray(data.views);
+  if (!v2 && data?.version !== 1 || !Array.isArray(data.rows)) throw new Error("Invalid session tree");
+  for (const { id: id2, source, depth, creator } of data.rows) {
+    if (!validId3(id2) || rows.has(id2) || source === id2 || !(validId3(source) || v2 && source === null) || !Number.isInteger(depth) || depth < 0 || depth > 2 || source === null !== (depth === 0) || creator !== void 0 && (!v2 || creator === id2 || !(creator === null || validId3(creator)))) throw new Error("Invalid session relation");
+    rows.set(id2, Object.freeze({ source, depth, order: rows.size + 1, ...creator !== void 0 && { creator } }));
   }
   for (const { source, depth } of rows.values()) {
     if (rows.has(source) && rows.get(source).depth + 1 !== depth) throw new Error("Invalid session depth");
   }
   for (const view of data.views ?? []) {
-    if (!validView(view) || views.has(view.id)) throw new Error("Invalid session view");
+    const { rank, ...flags3 } = view;
+    if (views.has(view.id) || !validId3(view.id) || rank !== void 0 && (!Number.isSafeInteger(rank) || rank < 0) || (rank === void 0 || Object.keys(flags3).length > 1) && !validView(flags3)) throw new Error("Invalid session view");
     views.set(view.id, view);
   }
   return { rows, views };
 }
 async function save(root, rows, views) {
-  const data = JSON.stringify({ version: 1, rows: Array.from(rows, ([id2, { source, depth }]) => ({ id: id2, source, depth })), views: [...views.values()] });
+  const version = [...rows.values()].some((row) => row.creator !== void 0) ? 2 : 1;
+  const data = JSON.stringify({ version, rows: Array.from(rows, ([id2, { source, depth, creator }]) => ({ id: id2, source, depth, creator })), views: [...views.values()] });
   if (Buffer.byteLength(data) > MAX_BYTES) throw new Error("Session tree too large");
   const { file } = checkedPath(root, true);
   const temp = `${file}.${randomUUID3()}.tmp`;
@@ -7889,6 +7978,58 @@ function createTreeStore(ctx) {
   }
   let pending = Promise.resolve();
   let saved = rows.size;
+  const creating = /* @__PURE__ */ new Map();
+  let moving;
+  function reserve(source) {
+    if (moving?.has(source)) throw new Error("Session is moving. Retry creation.");
+    creating.set(source, (creating.get(source) ?? 0) + 1);
+    return () => {
+      const remaining = creating.get(source) - 1;
+      if (remaining) creating.set(source, remaining);
+      else creating.delete(source);
+    };
+  }
+  function move(command2, guard) {
+    const write = pending.then(async () => {
+      if (!root) throw new Error("Storage unavailable");
+      const changes = planMove(rows, command2);
+      guard(changes);
+      for (const key of changes.keys()) if (creating.has(key)) throw new Error("Creation in progress");
+      moving = changes;
+      try {
+        const next = new Map(rows);
+        for (const [key, row] of changes) next.set(key, row);
+        const nextViews = new Map(views);
+        const view = views.get(command2.id);
+        if (view) nextViews.set(view.id, { id: view.id, collapsed: view.collapsed, detached: false });
+        await save(root, next, nextViews);
+        for (const [key, row] of changes) rows.set(key, row);
+        views = nextViews;
+        return changes.get(command2.id).depth;
+      } finally {
+        moving = void 0;
+      }
+    });
+    pending = write.catch(() => {
+    });
+    return write;
+  }
+  function sort(ids, parent, check2) {
+    const write = pending.then(async () => {
+      if (!root) throw new Error("Storage unavailable");
+      check2(new Set(parent ? [parent, ...ids] : ids));
+      const next = new Map(views);
+      for (const [rank, id2] of ids.entries()) {
+        if ((rows.get(id2)?.source ?? null) !== parent || views.get(id2)?.detached) throw new Error("Expected siblings");
+        next.set(id2, { ...views.get(id2), id: id2, rank });
+      }
+      await save(root, rows, next);
+      views = next;
+    });
+    pending = write.catch(() => {
+    });
+    return write;
+  }
   function enqueue(view, guard) {
     const write = pending.then(async () => {
       if (view) guard();
@@ -7914,6 +8055,9 @@ function createTreeStore(ctx) {
     get: (id2) => rows.get(id2),
     view: (id2) => views.get(id2),
     update: enqueue,
+    move,
+    reserve,
+    sort,
     record(id2, { source, depth }) {
       if (!insert(rows, id2, source, depth) || !root) return pending;
       return enqueue();
@@ -7966,9 +8110,10 @@ async function parseRequest(request, signal) {
     reader.releaseLock();
   }
   const data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks, size)));
-  if (!Array.isArray(data?.sessionIds) || data.sessionIds.length > MAX_IDS || !data.sessionIds.every(validId3) || Object.keys(data).some((key) => key !== "sessionIds" && key !== "view") || data.view !== void 0 && (!validView(data.view) || !data.sessionIds.includes(data.view.id))) {
+  if (!Array.isArray(data?.sessionIds) || data.sessionIds.length > MAX_IDS || !data.sessionIds.every(validId3) || Object.keys(data).some((key) => !["sessionIds", "view", "sortParent"].includes(key)) || data.view !== void 0 && (!validView(data.view) || !data.sessionIds.includes(data.view.id))) {
     throw new Error("Invalid request");
   }
+  if (data.sortParent !== void 0 && (data.view !== void 0 || !(data.sortParent === null || validId3(data.sortParent)) || data.sessionIds.length < 2 || new Set(data.sessionIds).size !== data.sessionIds.length)) throw new Error("Invalid sort");
   return data;
 }
 function membership(registry, ids) {
@@ -7996,7 +8141,7 @@ function snapshot(registry, store, sessionIds) {
     const workspace = members.get(id2);
     if (!workspace) continue;
     const row = store.get(id2);
-    if (row && members.get(row.source) === workspace) relations.push({ id: id2, ...row });
+    if (row && members.get(row.source) === workspace) relations.push({ id: id2, source: row.source, depth: row.depth, order: row.order });
     const view = store.view(id2);
     if (view) views.push(view);
   }
@@ -8008,6 +8153,32 @@ function createTreeHost(ctx, enabled) {
   const active2 = () => !lifetime.signal.aborted && enabled();
   const reply4 = (body3, status2 = 200) => Response.json(body3, { status: status2, headers: { "cache-control": "no-store" } });
   const unavailable = () => reply4({ error: "Session tree unavailable" }, 503);
+  async function checkMembers(signal) {
+    const { items } = await ctx.sessionController.list({}, signal);
+    const ordinary = new Set(items.filter((row) => row.origin !== "subagent").map((row) => row.sessionId));
+    return (ids) => {
+      const members = membership(ctx.workspaceRegistry, ids);
+      const project3 = members.get(ids.values().next().value);
+      if (!active2() || signal.aborted || !project3) throw new Error("Session unavailable");
+      for (const key of ids) {
+        if (!ordinary.has(key) || members.get(key) !== project3) throw new Error("Expected ordinary sessions in the same workspace");
+      }
+    };
+  }
+  async function move({ session_id: id2, parent_id, to_root }, caller, signal, guard) {
+    if (!validId3(id2) || (to_root === true ? parent_id !== void 0 : !validId3(parent_id))) throw new Error("Provide session_id and either parent_id or to_root:true");
+    const parent = to_root === true ? null : parent_id;
+    const from = store.get(id2)?.source ?? null;
+    const check2 = await checkMembers(signal);
+    const depth = await store.move({ id: id2, from, parent }, (changes) => {
+      guard();
+      if (changes.has(caller)) throw new Error("Cannot move your own session or its ancestors");
+      const ids = /* @__PURE__ */ new Set([caller, ...changes.keys()]);
+      if (parent) ids.add(parent);
+      check2(ids);
+    });
+    return { session_id: id2, ...from && { previous_parent_id: from }, ...parent && { parent_id: parent }, depth };
+  }
   async function fetch2(request) {
     if (request.method !== "POST") return reply4({ error: "Expected POST" }, 405);
     if (!localRequest(request)) return reply4({ error: "Local client required" }, 403);
@@ -8023,6 +8194,10 @@ function createTreeHost(ctx, enabled) {
       return signal.aborted ? unavailable() : reply4({ error: "Invalid session tree request" }, 400);
     }
     try {
+      if (data.sortParent !== void 0) {
+        const check2 = await checkMembers(signal);
+        await store.sort(data.sessionIds, data.sortParent, check2);
+      }
       if (data.view) {
         await store.update(data.view, () => {
           const id2 = data.view.id;
@@ -8044,6 +8219,8 @@ function createTreeHost(ctx, enabled) {
     ctx.logger?.warn?.("Session tree route unavailable. Session creation is still available.");
   }
   return {
+    move,
+    reserve: store.reserve,
     record(id2, relation) {
       if (active2()) return store.record(id2, relation);
     },
@@ -8227,11 +8404,12 @@ function createRecovery({ bridge, enabled, tasks, creations, parents }) {
 }
 
 // src/modules/session-messages/collaboration.js
+var managementTools = /* @__PURE__ */ new Set(["session_create", "session_move", "session_configure"]);
 function createCollaboration(ctx, enabled, settings) {
   const tasks = /* @__PURE__ */ new Map();
   const liveParents = /* @__PURE__ */ new Map();
   const parents = {
-    get: (id2) => liveParents.get(id2) ?? settings.tree?.()?.get(id2),
+    get: (id2) => settings.tree?.()?.get(id2) ?? liveParents.get(id2),
     set(id2, edge) {
       liveParents.set(id2, edge);
       return settings.tree?.()?.record(id2, edge);
@@ -8380,12 +8558,19 @@ ${args.message}` }, exec2).then((receipt2) => ({ ...receipt2, message_id: id2, t
   async function execute2(name7, args, invocation) {
     const exec2 = { agent: invocation.agent, callId: invocation.callId, signal: AbortSignal.any([invocation.signal, lifetime.signal]) };
     function guard() {
-      if (disposed || !enabled() || name7 === "session_create" && !settings.canCreate()) throw new Error("Session collaboration is disabled");
+      if (disposed || !enabled() || managementTools.has(name7) && !settings.canCreate()) throw new Error("Session collaboration is disabled");
       exec2.signal.throwIfAborted();
       if (!exec2.agent?.id || !exec2.callId) throw new Error("An originating agent session and call ID are required");
     }
     guard();
     if (name7 === "session_list") return listSessions(ctx, args, exec2, parents);
+    if (name7 === "session_configure") return configureSession(ctx, args, exec2, guard);
+    if (name7 === "session_move") {
+      const tree = settings.tree?.();
+      if (!tree) throw new Error("Session tree unavailable");
+      if (exec2.agent.session.header.origin === "subagent") throw new Error("Expected an ordinary session");
+      return tree.move(args, exec2.agent.id, exec2.signal, guard);
+    }
     if (name7 === "session_wait") return wait9(args, exec2);
     if (name7 === "session_send_message") return send3(args, exec2, guard);
     if (name7 !== "session_create") throw new Error("Unknown session operation");
@@ -8401,12 +8586,13 @@ ${args.message}` }, exec2).then((receipt2) => ({ ...receipt2, message_id: id2, t
     const previous = intent && recovery.replay(creations.values(), source, turn, intent);
     if (previous) return previous.promise;
     const entry = { source, turn, callId: exec2.callId, intent };
+    const release = settings.tree?.()?.reserve?.(source);
     entry.promise = createSession(ctx, request, exec2, (id2) => {
       entry.id = id2;
       const recorded = parents.set(id2, { source, depth });
       recovery.changed();
       return recorded;
-    }, guard, (message, permission) => send3(message, exec2, guard, permission));
+    }, guard, (message, permission) => send3(message, exec2, guard, permission)).finally(release);
     creations.set(key, entry);
     entry.promise.then(() => {
       entry.ready = true;
@@ -8441,6 +8627,7 @@ var choices = (values) => ({ type: "string", enum: [...values] });
 var object = (properties) => ({ type: "object", properties, additionalProperties: false });
 var array = (properties) => ({ type: "array", items: object(properties) });
 var requiredText = { type: "string", required: true };
+var sessionSettings = { permission: text, provider: text, model: text, reasoning_effort: text };
 var receipt = { source_session_id: requiredText, session_id: requiredText, accepted: bool, message_id: text, tracked: bool };
 var notify = { ...bool, description: "Notify the sender on tracked task end if enabled. Default true for tasks." };
 var definitions = [
@@ -8474,10 +8661,28 @@ var definitions = [
     result: { ...receipt, cwd: text, title: text, permission: text, agent_preset: text, model: object({ provider: text, model: text, reasoningEffort: text }) }
   },
   {
+    name: "session_move",
+    description: "Move a session and its descendants within this workspace. Depth updates immediately (max 2). Preserve creator and task recipients. Set exactly one of parent_id or to_root:true.",
+    parameters: { session_id: requiredText, parent_id: text, to_root: bool },
+    result: { session_id: requiredText, parent_id: text, depth: integer, previous_parent_id: text }
+  },
+  {
+    name: "session_configure",
+    description: "Update another idle session in this workspace without sending a message. Never exceed caller permissions. Omitted fields stay unchanged where supported.",
+    parameters: {
+      session_id: requiredText,
+      permission: choices(PERMISSIONS),
+      provider: text,
+      model: { ...text, description: "Set provider and model together to switch routes." },
+      reasoning_effort: { ...text, description: "May be set alone. Use default to reset." }
+    },
+    result: { session_id: requiredText, ...sessionSettings }
+  },
+  {
     name: "session_list",
-    description: "List ordinary sessions in this workspace by recent activity. Filter by title or ID, status, or creator in this Host lifetime. Idle does not imply success.",
+    description: "List ordinary sessions by recent activity. Filter by title or ID, status, or original creator (created_by). parent_id and depth reflect the current tree. Idle does not imply success.",
     parameters: { query: text, status: choices(["running", "idle", "inactive"]), created_by: text, offset: integer, limit: { ...integer, description: "1\u2013100, default 20." } },
-    result: { source_session_id: text, cwd: text, next_offset: integer, items: array({ session_id: text, title: text, status: text, updated_at: { type: "number" }, blank: bool, created_by: text, permission: text }) }
+    result: { source_session_id: text, cwd: text, next_offset: integer, items: array({ session_id: text, title: text, status: text, updated_at: { type: "number" }, blank: bool, created_by: text, parent_id: text, depth: integer, ...sessionSettings }) }
   },
   {
     name: "session_wait",
@@ -8513,7 +8718,7 @@ function registerSessionMessages(ctx, enabled, settings) {
       service2.reset();
     }
     for (const definition of tools) {
-      const visible = active2 && (definition.name !== "session_create" || settings.canCreate());
+      const visible = active2 && (!managementTools.has(definition.name) || settings.canCreate());
       if (visible && !registered.has(definition.name)) registered.set(definition.name, ctx.tools.register(definition));
       else if (!visible && registered.has(definition.name)) {
         registered.get(definition.name)();

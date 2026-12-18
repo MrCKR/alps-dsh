@@ -2,7 +2,7 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import { DELIVERY_MODES } from './send-message.js'
 import { PERMISSIONS } from './sessions.js'
 import { createTreeHost } from './tree-host.js'
-import { createCollaboration } from './collaboration.js'
+import { createCollaboration, managementTools } from './collaboration.js'
 
 const text = { type: 'string' }
 const bool = { type: 'boolean' }
@@ -12,6 +12,7 @@ const choices = values => ({ type: 'string', enum: [...values] })
 const object = properties => ({ type: 'object', properties, additionalProperties: false })
 const array = properties => ({ type: 'array', items: object(properties) })
 const requiredText = { type: 'string', required: true }
+const sessionSettings = { permission: text, provider: text, model: text, reasoning_effort: text }
 const receipt = { source_session_id: requiredText, session_id: requiredText, accepted: bool, message_id: text, tracked: bool }
 const notify = { ...bool, description: 'Notify the sender on tracked task end if enabled. Default true for tasks.' }
 const definitions = [
@@ -38,10 +39,26 @@ const definitions = [
     result: { ...receipt, cwd: text, title: text, permission: text, agent_preset: text, model: object({ provider: text, model: text, reasoningEffort: text }) },
   },
   {
+    name: 'session_move',
+    description: 'Move a session and its descendants within this workspace. Depth updates immediately (max 2). Preserve creator and task recipients. Set exactly one of parent_id or to_root:true.',
+    parameters: { session_id: requiredText, parent_id: text, to_root: bool },
+    result: { session_id: requiredText, parent_id: text, depth: integer, previous_parent_id: text },
+  },
+  {
+    name: 'session_configure',
+    description: 'Update another idle session in this workspace without sending a message. Never exceed caller permissions. Omitted fields stay unchanged where supported.',
+    parameters: {
+      session_id: requiredText, permission: choices(PERMISSIONS), provider: text,
+      model: { ...text, description: 'Set provider and model together to switch routes.' },
+      reasoning_effort: { ...text, description: 'May be set alone. Use default to reset.' },
+    },
+    result: { session_id: requiredText, ...sessionSettings },
+  },
+  {
     name: 'session_list',
-    description: 'List ordinary sessions in this workspace by recent activity. Filter by title or ID, status, or creator in this Host lifetime. Idle does not imply success.',
+    description: 'List ordinary sessions by recent activity. Filter by title or ID, status, or original creator (created_by). parent_id and depth reflect the current tree. Idle does not imply success.',
     parameters: { query: text, status: choices(['running', 'idle', 'inactive']), created_by: text, offset: integer, limit: { ...integer, description: '1–100, default 20.' } },
-    result: { source_session_id: text, cwd: text, next_offset: integer, items: array({ session_id: text, title: text, status: text, updated_at: { type: 'number' }, blank: bool, created_by: text, permission: text }) },
+    result: { source_session_id: text, cwd: text, next_offset: integer, items: array({ session_id: text, title: text, status: text, updated_at: { type: 'number' }, blank: bool, created_by: text, parent_id: text, depth: integer, ...sessionSettings }) },
   },
   {
     name: 'session_wait',
@@ -78,7 +95,7 @@ export function registerSessionMessages(ctx, enabled, settings) {
       service.reset()
     }
     for (const definition of tools) {
-      const visible = active && (definition.name !== 'session_create' || settings.canCreate())
+      const visible = active && (!managementTools.has(definition.name) || settings.canCreate())
       if (visible && !registered.has(definition.name)) registered.set(definition.name, ctx.tools.register(definition))
       else if (!visible && registered.has(definition.name)) {
         registered.get(definition.name)()

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import test from 'node:test'
 import { createTreeHost, TREE_ROUTE } from './tree-host.js'
+import { createCollaboration } from './collaboration.js'
 
 async function fixture(t) {
   const base = await realpath(tmpdir())
@@ -16,6 +17,7 @@ async function fixture(t) {
   let current
   let route
   const ctx = { profileContext: { dir }, workspaceRegistry: registry, logger: { warn: value => warnings.push(value) },
+    sessionController: { list: async () => ({ items: projects.flatMap(p => p.sessionIds.map(sessionId => ({ sessionId }))) }) },
     connection: { fetch: { register(entry) { route = entry; return () => { removed++ } } } } }
   t.after(async () => {
     await current?.dispose()
@@ -39,8 +41,97 @@ async function fixture(t) {
     assert.equal(response.headers.get('cache-control'), 'no-store')
     return response.json()
   }
-  return { ctx, start, registry, projects, warnings, dir, post, read, route: () => route, removed: () => removed, disable() { active = false } }
+  projects[0].sessionIds.push('operator')
+  const move = (id, parent) => current.move({ session_id: id, ...(parent === null ? { to_root: true } : { parent_id: parent }) },
+    'operator', new AbortController().signal, () => {})
+  return { ctx, start, registry, projects, warnings, dir, post, read, move, route: () => route, removed: () => removed, disable() { active = false } }
 }
+
+test('promote a live grandchild, create below it and preserve original creator across restarts', async t => {
+  const f = await fixture(t)
+  const tree = f.start()
+  const { ctx } = f
+  ctx.agents = { turnBoundaryOf: () => ({ lastTurn: 1 }) }
+  ctx.permissionPresets = { defaultPreset: 'read-only', current: () => 'read-only', resolve: () => ({ sandbox: 'read-only' }) }
+  const ids = ['a', 'b', 'c']
+  ctx.sessionController.create = async () => ({ sessionId: ids.shift() })
+  ctx.sessionController.resolveAgent = async id => ({ agent: { id, session: { header: {} } } })
+  f.projects[0].path = '/project'
+  const service = createCollaboration(ctx, () => true, { tree: () => tree, canCreate: () => true, inherit: () => true })
+  t.after(() => service.dispose())
+  let seq = 0
+  const run = (id, name = 'create', args = {}) => service.execute(`session_${name}`, args, {
+    agent: { id, session: { header: {} }, model: { current: () => undefined } }, callId: `call-${++seq}`, signal: new AbortController().signal })
+  await run('root')
+  await run('a')
+  await assert.rejects(run('b'), /depth/)
+  await f.read(['b'], { id: 'b', detached: true, collapsed: true })
+  assert.deepEqual(await run('root', 'move', { session_id: 'b', parent_id: 'root' }),
+    { session_id: 'b', parent_id: 'root', previous_parent_id: 'a', depth: 1 })
+  assert.deepEqual((await f.read(['b'])).views, [{ id: 'b', detached: false, collapsed: true }])
+  const result = await run('root', 'list', { created_by: 'a' })
+  assert.equal(result.items.length, 1)
+  assert.equal(result.items[0].parent_id, 'root')
+  assert.equal(result.items[0].depth, 1)
+  assert.equal((await run('b')).session_id, 'c')
+  await assert.rejects(run('c'), /depth/)
+  await assert.rejects(run('b', 'move', { session_id: 'b', to_root: true }), /own session/)
+  await assert.rejects(run('root', 'move', { session_id: 'b', parent_id: 'a', to_root: true }), /either/)
+  assert.equal((await run('root', 'move', { session_id: 'b', to_root: true })).depth, 0)
+  assert.equal(tree.get('c').depth, 1)
+  await tree.dispose()
+  const next = f.start()
+  assert.deepEqual(next.get('b'), { source: null, creator: 'a', depth: 0, order: 2 })
+  assert.equal(next.get('c').depth, 1)
+  assert.equal((await f.move('b', 'root')).depth, 1)
+  assert.equal(next.get('c').depth, 2)
+  assert.equal(next.get('b').creator, 'a')
+})
+
+test('move independent roots, block cycles, stale moves, unavailable targets and excessive subtree depth', async t => {
+  const f = await fixture(t)
+  const tree = f.start()
+  await tree.record('a', { source: 'root', depth: 1 })
+  assert.equal((await f.move('root', 'b')).depth, 1)
+  assert.equal(tree.get('root').creator, null)
+  assert.equal(tree.get('a').depth, 2)
+  for (const args of [['root', 'a'], ['root', 'root'], ['root', 'b'], ['b', 'c'], ['a', 'other'], ['a', 'missing']]) {
+    await assert.rejects(f.move(...args))
+  }
+  f.registry.archivedSessionIds.push('c')
+  await assert.rejects(f.move('a', 'c'))
+  f.registry.archivedSessionIds = []
+  const release = tree.reserve('a')
+  await assert.rejects(f.move('root', null), /progress/)
+  release()
+  assert.equal((await f.move('root', null)).depth, 0)
+  assert.equal(tree.get('a').depth, 1)
+  f.ctx.sessionController.list = async () => ({ items: [{ sessionId: 'a' }, { sessionId: 'c', origin: 'subagent' }] })
+  await assert.rejects(f.move('a', 'c'))
+  assert.equal(tree.get('a').source, 'root')
+  assert.equal((await f.post({ sessionIds: ['a'], move: { id: 'a', parent: null } })).status, 400)
+})
+
+test('sort persists sibling and root ranks, rejects reparenting via HTTP and clears stale rank on move', async t => {
+  const f = await fixture(t)
+  const tree = f.start()
+  await tree.record('a', { source: 'root', depth: 1 })
+  await tree.record('b', { source: 'root', depth: 1 })
+  const sort = (sessionIds, sortParent) => f.post({ sessionIds, sortParent })
+  assert.equal((await sort(['b', 'a'], 'root')).ok, true)
+  assert.equal((await sort(['c', 'root'], null)).ok, true)
+  assert.equal((await sort(['b', 'c'], 'root')).ok, false)
+  assert.equal((await sort(['b', 'a'], null)).ok, false)
+  assert.equal((await sort(['root', 'other'], null)).ok, false)
+  assert.equal((await sort(['a', 'a'], 'root')).status, 400)
+  assert.equal((await f.post({ sessionIds: ['a'], view: { id: 'a', rank: 3 } })).status, 400)
+  await tree.dispose()
+  const next = f.start()
+  assert.deepEqual((await f.read(['a', 'b', 'root', 'c'])).views.map(v => v.rank), [1, 0, 1, 0])
+  assert.equal(next.get('a').source, 'root')
+  await f.move('a', 'b')
+  assert.equal((await f.read(['a'])).views[0].rank, undefined)
+})
 
 test('tree records are synchronously visible, stable under duplicate calls and durable after disposal', async t => {
   const f = await fixture(t)
@@ -141,6 +232,8 @@ test('preserve unknown profile data and keep depth checks usable on storage fail
   const tree = f.start()
   await tree.record('a', { source: 'root', depth: 1 })
   assert.equal(tree.get('a').depth, 1)
+  await assert.rejects(f.move('a', null), /Storage unavailable/)
+  assert.equal(tree.get('a').source, 'root')
   assert.equal((await f.post({ sessionIds: ['a'], view: { id: 'a', detached: true } })).ok, false)
   assert.deepEqual((await f.read(['a'])).views, [])
   assert.equal(await readFile(path, 'utf8'), original)
