@@ -62,16 +62,16 @@ function videoState(
 
   const hasGifChip = all(s.ratio).some(e => /^GIF$/i.test(text(e)) || /^格式[，,]?\s*GIF$/i.test(label(e)) || /Format[,\s]+GIF/i.test(label(e)))
 
-  const downloadSelector = 'button[aria-label*="下载视频"],button[aria-label*="Download video" i],model-response button[aria-label*="下载"],model-response button[aria-label*="Download" i]'
-  const directList = root ? all(downloadSelector, root) : []
+  const card = videoEl?.closest?.('generated-video') ?? gifEl?.closest?.('generated-image')
+  const directList = root ? all(s.download, card ?? root) : []
   const directIdx = (() => {
     if (!root) return -1
-    const allBtns = all(downloadSelector)
-    const hits = directList.filter(e => !disabled(e) && !e.closest('.markdown'))
+    const hits = directList.filter(e => !disabled(e) && (card || !e.closest('.markdown')) &&
+      /^(下载\s*(?:视频|动图|GIF)|Download (?:video|GIF))$/i.test(label(e)))
     if (!hits.length) return -1
     if (hits.length !== 1) return -2
     hits[0].setAttribute('data-alps-video-action', 'download')
-    return Math.max(0, allBtns.indexOf(hits[0]))
+    return directList.indexOf(hits[0])
   })()
 
   return {
@@ -86,6 +86,7 @@ function videoState(
     selected,
     tools: find(s.tools, () => true),
     tool: find(s.tool, e => /^(制作视频|建立影片|Create videos?)$/i.test(text(e))),
+    moreTools: find(s.menu, e => /^(更多工具|More tools)$/i.test(text(e)), 'more-tools'),
     durationTrigger: find(s.ratio, e => durTriggerRe.test(text(e)) || durLabelRe.test(label(e)), 'duration'),
     durationMatched: all(s.ratio).some(e => durValueRe.test(text(e)) || durLabelValueRe.test(label(e))),
     durationItem: find(s.menu, e => durValueRe.test(text(e)) || durValueRe.test(label(e)), 'duration-item'),
@@ -109,7 +110,7 @@ function videoState(
     durationSec: videoEl && Number.isFinite(videoEl.duration) ? videoEl.duration : undefined,
     isGifOutput: !!gifEl && !videoEl,
     direct: directIdx,
-    more: find(s.more, e => !e.closest('.markdown')),
+    more: directIdx === -1 && !card ? find(s.more, e => !e.closest('.markdown')) : -1,
     downloadItem: find(s.menu, e => /^(下载|Download)$/i.test(text(e)), 'download-item'),
   }
 }
@@ -177,12 +178,23 @@ export async function makeVideo(page: Page, key: string, input: VideoCall): Prom
     fresh(v)
     if (!v.selected) {
       await click(css.tools, v.tools, false)
-      v = await until(v => v.tool !== -1)
+      v = await until(v => v.tool !== -1 || v.moreTools !== -1)
       fresh(v)
+      if (v.tool === -1) {
+        if (v.moreTools < 0) throw new BridgeError('UNAVAILABLE')
+        await wait(550, undefined, { signal })
+        await verify()
+        const hovered = await page.hover(`${css.menu}[data-alps-video-action="more-tools"]`)
+        if (!stableMatch(hovered.match_level)) throw new BridgeError('PROTOCOL')
+        v = await until(v => v.tool !== -1)
+        fresh(v)
+      }
       await click(css.tool, v.tool)
-      v = await until(v => v.selected)
-      fresh(v)
     }
+    // The chip is mounted before the controls. A missing trigger here is
+    // not evidence that the account lacks the requested feature.
+    v = await until(v => v.selected && v.durationTrigger >= 0 && v.ratioTrigger >= 0 && v.formatTrigger >= 0)
+    fresh(v)
     if (!v.durationMatched) {
       if (v.durationTrigger < 0) throw new BridgeError('UNSUPPORTED')
       await click(css.ratio, v.durationTrigger, 'duration')
@@ -240,13 +252,13 @@ export async function makeVideo(page: Page, key: string, input: VideoCall): Prom
     const receipt = Date.now() + 25000
     let textOnlySince = 0
     return until(v => {
-      if (v.failed) throw new BridgeError('NO_IMAGE')
+      if (v.failed) throw new BridgeError('NO_VIDEO')
       if (!v.queries && Date.now() >= receipt) throw new BridgeError('TIMEOUT')
       if (complete(v)) {
         if (v.videoReady && (v.direct !== -1 || v.more !== -1)) return true
         if (v.textOnly) {
           textOnlySince ||= Date.now()
-          if (Date.now() - textOnlySince >= 4000) throw new BridgeError('NO_IMAGE')
+          if (Date.now() - textOnlySince >= 4000) throw new BridgeError('NO_VIDEO')
           return false
         }
       }
@@ -258,12 +270,11 @@ export async function makeVideo(page: Page, key: string, input: VideoCall): Prom
   async function download(v: State): Promise<VideoDownloaded> {
     input.progress?.('downloading')
     const { width, height, durationSec, isGifOutput } = v
-    const downloadSelector = 'button[aria-label*="下载视频"],button[aria-label*="Download video" i],model-response button[aria-label*="下载"],model-response button[aria-label*="Download" i]'
     let trigger: () => Promise<void>
     if (v.direct >= 0) {
       trigger = async () => {
         await verify()
-        const result = await page.click(`${downloadSelector}[data-alps-video-action="download"]`)
+        const result = await page.click('model-response button[data-alps-video-action="download"]')
         if (!stableMatch(result.match_level)) throw new BridgeError('PROTOCOL')
       }
     } else {
@@ -279,7 +290,7 @@ export async function makeVideo(page: Page, key: string, input: VideoCall): Prom
     const file = await downloadWithHeartbeat(page, verify, pattern, trigger, signal)
     const base = file?.filename?.split(/[\\/]/).at(-1) || ''
     if (file?.downloaded !== true || !file.filename || file.error || (file.state && file.state !== 'complete') ||
-        (file.danger && file.danger !== 'safe') ||
+        (file.danger && file.danger !== 'safe') || (format === 'gif') !== /\.gif$/i.test(base) ||
         !/^(?:gemini_generated_video|Gemini_Generated_Video|Gemini_Generated_Image)[\w ()-]*\.(?:mp4|gif)$/i.test(base)) {
       throw new BridgeError('DOWNLOAD')
     }

@@ -13705,9 +13705,11 @@ var messages = {
   UNAVAILABLE: "\u672A\u627E\u5230\u53EF\u7528\u7684 Gemini \u7F51\u9875\u63A7\u4EF6\uFF0C\u8BF7\u786E\u8BA4\u6807\u7B7E\u9875\u53EF\u89C1\u3002",
   DRAFT: "\u7F51\u9875\u5DF2\u5B58\u5728\u8349\u7A3F\uFF0C\u8BF7\u5148\u5728\u6D4F\u89C8\u5668\u4E2D\u5904\u7406\u3002",
   NO_IMAGE: "\u7F51\u9875\u6CA1\u6709\u8FD4\u56DE\u672C\u6B21\u751F\u6210\u7684\u56FE\u7247\u3002",
-  DOWNLOAD: "\u65E0\u6CD5\u9A8C\u8BC1\u672C\u6B21\u4E0B\u8F7D\u7684\u56FE\u7247\u3002",
+  NO_VIDEO: "\u7F51\u9875\u6CA1\u6709\u8FD4\u56DE\u89C6\u9891\uFF0C\u8BF7\u67E5\u770B\u539F\u5BF9\u8BDD\u3002",
+  NO_MUSIC: "\u7F51\u9875\u6CA1\u6709\u8FD4\u56DE\u97F3\u4E50\uFF0C\u8BF7\u67E5\u770B\u539F\u5BF9\u8BDD\u3002",
+  DOWNLOAD: "\u65E0\u6CD5\u9A8C\u8BC1\u672C\u6B21\u4E0B\u8F7D\u7684\u5A92\u4F53\u6587\u4EF6\u3002",
   UPLOAD: "\u53C2\u8003\u56FE\u7247\u4E0A\u4F20\u672A\u5B8C\u6210\u3002",
-  UNSUPPORTED: "\u5F53\u524D\u56FE\u7247\u64CD\u4F5C\u4E0D\u652F\u6301\u6B64\u8F93\u5165\u3002"
+  UNSUPPORTED: "\u5F53\u524D\u7F51\u9875\u64CD\u4F5C\u4E0D\u652F\u6301\u6B64\u8F93\u5165\u3002"
 };
 var BridgeError = class extends Error {
   code;
@@ -14290,8 +14292,15 @@ function imageState(key, s, ratio, prompt, format2 = "image") {
   const thumbs = all(s.thumbs), remove = all(s.remove).length;
   const loading = all("mat-progress-spinner,[role=progressbar]").some((e) => e.offsetWidth > 0);
   const ready = !loading && remove === thumbs.length && handle.imageUpload?.matches?.(thumbs);
-  const selected = !!document.querySelector('button[aria-label*="\u53D6\u6D88\u9009\u62E9"][aria-label*="\u56FE\u7247"],button[aria-label*="Deselect" i][aria-label*="image" i]');
+  const selected = !!document.querySelector('button[aria-label*="\u53D6\u6D88\u9009\u62E9"][aria-label*="\u56FE\u7247"],button[aria-label*="Deselect" i][aria-label*="image" i]') || location.pathname === "/image" && all("input-area-v2 button.mat-mdc-menu-trigger").some((e) => /^(格式|Format|图片|Image|GIF)$/i.test(text5(e)));
   const hasGifChip = all(s.ratio).some((e) => /^GIF$/i.test(text5(e)) || /^格式[，,]?\s*GIF$/i.test(label(e)) || /Format[,\s]+GIF/i.test(label(e)));
+  const ratioValue = (e) => {
+    const value = label(e) || text5(e);
+    const match = /^(?:(?:宽高比|寬高比|Aspect ratio)[，,:：\s]*)?(自动|Auto|\d+:\d+)$/i.exec(value);
+    if (match) return /^(自动|Auto)$/i.test(match[1]) ? "auto" : match[1];
+    if (/^(宽高比|寬高比|Aspect ratio)$/i.test(value)) return /^\d+:\d+$/.test(text5(e)) ? text5(e) : "auto";
+    return void 0;
+  };
   return {
     path: location.pathname,
     queries,
@@ -14307,9 +14316,9 @@ function imageState(key, s, ratio, prompt, format2 = "image") {
     selected,
     tools: find(s.tools, () => true),
     tool: find(s.tool, (e) => /^(制作图片|建立圖像|Create images?)$/i.test(text5(e))),
-    ratio: find(s.ratio, (e) => /^(宽高比|寬高比|Aspect ratio|自动|Auto|\d+:\d+)$/i.test(text5(e))),
-    matched: all(s.ratio).some((e) => ratio === "auto" ? /^(宽高比|寬高比|Aspect ratio|自动|Auto)$/i.test(text5(e)) : text5(e) === ratio),
-    ratioItem: find(s.menu, (e) => ratio === "auto" ? /^(自动|Auto)$/i.test(text5(e)) : text5(e) === ratio),
+    ratio: find(s.ratio, (e) => ratioValue(e) !== void 0),
+    matched: all(s.ratio).some((e) => ratioValue(e) === ratio),
+    ratioItem: find(s.menu, (e) => ratioValue(e) === ratio),
     formatTrigger: find(s.ratio, (e) => /^(格式|Format|图片|圖像|Image|GIF)$/i.test(text5(e)) || /^(格式|Format)/i.test(label(e)), "format"),
     formatMatched: format2 === "gif" ? hasGifChip : !hasGifChip,
     formatItem: find(s.menu, (e) => format2 === "gif" ? /^GIF$/i.test(text5(e)) : /^(图片|圖像|Image)$/i.test(text5(e)), "format-item"),
@@ -14520,6 +14529,94 @@ async function makeImage(page, key, input) {
 
 // src/modules/gemini-web/browser/music.ts
 import { setTimeout as wait4 } from "node:timers/promises";
+
+// src/modules/gemini-web/images/types.ts
+var MUSIC_GENRES = [
+  "auto",
+  "custom",
+  "pop",
+  "hip-hop",
+  "rock",
+  "k-pop",
+  "latin",
+  "electronic",
+  "r&b",
+  "country",
+  "afrobeats",
+  "reggae",
+  "jazz-blues",
+  "classical",
+  "folk",
+  "lo-fi",
+  "acoustic",
+  "cinematic",
+  "ambient"
+];
+var musicFilename = /^[\p{L}\p{N}\p{M} _()（）'’·-]+\.(mp3|wav|mp4|m4a)$/iu;
+var musicGenreAliases = {
+  "auto": "auto",
+  "custom": "custom",
+  "\u81EA\u5B9A\u4E49": "custom",
+  "\u81EA\u8A02": "custom",
+  "pop": "pop",
+  "\u6D41\u884C": "pop",
+  "hip-hop": "hip-hop",
+  "hip hop": "hip-hop",
+  "hiphop": "hip-hop",
+  "\u563B\u54C8\u4E0E\u8BF4\u5531": "hip-hop",
+  "\u563B\u54C8\u8207\u8AAA\u5531": "hip-hop",
+  "rock": "rock",
+  "\u6447\u6EDA": "rock",
+  "\u6416\u6EFE": "rock",
+  "k-pop": "k-pop",
+  "kpop": "k-pop",
+  "\u97E9\u56FD\u6D41\u884C\u97F3\u4E50": "k-pop",
+  "\u97D3\u570B\u6D41\u884C\u97F3\u6A02": "k-pop",
+  "latin": "latin",
+  "\u62C9\u4E01": "latin",
+  "electronic": "electronic",
+  "\u7535\u5B50": "electronic",
+  "\u96FB\u5B50": "electronic",
+  "r&b": "r&b",
+  "rnb": "r&b",
+  "country": "country",
+  "\u4E61\u6751": "country",
+  "\u9109\u6751": "country",
+  "afrobeats": "afrobeats",
+  "\u975E\u6D32\u8282\u62CD": "afrobeats",
+  "\u975E\u6D32\u7BC0\u62CD": "afrobeats",
+  "reggae": "reggae",
+  "\u96F7\u9B3C": "reggae",
+  "jazz-blues": "jazz-blues",
+  "jazz & blues": "jazz-blues",
+  "jazz and blues": "jazz-blues",
+  "\u7235\u58EB\u4E0E\u5E03\u9C81\u65AF": "jazz-blues",
+  "\u7235\u58EB\u8207\u85CD\u8ABF": "jazz-blues",
+  "classical": "classical",
+  "\u53E4\u5178": "classical",
+  "folk": "folk",
+  "\u6C11\u8C23": "folk",
+  "\u6C11\u8B20": "folk",
+  "lo-fi": "lo-fi",
+  "lofi": "lo-fi",
+  "\u4F4E\u4FDD\u771F": "lo-fi",
+  "acoustic": "acoustic",
+  "\u539F\u58F0": "acoustic",
+  "\u539F\u8072": "acoustic",
+  "cinematic": "cinematic",
+  "\u7535\u5F71\u914D\u4E50": "cinematic",
+  "\u96FB\u5F71\u914D\u6A02": "cinematic",
+  "ambient": "ambient",
+  "\u6C1B\u56F4\u97F3\u4E50": "ambient",
+  "\u6C1B\u570D\u97F3\u6A02": "ambient"
+};
+function normalizeMusicGenre(value) {
+  if (typeof value !== "string") return void 0;
+  const key = value.trim().toLowerCase();
+  return Object.hasOwn(musicGenreAliases, key) ? musicGenreAliases[key] : void 0;
+}
+
+// src/modules/gemini-web/browser/music.ts
 function musicState(key, s, duration, vocals, genre, format2, prompt) {
   const handle = window[Symbol.for(key)];
   if (location.origin !== "https://gemini.google.com" || window.top !== window || typeof handle !== "function" || handle({ op: "verify" })?.ok !== true) return { error: "STALE" };
@@ -14568,7 +14665,6 @@ function musicState(key, s, duration, vocals, genre, format2, prompt) {
   const ready = !loading && (remove === thumbs.length || thumbs.length > 0) && handle.imageUpload?.matches?.(thumbs);
   const boxPlaceholder = boxes[0]?.getAttribute("data-placeholder") ?? "";
   const selected = !!document.querySelector('button[aria-label*="\u53D6\u6D88\u9009\u62E9"][aria-label*="\u97F3\u4E50"],button[aria-label*="\u53D6\u6D88\u9078"][aria-label*="\u97F3\u6A02"],button[aria-label*="Deselect" i][aria-label*="music" i]') || /(?:创作的音乐|描述.*音乐|Create music|Describe.*music|music)/i.test(boxPlaceholder);
-  const composerButtons = all("button.mat-mdc-menu-trigger").filter(visible);
   const composer = document.querySelector("input-area-v2");
   const triggers = Array.from(
     composer && typeof composer.querySelectorAll === "function" ? composer.querySelectorAll("button.mat-mdc-menu-trigger") : all(s.ratio)
@@ -14614,16 +14710,17 @@ function musicState(key, s, duration, vocals, genre, format2, prompt) {
   const genreMatched = genre === "auto" || triggers.some(
     (e, idx) => isGenreTrigger(e, idx) && (genreTargetRe.test(text5(e)) || genreLabelRe.test(label(e)) && genreTargetRe.test(label(e).replace(genreLabelRe, "").replace(/^[，,\s:：]+/, "")))
   );
-  const downloadSelector = 'button[aria-label*="\u4E0B\u8F7D\u97F3\u4E50"],button[aria-label*="\u4E0B\u8F7D\u97F3\u9891"],button[aria-label*="\u4E0B\u8F7D\u66F2\u76EE"],button[aria-label*="\u4E0B\u8F7D\u89C6\u9891"],button[aria-label*="Download music" i],button[aria-label*="Download audio" i],button[aria-label*="Download track" i],button[aria-label*="Download video" i],model-response button[aria-label*="\u4E0B\u8F7D"],model-response button[aria-label*="Download" i]';
-  const directList = root ? all(downloadSelector, root) : [];
+  const cards = root ? all("generated-music", root) : [];
+  const card = cards.length === 1 ? cards[0] : void 0;
+  const directList = root ? all(s.download, card ?? root) : [];
   const directIdx = (() => {
     if (!root) return -1;
-    const allBtns = all(downloadSelector);
-    const hits = directList.filter((e) => !disabled(e) && !e.closest(".markdown"));
+    if (cards.length > 1) return -2;
+    const hits = directList.filter((e) => !disabled(e) && (card || !e.closest(".markdown")) && /^(下载(?:音乐作品|音乐|音频|曲目|视频)|Download (?:music|audio|track|song|video))$/i.test(label(e)));
     if (!hits.length) return -1;
     if (hits.length !== 1) return -2;
     hits[0].setAttribute("data-alps-music-action", "download");
-    return Math.max(0, allBtns.indexOf(hits[0]));
+    return directList.indexOf(hits[0]);
   })();
   const downloadChoiceRe = format2 === "video" ? /^(视频|影片|MP4|Video)/i : /^(纯音频|純音訊|仅音频|僅音訊|音频|Audio|MP3)/i;
   const rawDuration = audioEl && Number.isFinite(audioEl.duration) ? audioEl.duration : videoEl && Number.isFinite(videoEl.duration) ? videoEl.duration : void 0;
@@ -14656,7 +14753,8 @@ function musicState(key, s, duration, vocals, genre, format2, prompt) {
     musicReady: !!root && (!!audioEl || !!videoEl || playControl || !!root.querySelector("generated-music") || directIdx >= 0),
     durationSec: rawDuration,
     direct: directIdx,
-    more: find(s.more, (e) => !e.closest(".markdown")),
+    trackMenu: !!card && directIdx >= 0,
+    more: directIdx === -1 && !card ? find(s.more, (e) => !e.closest(".markdown")) : -1,
     downloadItem: findMenu((e) => /^(下载|下載|Download)/i.test(text5(e)), "download-item"),
     downloadChoice: findMenu((e) => downloadChoiceRe.test(text5(e)) || downloadChoiceRe.test(label(e)), "download-choice")
   };
@@ -14719,7 +14817,7 @@ async function makeMusic(page, key, input) {
     const v = await until2((s) => s[itemKey] !== -1);
     fresh(v);
     await click2(mediaCss.menu, v[itemKey], itemPin);
-    const done = await until2((s) => s.selected && s[matchedKey]);
+    const done = await until2((s) => s.selected && s[matchedKey] && s[itemKey] === -1);
     fresh(done);
     return done;
   }
@@ -14740,28 +14838,18 @@ async function makeMusic(page, key, input) {
       fresh(v);
       if (v.tool === -1) {
         if (v.moreTools < 0) throw new BridgeError("UNSUPPORTED");
-        const reachable = await page.evaluate((p) => !!document.querySelector(`[data-alps-music-action="${p}"]`), "more-tools");
-        if (!reachable) throw new BridgeError("UNAVAILABLE");
-        const hover = page.hover;
-        if (typeof hover === "function") {
-          await hover.call(page, '[data-alps-music-action="more-tools"]');
-        } else {
-          await page.evaluate((p) => {
-            const el = document.querySelector(`[data-alps-music-action="${p}"]`);
-            if (el) for (const type of ["mouseenter", "mouseover", "mousemove"]) {
-              el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
-            }
-          }, "more-tools");
-        }
+        await verify();
+        const hovered = await page.hover(`${mediaCss.menu}[data-alps-music-action="more-tools"]`);
+        if (!stableMatch(hovered.match_level)) throw new BridgeError("PROTOCOL");
         await wait4(600, void 0, { signal });
         await verify();
         v = await until2((v2) => v2.tool !== -1);
         fresh(v);
       }
       await click2(mediaCss.tool, v.tool);
-      v = await until2((v2) => v2.selected && (duration === "auto" || v2.durationTrigger >= 0) && (vocals === "auto" || v2.vocalsTrigger >= 0) && (genre === "auto" || v2.genreTrigger >= 0));
-      fresh(v);
     }
+    v = await until2((v2) => v2.selected && (duration === "auto" || v2.durationTrigger >= 0) && (vocals === "auto" || v2.vocalsTrigger >= 0) && (genre === "auto" || v2.genreTrigger >= 0));
+    fresh(v);
     if (!v.durationMatched) {
       v = await pickOption(v.durationTrigger, "duration", "durationItem", "duration-item", "durationMatched");
     }
@@ -14801,13 +14889,13 @@ async function makeMusic(page, key, input) {
     const receipt2 = Date.now() + 25e3;
     let textOnlySince = 0;
     return until2((v) => {
-      if (v.failed) throw new BridgeError("NO_IMAGE");
+      if (v.failed) throw new BridgeError("NO_MUSIC");
       if (!v.queries && Date.now() >= receipt2) throw new BridgeError("TIMEOUT");
       if (complete2(v)) {
         if (v.musicReady && (v.direct !== -1 || v.more !== -1)) return true;
         if (v.textOnly) {
           textOnlySince ||= Date.now();
-          if (Date.now() - textOnlySince >= 4e3) throw new BridgeError("NO_IMAGE");
+          if (Date.now() - textOnlySince >= 4e3) throw new BridgeError("NO_MUSIC");
           return false;
         }
       }
@@ -14818,12 +14906,11 @@ async function makeMusic(page, key, input) {
   async function download(v) {
     input.progress?.("downloading");
     const { durationSec } = v;
-    const downloadSelector = 'button[aria-label*="\u4E0B\u8F7D\u97F3\u4E50"],button[aria-label*="\u4E0B\u8F7D\u97F3\u9891"],button[aria-label*="\u4E0B\u8F7D\u66F2\u76EE"],button[aria-label*="\u4E0B\u8F7D\u89C6\u9891"],button[aria-label*="Download music" i],button[aria-label*="Download audio" i],button[aria-label*="Download track" i],button[aria-label*="Download video" i],model-response button[aria-label*="\u4E0B\u8F7D"],model-response button[aria-label*="Download" i]';
     let trigger;
     if (v.direct >= 0) {
       trigger = async () => {
         await verify();
-        const result2 = await page.click(`${downloadSelector}[data-alps-music-action="download"]`);
+        const result2 = await page.click('model-response button[data-alps-music-action="download"]');
         if (!stableMatch(result2.match_level)) throw new BridgeError("PROTOCOL");
       };
     } else {
@@ -14834,10 +14921,12 @@ async function makeMusic(page, key, input) {
       trigger = () => click2(mediaCss.menu, v.downloadItem, "download-item");
     }
     const onSubmenu = async (waitSignal) => {
-      const deadline = Date.now() + 1800;
+      const deadline = Date.now() + 1e4;
       while (Date.now() < deadline) {
         await wait4(350, void 0, { signal: waitSignal });
         const cur = await read4();
+        waitSignal.throwIfAborted();
+        if (!complete2(cur) || !cur.musicReady || cur.downloadChoice === -2) throw new BridgeError("DOWNLOAD");
         if (cur.downloadChoice >= 0) {
           await click2(mediaCss.menu, cur.downloadChoice, "download-choice");
           return;
@@ -14845,10 +14934,11 @@ async function makeMusic(page, key, input) {
       }
     };
     const startedAt = Date.now();
-    const file = await downloadWithHeartbeat(page, verify, "", trigger, signal, onSubmenu);
+    const pattern = format2 === "video" ? ".mp4" : v.trackMenu ? ".mp3" : "";
+    const file = await downloadWithHeartbeat(page, verify, pattern, trigger, signal, onSubmenu);
     const base = file?.filename?.split(/[\\/]/).at(-1) || "";
-    const extMatch = /^[\w ()-]+\.(mp3|wav|mp4|m4a)$/i.exec(base);
-    if (file?.downloaded !== true || !file.filename || file.error || file.state && file.state !== "complete" || file.danger && file.danger !== "safe" || !extMatch) {
+    const extMatch = musicFilename.exec(base);
+    if (file?.downloaded !== true || !file.filename || file.error || file.state && file.state !== "complete" || file.danger && file.danger !== "safe" || !extMatch || pattern && !base.toLowerCase().endsWith(pattern) || format2 !== "auto" && format2 === "video" !== /\.mp4$/i.test(base)) {
       throw new BridgeError("DOWNLOAD");
     }
     return {
@@ -14907,16 +14997,15 @@ function videoState(key, s, duration, ratio, format2, prompt) {
   const ratioLabelRe = /^(宽高比|寬高比|Aspect ratio)/i;
   const isPortrait = ratio === "9:16";
   const hasGifChip = all(s.ratio).some((e) => /^GIF$/i.test(text5(e)) || /^格式[，,]?\s*GIF$/i.test(label(e)) || /Format[,\s]+GIF/i.test(label(e)));
-  const downloadSelector = 'button[aria-label*="\u4E0B\u8F7D\u89C6\u9891"],button[aria-label*="Download video" i],model-response button[aria-label*="\u4E0B\u8F7D"],model-response button[aria-label*="Download" i]';
-  const directList = root ? all(downloadSelector, root) : [];
+  const card = videoEl?.closest?.("generated-video") ?? gifEl?.closest?.("generated-image");
+  const directList = root ? all(s.download, card ?? root) : [];
   const directIdx = (() => {
     if (!root) return -1;
-    const allBtns = all(downloadSelector);
-    const hits = directList.filter((e) => !disabled(e) && !e.closest(".markdown"));
+    const hits = directList.filter((e) => !disabled(e) && (card || !e.closest(".markdown")) && /^(下载\s*(?:视频|动图|GIF)|Download (?:video|GIF))$/i.test(label(e)));
     if (!hits.length) return -1;
     if (hits.length !== 1) return -2;
     hits[0].setAttribute("data-alps-video-action", "download");
-    return Math.max(0, allBtns.indexOf(hits[0]));
+    return directList.indexOf(hits[0]);
   })();
   return {
     path: location.pathname,
@@ -14930,6 +15019,7 @@ function videoState(key, s, duration, ratio, format2, prompt) {
     selected,
     tools: find(s.tools, () => true),
     tool: find(s.tool, (e) => /^(制作视频|建立影片|Create videos?)$/i.test(text5(e))),
+    moreTools: find(s.menu, (e) => /^(更多工具|More tools)$/i.test(text5(e)), "more-tools"),
     durationTrigger: find(s.ratio, (e) => durTriggerRe.test(text5(e)) || durLabelRe.test(label(e)), "duration"),
     durationMatched: all(s.ratio).some((e) => durValueRe.test(text5(e)) || durLabelValueRe.test(label(e))),
     durationItem: find(s.menu, (e) => durValueRe.test(text5(e)) || durValueRe.test(label(e)), "duration-item"),
@@ -14948,7 +15038,7 @@ function videoState(key, s, duration, ratio, format2, prompt) {
     durationSec: videoEl && Number.isFinite(videoEl.duration) ? videoEl.duration : void 0,
     isGifOutput: !!gifEl && !videoEl,
     direct: directIdx,
-    more: find(s.more, (e) => !e.closest(".markdown")),
+    more: directIdx === -1 && !card ? find(s.more, (e) => !e.closest(".markdown")) : -1,
     downloadItem: find(s.menu, (e) => /^(下载|Download)$/i.test(text5(e)), "download-item")
   };
 }
@@ -15008,12 +15098,21 @@ async function makeVideo(page, key, input) {
     fresh(v);
     if (!v.selected) {
       await click2(mediaCss.tools, v.tools, false);
-      v = await until2((v2) => v2.tool !== -1);
+      v = await until2((v2) => v2.tool !== -1 || v2.moreTools !== -1);
       fresh(v);
+      if (v.tool === -1) {
+        if (v.moreTools < 0) throw new BridgeError("UNAVAILABLE");
+        await wait5(550, void 0, { signal });
+        await verify();
+        const hovered = await page.hover(`${mediaCss.menu}[data-alps-video-action="more-tools"]`);
+        if (!stableMatch(hovered.match_level)) throw new BridgeError("PROTOCOL");
+        v = await until2((v2) => v2.tool !== -1);
+        fresh(v);
+      }
       await click2(mediaCss.tool, v.tool);
-      v = await until2((v2) => v2.selected);
-      fresh(v);
     }
+    v = await until2((v2) => v2.selected && v2.durationTrigger >= 0 && v2.ratioTrigger >= 0 && v2.formatTrigger >= 0);
+    fresh(v);
     if (!v.durationMatched) {
       if (v.durationTrigger < 0) throw new BridgeError("UNSUPPORTED");
       await click2(mediaCss.ratio, v.durationTrigger, "duration");
@@ -15070,13 +15169,13 @@ async function makeVideo(page, key, input) {
     const receipt2 = Date.now() + 25e3;
     let textOnlySince = 0;
     return until2((v) => {
-      if (v.failed) throw new BridgeError("NO_IMAGE");
+      if (v.failed) throw new BridgeError("NO_VIDEO");
       if (!v.queries && Date.now() >= receipt2) throw new BridgeError("TIMEOUT");
       if (complete2(v)) {
         if (v.videoReady && (v.direct !== -1 || v.more !== -1)) return true;
         if (v.textOnly) {
           textOnlySince ||= Date.now();
-          if (Date.now() - textOnlySince >= 4e3) throw new BridgeError("NO_IMAGE");
+          if (Date.now() - textOnlySince >= 4e3) throw new BridgeError("NO_VIDEO");
           return false;
         }
       }
@@ -15087,12 +15186,11 @@ async function makeVideo(page, key, input) {
   async function download(v) {
     input.progress?.("downloading");
     const { width, height, durationSec, isGifOutput } = v;
-    const downloadSelector = 'button[aria-label*="\u4E0B\u8F7D\u89C6\u9891"],button[aria-label*="Download video" i],model-response button[aria-label*="\u4E0B\u8F7D"],model-response button[aria-label*="Download" i]';
     let trigger;
     if (v.direct >= 0) {
       trigger = async () => {
         await verify();
-        const result2 = await page.click(`${downloadSelector}[data-alps-video-action="download"]`);
+        const result2 = await page.click('model-response button[data-alps-video-action="download"]');
         if (!stableMatch(result2.match_level)) throw new BridgeError("PROTOCOL");
       };
     } else {
@@ -15106,7 +15204,7 @@ async function makeVideo(page, key, input) {
     const startedAt = Date.now();
     const file = await downloadWithHeartbeat(page, verify, pattern, trigger, signal);
     const base = file?.filename?.split(/[\\/]/).at(-1) || "";
-    if (file?.downloaded !== true || !file.filename || file.error || file.state && file.state !== "complete" || file.danger && file.danger !== "safe" || !/^(?:gemini_generated_video|Gemini_Generated_Video|Gemini_Generated_Image)[\w ()-]*\.(?:mp4|gif)$/i.test(base)) {
+    if (file?.downloaded !== true || !file.filename || file.error || file.state && file.state !== "complete" || file.danger && file.danger !== "safe" || format2 === "gif" !== /\.gif$/i.test(base) || !/^(?:gemini_generated_video|Gemini_Generated_Video|Gemini_Generated_Image)[\w ()-]*\.(?:mp4|gif)$/i.test(base)) {
       throw new BridgeError("DOWNLOAD");
     }
     return {
@@ -15678,7 +15776,7 @@ function createBridge(driver = opencli) {
       throw safeError(err);
     }
   }
-  function lease2(profile, caller, web = false, image2 = false, studio = false) {
+  function lease2(profile, caller, web = false, image2 = false) {
     let session;
     const controller = new AbortController();
     const signal = caller ? AbortSignal.any([caller, controller.signal]) : controller.signal;
@@ -15724,13 +15822,13 @@ function createBridge(driver = opencli) {
           await owned.goto(url, image2 ? { waitUntil: "none" } : void 0);
           if (web && !signal.aborted) {
             if (image2 || !await owned.evaluate(() => document.visibilityState === "visible")) {
-              const id2 = await owned.newTab(studio ? "https://gemini.google.com/image" : url);
+              const id2 = await owned.newTab(url);
               if (!id2 || signal.aborted) throw new BridgeError("STALE");
               owned.setActivePage(id2);
               await owned.selectTab(id2);
             }
           }
-          await owned.waitForApp?.(signal, web, studio ? "/image" : "/app");
+          await owned.waitForApp?.(signal, web, "/app");
         } finally {
           if (signal.aborted) await cleanup(() => owned.closeWindow());
         }
@@ -15837,7 +15935,7 @@ function createBridge(driver = opencli) {
     }
   }
   async function image(input) {
-    const tab = lease2(input.profile, input.signal, true, true, input.mode === "chat");
+    const tab = lease2(input.profile, input.signal, true, true);
     try {
       const { identity, models } = await tab.init(input.headers);
       const expected = input.model;
@@ -15850,7 +15948,7 @@ function createBridge(driver = opencli) {
     }
   }
   async function video(input) {
-    const tab = lease2(input.profile, input.signal, true, true, false);
+    const tab = lease2(input.profile, input.signal, true, true);
     try {
       const { identity } = await tab.init(input.headers);
       if (input.identity !== identity) throw new BridgeError("STALE");
@@ -15862,7 +15960,7 @@ function createBridge(driver = opencli) {
     }
   }
   async function music(input) {
-    const tab = lease2(input.profile, input.signal, true, true, false);
+    const tab = lease2(input.profile, input.signal, true, true);
     try {
       const { identity } = await tab.init(input.headers);
       if (input.identity !== identity) throw new BridgeError("STALE");
@@ -15919,7 +16017,7 @@ function createBridge(driver = opencli) {
 import { randomUUID as randomUUID14 } from "node:crypto";
 import { closeSync, fsyncSync, lstatSync as lstatSync2, mkdirSync as mkdirSync2, openSync, readFileSync as readFileSync2, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { isAbsolute as isAbsolute7, join as join14 } from "node:path";
-var errors = /* @__PURE__ */ new Set(["AUTH", "STALE", "OFFLINE", "TIMEOUT", "PROTOCOL", "RATE_LIMIT", "ABORTED", "INVALID", "BUSY", "FORBIDDEN", "STORAGE", "UNAVAILABLE", "DRAFT", "MODE_CHANGED", "FAILED", "PORT", "NO_IMAGE", "UPLOAD", "DOWNLOAD", "UNSUPPORTED"]);
+var errors = /* @__PURE__ */ new Set(["AUTH", "STALE", "OFFLINE", "TIMEOUT", "PROTOCOL", "RATE_LIMIT", "ABORTED", "INVALID", "BUSY", "FORBIDDEN", "STORAGE", "UNAVAILABLE", "DRAFT", "MODE_CHANGED", "FAILED", "PORT", "NO_IMAGE", "NO_VIDEO", "NO_MUSIC", "UPLOAD", "DOWNLOAD", "UNSUPPORTED"]);
 function failure2(code) {
   return Object.assign(new Error(code), { code });
 }
@@ -16074,99 +16172,14 @@ import { createHmac, randomBytes } from "node:crypto";
 import { timingSafeEqual } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
-
-// src/modules/gemini-web/images/types.ts
-var MUSIC_GENRES = [
-  "auto",
-  "custom",
-  "pop",
-  "hip-hop",
-  "rock",
-  "k-pop",
-  "latin",
-  "electronic",
-  "r&b",
-  "country",
-  "afrobeats",
-  "reggae",
-  "jazz-blues",
-  "classical",
-  "folk",
-  "lo-fi",
-  "acoustic",
-  "cinematic",
-  "ambient"
-];
-var musicGenreAliases = {
-  "auto": "auto",
-  "custom": "custom",
-  "\u81EA\u5B9A\u4E49": "custom",
-  "\u81EA\u8A02": "custom",
-  "pop": "pop",
-  "\u6D41\u884C": "pop",
-  "hip-hop": "hip-hop",
-  "hip hop": "hip-hop",
-  "hiphop": "hip-hop",
-  "\u563B\u54C8\u4E0E\u8BF4\u5531": "hip-hop",
-  "\u563B\u54C8\u8207\u8AAA\u5531": "hip-hop",
-  "rock": "rock",
-  "\u6447\u6EDA": "rock",
-  "\u6416\u6EFE": "rock",
-  "k-pop": "k-pop",
-  "kpop": "k-pop",
-  "\u97E9\u56FD\u6D41\u884C\u97F3\u4E50": "k-pop",
-  "\u97D3\u570B\u6D41\u884C\u97F3\u6A02": "k-pop",
-  "latin": "latin",
-  "\u62C9\u4E01": "latin",
-  "electronic": "electronic",
-  "\u7535\u5B50": "electronic",
-  "\u96FB\u5B50": "electronic",
-  "r&b": "r&b",
-  "rnb": "r&b",
-  "country": "country",
-  "\u4E61\u6751": "country",
-  "\u9109\u6751": "country",
-  "afrobeats": "afrobeats",
-  "\u975E\u6D32\u8282\u62CD": "afrobeats",
-  "\u975E\u6D32\u7BC0\u62CD": "afrobeats",
-  "reggae": "reggae",
-  "\u96F7\u9B3C": "reggae",
-  "jazz-blues": "jazz-blues",
-  "jazz & blues": "jazz-blues",
-  "jazz and blues": "jazz-blues",
-  "\u7235\u58EB\u4E0E\u5E03\u9C81\u65AF": "jazz-blues",
-  "\u7235\u58EB\u8207\u85CD\u8ABF": "jazz-blues",
-  "classical": "classical",
-  "\u53E4\u5178": "classical",
-  "folk": "folk",
-  "\u6C11\u8C23": "folk",
-  "\u6C11\u8B20": "folk",
-  "lo-fi": "lo-fi",
-  "lofi": "lo-fi",
-  "\u4F4E\u4FDD\u771F": "lo-fi",
-  "acoustic": "acoustic",
-  "\u539F\u58F0": "acoustic",
-  "\u539F\u8072": "acoustic",
-  "cinematic": "cinematic",
-  "\u7535\u5F71\u914D\u4E50": "cinematic",
-  "\u96FB\u5F71\u914D\u6A02": "cinematic",
-  "ambient": "ambient",
-  "\u6C1B\u56F4\u97F3\u4E50": "ambient",
-  "\u6C1B\u570D\u97F3\u6A02": "ambient"
-};
-function normalizeMusicGenre(value) {
-  if (typeof value !== "string") return void 0;
-  const key = value.trim().toLowerCase();
-  return Object.hasOwn(musicGenreAliases, key) ? musicGenreAliases[key] : void 0;
-}
-
-// src/modules/gemini-web/images/server.ts
 var host = "127.0.0.1";
 var MiB = 1024 * 1024;
 var ratios = { "1:1": 1, "4:3": 4 / 3, "3:4": 3 / 4, "16:9": 16 / 9, "9:16": 9 / 16 };
 var errors2 = {
   TIMEOUT: [504, "Request timed out."],
   NO_IMAGE: [502, "Gemini returned no media output."],
+  NO_VIDEO: [502, "Gemini returned no video."],
+  NO_MUSIC: [502, "Gemini returned no music."],
   DOWNLOAD: [502, "Media download failed."],
   UPLOAD: [502, "Reference upload failed."],
   INVALID: [400, "Invalid request."],
@@ -16509,7 +16522,7 @@ async function listenImages({ port, key, run: run3, runVideo, runMusic, models }
         timer = setTimeout(timeout, 123e4);
         const bytes = await runVideo({ ...input, images, signal, idempotencyKey });
         signal.throwIfAborted();
-        if (!bytes.length || bytes.length > 128 * MiB) return fail(res, { code: "NO_IMAGE" });
+        if (!bytes.length || bytes.length > 128 * MiB) return fail(res, { code: "NO_VIDEO" });
         res.setHeader("x-gemini-web-ratio", input.ratio);
         res.setHeader("x-gemini-web-duration", input.duration);
         res.setHeader("x-gemini-web-format", input.format);
@@ -16531,7 +16544,7 @@ async function listenImages({ port, key, run: run3, runVideo, runMusic, models }
         timer = setTimeout(timeout, 123e4);
         const bytes = await runMusic({ ...input, images, signal, idempotencyKey });
         signal.throwIfAborted();
-        if (!bytes.length || bytes.length > 128 * MiB) return fail(res, { code: "NO_IMAGE" });
+        if (!bytes.length || bytes.length > 128 * MiB) return fail(res, { code: "NO_MUSIC" });
         const detectedFormat = detectMusicFormat(bytes);
         res.setHeader("x-gemini-web-duration", input.duration);
         res.setHeader("x-gemini-web-vocals", input.vocals);
@@ -16731,7 +16744,7 @@ async function readOriginalVideo(result, root = downloads()) {
 async function readOriginalMusic(result, root = downloads()) {
   const { path: path5, startedAt, format: format2 } = result;
   try {
-    const match = /^[\w ()-]+\.(mp3|wav|mp4|m4a)$/i.exec(basename(path5));
+    const match = musicFilename.exec(basename(path5));
     requireValid(isAbsolute8(path5) && match && startedAt <= Date.now());
     const ext = match[1].toLowerCase();
     requireValid(ext === format2);

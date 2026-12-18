@@ -232,7 +232,7 @@ test('readOriginalVideo, loadReferenceFiles and media tools support web-consiste
 test('readOriginalMusic and gemini_music_generate tool support web-consistent music options', async t => {
   const root = mkdtempSync(join(tmpdir(), 'gw-music-dl-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  const mp3Path = join(root, 'gemini_generated_music_1.mp3')
+  const mp3Path = join(root, '桨声入梦 (1).mp3')
   const mp3Bytes = Buffer.concat([Buffer.from('ID3\x04\x00\x00\x00\x00\x00\x00', 'binary'), Buffer.from('mp3-data')])
   writeFileSync(mp3Path, mp3Bytes)
   assert.deepEqual(

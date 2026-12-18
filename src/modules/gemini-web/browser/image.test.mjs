@@ -56,6 +56,15 @@ function fixture(mode='task') {
   }}))
   const document={visibilityState:'visible',querySelector(selector){return this.querySelectorAll(selector)[0]},
     querySelectorAll(selector){
+      if (f.studio && f.selected) {
+        if (selector === s.picker || selector === s.segment || selector.includes('取消选择')) return []
+        if (selector === 'input-area-v2 button.mat-mdc-menu-trigger') return [element(f.ratio), element('格式')]
+        if (selector === s.ratio) {
+          const items = choices(selector, ['Other', ''])
+          items[1].getAttribute = key => key === 'aria-label' ? (f.ratio === '宽高比' ? f.ratio : `宽高比，${f.ratio}`) : null
+          return items
+        }
+      }
       const segments=['对话','任务'].map((x,i)=>element(x,{'aria-pressed':String(i===Number(f.mode==='task'))}))
       if(selector===s.segment+'[aria-pressed=true]') return [segments[Number(f.mode==='task')]]
       if(selector===s.segment) return segments
@@ -144,6 +153,13 @@ test('Hydrogen verifies selected ID, sets image tool and ratio, downloads the or
   assert.deepEqual(result,{path:filename,width:1536,height:864,startedAt:result.startedAt})
   assert.equal(f.model,neon); assert.equal(f.ratio,'16:9'); assert.equal(f.submitted,1)
   assert.deepEqual(f.progress,['submitting','generating','downloading'])
+})
+
+test('image composer can lose the picker and chip after Hydrogen was verified on /app', async () => {
+  const f = fixture('chat'); f.studio = true; f.direct = true
+  assert.equal((await f.run()).path, filename)
+  assert.ok(f.actions.indexOf('button.input-area-switch') < f.actions.findIndex(x => x.startsWith('[role=menuitemcheckbox]')))
+  assert.equal(f.submitted, 1)
 })
 
 test('Spark replays chunks and change safely, waits for task completion, then chooses More → Download',async()=>{

@@ -71,6 +71,8 @@ export const MUSIC_GENRES = [
 ] as const
 export type MusicGenre = typeof MUSIC_GENRES[number]
 export type MusicFormat = 'auto' | 'audio' | 'video'
+// Gemini uses the track title as the basename, including localized titles.
+export const musicFilename = /^[\p{L}\p{N}\p{M} _()（）'’·-]+\.(mp3|wav|mp4|m4a)$/iu
 
 const musicGenreAliases: Record<string, MusicGenre> = {
   'auto': 'auto',

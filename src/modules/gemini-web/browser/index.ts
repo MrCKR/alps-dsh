@@ -63,7 +63,7 @@ export function createBridge(driver: Driver = opencli) {
   async function profiles() {
     try { return await driver.profiles() } catch (err) { throw safeError(err) }
   }
-  function lease(profile: string, caller?: AbortSignal, web = false, image = false, studio = false) {
+  function lease(profile: string, caller?: AbortSignal, web = false, image = false) {
     let session: ReturnType<typeof webSession> | undefined
     const controller = new AbortController()
     const signal = caller ? AbortSignal.any([caller, controller.signal]) : controller.signal
@@ -109,13 +109,15 @@ export function createBridge(driver: Driver = opencli) {
             // OpenCLI may assign a hidden page to a foreground lease. Chrome
             // sometimes ignores keystrokes there. Open an owned visible tab.
             if (image || !await owned.evaluate(() => document.visibilityState === 'visible')) {
-              const id = await owned.newTab(studio ? 'https://gemini.google.com/image' : url)
+              // Verify the chosen model in /app before entering the image
+              // composer. /image no longer has an independent model picker.
+              const id = await owned.newTab(url)
               if (!id || signal.aborted) throw new BridgeError('STALE')
               owned.setActivePage(id)
               await owned.selectTab(id)
             }
           }
-          await owned.waitForApp?.(signal, web, studio ? '/image' : '/app')
+          await owned.waitForApp?.(signal, web, '/app')
         } finally { if (signal.aborted) await cleanup(() => owned.closeWindow()) }
       })
       target = page.getActivePage()
@@ -207,7 +209,7 @@ export function createBridge(driver: Driver = opencli) {
     finally { await tab.finish() }
   }
   async function image(input: ImageCall) {
-    const tab = lease(input.profile, input.signal, true, true, input.mode==='chat')
+    const tab = lease(input.profile, input.signal, true, true)
     try {
       const {identity, models} = await tab.init(input.headers)
       const expected = input.model
@@ -218,7 +220,7 @@ export function createBridge(driver: Driver = opencli) {
     finally { await tab.finish() }
   }
   async function video(input: VideoCall) {
-    const tab = lease(input.profile, input.signal, true, true, false)
+    const tab = lease(input.profile, input.signal, true, true)
     try {
       const {identity} = await tab.init(input.headers)
       if (input.identity !== identity) throw new BridgeError('STALE')
@@ -227,7 +229,7 @@ export function createBridge(driver: Driver = opencli) {
     finally { await tab.finish() }
   }
   async function music(input: MusicCall) {
-    const tab = lease(input.profile, input.signal, true, true, false)
+    const tab = lease(input.profile, input.signal, true, true)
     try {
       const {identity} = await tab.init(input.headers)
       if (input.identity !== identity) throw new BridgeError('STALE')

@@ -16,6 +16,8 @@ function fixture({
   duration = '15s',
   ratio = '9:16',
   format = 'video',
+  nested = false,
+  fail = false,
   images = [ref(42)],
   filename = 'C:\\Downloads\\gemini_generated_video_abc.mp4',
 } = {}) {
@@ -77,20 +79,24 @@ function fixture({
     },
   }))
 
-  const dlSelector = 'button[aria-label*="下载视频"],button[aria-label*="Download video" i],model-response button[aria-label*="下载"],model-response button[aria-label*="Download" i]'
+  const dlSelector = 'model-response button'
   const dlBtns = choices(dlSelector, [''])
+  dlBtns[0].getAttribute = () => format === 'gif' ? '下载 GIF' : '下载视频'
+  const card = { querySelectorAll: selector => selector === s.download ? dlBtns : [] }
+  if (format === 'video') dlBtns[0].closest = sel => sel === '.markdown' ? {} : null
+  let controlsReady = !nested
   const root = {
     querySelectorAll(selector) {
       if (selector === 'video' && format === 'video') {
-        return [{ videoWidth: 720, videoHeight: 1280, duration: 15 }]
+        return [{ videoWidth: 720, videoHeight: 1280, duration: 15, closest: sel => sel === 'generated-video' ? card : null }]
       }
       if (selector === 'generated-image img, img' && format === 'gif') {
         return [{ complete: true, naturalWidth: 720, naturalHeight: 720 }]
       }
-      if (selector === dlSelector) return dlBtns
+      if (selector === s.download) return format === 'gif' ? dlBtns : []
       return []
     },
-    querySelector: () => null,
+    querySelector: sel => fail && sel.includes('error-card') ? {} : null,
   }
 
   const location = { origin: 'https://gemini.google.com', pathname: '/app' }
@@ -104,9 +110,10 @@ function fixture({
     querySelectorAll(selector) {
       if (selector === s.editor) return [box]
       if (selector === s.tools) return [element()]
-      if (selector === s.tool && f.menu === 'tools') return choices(selector, ['制作图片', '制作视频'])
+      if (nested && selector === s.menu && f.menu === 'tools') return choices(selector, ['更多工具'])
+      if (selector === s.tool && f.menu === (nested ? 'nested' : 'tools')) return choices(selector, ['制作图片', '制作视频'])
       if (selector.includes('取消选择') && selector.includes('视频') && f.selected) return [element()]
-      if (selector === s.ratio && f.selected) return choices(selector, [f.duration, f.ratio, f.format])
+      if (selector === s.ratio && f.selected && controlsReady) return choices(selector, [f.duration, f.ratio, f.format])
       if (selector === s.menu && f.menu === 'duration') return choices(selector, ['10 秒', '15 秒'])
       if (selector === s.menu && f.menu === 'ratio') return choices(selector, ['横向 (16:9)', '纵向 (9:16)'])
       if (selector === s.menu && f.menu === 'format') return choices(selector, ['视频', 'GIF'])
@@ -127,7 +134,15 @@ function fixture({
     async evaluate(fn, ...args) {
       if (fn === command) { verified = true; return { ok: true } }
       consume(); s = args[1]
-      return await runInNewContext(`(${fn})(...${JSON.stringify(args)})`, context)
+      const result = await runInNewContext(`(${fn})(...${JSON.stringify(args)})`, context)
+      if (result.selected) controlsReady = true
+      return result
+    },
+    async hover(selector) {
+      consume()
+      assert.equal(selector, `${s.menu}[data-alps-video-action="more-tools"]`)
+      f.menu = 'nested'
+      return { match_level: 'exact' }
     },
     async click(selector, opts) {
       consume()
@@ -142,7 +157,7 @@ function fixture({
       else if (selector === s.menu && f.menu === 'duration') { f.duration = opts.nth === 1 ? '15 秒' : '10 秒'; f.menu = '' }
       else if (selector === s.menu && f.menu === 'ratio') { f.ratio = opts.nth === 1 ? '纵向' : '横向'; f.menu = '' }
       else if (selector === s.menu && f.menu === 'format') { f.format = opts.nth === 1 ? 'GIF' : '视频'; f.menu = '' }
-      else if (selector === dlSelector) { assert.ok(f.armed); f.menu = '' }
+      else if (selector === dlSelector) { assert.equal(opts.nth, 0); assert.ok(f.armed); f.menu = '' }
       else assert.fail(`Unexpected click: ${selector}`)
       return { match_level: 'exact' }
     },
@@ -182,6 +197,19 @@ test('makeVideo configures duration, aspect ratio, uploads first-frame reference
   assert.equal(f.ratio, '纵向')
   assert.deepEqual(f.dropEvents, ['dragenter', 'dragover', 'drop'])
   assert.deepEqual(progress, ['uploading', 'submitting', 'generating', 'downloading'])
+})
+
+test('video waits for late controls after More tools and downloads the embedded card once', async () => {
+  const { f, run } = fixture({ nested: true, images: [], duration: '10s', ratio: '16:9' })
+  assert.equal((await run()).format, 'mp4')
+  assert.equal(f.submitted, 1)
+})
+
+test('failed video replies report NO_VIDEO without another submission', async () => {
+  const { f, run } = fixture({ fail: true, images: [], duration: '10s', ratio: '16:9' })
+  await assert.rejects(run(), { code: 'NO_VIDEO' })
+  assert.equal(f.submitted, 1)
+  assert.equal(f.armed, false)
 })
 
 test('makeVideo configures GIF format and downloads animated GIF without uploading images', async () => {

@@ -38,10 +38,12 @@
 | 模型别名 | 用途 |
 | --- | --- |
 | `gemini-web-image` | 根据账号的生图设置处理文生图和编辑 |
-| `gemini-web-hydrogen` | 固定 Hydrogen 图片页，仅文生图 |
+| `gemini-web-hydrogen` | 在对话页核对 Hydrogen 后进入制作图片，仅文生图 |
 | `gemini-web-spark` | 固定 Neon 网页任务，文生图和多图编辑 |
 | `gemini-web-video` | 固定官网「制作视频」入口，支持 JSON（文生视频）与 `multipart/form-data`（带 1–4 张参考图，支持 `duration` / `aspect_ratio` / `format`） |
 | `gemini-web-music` | 固定官网「制作音乐」入口，支持 JSON 与 `multipart/form-data`（可选 1–4 张参考图，支持 `duration` / `vocals` / `genre` / `format`） |
+
+网页仅回复文字或生成失败时，图片、视频和音乐分别返回 `NO_IMAGE`、`NO_VIDEO`、`NO_MUSIC`。遇到超时或下载异常，请先核对 Gemini 原对话，避免重复消耗额度。当前音乐卡片的「纯音频」为 MP3，「视频」为 MP4，支持中文曲名和浏览器的重名后缀。
 
 参考图接收 1–4 张 PNG、JPEG 或 WebP（单张不超过 10 MiB，multipart 请求体不超过 32 MiB）；视频与音乐输出允许最多 128 MiB（分别校验 MP4 `ftyp` / `GIF87a/GIF89a` 与 MP3 `ID3`/帧头、WAV `RIFF/WAVE`、MP4/M4A `ftyp`）。Chrome 下载文件均落在当前系统用户的 `Downloads` 目录并经过路径与魔数校验；指定 `outputPath` 时会在校验后原子写入目标路径。本机图片接口兼容 OpenAI 参数边界（`/v1/images/*` 仍保持静态图校验以兼容 `dsh-image-gen 0.13.0`）；GIF、视频与音乐参数可通过 Agent 工具或 `/v1/videos/generations`、`/v1/music/generations` 直接使用。可附 `Idempotency-Key`，同一进程内 30 分钟内拒绝复用，重启后不保留。
 

@@ -21,6 +21,7 @@ const MiB = 1024 * 1024
 const ratios = { '1:1': 1, '4:3': 4/3, '3:4': 3/4, '16:9': 16/9, '9:16': 9/16 }
 const errors = {
   TIMEOUT: [504, 'Request timed out.'], NO_IMAGE: [502, 'Gemini returned no media output.'],
+  NO_VIDEO: [502, 'Gemini returned no video.'], NO_MUSIC: [502, 'Gemini returned no music.'],
   DOWNLOAD: [502, 'Media download failed.'], UPLOAD: [502, 'Reference upload failed.'],
   INVALID: [400, 'Invalid request.'], UNSUPPORTED: [400, 'This model does not support the requested operation.'],
   PROTOCOL: [502, 'Unexpected Gemini response.'], DRAFT: [409, 'Gemini contains an unfinished draft.'],
@@ -319,7 +320,7 @@ export async function listenImages({port, key, run, runVideo, runMusic, models}:
         timer = setTimeout(timeout, 1230000)
         const bytes = await runVideo!({...input, images, signal, idempotencyKey})
         signal.throwIfAborted()
-        if (!bytes.length || bytes.length > 128 * MiB) return fail(res, {code: 'NO_IMAGE'})
+        if (!bytes.length || bytes.length > 128 * MiB) return fail(res, {code: 'NO_VIDEO'})
         res.setHeader('x-gemini-web-ratio', input.ratio)
         res.setHeader('x-gemini-web-duration', input.duration)
         res.setHeader('x-gemini-web-format', input.format)
@@ -341,7 +342,7 @@ export async function listenImages({port, key, run, runVideo, runMusic, models}:
         timer = setTimeout(timeout, 1230000)
         const bytes = await runMusic!({...input, images, signal, idempotencyKey})
         signal.throwIfAborted()
-        if (!bytes.length || bytes.length > 128 * MiB) return fail(res, {code: 'NO_IMAGE'})
+        if (!bytes.length || bytes.length > 128 * MiB) return fail(res, {code: 'NO_MUSIC'})
         const detectedFormat = detectMusicFormat(bytes)
         res.setHeader('x-gemini-web-duration', input.duration)
         res.setHeader('x-gemini-web-vocals', input.vocals)

@@ -1,4 +1,5 @@
 import { setTimeout as wait } from 'node:timers/promises'
+import { musicFilename } from '../images/types.ts'
 import type { MusicCall, MusicDownloaded, MusicDuration, MusicFormat, MusicGenre, MusicVocals } from '../images/types.ts'
 import { BridgeError } from './opencli.ts'
 import type { Page } from './opencli.ts'
@@ -68,7 +69,6 @@ function musicState(
   const boxPlaceholder = boxes[0]?.getAttribute('data-placeholder') ?? ''
   const selected = !!document.querySelector('button[aria-label*="取消选择"][aria-label*="音乐"],button[aria-label*="取消選"][aria-label*="音樂"],button[aria-label*="Deselect" i][aria-label*="music" i]') ||
     /(?:创作的音乐|描述.*音乐|Create music|Describe.*music|music)/i.test(boxPlaceholder)
-  const composerButtons = all('button.mat-mdc-menu-trigger').filter(visible)
 
   const composer = document.querySelector<HTMLElement>('input-area-v2')
   const triggers = Array.from(
@@ -137,16 +137,18 @@ function musicState(
     ),
   )
 
-  const downloadSelector = 'button[aria-label*="下载音乐"],button[aria-label*="下载音频"],button[aria-label*="下载曲目"],button[aria-label*="下载视频"],button[aria-label*="Download music" i],button[aria-label*="Download audio" i],button[aria-label*="Download track" i],button[aria-label*="Download video" i],model-response button[aria-label*="下载"],model-response button[aria-label*="Download" i]'
-  const directList = root ? all(downloadSelector, root) : []
+  const cards = root ? all('generated-music', root) : []
+  const card = cards.length === 1 ? cards[0] : undefined
+  const directList = root ? all(s.download, card ?? root) : []
   const directIdx = (() => {
     if (!root) return -1
-    const allBtns = all(downloadSelector)
-    const hits = directList.filter(e => !disabled(e) && !e.closest('.markdown'))
+    if (cards.length > 1) return -2
+    const hits = directList.filter(e => !disabled(e) && (card || !e.closest('.markdown')) &&
+      /^(下载(?:音乐作品|音乐|音频|曲目|视频)|Download (?:music|audio|track|song|video))$/i.test(label(e)))
     if (!hits.length) return -1
     if (hits.length !== 1) return -2
     hits[0].setAttribute('data-alps-music-action', 'download')
-    return Math.max(0, allBtns.indexOf(hits[0]))
+    return directList.indexOf(hits[0])
   })()
 
   const downloadChoiceRe = format === 'video'
@@ -187,7 +189,8 @@ function musicState(
     musicReady: !!root && (!!audioEl || !!videoEl || playControl || !!root.querySelector('generated-music') || directIdx >= 0),
     durationSec: rawDuration,
     direct: directIdx,
-    more: find(s.more, e => !e.closest('.markdown')),
+    trackMenu: !!card && directIdx >= 0,
+    more: directIdx === -1 && !card ? find(s.more, e => !e.closest('.markdown')) : -1,
     downloadItem: findMenu(e => /^(下载|下載|Download)/i.test(text(e)), 'download-item'),
     downloadChoice: findMenu(e => downloadChoiceRe.test(text(e)) || downloadChoiceRe.test(label(e)), 'download-choice'),
   }
@@ -268,7 +271,7 @@ export async function makeMusic(page: Page, key: string, input: MusicCall): Prom
     const v = await until(s => s[itemKey] !== -1)
     fresh(v)
     await click(css.menu, v[itemKey], itemPin)
-    const done = await until(s => s.selected && s[matchedKey])
+    const done = await until(s => s.selected && s[matchedKey] && s[itemKey] === -1)
     fresh(done)
     return done
   }
@@ -290,29 +293,19 @@ export async function makeMusic(page: Page, key: string, input: MusicCall): Prom
       fresh(v)
       if (v.tool === -1) {
         if (v.moreTools < 0) throw new BridgeError('UNSUPPORTED')
-        const reachable = await page.evaluate((p) => !!document.querySelector(`[data-alps-music-action="${p}"]`), 'more-tools')
-        if (!reachable) throw new BridgeError('UNAVAILABLE')
-        const hover = (page as any).hover
-        if (typeof hover === 'function') {
-          await hover.call(page, '[data-alps-music-action="more-tools"]')
-        } else {
-          await page.evaluate((p) => {
-            const el = document.querySelector(`[data-alps-music-action="${p}"]`)
-            if (el) for (const type of ['mouseenter', 'mouseover', 'mousemove']) {
-              el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }))
-            }
-          }, 'more-tools')
-        }
+        await verify()
+        const hovered = await page.hover(`${css.menu}[data-alps-music-action="more-tools"]`)
+        if (!stableMatch(hovered.match_level)) throw new BridgeError('PROTOCOL')
         await wait(600, undefined, { signal })
         await verify()
         v = await until(v => v.tool !== -1)
         fresh(v)
       }
       await click(css.tool, v.tool)
-      v = await until(v => v.selected && (duration === 'auto' || v.durationTrigger >= 0)
-        && (vocals === 'auto' || v.vocalsTrigger >= 0) && (genre === 'auto' || v.genreTrigger >= 0))
-      fresh(v)
     }
+    v = await until(v => v.selected && (duration === 'auto' || v.durationTrigger >= 0)
+      && (vocals === 'auto' || v.vocalsTrigger >= 0) && (genre === 'auto' || v.genreTrigger >= 0))
+    fresh(v)
     if (!v.durationMatched) {
       v = await pickOption(v.durationTrigger, 'duration', 'durationItem', 'duration-item', 'durationMatched')
     }
@@ -353,13 +346,13 @@ export async function makeMusic(page: Page, key: string, input: MusicCall): Prom
     const receipt = Date.now() + 25000
     let textOnlySince = 0
     return until(v => {
-      if (v.failed) throw new BridgeError('NO_IMAGE')
+      if (v.failed) throw new BridgeError('NO_MUSIC')
       if (!v.queries && Date.now() >= receipt) throw new BridgeError('TIMEOUT')
       if (complete(v)) {
         if (v.musicReady && (v.direct !== -1 || v.more !== -1)) return true
         if (v.textOnly) {
           textOnlySince ||= Date.now()
-          if (Date.now() - textOnlySince >= 4000) throw new BridgeError('NO_IMAGE')
+          if (Date.now() - textOnlySince >= 4000) throw new BridgeError('NO_MUSIC')
           return false
         }
       }
@@ -371,12 +364,11 @@ export async function makeMusic(page: Page, key: string, input: MusicCall): Prom
   async function download(v: State): Promise<MusicDownloaded> {
     input.progress?.('downloading')
     const { durationSec } = v
-    const downloadSelector = 'button[aria-label*="下载音乐"],button[aria-label*="下载音频"],button[aria-label*="下载曲目"],button[aria-label*="下载视频"],button[aria-label*="Download music" i],button[aria-label*="Download audio" i],button[aria-label*="Download track" i],button[aria-label*="Download video" i],model-response button[aria-label*="下载"],model-response button[aria-label*="Download" i]'
     let trigger: () => Promise<void>
     if (v.direct >= 0) {
       trigger = async () => {
         await verify()
-        const result = await page.click(`${downloadSelector}[data-alps-music-action="download"]`)
+        const result = await page.click('model-response button[data-alps-music-action="download"]')
         if (!stableMatch(result.match_level)) throw new BridgeError('PROTOCOL')
       }
     } else {
@@ -388,10 +380,12 @@ export async function makeMusic(page: Page, key: string, input: MusicCall): Prom
     }
 
     const onSubmenu = async (waitSignal: AbortSignal) => {
-      const deadline = Date.now() + 1800
+      const deadline = Date.now() + 10000
       while (Date.now() < deadline) {
         await wait(350, undefined, { signal: waitSignal })
         const cur = await read()
+        waitSignal.throwIfAborted()
+        if (!complete(cur) || !cur.musicReady || cur.downloadChoice === -2) throw new BridgeError('DOWNLOAD')
         if (cur.downloadChoice >= 0) {
           await click(css.menu, cur.downloadChoice, 'download-choice')
           return
@@ -400,11 +394,15 @@ export async function makeMusic(page: Page, key: string, input: MusicCall): Prom
     }
 
     const startedAt = Date.now()
-    const file = await downloadWithHeartbeat(page, verify, '', trigger, signal, onSubmenu)
+    // The current generated-music menu offers MP3 audio and MP4 video.
+    // Older direct downloads can also be WAV/M4A and have no menu.
+    const pattern = format === 'video' ? '.mp4' : v.trackMenu ? '.mp3' : ''
+    const file = await downloadWithHeartbeat(page, verify, pattern, trigger, signal, onSubmenu)
     const base = file?.filename?.split(/[\\/]/).at(-1) || ''
-    const extMatch = /^[\w ()-]+\.(mp3|wav|mp4|m4a)$/i.exec(base)
+    const extMatch = musicFilename.exec(base)
     if (file?.downloaded !== true || !file.filename || file.error || (file.state && file.state !== 'complete') ||
-        (file.danger && file.danger !== 'safe') || !extMatch) {
+        (file.danger && file.danger !== 'safe') || !extMatch || (pattern && !base.toLowerCase().endsWith(pattern)) ||
+        (format !== 'auto' && (format === 'video') !== /\.mp4$/i.test(base))) {
       throw new BridgeError('DOWNLOAD')
     }
     return {

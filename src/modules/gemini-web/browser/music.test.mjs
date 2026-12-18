@@ -86,12 +86,14 @@ function fixture({
     },
   }))
 
-  const dlSelector = 'button[aria-label*="下载音乐"],button[aria-label*="下载音频"],button[aria-label*="下载曲目"],button[aria-label*="下载视频"],button[aria-label*="Download music" i],button[aria-label*="Download audio" i],button[aria-label*="Download track" i],button[aria-label*="Download video" i],model-response button[aria-label*="下载"],model-response button[aria-label*="Download" i]'
-  const dlBtns = directDownload ? choices(dlSelector, [''], [{ 'aria-label': '下载音频' }]) : []
+  const dlSelector = 'model-response button'
+  const dlBtns = directDownload ? choices(dlSelector, [''], [{ 'aria-label': '下载音乐作品' }]) : []
+  if (directDownload) dlBtns[0].closest = sel => sel === '.markdown' ? {} : null
+  const card = { querySelectorAll: selector => selector === s.download ? dlBtns : [] }
   const root = {
     querySelectorAll(selector) {
       if (selector === 'audio') return [{ src: 'blob:https://gemini.google.com/1', duration: 92 }]
-      if (selector === dlSelector) return dlBtns
+      if (selector === 'generated-music' && directDownload) return [card]
       return []
     },
     querySelector: () => null,
@@ -122,7 +124,7 @@ function fixture({
       if (selector === s.menu && f.menu === 'genre') return choices(selector, ['自定义\n根据你的提示', '流行', '电影配乐', '氛围音乐'])
       if (selector === s.more && f.submitted && !directDownload) return choices(selector, [''])
       if (selector === s.menu && f.menu === 'more') return choices(selector, ['下载'])
-      if (selector === s.menu && f.menu === 'download-choice') return choices(selector, ['仅音频 (MP3)', '视频 (MP4)'])
+      if (selector === s.menu && f.menu === 'download-choice') return choices(selector, ['视频\n音频和封面图片', '纯音频\nMP3 音轨'])
       if (selector === s.files) return []
       if (selector === s.thumbs) return f.thumbs
       if (selector === s.remove) return f.thumbs.map(() => element())
@@ -170,6 +172,7 @@ function fixture({
         f.menu = ''
         resolveDownload?.(f.download)
       } else if (selector === dlSelector) {
+        assert.equal(opts.nth, 0)
         assert.ok(f.armed)
         f.menu = hasSubmenu ? 'download-choice' : ''
         if (!hasSubmenu) resolveDownload?.(f.download)
@@ -193,7 +196,7 @@ function fixture({
     },
     async waitForDownload(pattern) {
       consume()
-      assert.equal(pattern, '')
+      assert.equal(pattern, format === 'video' ? '.mp4' : directDownload ? '.mp3' : '')
       f.armed = true
       if (!hasSubmenu) return f.download
       return await new Promise(resolve => { resolveDownload = resolve })
@@ -238,8 +241,22 @@ test('makeMusic handles custom vocals & custom genre cleanly and selects request
   assert.equal(f.duration, '短版')
   assert.equal(f.vocals, '自定义')
   assert.equal(f.genre, '自定义')
-  assert.equal(f.submenuClicked, 1)
+  assert.equal(f.submenuClicked, 0)
   assert.deepEqual(progress, ['submitting', 'generating', 'downloading'])
+})
+
+test('music inside markdown uses the MP3 menu and accepts a Chinese title', async () => {
+  const { f, run } = fixture({ duration: 'auto', genre: 'auto', vocals: 'auto', images: [], hasSubmenu: true,
+    filename: 'C:\\Downloads\\桨声入梦 (1).mp3' })
+  assert.equal((await run()).format, 'mp3')
+  assert.equal(f.submenuClicked, 1)
+  assert.equal(f.submitted, 1)
+})
+
+test('an MP4 cannot satisfy an audio download, including when the title contains MP3', async () => {
+  const { f, run } = fixture({ duration: 'auto', genre: 'auto', vocals: 'auto', images: [], filename: 'C:\\Downloads\\MP3_测试.mp4' })
+  await assert.rejects(run(), { code: 'DOWNLOAD' })
+  assert.equal(f.submitted, 1)
 })
 
 test('makeMusic with auto defaults leaves composer dropdowns untouched and downloads WAV via More menu', async () => {

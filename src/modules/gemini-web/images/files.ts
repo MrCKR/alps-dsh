@@ -5,6 +5,7 @@ import { basename, dirname, join, isAbsolute } from 'node:path'
 import { homedir } from 'node:os'
 import { failure, requireValid } from '../accounts.ts'
 import type { Downloaded, MusicDownloaded, Reference, VideoDownloaded } from './types.ts'
+import { musicFilename } from './types.ts'
 
 // The desktop attachment store ships sharp. Load it only on an image request,
 // anchored at the running host, never relative to a user's conversation directory.
@@ -135,7 +136,7 @@ export async function readOriginalVideo(result: VideoDownloaded, root = download
 export async function readOriginalMusic(result: MusicDownloaded, root = downloads()) {
   const { path, startedAt, format } = result
   try {
-    const match = /^[\w ()-]+\.(mp3|wav|mp4|m4a)$/i.exec(basename(path))
+    const match = musicFilename.exec(basename(path))
     requireValid(isAbsolute(path) && match && startedAt <= Date.now())
     const ext = match[1].toLowerCase()
     requireValid(ext === format)

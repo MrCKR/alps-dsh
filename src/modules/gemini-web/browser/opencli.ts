@@ -14,9 +14,11 @@ const messages = {
   UNAVAILABLE: '未找到可用的 Gemini 网页控件，请确认标签页可见。',
   DRAFT: '网页已存在草稿，请先在浏览器中处理。',
   NO_IMAGE: '网页没有返回本次生成的图片。',
-  DOWNLOAD: '无法验证本次下载的图片。',
+  NO_VIDEO: '网页没有返回视频，请查看原对话。',
+  NO_MUSIC: '网页没有返回音乐，请查看原对话。',
+  DOWNLOAD: '无法验证本次下载的媒体文件。',
   UPLOAD: '参考图片上传未完成。',
-  UNSUPPORTED: '当前图片操作不支持此输入。',
+  UNSUPPORTED: '当前网页操作不支持此输入。',
 }
 export type Failure = keyof typeof messages
 export class BridgeError extends Error {
@@ -45,6 +47,7 @@ export type Page = {
   selectTab(target: string): Promise<void>
   setActivePage(target: string): void
   click(selector: string, opts?: { nth?: number }): Promise<{match_level: string}>
+  hover(selector: string): Promise<{match_level: string}>
   waitForDownload(pattern?: string, timeoutMs?: number): Promise<{
     downloaded: boolean, filename?: string, url?: string, finalUrl?: string, mime?: string,
     totalBytes?: number, state?: string, danger?: string, error?: string, id?: number

@@ -3,7 +3,7 @@ import { closeSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, ren
 import { isAbsolute, join } from 'node:path'
 import type { Mode } from './contracts.ts'
 
-const errors = new Set(['AUTH','STALE','OFFLINE','TIMEOUT','PROTOCOL','RATE_LIMIT','ABORTED','INVALID','BUSY','FORBIDDEN','STORAGE','UNAVAILABLE','DRAFT','MODE_CHANGED','FAILED','PORT','NO_IMAGE','UPLOAD','DOWNLOAD','UNSUPPORTED'])
+const errors = new Set(['AUTH','STALE','OFFLINE','TIMEOUT','PROTOCOL','RATE_LIMIT','ABORTED','INVALID','BUSY','FORBIDDEN','STORAGE','UNAVAILABLE','DRAFT','MODE_CHANGED','FAILED','PORT','NO_IMAGE','NO_VIDEO','NO_MUSIC','UPLOAD','DOWNLOAD','UNSUPPORTED'])
 export function failure(code: string) { return Object.assign(new Error(code), { code }) }
 export function codeOf(e: any): string {
   if (errors.has(e?.code)) return e.code

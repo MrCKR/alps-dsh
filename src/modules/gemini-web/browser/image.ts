@@ -42,16 +42,24 @@ function imageState(key:string, s:typeof css, ratio:string, prompt:string, forma
   const thumbs = all<HTMLImageElement>(s.thumbs), remove = all(s.remove).length
   const loading = all('mat-progress-spinner,[role=progressbar]').some(e=>e.offsetWidth>0)
   const ready = !loading && remove===thumbs.length && (handle.imageUpload as Upload | undefined)?.matches?.(thumbs)
-  const selected = !!document.querySelector('button[aria-label*="取消选择"][aria-label*="图片"],button[aria-label*="Deselect" i][aria-label*="image" i]')
+  const selected = !!document.querySelector('button[aria-label*="取消选择"][aria-label*="图片"],button[aria-label*="Deselect" i][aria-label*="image" i]') ||
+    (location.pathname === '/image' && all('input-area-v2 button.mat-mdc-menu-trigger').some(e => /^(格式|Format|图片|Image|GIF)$/i.test(text(e))))
   const hasGifChip = all(s.ratio).some(e => /^GIF$/i.test(text(e)) || /^格式[，,]?\s*GIF$/i.test(label(e)) || /Format[,\s]+GIF/i.test(label(e)))
+  const ratioValue = (e: HTMLElement) => {
+    const value = label(e) || text(e)
+    const match = /^(?:(?:宽高比|寬高比|Aspect ratio)[，,:：\s]*)?(自动|Auto|\d+:\d+)$/i.exec(value)
+    if (match) return /^(自动|Auto)$/i.test(match[1]) ? 'auto' : match[1]
+    if (/^(宽高比|寬高比|Aspect ratio)$/i.test(value)) return /^\d+:\d+$/.test(text(e)) ? text(e) : 'auto'
+    return undefined
+  }
   return {
     path:location.pathname, queries, responses:responses.length, segments, options, model:text(pickers[0]),
     empty:draft==='', draft:!!draft, filled:draft===prompt && boxes[0]?.contains(document.activeElement),
     attached:!!(thumbs.length || remove || all<HTMLInputElement>(s.files).some(e=>e.files?.length)), ready:!!ready,
     selected, tools:find(s.tools,()=>true), tool:find(s.tool,e=>/^(制作图片|建立圖像|Create images?)$/i.test(text(e))),
-    ratio:find(s.ratio,e=>/^(宽高比|寬高比|Aspect ratio|自动|Auto|\d+:\d+)$/i.test(text(e))),
-    matched:all(s.ratio).some(e=>ratio==='auto'?/^(宽高比|寬高比|Aspect ratio|自动|Auto)$/i.test(text(e)):text(e)===ratio),
-    ratioItem:find(s.menu,e=>ratio==='auto'?/^(自动|Auto)$/i.test(text(e)):text(e)===ratio),
+    ratio:find(s.ratio,e=>ratioValue(e)!==undefined),
+    matched:all(s.ratio).some(e=>ratioValue(e)===ratio),
+    ratioItem:find(s.menu,e=>ratioValue(e)===ratio),
     formatTrigger:find(s.ratio,e=>/^(格式|Format|图片|圖像|Image|GIF)$/i.test(text(e)) || /^(格式|Format)/i.test(label(e)),'format'),
     formatMatched:format==='gif'?hasGifChip:!hasGifChip,
     formatItem:find(s.menu,e=>format==='gif'?/^GIF$/i.test(text(e)):/^(图片|圖像|Image)$/i.test(text(e)),'format-item'),
