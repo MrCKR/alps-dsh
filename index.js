@@ -11018,10 +11018,15 @@ async function install(ctx, config = {}) {
     engine.operations.clear();
   });
   const operations = ["state", "candidates", "preview", "apply", "undo-preview", "undo", "stop", "recover", "ack", "attachment"];
-  for (const operation of operations) ctx.effect(() => ctx.webServer.register({ kind: "exact", path: `/api/my-dsh-rewind/${operation}`, handler: async (req, res) => {
-    const rejection = ctx.connection.requestRejection(req);
-    if (rejection !== void 0) {
-      res.writeHead(rejection);
+  for (const operation of operations) ctx.effect(() => ctx.webServer.register({ kind: "exact", path: `/api/my-dsh-rewind/${operation}`, auth: "required", handler: async (req, res, peer) => {
+    const admission = peer !== void 0 ? { peer } : typeof ctx.connection.admit === "function" ? ctx.connection.admit(req) : { rejection: 503 };
+    if (admission.rejection !== void 0) {
+      res.writeHead(admission.rejection);
+      res.end();
+      return;
+    }
+    if (admission.peer?.principal?.kind !== void 0 && admission.peer.principal.kind !== "owner") {
+      res.writeHead(403);
       res.end();
       return;
     }

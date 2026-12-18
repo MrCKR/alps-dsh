@@ -50,8 +50,10 @@ export async function install(ctx,config={}) {
   },{prepend:true});
   ctx.effect(()=>()=>{clearTimeout(engine.planTimer);engine.plans.clear();for(const [id,op]of engine.operations){clearTimeout(op.claimTimer);const agent=ctx.agents.get(id);agent?.inbox.remove(op.marker);agent?.cancel({kind:'user'},{keepInbox:true});op.reject(Error('撤回插件已卸载；未完成操作的备份已保留'));}engine.operations.clear();});
   const operations=['state','candidates','preview','apply','undo-preview','undo','stop','recover','ack','attachment'];
-  for(const operation of operations)ctx.effect(()=>ctx.webServer.register({kind:'exact',path:`/api/my-dsh-rewind/${operation}`,handler:async(req,res)=>{
-    const rejection=ctx.connection.requestRejection(req);if(rejection!==undefined){res.writeHead(rejection);res.end();return;}
+  for(const operation of operations)ctx.effect(()=>ctx.webServer.register({kind:'exact',path:`/api/my-dsh-rewind/${operation}`,auth:'required',handler:async(req,res,peer)=>{
+    const admission=peer!==undefined?{peer}:typeof ctx.connection.admit==='function'?ctx.connection.admit(req):{rejection:503};
+    if(admission.rejection!==undefined){res.writeHead(admission.rejection);res.end();return;}
+    if(admission.peer?.principal?.kind!==undefined&&admission.peer.principal.kind!=='owner'){res.writeHead(403);res.end();return;}
     if(req.method!=='POST'){send(res,405,{error:'POST required'});return;}
     try{await maintenance.run(async()=>{
       const data=await body(req),id=data.sessionId;

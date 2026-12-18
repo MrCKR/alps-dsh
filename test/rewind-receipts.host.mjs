@@ -74,3 +74,30 @@ test('sidecar gap publication failure prevents an unprotected tool',async t=>{
  const f=await fixture(t);f.engine.root=async()=>{throw Error('root unavailable');};f.engine.store.save=async()=>{throw Error('gap persistence unavailable');};let calls=0;
  await assert.rejects(f.engine.tool({agent:f.agent},()=>++calls),/gap persistence unavailable/);assert.equal(calls,0);
 });
+test('Host routes use WebServer auth: required and owner peer without removed connection.requestRejection',async t=>{
+ const {Context}=await import('@deepseek-ai/cordis');
+ const {install}=await import(pathToFileURL(join(testRoot,'src/index.mjs')).href);
+ const dir=await mkdtemp(join(tmpdir(),'rewind-route-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ const routes=new Map();const ctx=new Context();const session=makeSession('s1');
+ ctx.provide('agents',{get:()=>undefined,list:()=>[]});
+ ctx.provide('sessions',{get:id=>id==='s1'?session:undefined,flush:async()=>true,messageProjections:[]});
+ ctx.provide('sessionController',{});
+ ctx.provide('sessionQuery',{});
+ ctx.provide('connection',{admit:()=>({rejection:401})});
+ ctx.provide('webServer',{register(route){routes.set(route.path,route);return ()=>routes.delete(route.path);}});
+ const scope=ctx.plugin({name:'rewind-route-test',apply:s=>install(s,{storageDir:dir})});
+ t.after(()=>ctx.fiber.dispose());
+ await scope;
+ const route=routes.get('/api/my-dsh-rewind/state');
+ assert.equal(route?.auth,'required');
+ async function invoke(payload,peer){
+  const req=Object.assign(async function*(){yield Buffer.from(JSON.stringify(payload));}(),{method:'POST',headers:{}});
+  let status,body='';const res={writableEnded:false,writeHead(code){status=code;},end(chunk=''){this.writableEnded=true;body+=chunk;},destroy(){}};
+  await route.handler(req,res,peer);return {status,body};
+ }
+ assert.equal((await invoke({sessionId:'s1'},undefined)).status,401);
+ assert.equal((await invoke({sessionId:'s1'},{principal:{kind:'viewer'}})).status,403);
+ const ok=await invoke({sessionId:'s1'},{principal:{kind:'owner'}});
+ assert.equal(ok.status,200,ok.body);
+ assert.equal(typeof JSON.parse(ok.body).revision,'number');
+});
