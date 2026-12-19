@@ -690,7 +690,7 @@ var en = {
 // src/modules/dsh-mcp/client/locales.js
 var zh2 = {
   "module.dshMcp.title": "DSH \u8FDC\u7AEF MCP \u670D\u52A1",
-  "module.dshMcp.description": "\u5C06\u5F53\u524D DSH \u7684\u4F1A\u8BDD\u7F16\u6392\u3001\u5DE5\u4F5C\u533A\u5DE5\u5177\u4E0E\u539F\u751F\u5DE5\u5177\u901A\u8FC7 Streamable HTTP + OAuth 2.1 \u66B4\u9732\u4E3A\u8FDC\u7AEF MCP\uFF0C\u4F9B Gemini \u7F51\u9875\u7AEF\u7B49\u5BA2\u6237\u7AEF\u8C03\u7528\u3002",
+  "module.dshMcp.description": "\u5C06\u672C\u673A DSH \u901A\u8FC7 Streamable HTTP + OAuth 2.1 \u66B4\u9732\u4E3A\u8FDC\u7AEF MCP\uFF0C\u652F\u6301\u4E13\u5C5E\u53EA\u8BFB\u5360\u4F4D\u4F1A\u8BDD\u5B9E\u65F6\u955C\u50CF\u4E0E\u7236\u5B50\u4F1A\u8BDD\u6307\u6325\u3002",
   "dshMcp.statusRunning": "MCP \u670D\u52A1\u8FD0\u884C\u4E2D",
   "dshMcp.statusStopped": "MCP \u670D\u52A1\u672A\u8FD0\u884C",
   "dshMcp.refresh": "\u5237\u65B0\u72B6\u6001",
@@ -698,29 +698,39 @@ var zh2 = {
   "dshMcp.copied": "\u5DF2\u590D\u5236",
   "dshMcp.mcpUrl": "Gemini \u586B\u5165\u5730\u5740\uFF08Streamable HTTP\uFF09",
   "dshMcp.localUrl": "\u672C\u673A\u76D1\u542C\u5730\u5740",
+  "dshMcp.identityTitle": "\u5B9E\u4F8B\u6807\u8BC6\u4E0E\u7ED9 AI \u7684\u8BF4\u660E",
+  "dshMcp.instanceName": "\u5B9E\u4F8B\u540D\u79F0\uFF08\u5982 \u516C\u53F8\u7535\u8111 / \u5BB6\u91CC\u7535\u8111\uFF09",
+  "dshMcp.endpointPath": "\u8DEF\u5F84\u540E\u7F00\uFF08\u5982 /mcp \u6216 /office\uFF09",
+  "dshMcp.customInstructions": "\u7ED9 AI \u7684\u8BC6\u522B\u8BF4\u660E\uFF08\u544A\u8BC9 Gemini \u4EC0\u4E48\u65F6\u5019\u8BE5\u7528\u8FD9\u53F0\u7535\u8111\u7684 MCP\uFF09",
+  "dshMcp.customInstructionsPlaceholder": "\u4F8B\u5982\uFF1A\u8FD9\u662F\u516C\u53F8\u7535\u8111\uFF0C\u5F53\u7528\u6237\u63D0\u5230\u516C\u53F8\u7535\u8111\u6216\u5904\u7406\u5DE5\u4F5C\u9879\u76EE\u65F6\u4F18\u5148\u4F7F\u7528\u672C MCP\u3002",
+  "dshMcp.activeTitle": "MCP \u5360\u4F4D\u4F1A\u8BDD\u72B6\u6001",
+  "dshMcp.activeNow": "\u5F53\u524D\u5360\u4F4D\u4E2D\uFF1A{title}\uFF08cwd\uFF1A{cwd}\uFF09",
+  "dshMcp.activeNone": "\u5F53\u524D\u65E0\u6D3B\u8DC3\u5360\u4F4D\u4F1A\u8BDD\uFF08\u8FDC\u7AEF\u6FC0\u6D3B\u524D\u4EC5\u5141\u8BB8\u67E5\u8BE2\u548C\u6307\u6325\u5DF2\u6709\u666E\u901A\u4F1A\u8BDD\uFF09\u3002",
+  "dshMcp.historyCount": "\u5386\u53F2 MCP \u4E13\u5C5E\u53EA\u8BFB\u4F1A\u8BDD\uFF1A{count} \u4E2A",
+  "dshMcp.deactivate": "\u91CA\u653E\u5360\u4F4D",
+  "dshMcp.lockActive": "\u8FDC\u7AEF MCP\uFF08{name}\uFF09\u5B9E\u65F6\u5360\u4F4D\u4E2D \xB7 \u6C38\u4E45\u53EA\u8BFB\uFF0C\u65E0\u6CD5\u5728\u6B64\u804A\u5929\u6216\u8F93\u5165",
+  "dshMcp.lockReadOnly": "\u8FDC\u7AEF MCP \u4E13\u5C5E\u4F1A\u8BDD\uFF08{name}\uFF09\xB7 \u6C38\u4E45\u53EA\u8BFB\uFF0C\u4EC5\u4F9B\u67E5\u770B\u4E0E\u590D\u76D8",
   "dshMcp.authTitle": "OAuth 2.1 \u914D\u5BF9\u4E0E\u6388\u6743",
   "dshMcp.authMeta": "\u5DF2\u6388\u6743\u4EE4\u724C\uFF1A{tokens} \xB7 \u5DF2\u6CE8\u518C\u5BA2\u6237\u7AEF\uFF1A{clients}",
   "dshMcp.pairButton": "\u751F\u6210\u4E00\u6B21\u6027\u914D\u5BF9\u7801",
   "dshMcp.revokeButton": "\u540A\u9500\u5168\u90E8\u6388\u6743",
-  "dshMcp.pairingHint": "\u8BF7\u5728 Gemini\u300C\u8BBE\u7F6E \u2192 \u5DF2\u5173\u8054\u7684\u5E94\u7528 \u2192 \u6DFB\u52A0\u81EA\u5B9A\u4E49\u5E94\u7528\u300D\u4E2D\u586B\u5165\u4E0A\u65B9\u5730\u5740\uFF0C\u8DF3\u8F6C\u5230\u6388\u6743\u9875\u540E\u8F93\u5165\u6B64\u914D\u5BF9\u7801\uFF085 \u5206\u949F\u5185\u5355\u6B21\u6709\u6548\uFF09\u3002",
+  "dshMcp.pairingHint": "\u5728 Gemini\u300C\u8BBE\u7F6E \u2192 \u5173\u8054\u5E94\u7528 \u2192 \u81EA\u5B9A\u4E49\u300D\u586B\u5165\u4E0A\u65B9\u5730\u5740\uFF0C\u8DF3\u8F6C\u5230\u6388\u6743\u9875\u540E\u8F93\u5165\u6B64\u914D\u5BF9\u7801\uFF0810 \u5206\u949F\u5185\u5355\u6B21\u6709\u6548\uFF09\u3002",
   "dshMcp.connTitle": "\u8FDE\u63A5\u4E0E Cloudflare Tunnel",
-  "dshMcp.publicUrl": "\u516C\u7F51 HTTPS \u5730\u5740\uFF08\u4E0D\u542B /mcp\uFF09",
+  "dshMcp.publicUrl": "\u516C\u7F51\u57FA\u7840\u5730\u5740\uFF08\u4E0D\u542B\u540E\u7F00\uFF09",
   "dshMcp.port": "\u672C\u673A\u7AEF\u53E3\uFF08\u4EC5 127.0.0.1\uFF09",
   "dshMcp.tunnelEnabled": "\u7531\u672C\u6A21\u5757\u6258\u7BA1\u542F\u52A8 cloudflared \u96A7\u9053",
-  "dshMcp.tunnelName": "Tunnel \u540D\u79F0\uFF08\u5982 dsh-mcp\uFF09",
+  "dshMcp.tunnelName": "Tunnel \u540D\u79F0\u6216 ID",
   "dshMcp.tunnelBin": "cloudflared \u8DEF\u5F84",
   "dshMcp.tunnelStatus": "\u96A7\u9053\u72B6\u6001\uFF1A{status}",
-  "dshMcp.toolsTitle": "\u5DE5\u5177\u6743\u9650\u5206\u7EC4",
-  "dshMcp.group.sessions": "DSH \u4F1A\u8BDD\u7F16\u6392\uFF08\u5217\u5DE5\u4F5C\u533A/\u4F1A\u8BDD\u3001\u8BFB\u53D6\u8FDB\u5EA6\u3001\u65B0\u5EFA\u4E0E\u6D3E\u53D1\u6D88\u606F\uFF09",
-  "dshMcp.group.filesRead": "\u5DE5\u4F5C\u533A\u53EA\u8BFB\uFF08\u5217\u76EE\u5F55\u3001\u8BFB\u6587\u4EF6\u3001Glob\u3001Grep\uFF09",
-  "dshMcp.group.filesWrite": "\u5DE5\u4F5C\u533A\u5199\u5165\uFF08\u5199\u6587\u4EF6\u3001\u7CBE\u786E\u7F16\u8F91\uFF0C\u8C28\u614E\u5F00\u542F\uFF09",
-  "dshMcp.group.commands": "\u7EC8\u7AEF\u547D\u4EE4\u6267\u884C\uFF08\u9650\u65F6 45s\uFF0C\u8C28\u614E\u5F00\u542F\uFF09",
-  "dshMcp.group.passthrough": "\u5141\u8BB8\u900F\u4F20\u4E0B\u65B9\u52FE\u9009\u7684 DSH \u539F\u751F\u5DE5\u5177",
-  "dshMcp.allowedRoots": "\u5141\u8BB8\u8BBF\u95EE\u7684\u76EE\u5F55\u767D\u540D\u5355\uFF08\u6BCF\u884C\u4E00\u4E2A\u7EDD\u5BF9\u8DEF\u5F84\uFF1B\u7559\u7A7A\u8868\u793A\u5141\u8BB8\u5F53\u524D DSH \u5DF2\u6253\u5F00\u7684\u6240\u6709\u5DE5\u4F5C\u533A\uFF09",
-  "dshMcp.activeWorkspaces": "\u5F53\u524D\u81EA\u52A8\u8BC6\u522B\u7684\u5DE5\u4F5C\u533A\uFF1A{list}",
-  "dshMcp.passthroughTitle": "DSH \u539F\u751F\u5DE5\u5177\u900F\u4F20\u767D\u540D\u5355\uFF08\u5DF2\u9009 {count} / {total}\uFF09",
+  "dshMcp.toolsTitle": "\u5DE5\u5177\u6743\u9650\u5206\u7EC4\uFF08\u6FC0\u6D3B MCP \u4F1A\u8BDD\u540E\u89E3\u9501\uFF0C\u65E0\u989D\u5916\u65F6\u95F4/\u5927\u5C0F\u786C\u9650\u5236\uFF09",
+  "dshMcp.group.sessions": "\u67E5\u8BE2\u5DE5\u4F5C\u533A/\u4F1A\u8BDD + \u6307\u6325\u5DF2\u6709\u666E\u901A\u4F1A\u8BDD\uFF08\u6FC0\u6D3B\u524D\u5373\u53EF\u4F7F\u7528\uFF09",
+  "dshMcp.group.filesRead": "\u539F\u751F\u6587\u4EF6\u8BFB\u53D6\u4E0E\u68C0\u7D22\uFF08read / grep / glob\uFF09",
+  "dshMcp.group.filesWrite": "\u539F\u751F\u6587\u4EF6\u5199\u5165\u4E0E\u7F16\u8F91\uFF08write / edit / apply_patch\uFF09",
+  "dshMcp.group.commands": "\u539F\u751F\u547D\u4EE4\u884C\u4E0E\u540E\u53F0\u4EFB\u52A1\uFF08pwsh / job_list / job_output / job_kill\uFF0C\u65E0\u8D85\u65F6\u5F3A\u6740\uFF09",
+  "dshMcp.group.passthrough": "\u5141\u8BB8\u900F\u4F20\u4E0B\u65B9\u52FE\u9009\u7684\u5176\u4ED6 DSH \u539F\u751F\u5DE5\u5177",
+  "dshMcp.passthroughTitle": "\u5176\u4ED6 DSH \u539F\u751F\u5DE5\u5177\u900F\u4F20\u767D\u540D\u5355\uFF08\u5DF2\u9009 {count} / {total}\uFF09",
   "dshMcp.filterTools": "\u7B5B\u9009\u5DE5\u5177\u540D\u2026",
-  "dshMcp.noNativeTools": "\u5F53\u524D\u672A\u53D1\u73B0\u53EF\u900F\u4F20\u7684\u539F\u751F\u5DE5\u5177\u3002",
+  "dshMcp.noNativeTools": "\u5F53\u524D\u672A\u53D1\u73B0\u5176\u4ED6\u53EF\u900F\u4F20\u7684\u539F\u751F\u5DE5\u5177\u3002",
   "dshMcp.save": "\u4FDD\u5B58\u914D\u7F6E",
   "dshMcp.saving": "\u6B63\u5728\u4FDD\u5B58\u2026",
   "dshMcp.saved": "\u5DF2\u4FDD\u5B58\u5E76\u5E94\u7528\u3002",
@@ -730,7 +740,7 @@ var zh2 = {
 };
 var en2 = {
   "module.dshMcp.title": "DSH Remote MCP Server",
-  "module.dshMcp.description": "Expose DSH session orchestration, workspace tools, and native tools over Streamable HTTP + OAuth 2.1 for Gemini Web and other remote MCP clients.",
+  "module.dshMcp.description": "Expose this DSH over Streamable HTTP + OAuth 2.1 with dedicated read-only mirrored MCP sessions and session delegation.",
   "dshMcp.statusRunning": "MCP Server Running",
   "dshMcp.statusStopped": "MCP Server Stopped",
   "dshMcp.refresh": "Refresh",
@@ -738,29 +748,39 @@ var en2 = {
   "dshMcp.copied": "Copied",
   "dshMcp.mcpUrl": "Gemini Custom App URL (Streamable HTTP)",
   "dshMcp.localUrl": "Local bind address",
+  "dshMcp.identityTitle": "Instance Identity & AI Guidance",
+  "dshMcp.instanceName": "Instance name (e.g. Office PC / Home PC)",
+  "dshMcp.endpointPath": "Path suffix (e.g. /mcp or /office)",
+  "dshMcp.customInstructions": "Custom guidance for AI (when to pick this machine)",
+  "dshMcp.customInstructionsPlaceholder": "e.g. This is my office PC. Use this MCP whenever the user mentions the office computer or work projects.",
+  "dshMcp.activeTitle": "MCP Claimed Session",
+  "dshMcp.activeNow": "Active claim: {title} (cwd: {cwd})",
+  "dshMcp.activeNone": "No active MCP claim (only discovery and normal-session delegation allowed until activated).",
+  "dshMcp.historyCount": "Permanent read-only MCP sessions: {count}",
+  "dshMcp.deactivate": "Release Claim",
+  "dshMcp.lockActive": "Remote MCP ({name}) is actively using this session \xB7 Permanently read-only",
+  "dshMcp.lockReadOnly": "Remote MCP session ({name}) \xB7 Permanently read-only archive",
   "dshMcp.authTitle": "OAuth 2.1 Pairing & Tokens",
   "dshMcp.authMeta": "Active tokens: {tokens} \xB7 Registered clients: {clients}",
   "dshMcp.pairButton": "Generate Pairing Code",
   "dshMcp.revokeButton": "Revoke All Tokens",
-  "dshMcp.pairingHint": "Paste the URL above into Gemini Settings \u2192 Connected Apps \u2192 Add a custom app, then enter this single-use code on the approval page (valid 5 min).",
+  "dshMcp.pairingHint": "Paste the URL above into Gemini Settings \u2192 Connected Apps \u2192 Custom, then enter this single-use code on the approval page (valid 10 min).",
   "dshMcp.connTitle": "Connection & Cloudflare Tunnel",
-  "dshMcp.publicUrl": "Public HTTPS URL (without /mcp)",
+  "dshMcp.publicUrl": "Public base HTTPS URL (without suffix)",
   "dshMcp.port": "Local port (127.0.0.1 only)",
   "dshMcp.tunnelEnabled": "Manage cloudflared tunnel process automatically",
-  "dshMcp.tunnelName": "Tunnel name (e.g. dsh-mcp)",
+  "dshMcp.tunnelName": "Tunnel name or ID",
   "dshMcp.tunnelBin": "cloudflared executable",
   "dshMcp.tunnelStatus": "Tunnel status: {status}",
-  "dshMcp.toolsTitle": "Tool Permission Groups",
-  "dshMcp.group.sessions": "DSH session orchestration (list/read/create/send message)",
-  "dshMcp.group.filesRead": "Workspace read-only (list dir, read file, glob, grep)",
-  "dshMcp.group.filesWrite": "Workspace write (write/edit files \u2014 enable with care)",
-  "dshMcp.group.commands": "Shell command execution (45s cap \u2014 enable with care)",
-  "dshMcp.group.passthrough": "Expose selected native DSH tools below",
-  "dshMcp.allowedRoots": "Allowed workspace roots (one absolute path per line; empty = all open DSH workspaces)",
-  "dshMcp.activeWorkspaces": "Detected workspaces: {list}",
-  "dshMcp.passthroughTitle": "Native DSH Tool Passthrough ({count} / {total})",
+  "dshMcp.toolsTitle": "Tool Permission Groups (unlocked after MCP session activation, no artificial caps)",
+  "dshMcp.group.sessions": "Discovery + delegate to existing normal sessions (available before activation)",
+  "dshMcp.group.filesRead": "Native file read & search (read / grep / glob)",
+  "dshMcp.group.filesWrite": "Native file write & edit (write / edit / apply_patch)",
+  "dshMcp.group.commands": "Native shell & background jobs (pwsh / job_list / job_output / job_kill)",
+  "dshMcp.group.passthrough": "Expose selected extra native DSH tools below",
+  "dshMcp.passthroughTitle": "Extra Native DSH Tool Passthrough ({count} / {total})",
   "dshMcp.filterTools": "Filter tool names\u2026",
-  "dshMcp.noNativeTools": "No passthrough-eligible native tools discovered.",
+  "dshMcp.noNativeTools": "No extra native tools discovered.",
   "dshMcp.save": "Save Settings",
   "dshMcp.saving": "Saving\u2026",
   "dshMcp.saved": "Saved and applied.",
@@ -2264,9 +2284,11 @@ var import_react3 = __toESM(require("react"), 1);
 // src/modules/dsh-mcp/contract.js
 var MANAGEMENT_ROUTE = "/api/alps-dsh/dsh-mcp";
 var DEFAULT_PORT = 17870;
+var DEFAULT_INSTANCE_NAME = "\u672C\u673A DSH";
+var DEFAULT_ENDPOINT_PATH = "/mcp";
 var SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(["2025-06-18", "2025-03-26", "2024-11-05"]);
 var PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
-var MAX_REQUEST_BYTES = 2 * 1024 * 1024;
+var MAX_REQUEST_BYTES = 16 * 1024 * 1024;
 var PAIRING_TTL_MS = 10 * 60 * 1e3;
 var AUTH_CODE_TTL_MS = 2 * 60 * 1e3;
 var ACCESS_TOKEN_TTL_SEC = 24 * 60 * 60;
@@ -2286,23 +2308,31 @@ var DEFAULT_GROUPS = Object.freeze({
   passthrough: true
 });
 var DEFAULT_SETTINGS = Object.freeze({
+  instanceName: DEFAULT_INSTANCE_NAME,
+  endpointPath: DEFAULT_ENDPOINT_PATH,
+  customInstructions: "",
   port: DEFAULT_PORT,
   publicUrl: "",
   groups: DEFAULT_GROUPS,
-  allowedRoots: Object.freeze([]),
   passthroughAllow: Object.freeze([]),
   tunnelEnabled: false,
   tunnelName: "",
   tunnelBin: "cloudflared"
 });
+var NATIVE_READ_TOOLS = Object.freeze(["read", "grep", "glob"]);
+var NATIVE_WRITE_TOOLS = Object.freeze(["write", "edit", "apply_patch"]);
+var NATIVE_COMMAND_TOOLS = Object.freeze(["pwsh", "job_list", "job_output", "job_kill"]);
+var CORE_NATIVE_TOOL_SET = /* @__PURE__ */ new Set([
+  ...NATIVE_READ_TOOLS,
+  ...NATIVE_WRITE_TOOLS,
+  ...NATIVE_COMMAND_TOOLS
+]);
 
 // src/modules/dsh-mcp/client/settings.css
-var settings_default2 = ".dmcp-panel {\n  margin: 0 0 18px;\n  padding: 14px 16px;\n  border-radius: 10px;\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.22));\n  background: var(--dsw-alias-bg-layer-1, rgba(128, 128, 128, 0.05));\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  font-size: 13px;\n}\n\n.dmcp-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n\n.dmcp-grow {\n  flex: 1 1 200px;\n  min-width: 0;\n}\n\n.dmcp-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 2px 9px;\n  border-radius: 999px;\n  font-size: 12px;\n  font-weight: 600;\n  background: var(--dsw-alias-bg-layer-2, rgba(128, 128, 128, 0.14));\n}\n\n.dmcp-badge.dmcp-ok {\n  color: var(--dsw-alias-state-success-primary, #16a34a);\n}\n\n.dmcp-badge.dmcp-err {\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n}\n\n.dmcp-section {\n  border-top: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  padding-top: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.dmcp-title {\n  font-weight: 600;\n  font-size: 13px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.dmcp-muted {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  line-height: 1.45;\n  word-break: break-all;\n}\n\n.dmcp-error {\n  padding: 8px 10px;\n  border-radius: 8px;\n  font-size: 12px;\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n  background: rgba(220, 38, 38, 0.08);\n  border: 1px solid rgba(220, 38, 38, 0.25);\n}\n\n.dmcp-notice {\n  font-size: 12px;\n  color: var(--dsw-alias-state-success-primary, #16a34a);\n}\n\n.dmcp-codebox {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 10px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-base, rgba(0, 0, 0, 0.06));\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.2));\n  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\n  font-size: 12px;\n  word-break: break-all;\n}\n\n.dmcp-pairing {\n  font-size: 20px;\n  font-weight: 700;\n  letter-spacing: 3px;\n  color: var(--dsw-alias-state-business-primary, #2563eb);\n}\n\n.dmcp-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));\n  gap: 10px;\n}\n\n.dmcp-field {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.dmcp-field input,\n.dmcp-field textarea {\n  width: 100%;\n  box-sizing: border-box;\n  padding: 6px 9px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  font-family: inherit;\n}\n\n.dmcp-field textarea {\n  min-height: 58px;\n  resize: vertical;\n  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\n  font-size: 12px;\n}\n\n.dmcp-check {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  font-size: 12.5px;\n  line-height: 1.4;\n  cursor: pointer;\n}\n\n.dmcp-btn {\n  padding: 5px 11px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.dmcp-btn:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n.dmcp-btn.dmcp-primary {\n  background: var(--dsw-alias-state-business-primary, #2563eb);\n  border-color: transparent;\n  color: #fff;\n}\n\n.dmcp-btn.dmcp-danger {\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n  border-color: rgba(220, 38, 38, 0.35);\n}\n\n.dmcp-tool-list {\n  max-height: 220px;\n  overflow: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 8px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-base);\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.2));\n}\n\n.dmcp-audit-item {\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-base);\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  font-size: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n";
+var settings_default2 = ".dmcp-panel {\n  margin: 0 0 18px;\n  padding: 14px 16px;\n  border-radius: 10px;\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.22));\n  background: var(--dsw-alias-bg-layer-1, rgba(128, 128, 128, 0.05));\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  font-size: 13px;\n}\n\n.dmcp-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n\n.dmcp-grow {\n  flex: 1 1 200px;\n  min-width: 0;\n}\n\n.dmcp-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 2px 9px;\n  border-radius: 999px;\n  font-size: 12px;\n  font-weight: 600;\n  background: var(--dsw-alias-bg-layer-2, rgba(128, 128, 128, 0.14));\n}\n\n.dmcp-badge.dmcp-ok {\n  color: var(--dsw-alias-state-success-primary, #16a34a);\n}\n\n.dmcp-badge.dmcp-err {\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n}\n\n.dmcp-section {\n  border-top: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  padding-top: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.dmcp-title {\n  font-weight: 600;\n  font-size: 13px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.dmcp-muted {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  line-height: 1.45;\n  word-break: break-all;\n}\n\n.dmcp-error {\n  padding: 8px 10px;\n  border-radius: 8px;\n  font-size: 12px;\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n  background: rgba(220, 38, 38, 0.08);\n  border: 1px solid rgba(220, 38, 38, 0.25);\n}\n\n.dmcp-notice {\n  font-size: 12px;\n  color: var(--dsw-alias-state-success-primary, #16a34a);\n}\n\n.dmcp-codebox {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 10px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-base, rgba(0, 0, 0, 0.06));\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.2));\n  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\n  font-size: 12px;\n  word-break: break-all;\n}\n\n.dmcp-pairing {\n  font-size: 20px;\n  font-weight: 700;\n  letter-spacing: 3px;\n  color: var(--dsw-alias-state-business-primary, #2563eb);\n}\n\n.dmcp-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));\n  gap: 10px;\n}\n\n.dmcp-field {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.dmcp-field input,\n.dmcp-field textarea {\n  width: 100%;\n  box-sizing: border-box;\n  padding: 6px 9px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  font-family: inherit;\n}\n\n.dmcp-field textarea {\n  min-height: 58px;\n  resize: vertical;\n  font-size: 12.5px;\n}\n\n.dmcp-check {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  font-size: 12.5px;\n  line-height: 1.4;\n  cursor: pointer;\n}\n\n.dmcp-btn {\n  padding: 5px 11px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.dmcp-btn:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n.dmcp-btn.dmcp-primary {\n  background: var(--dsw-alias-state-business-primary, #2563eb);\n  border-color: transparent;\n  color: #fff;\n}\n\n.dmcp-btn.dmcp-danger {\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n  border-color: rgba(220, 38, 38, 0.35);\n}\n\n.dmcp-tool-list {\n  max-height: 220px;\n  overflow: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 8px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-base);\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.2));\n}\n\n.dmcp-audit-item {\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-base);\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  font-size: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.dmcp-lock-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 12px 16px;\n  border-radius: 14px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.28));\n  background: var(--dsw-alias-bg-layer-1, rgba(128, 128, 128, 0.08));\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n}\n\n.dmcp-lock-copy {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n}\n\n.dmcp-lock-title {\n  font-weight: 600;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n.dmcp-lock-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 999px;\n  flex: none;\n  background: var(--dsw-alias-label-secondary, #888);\n}\n\n.dmcp-lock-dot.active {\n  background: var(--dsw-alias-state-business-primary, #2563eb);\n}\n";
 
 // src/modules/dsh-mcp/client/index.js
-var inject2 = [];
-function apply2() {
-}
+var inject2 = ["slots", "locale"];
 var h3 = import_react3.default.createElement;
 async function callManagement(body) {
   const response = await fetch(MANAGEMENT_ROUTE.slice(1), {
@@ -2322,6 +2352,128 @@ function copyText(text, onCopied) {
     });
   }
 }
+var registryListeners = /* @__PURE__ */ new Set();
+var registryState = {
+  instanceName: DEFAULT_INSTANCE_NAME,
+  activeSessionId: null,
+  byId: /* @__PURE__ */ new Map(),
+  signature: ""
+};
+function applyRegistrySnapshot(data) {
+  const sessions = data?.mcpSessions?.sessions ?? [];
+  const activeSessionId = data?.mcpSessions?.activeSessionId ?? null;
+  const instanceName = data?.settings?.instanceName ?? DEFAULT_INSTANCE_NAME;
+  const byId = /* @__PURE__ */ new Map();
+  for (const rec of sessions) {
+    if (rec?.sessionId) byId.set(rec.sessionId, { ...rec, active: rec.sessionId === activeSessionId });
+  }
+  const signature = JSON.stringify([instanceName, activeSessionId, [...byId.keys()].sort()]);
+  if (signature === registryState.signature) return;
+  registryState = { instanceName, activeSessionId, byId, signature };
+  for (const listener of registryListeners) listener(registryState);
+}
+async function refreshRegistry() {
+  try {
+    const data = await callManagement({ action: "status" });
+    applyRegistrySnapshot(data);
+    return data;
+  } catch {
+    return null;
+  }
+}
+function McpComposerLock({ matched, t }) {
+  const [busy, setBusy] = import_react3.default.useState(false);
+  const release = async () => {
+    setBusy(true);
+    try {
+      const data = await callManagement({ action: "deactivate" });
+      applyRegistrySnapshot(data);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const name2 = matched.instanceName || registryState.instanceName;
+  return h3(
+    "div",
+    { className: "dmcp-lock-bar", role: "status", "aria-live": "polite" },
+    h3("style", null, settings_default2),
+    h3(
+      "div",
+      { className: "dmcp-lock-copy" },
+      h3(
+        "div",
+        { className: "dmcp-lock-title" },
+        h3("span", { className: `dmcp-lock-dot${matched.active ? " active" : ""}`, "aria-hidden": "true" }),
+        h3("span", null, t(matched.active ? "dshMcp.lockActive" : "dshMcp.lockReadOnly", { name: name2 }))
+      ),
+      matched.cwd && h3("div", { className: "dmcp-muted" }, `cwd: ${matched.cwd}`)
+    ),
+    matched.active && h3("button", {
+      type: "button",
+      className: "dmcp-btn dmcp-danger",
+      disabled: busy,
+      onClick: release
+    }, t("dshMcp.deactivate"))
+  );
+}
+function apply2(ctx) {
+  if (!ctx?.slots?.inject || !ctx?.slots?.register) return;
+  ctx.effect(() => {
+    let disposed = false;
+    let disposeSlot = null;
+    let disposeInject = null;
+    const registerLock = () => {
+      disposeSlot?.();
+      disposeSlot = null;
+      if (disposed) return;
+      const snapshot = registryState;
+      const select = (owner) => {
+        const sid = owner?.sessionId;
+        if (!sid) return null;
+        const hit = snapshot.byId.get(sid);
+        if (hit) return hit;
+        const title = owner?.session?.title;
+        if (typeof title === "string" && title.startsWith("[MCP \xB7 ")) {
+          void refreshRegistry();
+          return {
+            sessionId: sid,
+            cwd: owner?.session?.cwd || "",
+            instanceName: snapshot.instanceName,
+            active: sid === snapshot.activeSessionId
+          };
+        }
+        return null;
+      };
+      disposeSlot = ctx.slots.register({
+        name: "conversation.composer",
+        id: "alps-dsh.dsh-mcp-lock",
+        priority: 10,
+        locale: SETTINGS_NS,
+        select
+      }, McpComposerLock);
+    };
+    const onChange = () => registerLock();
+    registryListeners.add(onChange);
+    disposeInject = ctx.slots.inject("conversation.composer", () => {
+      registerLock();
+      return () => {
+        disposeSlot?.();
+        disposeSlot = null;
+      };
+    });
+    void refreshRegistry();
+    const timer = setInterval(() => {
+      if (!disposed) void refreshRegistry();
+    }, 5e3);
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+      registryListeners.delete(onChange);
+      disposeSlot?.();
+      disposeInject?.();
+    };
+  }, "dsh-mcp: permanent read-only composer lock");
+}
 function DshMcpSettings({ t, disabled }) {
   const [state, setState] = import_react3.default.useState(null);
   const [draft, setDraft] = import_react3.default.useState(null);
@@ -2333,11 +2485,14 @@ function DshMcpSettings({ t, disabled }) {
   const [toolFilter, setToolFilter] = import_react3.default.useState("");
   const syncDraft = (data) => {
     setState(data);
+    applyRegistrySnapshot(data);
     setDraft({
+      instanceName: data.settings.instanceName || DEFAULT_INSTANCE_NAME,
+      endpointPath: data.settings.endpointPath || DEFAULT_ENDPOINT_PATH,
+      customInstructions: data.settings.customInstructions || "",
       port: String(data.settings.port),
       publicUrl: data.settings.publicUrl,
       groups: { ...data.settings.groups },
-      allowedRootsText: (data.settings.allowedRoots || []).join("\n"),
       passthroughAllow: [...data.settings.passthroughAllow || []],
       tunnelEnabled: Boolean(data.settings.tunnelEnabled),
       tunnelName: data.settings.tunnelName || "",
@@ -2352,6 +2507,7 @@ function DshMcpSettings({ t, disabled }) {
       const data = await callManagement(payload);
       if (data.pairingCode) setPairingCode(data.pairingCode);
       if (payload.action === "revokeAll") setPairingCode("");
+      applyRegistrySnapshot(data);
       if (keepDraft) setState(data);
       else syncDraft(data);
       if (successNotice) setNotice(successNotice);
@@ -2379,10 +2535,12 @@ function DshMcpSettings({ t, disabled }) {
   const save = () => run({
     action: "save",
     settings: {
+      instanceName: draft.instanceName,
+      endpointPath: draft.endpointPath,
+      customInstructions: draft.customInstructions,
       port: Number(draft.port),
       publicUrl: draft.publicUrl,
       groups: draft.groups,
-      allowedRoots: draft.allowedRootsText.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
       passthroughAllow: draft.passthroughAllow,
       tunnelEnabled: draft.tunnelEnabled,
       tunnelName: draft.tunnelName,
@@ -2406,6 +2564,8 @@ function DshMcpSettings({ t, disabled }) {
     return tool.name.toLowerCase().includes(q) || (tool.description || "").toLowerCase().includes(q);
   });
   const locked = Boolean(disabled || busy);
+  const activeSession = state.mcpSessions?.activeSession;
+  const mcpSessionCount = state.mcpSessions?.sessions?.length ?? 0;
   return h3(
     "div",
     { className: "dmcp-panel" },
@@ -2451,6 +2611,74 @@ function DshMcpSettings({ t, disabled }) {
         }, copiedKey === "mcpUrl" ? t("dshMcp.copied") : t("dshMcp.copy"))
       ),
       h3("span", { className: "dmcp-muted" }, `${t("dshMcp.localUrl")}: ${state.localUrl}`)
+    ),
+    h3(
+      "div",
+      { className: "dmcp-section" },
+      h3("div", { className: "dmcp-title" }, t("dshMcp.activeTitle")),
+      activeSession ? h3(
+        "div",
+        { className: "dmcp-row" },
+        h3(
+          "span",
+          { className: "dmcp-grow dmcp-notice" },
+          t("dshMcp.activeNow", { title: activeSession.title || activeSession.sessionId, cwd: activeSession.cwd })
+        ),
+        h3("button", {
+          type: "button",
+          className: "dmcp-btn dmcp-danger",
+          disabled: locked,
+          onClick: () => run({ action: "deactivate" }, { keepDraft: true })
+        }, t("dshMcp.deactivate"))
+      ) : h3("div", { className: "dmcp-muted" }, t("dshMcp.activeNone")),
+      mcpSessionCount > 0 && h3("div", { className: "dmcp-muted" }, t("dshMcp.historyCount", { count: mcpSessionCount }))
+    ),
+    h3(
+      "div",
+      { className: "dmcp-section" },
+      h3("div", { className: "dmcp-title" }, t("dshMcp.identityTitle")),
+      h3(
+        "div",
+        { className: "dmcp-grid" },
+        h3(
+          "label",
+          { className: "dmcp-field" },
+          t("dshMcp.instanceName"),
+          h3("input", {
+            type: "text",
+            disabled: locked,
+            maxLength: 64,
+            placeholder: "\u516C\u53F8\u7535\u8111",
+            value: draft.instanceName,
+            onChange: (e) => setDraft((p) => ({ ...p, instanceName: e.target.value }))
+          })
+        ),
+        h3(
+          "label",
+          { className: "dmcp-field" },
+          t("dshMcp.endpointPath"),
+          h3("input", {
+            type: "text",
+            disabled: locked,
+            maxLength: 96,
+            placeholder: "/mcp",
+            value: draft.endpointPath,
+            onChange: (e) => setDraft((p) => ({ ...p, endpointPath: e.target.value }))
+          })
+        )
+      ),
+      h3(
+        "label",
+        { className: "dmcp-field" },
+        t("dshMcp.customInstructions"),
+        h3("textarea", {
+          disabled: locked,
+          maxLength: 1e3,
+          placeholder: t("dshMcp.customInstructionsPlaceholder"),
+          value: draft.customInstructions,
+          onChange: (e) => setDraft((p) => ({ ...p, customInstructions: e.target.value }))
+        })
+      )
     ),
     h3(
       "div",
@@ -2576,22 +2804,6 @@ function DshMcpSettings({ t, disabled }) {
         }),
         t(`dshMcp.group.${group}`)
       )),
-      h3(
-        "label",
-        { className: "dmcp-field" },
-        t("dshMcp.allowedRoots"),
-        h3("textarea", {
-          disabled: locked,
-          value: draft.allowedRootsText,
-          placeholder: (state.workspaces || []).join("\n"),
-          onChange: (e) => setDraft((p) => ({ ...p, allowedRootsText: e.target.value }))
-        })
-      ),
-      state.workspaces?.length > 0 && h3(
-        "div",
-        { className: "dmcp-muted" },
-        t("dshMcp.activeWorkspaces", { list: state.workspaces.join(", ") })
-      ),
       h3(
         "details",
         null,

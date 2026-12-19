@@ -2,36 +2,20 @@
 
 在「设置 → alps-dsh → DSH 远端 MCP 服务」启停，`dshMcpEnabled` 默认关闭。
 
-启用后在仅本机回环地址 `127.0.0.1:17870`（端口可改）启动标准 **MCP Streamable HTTP** 服务（`/mcp`），并内置 **OAuth 2.1 + PKCE（S256）+ RFC 7591 动态客户端注册（DCR）**，配合免费 **Cloudflare Tunnel** 将自有域名暴露给 `gemini.google.com` 等支持自定义 MCP 的网页/移动端客户端。
+启用后在仅本机回环地址 `127.0.0.1:17870`（端口与路径后缀可改）启动标准 **MCP Streamable HTTP** 服务，并内置 **OAuth 2.1 + PKCE（S256）+ RFC 7591 动态客户端注册（DCR）**，配合免费 **Cloudflare Tunnel** 将当前 DSH 暴露给 `gemini.google.com` 等远端客户端。
 
-## 安全与鉴权
+## 核心工作流（两阶段 + 专属只读占位会话）
 
-- 仅监听 `127.0.0.1`，不直接暴露局域网/公网端口。
-- 所有 `/mcp` 请求均需有效的 OAuth 2.1 Bearer Token；未鉴权请求返回 `401` 与 RFC 9728 `WWW-Authenticate` 发现头。
-- OAuth 授权页要求输入在 DSH 设置页实时生成的 **8 位一次性配对码**（5 分钟有效、单次消费、错误超限自动作废）。
-- 磁盘（`<profile>/alps-dsh/dsh-mcp-auth.json`）只保存令牌的 SHA-256 哈希，不保存明文 Token 或配对码；支持一键吊销全部授权。
-- 文件读写与命令执行严格校验路径归属（解析符号链接，禁止越出允许的工作区目录）。`工作区写入` 与 `终端命令` 分组默认关闭。
-
-## 暴露的工具分组
-
-1. **DSH 会话编排**（默认开启）：`dsh_list_workspaces`、`dsh_list_sessions`、`dsh_read_session`、`dsh_create_session`、`dsh_send_message`
-2. **工作区只读**（默认开启）：`dsh_list_dir`、`dsh_read_file`、`dsh_glob`、`dsh_grep`
-3. **工作区写入**（默认关闭）：`dsh_write_file`、`dsh_edit_file`
-4. **终端命令**（默认关闭）：`dsh_run_command`（限时 45 秒，输出上限 32 KiB）
-5. **DSH 原生工具透传**（按勾选白名单）：自动枚举 `ctx.tools` 并清洗 JSON Schema（展开 `$ref`、合并可空 `anyOf`/`oneOf`、补全数组 `items`），默认屏蔽 `run_code`、`ask_user_question`、`cua_run_code` 等内部/交互工具。
-
-## Cloudflare Tunnel 免费穿透步骤
-
-1. 域名托管在 Cloudflare 免费套餐。
-2. 安装 `cloudflared`（Windows：`winget install Cloudflare.cloudflared`）。
-3. 一次性创建命名隧道并绑定子域名：
-   ```sh
-   cloudflared tunnel login
-   cloudflared tunnel create dsh-mcp
-   cloudflared tunnel route dns dsh-mcp dsh-mcp.<你的域名>
-   ```
-4. 在 DSH 设置页填写公网地址 `https://dsh-mcp.<你的域名>` 并保存（可开启模块托管 `cloudflared`，或独立运行 `cloudflared tunnel run --url http://127.0.0.1:17870 dsh-mcp`）。
-5. 在 `gemini.google.com` →「设置 → 已关联的应用 → 添加自定义应用」填入 `https://dsh-mcp.<你的域名>/mcp`，在 DSH 点「生成一次性配对码」并在授权页确认即可。
+1. **实例标识与后缀**：支持自定义机器名称（如「公司电脑」「家里电脑」）、路径后缀（如 `/mcp`、`/office`）以及一段给 AI 的识别说明（同步写入 MCP `initialize.instructions` 和入口工具说明）。
+2. **未激活 MCP 占位会话前**：
+   - 仅允许查询类工具（`dsh_mcp_status`、`dsh_list_workspaces`、`dsh_list_sessions`、`dsh_read_session`）与指挥已有普通会话的协作工具（`dsh_session_create`、`dsh_session_send`、`dsh_session_wait`）。
+   - 禁止直接执行工作区文件读写、搜索或命令行工具。
+3. **激活并占位 MCP 专属会话（`dsh_mcp_activate`）**：
+   - 传入 `cwd` 在目标目录创建新的 MCP 专属会话，或传入已有 MCP 会话的 `session_id` 重新激活（禁止占用人类普通会话）。
+   - 该会话被永久标记为 **MCP 专属只读**：Client 通过 `conversation.composer` 接管底部输入框显示只读监控栏（带「释放占位」按钮），Host 通过 `agent/pre-step` 拦截普通人类发送，即使释放占位后仍永久保持只读供复盘。
+4. **激活后实时镜像与无额外人为限制**：
+   - 解锁勾选的 DSH 原生工具（`read` / `grep` / `glob`、`write` / `edit` / `apply_patch`、`pwsh` / `job_list` / `job_output` / `job_kill` 及白名单内的其他原生工具），不施加人为超时强杀或小文件上限。
+   - 所有调用都在当前占位会话的 `agent` 与 `cwd` 下执行，并通过 `ctx.tools.execute({ log: { turn, step } })` 实时写入该会话时间线，在 DSH 界面以原生卡片呈现；支持 `dsh_mcp_note` 记录阶段意图。
 
 ## 独立测试命令
 

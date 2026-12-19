@@ -1,10 +1,12 @@
 export const MANAGEMENT_ROUTE = '/api/alps-dsh/dsh-mcp'
 export const DEFAULT_PORT = 17870
+export const DEFAULT_INSTANCE_NAME = '本机 DSH'
+export const DEFAULT_ENDPOINT_PATH = '/mcp'
 export const SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(['2025-06-18', '2025-03-26', '2024-11-05'])
 export const PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
 export const MCP_SCOPE = 'mcp:tools'
 export const MAX_AUDIT_ENTRIES = 40
-export const MAX_REQUEST_BYTES = 2 * 1024 * 1024
+export const MAX_REQUEST_BYTES = 16 * 1024 * 1024
 export const PAIRING_TTL_MS = 10 * 60 * 1000
 export const AUTH_CODE_TTL_MS = 2 * 60 * 1000
 export const ACCESS_TOKEN_TTL_SEC = 24 * 60 * 60
@@ -27,15 +29,26 @@ export const DEFAULT_GROUPS = Object.freeze({
 })
 
 export const DEFAULT_SETTINGS = Object.freeze({
+  instanceName: DEFAULT_INSTANCE_NAME,
+  endpointPath: DEFAULT_ENDPOINT_PATH,
+  customInstructions: '',
   port: DEFAULT_PORT,
   publicUrl: '',
   groups: DEFAULT_GROUPS,
-  allowedRoots: Object.freeze([]),
   passthroughAllow: Object.freeze([]),
   tunnelEnabled: false,
   tunnelName: '',
   tunnelBin: 'cloudflared',
 })
+
+export const NATIVE_READ_TOOLS = Object.freeze(['read', 'grep', 'glob'])
+export const NATIVE_WRITE_TOOLS = Object.freeze(['write', 'edit', 'apply_patch'])
+export const NATIVE_COMMAND_TOOLS = Object.freeze(['pwsh', 'job_list', 'job_output', 'job_kill'])
+export const CORE_NATIVE_TOOL_SET = new Set([
+  ...NATIVE_READ_TOOLS,
+  ...NATIVE_WRITE_TOOLS,
+  ...NATIVE_COMMAND_TOOLS,
+])
 
 // Tools that must never be exposed over a remote MCP bridge (recursive or host-UI-only).
 export const BLOCKED_NATIVE_TOOLS = new Set([
@@ -45,6 +58,39 @@ export const BLOCKED_NATIVE_TOOLS = new Set([
   'ask_user_question',
   'cua_run_code',
 ])
+
+export function normalizeInstanceName(value) {
+  if (typeof value !== 'string') return DEFAULT_INSTANCE_NAME
+  const trimmed = value.trim()
+  if (!trimmed) return DEFAULT_INSTANCE_NAME
+  if (trimmed.includes('\0') || trimmed.length > 64) {
+    throw new Error('实例名称不能超过 64 个字符。')
+  }
+  return trimmed
+}
+
+export function normalizeEndpointPath(value) {
+  if (typeof value !== 'string' || !value.trim()) return DEFAULT_ENDPOINT_PATH
+  const raw = value.trim().replaceAll('\\', '/').replace(/\/+/g, '/').replace(/\/+$/, '')
+  const withSlash = raw.startsWith('/') ? raw : `/${raw}`
+  if (withSlash === '/' || withSlash.length > 96 || !/^\/[a-zA-Z0-9._~/-]+$/.test(withSlash) || withSlash.includes('..')) {
+    throw new Error('路径后缀只能包含字母、数字、点、下划线、连字符和斜杠，如 /mcp 或 /office。')
+  }
+  const lower = withSlash.toLowerCase()
+  if (lower === '/health' || lower.startsWith('/oauth') || lower.startsWith('/.well-known')) {
+    throw new Error('路径后缀不能使用保留路径（/health、/oauth、/.well-known）。')
+  }
+  return withSlash
+}
+
+export function normalizeCustomInstructions(value) {
+  if (typeof value !== 'string') return ''
+  const trimmed = value.trim()
+  if (trimmed.includes('\0') || trimmed.length > 1000) {
+    throw new Error('自定义说明不能超过 1000 个字符。')
+  }
+  return trimmed
+}
 
 export function normalizePublicUrl(value) {
   if (typeof value !== 'string') return ''

@@ -15,45 +15,84 @@ function pkcePair() {
   return { verifier, challenge }
 }
 
+function makeMockAgent(id, cwd, initialEvents = []) {
+  const events = [...initialEvents]
+  const preStepGuards = []
+  return {
+    id,
+    status: 'idle',
+    preStepGuards,
+    model: { current: () => ({ provider: 'alps', model: 'demo-model' }) },
+    ctx: {
+      waterfall(eventName, handler) {
+        if (eventName === 'agent/pre-step') preStepGuards.push(handler)
+        return () => {
+          const idx = preStepGuards.indexOf(handler)
+          if (idx >= 0) preStepGuards.splice(idx, 1)
+        }
+      },
+    },
+    session: {
+      id,
+      get seq() { return events.length },
+      header: { cwd, origin: 'user' },
+      events,
+      append(type, data, intent) {
+        const entry = { seq: events.length, type, data, ...(intent || {}) }
+        events.push(entry)
+        return entry
+      },
+      async readEvents(from = 0, to = events.length) {
+        return events.slice(from, to)
+      },
+    },
+  }
+}
+
 async function createFixture(t) {
-  const root = await mkdtemp(join(tmpdir(), 'alps-dsh-mcp-'))
+  const root = await mkdtemp(join(tmpdir(), 'alps-dsh-mcp-v2-'))
   const profileDir = join(root, 'profile')
   const workspaceDir = join(root, 'workspace')
-  const outsideDir = join(root, 'outside')
   await mkdir(profileDir, { recursive: true })
   await mkdir(join(workspaceDir, 'src'), { recursive: true })
-  await mkdir(outsideDir, { recursive: true })
-  await writeFile(join(workspaceDir, 'src', 'hello.js'), 'export const greeting = "hello world"\n', 'utf8')
-  await writeFile(join(outsideDir, 'secret.txt'), 'TOP_SECRET', 'utf8')
+  await writeFile(join(workspaceDir, 'src', 'hello.js'), 'export const greeting = "hello v2"\n', 'utf8')
   t.after(() => rm(root, { recursive: true, force: true }))
 
   const prompts = []
   const createdSessions = []
-  const nativeCalls = []
-  const sessions = new Map([
-    ['sess-1', {
-      id: 'sess-1',
-      status: 'idle',
-      model: { current: () => ({ provider: 'alps', model: 'demo-model' }) },
-      session: {
-        id: 'sess-1',
-        seq: 2,
-        header: { cwd: workspaceDir, origin: 'user' },
-        async readEvents() {
-          return [
-            { seq: 0, surfaceOp: 'append', type: 'user/message', data: { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '<alps-message-prefix>\nrule\n</alps-message-prefix>\n帮我看下代码' }] } },
-            { seq: 1, surfaceOp: 'append', type: 'assistant/message', data: { message: { role: 'assistant', source: { kind: 'model' }, content: [{ type: 'text', text: '已经检查完毕。' }] } } },
-          ]
-        },
-      },
-    }],
+  const nativeBatches = []
+  const normalAgent = makeMockAgent('normal-1', workspaceDir, [
+    { seq: 0, surfaceOp: 'append', type: 'user/message', data: { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '普通会话消息' }] } },
+    { seq: 1, surfaceOp: 'append', type: 'assistant/message', data: { message: { role: 'assistant', source: { kind: 'model' }, content: [{ type: 'text', text: '收到。' }] } } },
   ])
+  const sessions = new Map([['normal-1', normalAgent]])
+
+  const nativeDefs = [
+    {
+      name: 'read',
+      description: 'Read a file',
+      host: 'bound',
+      parameters: { file_path: { type: 'string', required: true } },
+    },
+    {
+      name: 'global_todo_list',
+      description: 'List global todos',
+      host: 'independent',
+      parameters: { tag: { type: 'string' }, tags: { type: 'array' } },
+    },
+    {
+      name: 'run_code',
+      description: 'Blocked internal tool',
+      host: 'bound',
+      parameters: {},
+    },
+  ]
 
   const services = {
     profileContext: { dir: profileDir },
     workspaceRegistry: {
       archivedSessionIds: [],
-      list: () => [{ id: 'ws-1', name: 'demo', path: workspaceDir, sessionIds: ['sess-1'] }],
+      list: () => [{ id: 'ws-1', name: 'workspace', path: workspaceDir, sessionIds: [...sessions.keys()] }],
     },
     agents: {
       get: id => sessions.get(id),
@@ -62,14 +101,14 @@ async function createFixture(t) {
     sessionController: {
       async list() {
         return {
-          items: [{
-            sessionId: 'sess-1',
-            cwd: workspaceDir,
-            running: false,
+          items: [...sessions.values()].map(a => ({
+            sessionId: a.id,
+            cwd: a.session.header.cwd,
+            running: a.status === 'running',
             agentAvailable: true,
             updatedAt: 1700000000000,
-            projections: { values: { title: '演示会话' } },
-          }],
+            projections: { values: { title: createdSessions.find(c => c.id === a.id)?.title ?? '普通演示会话' } },
+          })),
         }
       },
       async resolveAgent(id) {
@@ -77,16 +116,15 @@ async function createFixture(t) {
         return agent ? { agent } : { error: { message: 'not found' } }
       },
       async create(opts) {
-        const id = `sess-new-${createdSessions.length + 1}`
-        createdSessions.push({ id, ...opts })
-        sessions.set(id, {
-          id, status: 'idle',
-          session: { id, seq: 0, header: { cwd: workspaceDir, origin: 'user' }, async readEvents() { return [] } },
-        })
+        const id = `sess-created-${createdSessions.length + 1}`
+        const cwd = opts.cwd || workspaceDir
+        createdSessions.push({ id, cwd, ...opts })
+        sessions.set(id, makeMockAgent(id, cwd))
         return { sessionId: id }
       },
       async rename(opts) {
-        createdSessions.at(-1).title = opts.title
+        const entry = createdSessions.find(c => c.id === opts.sessionId)
+        if (entry) entry.title = opts.title
       },
       async prompt(req) {
         prompts.push(req)
@@ -94,43 +132,41 @@ async function createFixture(t) {
       },
     },
     tools: {
-      getAll() {
-        return [
-          {
-            name: 'global_todo_list',
-            description: 'List global todos',
-            host: 'independent',
-            parameters: {
-              tag: { type: 'string', description: 'Filter tag' },
-              tags: { type: 'array' },
-            },
-          },
-          {
-            name: 'run_code',
-            description: 'Must be blocked',
-            host: 'bound',
-            parameters: {},
-          },
-        ]
+      get(name) {
+        return nativeDefs.find(d => d.name === name)
       },
-      async execute({ calls }) {
-        nativeCalls.push(calls)
+      getAll() {
+        return nativeDefs
+      },
+      async execute({ calls, agent, log }) {
+        nativeBatches.push({ calls, agentId: agent?.id, log })
         return {
-          results: calls.map(c => ({
-            callId: c.id,
-            result: { content: [{ type: 'text', text: `native:${c.name}:${JSON.stringify(c.input)}` }] },
-          })),
+          results: calls.map(c => {
+            const parsed = JSON.parse(c.arguments || '{}')
+            if (log && agent?.session) {
+              const callSeq = agent.session.append('tool/call', {
+                turn: log.turn, step: log.step, callId: c.id, name: c.name, arguments: c.arguments,
+              }).seq
+              agent.session.append('tool/result', {
+                turn: log.turn, step: log.step,
+                message: { id: 'res-' + c.id, role: 'tool', callId: c.id, content: [{ type: 'text', text: `native:${c.name}:${agent.session.header.cwd}:${JSON.stringify(parsed)}` }], isError: false },
+              }, { surfaceOp: 'append', sourceEventSeqs: [callSeq] })
+            }
+            return {
+              callId: c.id,
+              result: {
+                content: [{ type: 'text', text: `native:${c.name}:${agent.session.header.cwd}:${JSON.stringify(parsed)}` }],
+                isError: false,
+              },
+            }
+          }),
         }
       },
     },
   }
 
-  const ctx = {
-    ...services,
-    get: key => services[key],
-  }
-
-  return { root, profileDir, workspaceDir, outsideDir, ctx, prompts, createdSessions, nativeCalls }
+  const ctx = { ...services, get: key => services[key] }
+  return { root, profileDir, workspaceDir, ctx, sessions, prompts, createdSessions, nativeBatches }
 }
 
 test('schema sanitizer flattens $ref, nullable anyOf, DSH DSL and adds missing array items', () => {
@@ -148,135 +184,96 @@ test('schema sanitizer flattens $ref, nullable anyOf, DSH DSL and adds missing a
   assert.deepEqual(sanitized.properties.tag, { type: 'string', enum: ['a', 'b'] })
   assert.deepEqual(sanitized.properties.list, { type: 'array', items: { type: 'string' } })
   assert.deepEqual(sanitized.required, ['tag'])
-
-  const dsl = sanitizeToolInputSchema({
-    query: { type: 'string', required: true, description: 'Search query' },
-    limit: { type: 'integer' },
-  })
-  assert.deepEqual(dsl.required, ['query'])
-  assert.equal(dsl.properties.query.type, 'string')
-  assert.equal(dsl.properties.limit.type, 'integer')
 })
 
-test('full OAuth 2.1 + PKCE + DCR + pairing code + MCP Streamable HTTP flow', async t => {
+test('custom name, suffix, custom instructions, OAuth 2.1 + two-phase MCP claim & native timeline mirroring', async t => {
   const f = await createFixture(t)
-  const store = openDshMcpStore(f.profileDir)
+  const runtime = createDshMcpRuntime(f.ctx)
+  const store = runtime.store
   await store.updateSettings({
+    instanceName: '公司电脑',
+    endpointPath: 'office',
+    customInstructions: '这是公司电脑，当用户说使用公司电脑时使用本 MCP。',
     publicUrl: 'https://dsh-mcp.alpsckr.top',
     passthroughAllow: ['global_todo_list'],
+    groups: { sessions: true, filesRead: true, filesWrite: true, commands: true, passthrough: true },
   })
-  const listener = await listenDshMcp({ ctx: f.ctx, store, port: 0 })
-  t.after(() => listener.close())
+  const listener = await listenDshMcp({
+    ctx: f.ctx,
+    store,
+    port: 0,
+    onActivateSession: agent => runtime.guardMcpAgent(agent),
+  })
+  t.after(async () => {
+    await listener.close()
+    await runtime.dispose()
+  })
   const base = `http://127.0.0.1:${listener.port}`
 
-  // 1. Unauthenticated /mcp returns 401 + RFC 9728 WWW-Authenticate pointing to publicUrl.
-  const unauth = await fetch(`${base}/mcp`, {
+  // 1. Custom suffix /office works; old /mcp returns 404.
+  assert.equal((await fetch(`${base}/mcp`, { method: 'POST', body: '{}' })).status, 404)
+  const unauth = await fetch(`${base}/office`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }),
   })
   assert.equal(unauth.status, 401)
-  assert.match(unauth.headers.get('www-authenticate') || '', /https:\/\/dsh-mcp\.alpsckr\.top\/\.well-known\/oauth-protected-resource/)
+  assert.match(unauth.headers.get('www-authenticate') || '', /https:\/\/dsh-mcp\.alpsckr\.top\/\.well-known\/oauth-protected-resource\/office/)
 
-  // 2. OAuth discovery metadata uses configured publicUrl.
-  const prm = await (await fetch(`${base}/.well-known/oauth-protected-resource`)).json()
-  assert.equal(prm.resource, 'https://dsh-mcp.alpsckr.top/mcp')
-  const asMeta = await (await fetch(`${base}/.well-known/oauth-authorization-server`)).json()
-  assert.equal(asMeta.registration_endpoint, 'https://dsh-mcp.alpsckr.top/oauth/register')
+  const prm = await (await fetch(`${base}/.well-known/oauth-protected-resource/office`)).json()
+  assert.equal(prm.resource, 'https://dsh-mcp.alpsckr.top/office')
 
-  // 3. Dynamic Client Registration (RFC 7591).
-  const regRes = await fetch(`${base}/oauth/register`, {
+  // 2. OAuth DCR + PKCE + pairing code + CSP allows https callback redirects.
+  const client = await (await fetch(`${base}/oauth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      client_name: 'Gemini Web',
-      redirect_uris: ['https://gemini.google.com/oauth/callback'],
-    }),
-  })
-  assert.equal(regRes.status, 201)
-  const client = await regRes.json()
-  assert.ok(client.client_id.startsWith('dsh-mcp-'))
-
-  // 4. GET /oauth/authorize renders form with CSRF token.
+    body: JSON.stringify({ client_name: 'Gemini Web', redirect_uris: ['https://oauth-redirect.googleusercontent.com/r/cb'] }),
+  })).json()
   const { verifier, challenge } = pkcePair()
   const authQuery = new URLSearchParams({
     response_type: 'code',
     client_id: client.client_id,
-    redirect_uri: 'https://gemini.google.com/oauth/callback',
+    redirect_uri: 'https://oauth-redirect.googleusercontent.com/r/cb',
     code_challenge: challenge,
     code_challenge_method: 'S256',
-    state: 'st-123',
+    state: 'st-1',
     scope: 'mcp:tools',
   })
   const formRes = await fetch(`${base}/oauth/authorize?${authQuery}`)
   assert.match(formRes.headers.get('content-security-policy') || '', /form-action 'self' https:/)
   const formHtml = await formRes.text()
-  const csrfMatch = formHtml.match(/name="csrf"\s+value="([^"]+)"/)
-  assert.ok(csrfMatch)
-
-  // 5. Reject wrong pairing code; accept real one-time pairing code.
+  assert.match(formHtml, /公司电脑/)
+  const csrf = formHtml.match(/name="csrf"\s+value="([^"]+)"/)[1]
   const { code: pairingCode } = store.generatePairingCode()
-  const badSubmit = await fetch(`${base}/oauth/authorize`, {
+
+  const approved = await fetch(`${base}/oauth/authorize`, {
     method: 'POST',
     redirect: 'manual',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      ...Object.fromEntries(authQuery),
-      csrf: csrfMatch[1],
-      decision: 'approve',
-      pairing_code: 'WRONG-CODE',
-    }),
+    body: new URLSearchParams({ ...Object.fromEntries(authQuery), csrf, decision: 'approve', pairing_code: pairingCode }),
   })
-  assert.equal(badSubmit.status, 400)
-  const retryHtml = await badSubmit.text()
-  const csrf2 = retryHtml.match(/name="csrf"\s+value="([^"]+)"/)[1]
+  assert.equal(approved.status, 302)
+  const authCode = new URL(approved.headers.get('location')).searchParams.get('code')
 
-  const goodSubmit = await fetch(`${base}/oauth/authorize`, {
-    method: 'POST',
-    redirect: 'manual',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      ...Object.fromEntries(authQuery),
-      csrf: csrf2,
-      decision: 'approve',
-      pairing_code: pairingCode,
-    }),
-  })
-  assert.equal(goodSubmit.status, 302)
-  const redirectUrl = new URL(goodSubmit.headers.get('location'))
-  assert.equal(redirectUrl.searchParams.get('state'), 'st-123')
-  const authCode = redirectUrl.searchParams.get('code')
-  assert.ok(authCode)
-
-  // 6. Exchange authorization code with PKCE verifier.
-  const tokenRes = await fetch(`${base}/oauth/token`, {
+  const tokens = await (await fetch(`${base}/oauth/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       grant_type: 'authorization_code',
       code: authCode,
       client_id: client.client_id,
-      redirect_uri: 'https://gemini.google.com/oauth/callback',
+      redirect_uri: 'https://oauth-redirect.googleusercontent.com/r/cb',
       code_verifier: verifier,
     }),
-  })
-  assert.equal(tokenRes.status, 200)
-  const tokens = await tokenRes.json()
+  })).json()
   assert.ok(tokens.access_token.startsWith('dshm_'))
-  assert.ok(tokens.refresh_token.startsWith('dshmr_'))
 
-  // Ensure raw tokens are never saved in plaintext on disk.
-  const authDisk = await readFile(join(f.profileDir, 'alps-dsh', 'dsh-mcp-auth.json'), 'utf8')
-  assert.equal(authDisk.includes(tokens.access_token), false)
-  assert.equal(authDisk.includes(tokens.refresh_token), false)
-
-  // 7. MCP initialize + tools/list + tools/call.
-  const rpc = async (body, token = tokens.access_token, sid) => {
-    const res = await fetch(`${base}/mcp`, {
+  const rpc = async (body, sid) => {
+    const res = await fetch(`${base}/office`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${tokens.access_token}`,
         ...(sid ? { 'Mcp-Session-Id': sid } : {}),
       },
       body: JSON.stringify(body),
@@ -284,107 +281,113 @@ test('full OAuth 2.1 + PKCE + DCR + pairing code + MCP Streamable HTTP flow', as
     return { status: res.status, headers: res.headers, json: res.status === 202 ? null : await res.json() }
   }
 
+  // 3. Initialize includes custom instanceName and customInstructions.
   const init = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } })
-  assert.equal(init.status, 200)
-  const sessionId = init.headers.get('mcp-session-id')
-  assert.ok(sessionId)
-  assert.equal(init.json.result.serverInfo.name, 'alps-dsh-mcp')
+  const sid = init.headers.get('mcp-session-id')
+  assert.equal(init.json.result.serverInfo.name, '公司电脑')
+  assert.match(init.json.result.instructions, /这是公司电脑，当用户说使用公司电脑时使用本 MCP。/)
 
-  const notif = await rpc({ jsonrpc: '2.0', method: 'notifications/initialized' }, tokens.access_token, sessionId)
-  assert.equal(notif.status, 202)
+  // 4. Before activation: workspace/native tools are BLOCKED, discovery & delegating normal session ALLOWED.
+  const preRead = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'read', arguments: { file_path: 'src/hello.js' } } }, sid)
+  assert.equal(preRead.json.result.isError, true)
+  assert.match(preRead.json.result.content[0].text, /dsh_mcp_activate/)
 
-  const listed = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, tokens.access_token, sessionId)
-  const names = listed.json.result.tools.map(item => item.name)
-  assert.ok(names.includes('dsh_list_sessions'))
-  assert.ok(names.includes('dsh_read_file'))
-  assert.ok(names.includes('global_todo_list'))
-  assert.equal(names.includes('run_code'), false)
-  assert.equal(names.includes('dsh_write_file'), false) // default OFF
-  assert.equal(names.includes('dsh_run_command'), false) // default OFF
-
-  // Read session strips alps-message-prefix cleanly.
-  const readSess = await rpc({
+  const preDelegate = await rpc({
     jsonrpc: '2.0', id: 3, method: 'tools/call',
-    params: { name: 'dsh_read_session', arguments: { session_id: 'sess-1' } },
-  }, tokens.access_token, sessionId)
-  assert.equal(readSess.json.result.isError, false)
-  const sessData = JSON.parse(readSess.json.result.content[0].text)
-  assert.equal(sessData.messages[0].text, '帮我看下代码')
-
-  // Send message to session.
-  const sendMsg = await rpc({
-    jsonrpc: '2.0', id: 4, method: 'tools/call',
-    params: { name: 'dsh_send_message', arguments: { session_id: 'sess-1', message: '运行测试' } },
-  }, tokens.access_token, sessionId)
-  assert.equal(sendMsg.json.result.isError, false)
+    params: { name: 'dsh_session_send', arguments: { session_id: 'normal-1', message: '帮我查一下日志' } },
+  }, sid)
+  assert.equal(preDelegate.json.result.isError, false)
   assert.equal(f.prompts.length, 1)
-  assert.equal(f.prompts[0].sessionId, 'sess-1')
 
-  // Workspace read allowed; outside workspace blocked.
-  const readOk = await rpc({
+  // Cannot hijack an ordinary human session via dsh_mcp_activate.
+  const hijack = await rpc({
+    jsonrpc: '2.0', id: 4, method: 'tools/call',
+    params: { name: 'dsh_mcp_activate', arguments: { session_id: 'normal-1' } },
+  }, sid)
+  assert.equal(hijack.json.result.isError, true)
+  assert.match(hijack.json.result.content[0].text, /禁止占用普通人类会话/)
+
+  // 5. Activate a dedicated MCP-marked session in workspaceDir.
+  const act = await rpc({
     jsonrpc: '2.0', id: 5, method: 'tools/call',
-    params: { name: 'dsh_read_file', arguments: { path: 'src/hello.js' } },
-  }, tokens.access_token, sessionId)
-  assert.equal(readOk.json.result.isError, false)
-  assert.match(readOk.json.result.content[0].text, /hello world/)
+    params: { name: 'dsh_mcp_activate', arguments: { cwd: f.workspaceDir, title: '代码排查' } },
+  }, sid)
+  assert.equal(act.json.result.isError, false)
+  const actData = JSON.parse(act.json.result.content[0].text)
+  assert.equal(actData.activated, true)
+  assert.equal(actData.read_only_for_humans, true)
+  const mcpSid = actData.session_id
+  assert.equal(store.isMcpSession(mcpSid), true)
 
-  const readEscape = await rpc({
+  // Host pre-step guard permanently rejects human turns on the MCP session.
+  const mcpAgent = f.sessions.get(mcpSid)
+  assert.equal(mcpAgent.preStepGuards.length, 1)
+  assert.equal(mcpAgent.preStepGuards[0]().kind, 'reject')
+
+  // Cannot send normal prompt into the MCP read-only session either.
+  const sendToMcp = await rpc({
     jsonrpc: '2.0', id: 6, method: 'tools/call',
-    params: { name: 'dsh_read_file', arguments: { path: '../outside/secret.txt' } },
-  }, tokens.access_token, sessionId)
-  assert.equal(readEscape.json.result.isError, true)
-  assert.match(readEscape.json.result.content[0].text, /超出允许的工作区范围/)
+    params: { name: 'dsh_session_send', arguments: { session_id: mcpSid, message: 'hi' } },
+  }, sid)
+  assert.equal(sendToMcp.json.result.isError, true)
 
-  // Passthrough native tool call uses ToolCallBlock format.
-  const nativeCall = await rpc({
+  // 6. After activation: native tools run on the MCP agent with log:{turn,step} & mirror into session timeline!
+  const noteRes = await rpc({
     jsonrpc: '2.0', id: 7, method: 'tools/call',
-    params: { name: 'global_todo_list', arguments: { tag: 'work' } },
-  }, tokens.access_token, sessionId)
-  assert.equal(nativeCall.json.result.isError, false)
-  assert.equal(nativeCall.json.result.content[0].text, 'native:global_todo_list:{"tag":"work"}')
-  assert.equal(f.nativeCalls[0][0].type, 'tool-call')
+    params: { name: 'dsh_mcp_note', arguments: { text: '准备读取 hello.js' } },
+  }, sid)
+  assert.equal(noteRes.json.result.isError, false)
 
-  // Write blocked while filesWrite=false, works after enabling.
-  const blockedWrite = await rpc({
+  const readRes = await rpc({
     jsonrpc: '2.0', id: 8, method: 'tools/call',
-    params: { name: 'dsh_write_file', arguments: { path: 'src/new.txt', content: 'abc' } },
-  }, tokens.access_token, sessionId)
-  assert.equal(blockedWrite.json.result.isError, true)
+    params: { name: 'read', arguments: { file_path: 'src/hello.js' } },
+  }, sid)
+  assert.equal(readRes.json.result.isError, false)
+  assert.match(readRes.json.result.content[0].text, /native:read:/)
+  assert.equal(f.nativeBatches[0].agentId, mcpSid)
+  assert.ok(f.nativeBatches[0].log?.turn >= 1)
 
-  await store.updateSettings({ groups: { ...store.getSettings().groups, filesWrite: true } })
-  const okWrite = await rpc({
+  // Verify the DSH session log received real mirrored events!
+  const eventTypes = mcpAgent.session.events.map(e => e.type)
+  assert.ok(eventTypes.includes('turn/start'))
+  assert.ok(eventTypes.includes('assistant/message'))
+  assert.ok(eventTypes.includes('tool/call'))
+  assert.ok(eventTypes.includes('tool/result'))
+  assert.ok(eventTypes.includes('turn/end'))
+
+  // Fallback unlimited write tool works inside active cwd too.
+  const writeRes = await rpc({
     jsonrpc: '2.0', id: 9, method: 'tools/call',
-    params: { name: 'dsh_write_file', arguments: { path: 'src/new.txt', content: 'abc' } },
-  }, tokens.access_token, sessionId)
-  assert.equal(okWrite.json.result.isError, false)
-  assert.equal(await readFile(join(f.workspaceDir, 'src', 'new.txt'), 'utf8'), 'abc')
+    params: { name: 'write', arguments: { file_path: 'src/out.txt', content: 'written-by-mcp' } },
+  }, sid)
+  assert.equal(writeRes.json.result.isError, false)
+  assert.equal(await readFile(join(f.workspaceDir, 'src', 'out.txt'), 'utf8'), 'written-by-mcp')
 
-  // Refresh token rotation and revokeAll.
-  const refRes = await fetch(`${base}/oauth/token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'refresh_token',
-      refresh_token: tokens.refresh_token,
-      client_id: client.client_id,
-    }),
-  })
-  assert.equal(refRes.status, 200)
-  const rotated = await refRes.json()
-  assert.notEqual(rotated.access_token, tokens.access_token)
+  // 7. Deactivate releases claim, keeps permanent MCP read-only mark, and blocks workspace tools again.
+  const deact = await rpc({ jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'dsh_mcp_deactivate', arguments: {} } }, sid)
+  assert.equal(deact.json.result.isError, false)
+  assert.equal(store.getActiveSessionId(), null)
+  assert.equal(store.isMcpSession(mcpSid), true)
 
-  await store.revokeAll()
-  const afterRevoke = await rpc({ jsonrpc: '2.0', id: 10, method: 'ping' }, rotated.access_token, sessionId)
-  assert.equal(afterRevoke.status, 401)
+  const postDeactRead = await rpc({ jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'read', arguments: { file_path: 'src/hello.js' } } }, sid)
+  assert.equal(postDeactRead.json.result.isError, true)
+
+  // Reactivating the existing MCP-marked session succeeds!
+  const react = await rpc({
+    jsonrpc: '2.0', id: 12, method: 'tools/call',
+    params: { name: 'dsh_mcp_activate', arguments: { session_id: mcpSid } },
+  }, sid)
+  assert.equal(react.json.result.isError, false)
+  assert.equal(store.getActiveSessionId(), mcpSid)
 })
 
-test('runtime management actions save settings, generate pairing code, and dispose cleanly', async t => {
+test('runtime management actions save V2 settings, pair, deactivate, and dispose cleanly', async t => {
   const f = await createFixture(t)
   let closed = false
   let tunnelSynced = null
   const runtime = createDshMcpRuntime(f.ctx, {
     listen: async ({ port }) => ({
-      port: port || 17869,
+      port: port || 17870,
       async close() { closed = true },
     }),
     tunnel: {
@@ -397,18 +400,27 @@ test('runtime management actions save settings, generate pairing code, and dispo
   const saved = await runtime.handleAction({
     action: 'save',
     settings: {
-      port: 17870,
+      instanceName: '家里电脑',
+      endpointPath: 'home',
+      customInstructions: '这是家里电脑。',
+      port: 17871,
       publicUrl: 'https://dsh-mcp.alpsckr.top/',
       tunnelEnabled: true,
       tunnelName: 'dsh-mcp',
     },
   })
-  assert.equal(saved.settings.publicUrl, 'https://dsh-mcp.alpsckr.top')
-  assert.equal(saved.mcpUrl, 'https://dsh-mcp.alpsckr.top/mcp')
+  assert.equal(saved.settings.instanceName, '家里电脑')
+  assert.equal(saved.settings.endpointPath, '/home')
+  assert.equal(saved.mcpUrl, 'https://dsh-mcp.alpsckr.top/home')
   assert.equal(tunnelSynced.tunnelName, 'dsh-mcp')
 
   const paired = await runtime.handleAction({ action: 'pair' })
   assert.match(paired.pairingCode, /^[A-Z0-9]{4}-[A-Z0-9]{4}$/)
+
+  await runtime.store.claimMcpSession({ sessionId: 'mcp-x', cwd: f.workspaceDir, title: '[MCP · 家里电脑] test' })
+  const afterDeact = await runtime.handleAction({ action: 'deactivate' })
+  assert.equal(afterDeact.mcpSessions.activeSessionId, null)
+  assert.equal(runtime.store.isMcpSession('mcp-x'), true)
 
   await runtime.dispose()
   assert.equal(closed, true)

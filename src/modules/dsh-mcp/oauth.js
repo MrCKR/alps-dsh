@@ -1,4 +1,4 @@
-import { MCP_SCOPE } from './contract.js'
+import { DEFAULT_ENDPOINT_PATH, MCP_SCOPE } from './contract.js'
 import { safeEqual, sha256Base64Url } from './store.js'
 
 function escapeHtml(text) {
@@ -54,7 +54,7 @@ export function resolvePublicOrigin(req, settings) {
   return `${proto === 'https' ? 'https' : 'http'}://${host}`
 }
 
-function authorizePage({ clientName, redirectHost, scope, csrf, hiddenFields, error }) {
+function authorizePage({ instanceName, clientName, redirectHost, scope, csrf, hiddenFields, error }) {
   const hiddenInputs = Object.entries(hiddenFields)
     .filter(([, value]) => value !== undefined && value !== '')
     .map(([key, value]) => `<input type="hidden" name="${escapeHtml(key)}" value="${escapeHtml(value)}">`)
@@ -64,7 +64,7 @@ function authorizePage({ clientName, redirectHost, scope, csrf, hiddenFields, er
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>授权连接到本机 DSH MCP</title>
+<title>授权连接到「${escapeHtml(instanceName)}」</title>
 <style>
   :root { color-scheme: light dark; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f1115; color: #e8ecf1; padding: 20px; }
@@ -86,9 +86,10 @@ function authorizePage({ clientName, redirectHost, scope, csrf, hiddenFields, er
 </head>
 <body>
   <main class="card">
-    <h1>授权连接到本机 DSH</h1>
-    <p>请在 DSH「设置 → alps-dsh → DSH 远端 MCP」点击「生成配对码」，并将 8 位一次性配对码输入下方以批准此连接。</p>
+    <h1>授权连接到「${escapeHtml(instanceName)}」</h1>
+    <p>请在 DSH「设置 → alps-dsh → DSH 远端 MCP」点击「生成一次性配对码」，并将 8 位配对码输入下方以批准此连接。</p>
     <div class="meta">
+      <div><span>本机实例：</span>${escapeHtml(instanceName)}</div>
       <div><span>应用：</span>${escapeHtml(clientName)}</div>
       <div><span>回调域：</span>${escapeHtml(redirectHost)}</div>
       <div><span>权限范围：</span>${escapeHtml(scope)}</div>
@@ -109,9 +110,9 @@ function authorizePage({ clientName, redirectHost, scope, csrf, hiddenFields, er
 </html>`
 }
 
-export function protectedResourceMetadata(origin) {
+export function protectedResourceMetadata(origin, endpointPath = DEFAULT_ENDPOINT_PATH) {
   return {
-    resource: `${origin}/mcp`,
+    resource: `${origin}${endpointPath}`,
     authorization_servers: [origin],
     bearer_methods_supported: ['header'],
     scopes_supported: [MCP_SCOPE],
@@ -136,11 +137,15 @@ export function authorizationServerMetadata(origin) {
 export async function handleOAuthRequest({ req, res, url, readBody, store }) {
   const settings = store.getSettings()
   const origin = resolvePublicOrigin(req, settings)
+  const endpointPath = settings.endpointPath || DEFAULT_ENDPOINT_PATH
   const pathname = url.pathname
 
-  // RFC 9728 Protected Resource Metadata (both root and /mcp suffix paths).
-  if (req.method === 'GET' && (pathname === '/.well-known/oauth-protected-resource' || pathname === '/.well-known/oauth-protected-resource/mcp')) {
-    sendJson(res, 200, protectedResourceMetadata(origin))
+  // RFC 9728 Protected Resource Metadata (root + configured endpointPath suffix).
+  if (req.method === 'GET' && (
+    pathname === '/.well-known/oauth-protected-resource'
+    || pathname === `/.well-known/oauth-protected-resource${endpointPath}`
+  )) {
+    sendJson(res, 200, protectedResourceMetadata(origin, endpointPath))
     return true
   }
 
@@ -177,7 +182,7 @@ export async function handleOAuthRequest({ req, res, url, readBody, store }) {
     return true
   }
 
-  // OAuth 2.1 Authorization Endpoint (GET renders form, POST verifies pairing code & redirects).
+  // OAuth 2.1 Authorization Endpoint.
   if (pathname === '/oauth/authorize' && (req.method === 'GET' || req.method === 'POST')) {
     let params
     if (req.method === 'GET') {
@@ -198,7 +203,7 @@ export async function handleOAuthRequest({ req, res, url, readBody, store }) {
 
     const client = store.getClient(clientId)
     if (!client || !client.redirectUris.includes(redirectUri) || !isValidRedirectUri(redirectUri)) {
-      sendHtml(res, 400, '<!doctype html><meta charset="utf-8"><title>无效客户端</title><p>未注册的客户端或回调地址不匹配。</p>')
+      sendHtml(res, 400, '<!doctype html><meta charset="utf-8"><title>无效客户端</title><p>未注册的客户端或回调地址不匹配，请从 Gemini 重新发起关联。</p>')
       return true
     }
 
@@ -231,17 +236,18 @@ export async function handleOAuthRequest({ req, res, url, readBody, store }) {
       resource,
     }
     const redirectHost = new URL(redirectUri).host
+    const instanceName = settings.instanceName
 
     if (req.method === 'GET') {
       const csrf = store.issueCsrfToken()
-      sendHtml(res, 200, authorizePage({ clientName: client.clientName, redirectHost, scope, csrf, hiddenFields }))
+      sendHtml(res, 200, authorizePage({ instanceName, clientName: client.clientName, redirectHost, scope, csrf, hiddenFields }))
       return true
     }
 
     if (!store.consumeCsrfToken(params.csrf)) {
       const csrf = store.issueCsrfToken()
       sendHtml(res, 400, authorizePage({
-        clientName: client.clientName, redirectHost, scope, csrf, hiddenFields,
+        instanceName, clientName: client.clientName, redirectHost, scope, csrf, hiddenFields,
         error: '授权页面已过期，请重新输入配对码。',
       }))
       return true
@@ -256,7 +262,7 @@ export async function handleOAuthRequest({ req, res, url, readBody, store }) {
     if (!check.ok) {
       const csrf = store.issueCsrfToken()
       sendHtml(res, 400, authorizePage({
-        clientName: client.clientName, redirectHost, scope, csrf, hiddenFields, error: check.reason,
+        instanceName, clientName: client.clientName, redirectHost, scope, csrf, hiddenFields, error: check.reason,
       }))
       return true
     }
@@ -284,7 +290,6 @@ export async function handleOAuthRequest({ req, res, url, readBody, store }) {
       return true
     }
 
-    // Optional Basic Auth header for clients that transmit client_id via Authorization.
     let clientId = String(params?.client_id ?? '')
     const authHeader = String(req.headers.authorization ?? '')
     if (!clientId && authHeader.startsWith('Basic ')) {

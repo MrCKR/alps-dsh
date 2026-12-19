@@ -12,7 +12,7 @@
 
 ## DSH 远端 MCP 服务
 
-在「设置 → alps-dsh → DSH 远端 MCP 服务」开启（默认关闭）。模块仅监听本机回环端口（默认 `17870`），提供标准 MCP Streamable HTTP（`/mcp`）与内置 OAuth 2.1 + PKCE + 动态客户端注册（DCR），可配合免费 Cloudflare Tunnel 将当前 DSH 暴露给 `gemini.google.com` 自定义应用。连接授权需输入在 DSH 设置页生成的 8 位一次性配对码，工具按会话编排、工作区只读、工作区写入、终端命令和原生工具透传白名单分别控制。
+在「设置 → alps-dsh → DSH 远端 MCP 服务」开启（默认关闭）。模块仅监听本机回环端口（默认 `17870`），支持自定义实例名称、路径后缀和给 AI 的识别说明，提供标准 MCP Streamable HTTP 与内置 OAuth 2.1 + PKCE + 动态客户端注册（DCR），可配合免费 Cloudflare Tunnel 供 `gemini.google.com` 等远端客户端使用。未激活 MCP 占位会话前仅开放查询和指挥已有普通会话；通过 `dsh_mcp_activate` 以指定 `cwd` 建立或重新激活专属 MCP 会话后解锁原生工作区/命令行工具，调用结果实时镜像到该 DSH 会话中，且该会话对人类永久只读。
 
 ## 会话协作
 

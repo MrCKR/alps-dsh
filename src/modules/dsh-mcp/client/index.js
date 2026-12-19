@@ -1,10 +1,10 @@
 import React from 'react'
-import { MANAGEMENT_ROUTE, TOOL_GROUPS } from '../contract.js'
+import { DEFAULT_ENDPOINT_PATH, DEFAULT_INSTANCE_NAME, MANAGEMENT_ROUTE, TOOL_GROUPS } from '../contract.js'
+import { SETTINGS_NS } from '../../../shared/modules.js'
 import CSS from './settings.css'
 
 export { zh, en } from './locales.js'
-export const inject = []
-export function apply() {}
+export const inject = ['slots', 'locale']
 
 const h = React.createElement
 
@@ -27,6 +27,131 @@ function copyText(text, onCopied) {
   }
 }
 
+// Shared reactive cache of permanent MCP-marked sessions so conversation.composer
+// immediately locks any MCP session without waiting for the Settings page to mount.
+const registryListeners = new Set()
+let registryState = {
+  instanceName: DEFAULT_INSTANCE_NAME,
+  activeSessionId: null,
+  byId: new Map(),
+  signature: '',
+}
+
+function applyRegistrySnapshot(data) {
+  const sessions = data?.mcpSessions?.sessions ?? []
+  const activeSessionId = data?.mcpSessions?.activeSessionId ?? null
+  const instanceName = data?.settings?.instanceName ?? DEFAULT_INSTANCE_NAME
+  const byId = new Map()
+  for (const rec of sessions) {
+    if (rec?.sessionId) byId.set(rec.sessionId, { ...rec, active: rec.sessionId === activeSessionId })
+  }
+  const signature = JSON.stringify([instanceName, activeSessionId, [...byId.keys()].sort()])
+  if (signature === registryState.signature) return
+  registryState = { instanceName, activeSessionId, byId, signature }
+  for (const listener of registryListeners) listener(registryState)
+}
+
+async function refreshRegistry() {
+  try {
+    const data = await callManagement({ action: 'status' })
+    applyRegistrySnapshot(data)
+    return data
+  } catch {
+    return null
+  }
+}
+
+function McpComposerLock({ matched, t }) {
+  const [busy, setBusy] = React.useState(false)
+  const release = async () => {
+    setBusy(true)
+    try {
+      const data = await callManagement({ action: 'deactivate' })
+      applyRegistrySnapshot(data)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const name = matched.instanceName || registryState.instanceName
+  return h('div', { className: 'dmcp-lock-bar', role: 'status', 'aria-live': 'polite' },
+    h('style', null, CSS),
+    h('div', { className: 'dmcp-lock-copy' },
+      h('div', { className: 'dmcp-lock-title' },
+        h('span', { className: `dmcp-lock-dot${matched.active ? ' active' : ''}`, 'aria-hidden': 'true' }),
+        h('span', null, t(matched.active ? 'dshMcp.lockActive' : 'dshMcp.lockReadOnly', { name })),
+      ),
+      matched.cwd && h('div', { className: 'dmcp-muted' }, `cwd: ${matched.cwd}`),
+    ),
+    matched.active && h('button', {
+      type: 'button', className: 'dmcp-btn dmcp-danger', disabled: busy, onClick: release,
+    }, t('dshMcp.deactivate')),
+  )
+}
+
+export function apply(ctx) {
+  if (!ctx?.slots?.inject || !ctx?.slots?.register) return
+  ctx.effect(() => {
+    let disposed = false
+    let disposeSlot = null
+    let disposeInject = null
+
+    const registerLock = () => {
+      disposeSlot?.()
+      disposeSlot = null
+      if (disposed) return
+      const snapshot = registryState
+      const select = owner => {
+        const sid = owner?.sessionId
+        if (!sid) return null
+        const hit = snapshot.byId.get(sid)
+        if (hit) return hit
+        // Optimistic match on freshly created MCP sessions before the 5s sync arrives.
+        const title = owner?.session?.title
+        if (typeof title === 'string' && title.startsWith('[MCP · ')) {
+          void refreshRegistry()
+          return {
+            sessionId: sid,
+            cwd: owner?.session?.cwd || '',
+            instanceName: snapshot.instanceName,
+            active: sid === snapshot.activeSessionId,
+          }
+        }
+        return null
+      }
+      disposeSlot = ctx.slots.register({
+        name: 'conversation.composer',
+        id: 'alps-dsh.dsh-mcp-lock',
+        priority: 10,
+        locale: SETTINGS_NS,
+        select,
+      }, McpComposerLock)
+    }
+
+    const onChange = () => registerLock()
+    registryListeners.add(onChange)
+    disposeInject = ctx.slots.inject('conversation.composer', () => {
+      registerLock()
+      return () => {
+        disposeSlot?.()
+        disposeSlot = null
+      }
+    })
+
+    void refreshRegistry()
+    const timer = setInterval(() => {
+      if (!disposed) void refreshRegistry()
+    }, 5000)
+
+    return () => {
+      disposed = true
+      clearInterval(timer)
+      registryListeners.delete(onChange)
+      disposeSlot?.()
+      disposeInject?.()
+    }
+  }, 'dsh-mcp: permanent read-only composer lock')
+}
+
 export function DshMcpSettings({ t, disabled }) {
   const [state, setState] = React.useState(null)
   const [draft, setDraft] = React.useState(null)
@@ -39,11 +164,14 @@ export function DshMcpSettings({ t, disabled }) {
 
   const syncDraft = data => {
     setState(data)
+    applyRegistrySnapshot(data)
     setDraft({
+      instanceName: data.settings.instanceName || DEFAULT_INSTANCE_NAME,
+      endpointPath: data.settings.endpointPath || DEFAULT_ENDPOINT_PATH,
+      customInstructions: data.settings.customInstructions || '',
       port: String(data.settings.port),
       publicUrl: data.settings.publicUrl,
       groups: { ...data.settings.groups },
-      allowedRootsText: (data.settings.allowedRoots || []).join('\n'),
       passthroughAllow: [...(data.settings.passthroughAllow || [])],
       tunnelEnabled: Boolean(data.settings.tunnelEnabled),
       tunnelName: data.settings.tunnelName || '',
@@ -59,6 +187,7 @@ export function DshMcpSettings({ t, disabled }) {
       const data = await callManagement(payload)
       if (data.pairingCode) setPairingCode(data.pairingCode)
       if (payload.action === 'revokeAll') setPairingCode('')
+      applyRegistrySnapshot(data)
       if (keepDraft) setState(data)
       else syncDraft(data)
       if (successNotice) setNotice(successNotice)
@@ -90,10 +219,12 @@ export function DshMcpSettings({ t, disabled }) {
   const save = () => run({
     action: 'save',
     settings: {
+      instanceName: draft.instanceName,
+      endpointPath: draft.endpointPath,
+      customInstructions: draft.customInstructions,
       port: Number(draft.port),
       publicUrl: draft.publicUrl,
       groups: draft.groups,
-      allowedRoots: draft.allowedRootsText.split(/\r?\n/).map(s => s.trim()).filter(Boolean),
       passthroughAllow: draft.passthroughAllow,
       tunnelEnabled: draft.tunnelEnabled,
       tunnelName: draft.tunnelName,
@@ -123,6 +254,8 @@ export function DshMcpSettings({ t, disabled }) {
   })
 
   const locked = Boolean(disabled || busy)
+  const activeSession = state.mcpSessions?.activeSession
+  const mcpSessionCount = state.mcpSessions?.sessions?.length ?? 0
 
   return h('div', { className: 'dmcp-panel' },
     h('style', null, CSS),
@@ -150,6 +283,50 @@ export function DshMcpSettings({ t, disabled }) {
         }, copiedKey === 'mcpUrl' ? t('dshMcp.copied') : t('dshMcp.copy')),
       ),
       h('span', { className: 'dmcp-muted' }, `${t('dshMcp.localUrl')}: ${state.localUrl}`),
+    ),
+
+    h('div', { className: 'dmcp-section' },
+      h('div', { className: 'dmcp-title' }, t('dshMcp.activeTitle')),
+      activeSession
+        ? h('div', { className: 'dmcp-row' },
+          h('span', { className: 'dmcp-grow dmcp-notice' },
+            t('dshMcp.activeNow', { title: activeSession.title || activeSession.sessionId, cwd: activeSession.cwd })),
+          h('button', {
+            type: 'button', className: 'dmcp-btn dmcp-danger', disabled: locked,
+            onClick: () => run({ action: 'deactivate' }, { keepDraft: true }),
+          }, t('dshMcp.deactivate')),
+        )
+        : h('div', { className: 'dmcp-muted' }, t('dshMcp.activeNone')),
+      mcpSessionCount > 0 && h('div', { className: 'dmcp-muted' }, t('dshMcp.historyCount', { count: mcpSessionCount })),
+    ),
+
+    h('div', { className: 'dmcp-section' },
+      h('div', { className: 'dmcp-title' }, t('dshMcp.identityTitle')),
+      h('div', { className: 'dmcp-grid' },
+        h('label', { className: 'dmcp-field' },
+          t('dshMcp.instanceName'),
+          h('input', {
+            type: 'text', disabled: locked, maxLength: 64, placeholder: '公司电脑',
+            value: draft.instanceName, onChange: e => setDraft(p => ({ ...p, instanceName: e.target.value })),
+          }),
+        ),
+        h('label', { className: 'dmcp-field' },
+          t('dshMcp.endpointPath'),
+          h('input', {
+            type: 'text', disabled: locked, maxLength: 96, placeholder: '/mcp',
+            value: draft.endpointPath, onChange: e => setDraft(p => ({ ...p, endpointPath: e.target.value })),
+          }),
+        ),
+      ),
+      h('label', { className: 'dmcp-field' },
+        t('dshMcp.customInstructions'),
+        h('textarea', {
+          disabled: locked, maxLength: 1000,
+          placeholder: t('dshMcp.customInstructionsPlaceholder'),
+          value: draft.customInstructions,
+          onChange: e => setDraft(p => ({ ...p, customInstructions: e.target.value })),
+        }),
+      ),
     ),
 
     h('div', { className: 'dmcp-section' },
@@ -230,17 +407,6 @@ export function DshMcpSettings({ t, disabled }) {
         }),
         t(`dshMcp.group.${group}`),
       )),
-      h('label', { className: 'dmcp-field' },
-        t('dshMcp.allowedRoots'),
-        h('textarea', {
-          disabled: locked,
-          value: draft.allowedRootsText,
-          placeholder: (state.workspaces || []).join('\n'),
-          onChange: e => setDraft(p => ({ ...p, allowedRootsText: e.target.value })),
-        }),
-      ),
-      state.workspaces?.length > 0 && h('div', { className: 'dmcp-muted' },
-        t('dshMcp.activeWorkspaces', { list: state.workspaces.join(', ') })),
 
       h('details', null,
         h('summary', { className: 'dmcp-title', style: { cursor: 'pointer' } },

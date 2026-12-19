@@ -1,7 +1,7 @@
-import { MANAGEMENT_ROUTE } from './contract.js'
+import { CORE_NATIVE_TOOL_SET, MANAGEMENT_ROUTE } from './contract.js'
 import { listenDshMcp } from './server.js'
 import { openDshMcpStore } from './store.js'
-import { discoverNativeTools, getAllowedRoots } from './tools.js'
+import { discoverAllNativeTools, getWorkspaces } from './tools.js'
 import { createTunnelManager } from './tunnel.js'
 
 export const name = 'my-dsh/dsh-mcp'
@@ -36,6 +36,8 @@ async function parseOwnerRequest(request) {
 
 export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnelManager() } = {}) {
   const store = openDshMcpStore(ctx.profileContext.dir)
+  const guardedAgents = new WeakSet()
+  const guardDisposers = new Set()
   let listener = null
   let listenError = ''
   let disposed = false
@@ -45,6 +47,29 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
     const next = serial.then(fn)
     serial = next.catch(() => {})
     return next
+  }
+
+  // Permanently block human/local LLM turns on any MCP-marked session.
+  function guardMcpAgent(agent) {
+    if (!agent || !store.isMcpSession(agent.id) || guardedAgents.has(agent)) return
+    if (typeof agent.ctx?.waterfall !== 'function') return
+    guardedAgents.add(agent)
+    try {
+      const disposeGuard = agent.ctx.waterfall('agent/pre-step', () => ({
+        kind: 'reject',
+        reason: '此会话为远端 MCP 专属只读会话，无法在此发送消息。',
+      }))
+      if (typeof disposeGuard === 'function') guardDisposers.add(disposeGuard)
+    } catch {
+      // Ignore if agent scope is already disposed.
+    }
+  }
+
+  function guardExistingAgents() {
+    const agents = ctx.get?.('agents') ?? ctx.agents
+    if (agents?.list) {
+      for (const agent of agents.list()) guardMcpAgent(agent)
+    }
   }
 
   async function ensureListening() {
@@ -60,7 +85,12 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
       await old.close().catch(() => {})
     }
     try {
-      listener = await listen({ ctx, store, port: settings.port })
+      listener = await listen({
+        ctx,
+        store,
+        port: settings.port,
+        onActivateSession: agent => guardMcpAgent(agent),
+      })
       listenError = ''
       tunnel.sync(settings)
     } catch (error) {
@@ -74,19 +104,21 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
   async function buildStatus() {
     const settings = store.getSettings()
     const effectiveOrigin = settings.publicUrl || `http://127.0.0.1:${listener?.port ?? settings.port}`
-    const workspaces = await getAllowedRoots(ctx, { ...settings, allowedRoots: [] })
-    const nativeTools = await discoverNativeTools(ctx, settings)
+    const workspaces = await getWorkspaces(ctx)
+    const allNative = await discoverAllNativeTools(ctx, store)
+    const extraNative = allNative.filter(t => !CORE_NATIVE_TOOL_SET.has(t.name))
     return {
       settings,
       running: Boolean(listener) && !disposed,
       port: listener?.port ?? settings.port,
-      localUrl: `http://127.0.0.1:${listener?.port ?? settings.port}/mcp`,
-      mcpUrl: `${effectiveOrigin}/mcp`,
+      localUrl: `http://127.0.0.1:${listener?.port ?? settings.port}${settings.endpointPath}`,
+      mcpUrl: `${effectiveOrigin}${settings.endpointPath}`,
       error: listenError,
       auth: store.authSummary(),
+      mcpSessions: store.sessionsSummary(),
       tunnel: tunnel.snapshot(),
-      workspaces,
-      nativeTools: nativeTools.map(t => ({ name: t.name, description: t.description, host: t.host })),
+      workspaces: workspaces.map(w => w.path),
+      nativeTools: extraNative.map(t => ({ name: t.name, description: t.description, host: t.host })),
       audit: store.getAuditLog(),
     }
   }
@@ -108,6 +140,10 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
       const status = await buildStatus()
       return { ...status, pairingCode: pairing.code, pairingExpiresAt: pairing.expiresAt }
     }
+    if (action === 'deactivate') {
+      await runSerial(() => store.releaseActiveSession())
+      return buildStatus()
+    }
     if (action === 'revokeAll') {
       await runSerial(() => store.revokeAll())
       return buildStatus()
@@ -120,12 +156,17 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
   }
 
   async function start() {
+    guardExistingAgents()
     await runSerial(() => ensureListening())
   }
 
   async function dispose() {
     disposed = true
     tunnel.stop()
+    for (const off of guardDisposers) {
+      try { off() } catch {}
+    }
+    guardDisposers.clear()
     await runSerial(async () => {
       if (listener) {
         const current = listener
@@ -136,7 +177,7 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
     })
   }
 
-  return { start, handleAction, buildStatus, dispose, store }
+  return { start, handleAction, buildStatus, dispose, store, guardMcpAgent }
 }
 
 export function apply(ctx) {
@@ -144,6 +185,7 @@ export function apply(ctx) {
   void runtime.start()
 
   ctx.effect(() => {
+    const offAgent = ctx.on?.('agent/created', ({ agent }) => runtime.guardMcpAgent(agent))
     const disposeRoute = ctx.connection.fetch.register({
       path: MANAGEMENT_ROUTE,
       methods: ['POST'],
@@ -159,7 +201,8 @@ export function apply(ctx) {
       },
     })
     return async () => {
+      offAgent?.()
       await Promise.all([disposeRoute(), runtime.dispose()])
     }
-  }, 'dsh-mcp: local MCP server and owner route')
+  }, 'dsh-mcp: local MCP server, session lock and owner route')
 }

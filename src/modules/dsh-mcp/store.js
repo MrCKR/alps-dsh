@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { mkdir, rename, unlink, writeFile } from 'node:fs/promises'
-import { dirname, isAbsolute, join } from 'node:path'
+import { dirname, join } from 'node:path'
 import {
   ACCESS_TOKEN_TTL_SEC,
   AUTH_CODE_TTL_MS,
@@ -12,6 +12,9 @@ import {
   PAIRING_TTL_MS,
   REFRESH_TOKEN_TTL_SEC,
   TOOL_GROUPS,
+  normalizeCustomInstructions,
+  normalizeEndpointPath,
+  normalizeInstanceName,
   normalizePublicUrl,
   validatePort,
 } from './contract.js'
@@ -36,16 +39,14 @@ export function safeEqual(a, b) {
   return timingSafeEqual(left, right)
 }
 
-function normalizeStringList(list, { absolutePaths = false, max = 128 } = {}) {
+function normalizeStringList(list, { max = 128 } = {}) {
   if (!Array.isArray(list)) return []
   const seen = new Set()
   const out = []
   for (const item of list) {
     if (typeof item !== 'string') continue
     const trimmed = item.trim()
-    if (!trimmed || trimmed.includes('\0')) continue
-    if (absolutePaths && !isAbsolute(trimmed)) continue
-    if (seen.has(trimmed)) continue
+    if (!trimmed || trimmed.includes('\0') || seen.has(trimmed)) continue
     seen.add(trimmed)
     out.push(trimmed)
     if (out.length >= max) break
@@ -85,10 +86,12 @@ function normalizeTunnelBin(value) {
 export function validateSettings(raw, current = DEFAULT_SETTINGS) {
   const merged = { ...current, ...(raw && typeof raw === 'object' ? raw : {}) }
   return {
+    instanceName: normalizeInstanceName(merged.instanceName),
+    endpointPath: normalizeEndpointPath(merged.endpointPath),
+    customInstructions: normalizeCustomInstructions(merged.customInstructions),
     port: validatePort(merged.port ?? DEFAULT_SETTINGS.port),
     publicUrl: normalizePublicUrl(merged.publicUrl ?? ''),
     groups: normalizeGroups(merged.groups),
-    allowedRoots: normalizeStringList(merged.allowedRoots, { absolutePaths: true, max: 32 }),
     passthroughAllow: normalizeStringList(merged.passthroughAllow, { max: 128 }),
     tunnelEnabled: Boolean(merged.tunnelEnabled),
     tunnelName: normalizeTunnelName(merged.tunnelName ?? ''),
@@ -121,8 +124,9 @@ export function openDshMcpStore(profileDir) {
   const dir = join(profileDir, 'alps-dsh')
   const settingsPath = join(dir, 'dsh-mcp.json')
   const authPath = join(dir, 'dsh-mcp-auth.json')
+  const sessionsPath = join(dir, 'dsh-mcp-sessions.json')
 
-  let settings = { ...DEFAULT_SETTINGS, groups: { ...DEFAULT_GROUPS }, allowedRoots: [], passthroughAllow: [] }
+  let settings = { ...DEFAULT_SETTINGS, groups: { ...DEFAULT_GROUPS }, passthroughAllow: [] }
   const loadedSettings = readJsonOrNull(settingsPath)
   if (loadedSettings && typeof loadedSettings === 'object') {
     try {
@@ -140,10 +144,31 @@ export function openDshMcpStore(profileDir) {
     ? loadedAuth.tokens.filter(t => t && typeof t.accessHash === 'string' && typeof t.clientId === 'string')
     : []
 
+  const loadedSessions = readJsonOrNull(sessionsPath)
+  const mcpSessions = new Map()
+  if (loadedSessions?.sessions && typeof loadedSessions.sessions === 'object') {
+    for (const [id, rec] of Object.entries(loadedSessions.sessions)) {
+      if (rec && typeof rec.sessionId === 'string' && typeof rec.cwd === 'string') {
+        mcpSessions.set(id, {
+          sessionId: rec.sessionId,
+          cwd: rec.cwd,
+          title: typeof rec.title === 'string' ? rec.title : '',
+          instanceName: typeof rec.instanceName === 'string' ? rec.instanceName : settings.instanceName,
+          createdAt: Number(rec.createdAt) || Date.now(),
+          lastActiveAt: Number(rec.lastActiveAt) || Date.now(),
+          readOnly: true,
+        })
+      }
+    }
+  }
+  let activeSessionId = typeof loadedSessions?.activeSessionId === 'string' && mcpSessions.has(loadedSessions.activeSessionId)
+    ? loadedSessions.activeSessionId
+    : null
+
   // Ephemeral in-memory state (never written to disk).
   let activePairing = null // { hash, expiresAt, attempts }
-  const authCodes = new Map() // code -> { clientId, redirectUri, codeChallenge, resource, scope, expiresAt }
-  const csrfTokens = new Map() // csrf -> expiresAt
+  const authCodes = new Map()
+  const csrfTokens = new Map()
   const auditLog = []
   let writeQueue = Promise.resolve()
 
@@ -160,6 +185,14 @@ export function openDshMcpStore(profileDir) {
   function persistAuth() {
     pruneTokens()
     return enqueue(() => atomicWriteJson(authPath, { version: 1, clients, tokens }))
+  }
+
+  function persistSessions() {
+    return enqueue(() => atomicWriteJson(sessionsPath, {
+      version: 1,
+      activeSessionId,
+      sessions: Object.fromEntries(mcpSessions.entries()),
+    }))
   }
 
   function generatePairingCode() {
@@ -209,7 +242,7 @@ export function openDshMcpStore(profileDir) {
       if (exp <= now) csrfTokens.delete(k)
     }
     const token = randomBytes(24).toString('base64url')
-    csrfTokens.set(token, now + 10 * 60 * 1000)
+    csrfTokens.set(token, now + 15 * 60 * 1000)
     return token
   }
 
@@ -229,9 +262,7 @@ export function openDshMcpStore(profileDir) {
       createdAt: Date.now(),
     }
     clients.push(record)
-    if (clients.length > MAX_CLIENTS) {
-      clients = clients.slice(-MAX_CLIENTS)
-    }
+    if (clients.length > MAX_CLIENTS) clients = clients.slice(-MAX_CLIENTS)
     await persistAuth()
     return record
   }
@@ -328,6 +359,66 @@ export function openDshMcpStore(profileDir) {
     await persistAuth()
   }
 
+  // Permanent MCP-marked session management.
+  function isMcpSession(sessionId) {
+    return typeof sessionId === 'string' && mcpSessions.has(sessionId)
+  }
+
+  function getMcpSession(sessionId) {
+    const rec = mcpSessions.get(sessionId)
+    return rec ? { ...rec } : null
+  }
+
+  function listMcpSessions() {
+    return [...mcpSessions.values()]
+      .sort((a, b) => b.lastActiveAt - a.lastActiveAt)
+      .map(rec => ({ ...rec, active: rec.sessionId === activeSessionId }))
+  }
+
+  function getActiveSessionId() {
+    return activeSessionId
+  }
+
+  async function claimMcpSession({ sessionId, cwd, title, instanceName }) {
+    const now = Date.now()
+    const existing = mcpSessions.get(sessionId)
+    const record = {
+      sessionId,
+      cwd: cwd || existing?.cwd || '',
+      title: title || existing?.title || '',
+      instanceName: instanceName || existing?.instanceName || settings.instanceName,
+      createdAt: existing?.createdAt ?? now,
+      lastActiveAt: now,
+      readOnly: true,
+    }
+    mcpSessions.set(sessionId, record)
+    activeSessionId = sessionId
+    await persistSessions()
+    return { ...record, active: true }
+  }
+
+  async function releaseActiveSession() {
+    const previous = activeSessionId
+    activeSessionId = null
+    await persistSessions()
+    return previous
+  }
+
+  async function touchMcpSession(sessionId) {
+    const existing = mcpSessions.get(sessionId)
+    if (!existing) return
+    existing.lastActiveAt = Date.now()
+    await persistSessions()
+  }
+
+  function sessionsSummary() {
+    return {
+      activeSessionId,
+      activeSession: activeSessionId ? getMcpSession(activeSessionId) : null,
+      sessions: listMcpSessions(),
+    }
+  }
+
   async function updateSettings(patch) {
     const next = validateSettings(patch, settings)
     settings = next
@@ -339,7 +430,6 @@ export function openDshMcpStore(profileDir) {
     return {
       ...settings,
       groups: { ...settings.groups },
-      allowedRoots: [...settings.allowedRoots],
       passthroughAllow: [...settings.passthroughAllow],
     }
   }
@@ -385,6 +475,14 @@ export function openDshMcpStore(profileDir) {
     verifyAccessToken,
     revokeAll,
     authSummary,
+    isMcpSession,
+    getMcpSession,
+    listMcpSessions,
+    getActiveSessionId,
+    claimMcpSession,
+    releaseActiveSession,
+    touchMcpSession,
+    sessionsSummary,
     recordAudit,
     getAuditLog: () => auditLog.map(item => ({ ...item })),
     clearAudit: () => { auditLog.length = 0 },

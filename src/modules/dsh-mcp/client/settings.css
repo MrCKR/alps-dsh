@@ -126,8 +126,7 @@
 .dmcp-field textarea {
   min-height: 58px;
   resize: vertical;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .dmcp-check {
@@ -187,4 +186,43 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.dmcp-lock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.28));
+  background: var(--dsw-alias-bg-layer-1, rgba(128, 128, 128, 0.08));
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+}
+
+.dmcp-lock-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dmcp-lock-title {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dmcp-lock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--dsw-alias-label-secondary, #888);
+}
+
+.dmcp-lock-dot.active {
+  background: var(--dsw-alias-state-business-primary, #2563eb);
 }

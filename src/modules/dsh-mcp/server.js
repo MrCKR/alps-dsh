@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
-import { MAX_REQUEST_BYTES, PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from './contract.js'
+import { DEFAULT_ENDPOINT_PATH, MAX_REQUEST_BYTES, PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from './contract.js'
 import { handleOAuthRequest, resolvePublicOrigin } from './oauth.js'
 import { callExposedTool, listExposedTools } from './tools.js'
 
@@ -51,8 +51,22 @@ function setCorsHeaders(req, res) {
   res.setHeader('Access-Control-Expose-Headers', 'Mcp-Session-Id, WWW-Authenticate')
 }
 
-export async function listenDshMcp({ ctx, store, port }) {
-  const mcpSessions = new Map() // sessionId -> { clientId, protocolVersion, createdAt }
+function buildServerInstructions(settings) {
+  const parts = []
+  if (settings.customInstructions) {
+    parts.push(settings.customInstructions)
+  }
+  parts.push(
+    `Connected DSH host: "${settings.instanceName}".`,
+    'Workflow: Before running workspace file/search/command/native tools, you MUST first call dsh_mcp_activate with a working directory (cwd) to create a dedicated read-only MCP session (or reactivate an existing MCP-marked session_id).',
+    'Before activating an MCP session, only discovery tools (dsh_list_workspaces, dsh_list_sessions, dsh_read_session, dsh_mcp_status) and normal-session delegation tools (dsh_session_create, dsh_session_send, dsh_session_wait) are allowed.',
+    'Once activated, all workspace and command tool calls execute inside that MCP session cwd and appear live as native cards in the user’s DSH UI. Use dsh_mcp_note to record brief intent notes so the user can follow along.',
+  )
+  return parts.join('\n\n')
+}
+
+export async function listenDshMcp({ ctx, store, port, onActivateSession }) {
+  const mcpSessions = new Map()
   const inFlight = new Set()
 
   async function dispatchRpc(message, { auth, sessionId, signal }) {
@@ -63,6 +77,7 @@ export async function listenDshMcp({ ctx, store, port }) {
     const isNotification = id === undefined
 
     if (method === 'initialize') {
+      const settings = store.getSettings()
       const requested = typeof params?.protocolVersion === 'string' ? params.protocolVersion : PROTOCOL_VERSION
       const negotiated = SUPPORTED_PROTOCOL_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSION
       const nextSessionId = randomUUID()
@@ -78,9 +93,13 @@ export async function listenDshMcp({ ctx, store, port }) {
           id,
           result: {
             protocolVersion: negotiated,
-            capabilities: { tools: { listChanged: false } },
-            serverInfo: { name: 'alps-dsh-mcp', version: '1.0.0' },
-            instructions: 'Connected to local DeepSeek Harness (DSH). For long-running work, prefer dsh_send_message and later inspect progress with dsh_read_session.',
+            capabilities: { tools: { listChanged: true } },
+            serverInfo: {
+              name: settings.instanceName,
+              title: settings.instanceName,
+              version: '2.0.0',
+            },
+            instructions: buildServerInstructions(settings),
           },
         },
       }
@@ -95,12 +114,11 @@ export async function listenDshMcp({ ctx, store, port }) {
     }
 
     if (sessionId && !mcpSessions.has(sessionId)) {
-      // Allow stateless clients or re-initialized clients gracefully while tracking known sessions.
       mcpSessions.set(sessionId, { clientId: auth.clientId, protocolVersion: PROTOCOL_VERSION, createdAt: Date.now() })
     }
 
     if (method === 'tools/list') {
-      const tools = await listExposedTools(ctx, store.getSettings())
+      const tools = await listExposedTools(ctx, store)
       return { response: { jsonrpc: '2.0', id, result: { tools } } }
     }
 
@@ -109,7 +127,7 @@ export async function listenDshMcp({ ctx, store, port }) {
       if (!toolName) {
         return { response: jsonRpcError(id, -32602, 'Missing tool name') }
       }
-      const outcome = await callExposedTool(ctx, store, toolName, params?.arguments ?? {}, signal)
+      const outcome = await callExposedTool(ctx, store, toolName, params?.arguments ?? {}, signal, { onActivateSession })
       return { response: { jsonrpc: '2.0', id, result: outcome } }
     }
 
@@ -132,10 +150,12 @@ export async function listenDshMcp({ ctx, store, port }) {
       return
     }
 
+    const settings = store.getSettings()
+    const endpointPath = settings.endpointPath || DEFAULT_ENDPOINT_PATH
     const url = new URL(req.url || '/', `http://${req.headers.host || `127.0.0.1:${port}`}`)
 
     if (req.method === 'GET' && url.pathname === '/health') {
-      sendJson(res, 200, { ok: true, server: 'alps-dsh-mcp' })
+      sendJson(res, 200, { ok: true, server: 'alps-dsh-mcp', instanceName: settings.instanceName, endpointPath })
       return
     }
 
@@ -147,19 +167,18 @@ export async function listenDshMcp({ ctx, store, port }) {
       return
     }
 
-    if (url.pathname !== '/mcp') {
+    if (url.pathname !== endpointPath) {
       sendJson(res, 404, { error: 'Not Found' })
       return
     }
 
-    // Enforce Bearer token auth on /mcp with RFC 9728 WWW-Authenticate discovery hint.
     const authHeader = String(req.headers.authorization ?? '')
     const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
     const auth = store.verifyAccessToken(bearer)
     if (!auth) {
-      const origin = resolvePublicOrigin(req, store.getSettings())
+      const origin = resolvePublicOrigin(req, settings)
       sendJson(res, 401, { error: 'unauthorized', error_description: 'Valid Bearer token required.' }, {
-        'WWW-Authenticate': `Bearer realm="alps-dsh-mcp", resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
+        'WWW-Authenticate': `Bearer realm="alps-dsh-mcp", resource_metadata="${origin}/.well-known/oauth-protected-resource${endpointPath}"`,
       })
       return
     }
