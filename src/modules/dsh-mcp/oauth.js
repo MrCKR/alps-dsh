@@ -27,7 +27,8 @@ function sendHtml(res, status, html) {
     'Cache-Control': 'no-store',
     'Pragma': 'no-cache',
     'X-Frame-Options': 'DENY',
-    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+    // Allow OAuth 302 form-POST redirects to registered https/localhost callback origins.
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'",
   })
   res.end(html)
 }

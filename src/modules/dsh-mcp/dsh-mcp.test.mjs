@@ -208,7 +208,9 @@ test('full OAuth 2.1 + PKCE + DCR + pairing code + MCP Streamable HTTP flow', as
     state: 'st-123',
     scope: 'mcp:tools',
   })
-  const formHtml = await (await fetch(`${base}/oauth/authorize?${authQuery}`)).text()
+  const formRes = await fetch(`${base}/oauth/authorize?${authQuery}`)
+  assert.match(formRes.headers.get('content-security-policy') || '', /form-action 'self' https:/)
+  const formHtml = await formRes.text()
   const csrfMatch = formHtml.match(/name="csrf"\s+value="([^"]+)"/)
   assert.ok(csrfMatch)
 

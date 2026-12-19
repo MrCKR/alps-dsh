@@ -19612,7 +19612,7 @@ var PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
 var MCP_SCOPE = "mcp:tools";
 var MAX_AUDIT_ENTRIES = 40;
 var MAX_REQUEST_BYTES2 = 2 * 1024 * 1024;
-var PAIRING_TTL_MS = 5 * 60 * 1e3;
+var PAIRING_TTL_MS = 10 * 60 * 1e3;
 var AUTH_CODE_TTL_MS = 2 * 60 * 1e3;
 var ACCESS_TOKEN_TTL_SEC = 24 * 60 * 60;
 var REFRESH_TOKEN_TTL_SEC = 30 * 24 * 60 * 60;
@@ -20042,7 +20042,8 @@ function sendHtml(res, status2, html) {
     "Cache-Control": "no-store",
     "Pragma": "no-cache",
     "X-Frame-Options": "DENY",
-    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
+    // Allow OAuth 302 form-POST redirects to registered https/localhost callback origins.
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'"
   });
   res.end(html);
 }
