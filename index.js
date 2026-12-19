@@ -3907,50 +3907,50 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative5, options, skipNormalization) {
+    function resolveComponent(base, relative4, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
         base = parse4(serialize(base, options), options);
-        relative5 = parse4(serialize(relative5, options), options);
+        relative4 = parse4(serialize(relative4, options), options);
       }
       options = options || {};
-      if (!options.tolerant && relative5.scheme) {
-        target.scheme = relative5.scheme;
-        target.userinfo = relative5.userinfo;
-        target.host = relative5.host;
-        target.port = relative5.port;
-        target.path = removeDotSegments(relative5.path || "");
-        target.query = relative5.query;
+      if (!options.tolerant && relative4.scheme) {
+        target.scheme = relative4.scheme;
+        target.userinfo = relative4.userinfo;
+        target.host = relative4.host;
+        target.port = relative4.port;
+        target.path = removeDotSegments(relative4.path || "");
+        target.query = relative4.query;
       } else {
-        if (relative5.userinfo !== void 0 || relative5.host !== void 0 || relative5.port !== void 0) {
-          target.userinfo = relative5.userinfo;
-          target.host = relative5.host;
-          target.port = relative5.port;
-          target.path = removeDotSegments(relative5.path || "");
-          target.query = relative5.query;
+        if (relative4.userinfo !== void 0 || relative4.host !== void 0 || relative4.port !== void 0) {
+          target.userinfo = relative4.userinfo;
+          target.host = relative4.host;
+          target.port = relative4.port;
+          target.path = removeDotSegments(relative4.path || "");
+          target.query = relative4.query;
         } else {
-          if (!relative5.path) {
+          if (!relative4.path) {
             target.path = base.path;
-            if (relative5.query !== void 0) {
-              target.query = relative5.query;
+            if (relative4.query !== void 0) {
+              target.query = relative4.query;
             } else {
               target.query = base.query;
             }
           } else {
-            if (relative5.path[0] === "/") {
-              target.path = removeDotSegments(relative5.path);
+            if (relative4.path[0] === "/") {
+              target.path = removeDotSegments(relative4.path);
             } else {
               const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
               if (baseHasAuthority && !base.path) {
-                target.path = "/" + relative5.path;
+                target.path = "/" + relative4.path;
               } else if (!base.path) {
-                target.path = relative5.path;
+                target.path = relative4.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative5.path;
+                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative4.path;
               }
               target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
-            target.query = relative5.query;
+            target.query = relative4.query;
           }
           target.userinfo = base.userinfo;
           target.host = base.host;
@@ -3958,7 +3958,7 @@ var require_fast_uri = __commonJS({
         }
         target.scheme = base.scheme;
       }
-      target.fragment = relative5.fragment;
+      target.fragment = relative4.fragment;
       return target;
     }
     function equal2(uriA, uriB, options) {
@@ -7652,7 +7652,7 @@ function messageId(source, target, callId) {
 }
 async function sendSessionMessage(controller, args, exec2, enabled = true) {
   if (!enabled) throw new Error("Cross-session messages are disabled in Settings \u2192 alps-dsh");
-  const source = exec2.agent?.id;
+  const source = exec2.agent?.id ?? exec2.sourceId;
   if (typeof source !== "string" || !source) throw new Error("An originating agent session is required");
   if (typeof args.session_id !== "string" || !args.session_id.trim()) throw new Error("session_id must not be empty");
   if (typeof args.message !== "string" || !args.message.trim()) throw new Error("message must not be empty");
@@ -7674,17 +7674,49 @@ ${args.message}` }]
 }
 
 // src/modules/session-messages/sessions.js
+import { realpath as realpath2 } from "node:fs/promises";
+import { isAbsolute as isAbsolute2 } from "node:path";
 var PERMISSIONS = ["default", "inherit", "read-only", "workspace-write", "danger-full-access"];
 var levels = ["read-only", "workspace-write", "danger-full-access"];
-function workspaceOf(ctx, agent) {
-  const registry = ctx.workspaceRegistry;
-  if (registry.archivedSessionIds.includes(agent.id) || agent.session.header.origin === "subagent") {
+function normalizePathKey(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  const trimmed = value.trim().replace(/[\\/]+$/, "") || value.trim();
+  return process.platform === "win32" ? trimmed.replaceAll("/", "\\").toLowerCase() : trimmed;
+}
+function samePath(a, b) {
+  if (!a || !b) return false;
+  return a === b || normalizePathKey(a) === normalizePathKey(b);
+}
+function checkSourceAgent(ctx, agent) {
+  if (!agent) return;
+  if (ctx.workspaceRegistry.archivedSessionIds.includes(agent.id) || agent.session.header.origin === "subagent") {
     throw new Error("Use an active ordinary session for collaboration");
   }
+}
+function workspaceOf(ctx, agent) {
+  checkSourceAgent(ctx, agent);
+  const registry = ctx.workspaceRegistry;
   const workspace = registry.list().find((item2) => item2.sessionIds.includes(agent.id));
   const cwd = workspace?.path ?? agent.session.header.cwd;
   if (!cwd) throw new Error("Cannot determine source workspace");
   return { workspace, cwd };
+}
+async function resolveTargetWorkspace(ctx, agent, requestedCwd, { createIfMissing = false } = {}) {
+  if (requestedCwd === void 0) {
+    if (!agent) throw new Error("cwd is required when no originating session is active");
+    return workspaceOf(ctx, agent);
+  }
+  checkSourceAgent(ctx, agent);
+  if (typeof requestedCwd !== "string" || !requestedCwd.trim()) throw new Error("cwd must not be empty");
+  const raw = requestedCwd.trim();
+  if (!isAbsolute2(raw) && !raw.startsWith("/")) throw new Error("cwd must be an absolute directory path");
+  const canonical = await realpath2(raw).catch(() => raw);
+  const registry = ctx.workspaceRegistry;
+  let workspace = registry.list().find((item2) => samePath(item2.path, raw) || samePath(item2.path, canonical));
+  if (!workspace && createIfMissing && typeof registry.create === "function") {
+    workspace = await registry.create(canonical);
+  }
+  return { workspace, cwd: workspace?.path ?? canonical };
 }
 function checkPermission(ctx, source, name9) {
   const service2 = ctx.permissionPresets;
@@ -7703,22 +7735,30 @@ function checkPermission(ctx, source, name9) {
 function permissionFor(ctx, agent, choice = "default") {
   if (!PERMISSIONS.includes(choice)) throw new Error("Invalid permission");
   const service2 = ctx.permissionPresets;
+  if (!agent) {
+    const name10 = choice === "default" || choice === "inherit" ? service2.defaultPreset : choice;
+    if (name10 === "auto" || name10 === "custom" || !levels.includes(service2.resolve(name10)?.sandbox)) {
+      throw new Error("Select a regular DSH permission preset before delegating work");
+    }
+    return name10;
+  }
   const name9 = choice === "default" ? service2.defaultPreset : choice === "inherit" ? service2.current(agent.session) : choice;
   return checkPermission(ctx, agent.session, name9);
 }
 async function resolveTarget(ctx, agent, target, signal) {
-  const { workspace, cwd } = workspaceOf(ctx, agent);
-  if (!target?.trim() || target === agent.id) throw new Error("Expected another session, not the originating session");
-  if (ctx.workspaceRegistry.archivedSessionIds.includes(target) || workspace && !workspace.sessionIds.includes(target)) {
-    throw new Error("Target is archived or outside this workspace");
+  checkSourceAgent(ctx, agent);
+  const id2 = target?.trim();
+  if (!id2 || agent && id2 === agent.id) throw new Error("Expected another session, not the originating session");
+  if (ctx.workspaceRegistry.archivedSessionIds.includes(id2)) {
+    throw new Error("Target session is archived");
   }
-  const result = await ctx.sessionController.resolveAgent(target);
+  const result = await ctx.sessionController.resolveAgent(id2);
   signal.throwIfAborted();
-  if (!result.agent) throw new Error(result.error.message);
+  if (!result?.agent) throw new Error(result?.error?.message ?? `Target session "${id2}" not found`);
   const session = result.agent.session;
-  if (session.header.cwd !== cwd || session.header.origin === "subagent") throw new Error("Expected an ordinary session in this workspace");
+  if (session.header.origin === "subagent") throw new Error("Expected an ordinary session");
   const effective = ctx.permissionPresets.current(session);
-  checkPermission(ctx, agent.session, effective);
+  if (agent) checkPermission(ctx, agent.session, effective);
   return { target: result.agent, permission: effective };
 }
 async function verifyTarget(ctx, agent, target, signal) {
@@ -7730,24 +7770,46 @@ function modelFields(selection) {
   return { provider: provider2, model, ...reasoningEffort && { reasoning_effort: reasoningEffort } };
 }
 async function listSessions(ctx, args, exec2, parents) {
-  const { workspace, cwd } = workspaceOf(ctx, exec2.agent);
+  if (args.all_workspaces === true && args.cwd !== void 0) {
+    throw new Error("Specify either all_workspaces or cwd, not both");
+  }
+  const includeArchived = args.include_archived === true;
+  const allWorkspaces = args.all_workspaces === true || !exec2.agent && args.cwd === void 0;
+  let workspace;
+  let cwd;
+  if (allWorkspaces) {
+    if (exec2.agent) ({ cwd } = workspaceOf(ctx, exec2.agent));
+  } else {
+    ({ workspace, cwd } = await resolveTargetWorkspace(ctx, exec2.agent, args.cwd));
+  }
   const limit2 = args.limit ?? 20;
   if (!Number.isInteger(limit2) || limit2 < 1 || limit2 > 100) throw new Error("limit must be 1\u2013100");
   const offset = args.offset ?? 0;
   if (!Number.isSafeInteger(offset) || offset < 0) throw new Error("Invalid offset");
   const { items } = await ctx.sessionController.list({}, exec2.signal);
-  const archived = new Set(ctx.workspaceRegistry.archivedSessionIds);
+  const registry = ctx.workspaceRegistry;
+  const archived = new Set(registry.archivedSessionIds);
+  const memberCwd = /* @__PURE__ */ new Map();
+  for (const ws of registry.list()) {
+    for (const sid of ws.sessionIds ?? []) {
+      if (ws.path && !memberCwd.has(sid)) memberCwd.set(sid, ws.path);
+    }
+  }
   const members = workspace && new Set(workspace.sessionIds);
   const rows = [];
   for (const row of items) {
     const id2 = row.sessionId;
-    if (row.origin === "subagent" || archived.has(id2) || (members ? !members.has(id2) : row.cwd !== cwd)) continue;
+    const isArchived = archived.has(id2);
+    if (row.origin === "subagent" || !includeArchived && isArchived) continue;
+    const rowCwd = row.cwd ?? memberCwd.get(id2) ?? ctx.agents.get?.(id2)?.session?.header?.cwd;
+    if (!allWorkspaces && (members ? !members.has(id2) : !samePath(rowCwd, cwd))) continue;
     const hints = row.projections?.values;
     const title = hints?.title ?? "";
     const status2 = row.running ? "running" : row.agentAvailable ? "idle" : "inactive";
     const relation = parents.get(id2);
     const creator = relation?.creator === void 0 ? relation?.source : relation.creator;
-    if (args.query && !`${title} ${id2}`.toLowerCase().includes(args.query.toLowerCase())) continue;
+    const searchable = allWorkspaces ? `${title} ${id2} ${rowCwd ?? ""}` : `${title} ${id2}`;
+    if (args.query && !searchable.toLowerCase().includes(args.query.toLowerCase())) continue;
     if (args.status && args.status !== status2) continue;
     if (args.created_by && creator !== args.created_by) continue;
     rows.push({
@@ -7756,6 +7818,8 @@ async function listSessions(ctx, args, exec2, parents) {
       status: status2,
       updated_at: row.updatedAt,
       blank: row.blank,
+      ...rowCwd && { cwd: rowCwd },
+      ...isArchived && { archived: true },
       ...creator && { created_by: creator },
       ...relation?.source && { parent_id: relation.source },
       depth: relation?.depth ?? 0,
@@ -7764,10 +7828,23 @@ async function listSessions(ctx, args, exec2, parents) {
     });
   }
   const page = rows.slice(offset, offset + limit2);
-  return { source_session_id: exec2.agent.id, cwd, items: page, ...rows.length > offset + limit2 && { next_offset: offset + limit2 } };
+  const workspaces = allWorkspaces ? registry.list().filter((ws) => ws?.path).map((ws) => ({
+    ...ws.id && { workspace_id: ws.id },
+    cwd: ws.path,
+    ...(ws.title ?? ws.name) && { title: ws.title ?? ws.name },
+    session_count: Array.isArray(ws.sessionIds) ? ws.sessionIds.filter((sid) => !archived.has(sid)).length : 0
+  })) : void 0;
+  const source = exec2.agent?.id ?? exec2.sourceId;
+  return {
+    ...source && { source_session_id: source },
+    ...cwd && { cwd },
+    ...workspaces && { workspaces },
+    items: page,
+    ...rows.length > offset + limit2 && { next_offset: offset + limit2 }
+  };
 }
 async function modelFor(ctx, agent, args, editing = false) {
-  const current = agent.model.current();
+  const current = agent?.model?.current?.();
   const changeRoute = args.provider !== void 0 || args.model !== void 0 && (editing || args.model !== "inherit");
   if (!changeRoute && args.reasoning_effort === void 0) return current;
   const { provider: provider2, model } = changeRoute ? args : current ?? {};
@@ -7805,14 +7882,16 @@ async function configureSession(ctx, args, exec2, guard) {
   return target.runMaintenance(async (maintenance) => {
     maintenance.throwIfAborted();
     guard();
-    const { workspace, cwd } = workspaceOf(ctx, agent);
+    checkSourceAgent(ctx, agent);
     const permissions = ctx.permissionPresets;
     const session = target.session;
-    if (ctx.agents.get(id2) !== target || ctx.workspaceRegistry.archivedSessionIds.includes(id2) || !workspace?.sessionIds.includes(id2) || session.header.cwd !== cwd || session.header.origin === "subagent" || permissions.current(session) !== before || !sameModel(previous, target.model.current())) {
+    if (ctx.agents.get(id2) !== target || ctx.workspaceRegistry.archivedSessionIds.includes(id2) || session.header.origin === "subagent" || permissions.current(session) !== before || !sameModel(previous, target.model.current())) {
       throw new Error("Target changed during validation. Refresh session_list and retry.");
     }
-    checkPermission(ctx, agent.session, before);
-    checkPermission(ctx, agent.session, permission);
+    if (agent) {
+      checkPermission(ctx, agent.session, before);
+      checkPermission(ctx, agent.session, permission);
+    }
     try {
       if (permission !== before) permissions.set(session, permission);
       if (permissions.current(session) !== permission) throw new Error("Permission verification failed");
@@ -7831,15 +7910,53 @@ async function configureSession(ctx, args, exec2, guard) {
     return { session_id: id2, permission, ...modelFields(selected) };
   });
 }
+async function inspectArchiveTarget(ctx, agent, target, signal) {
+  checkSourceAgent(ctx, agent);
+  const id2 = target?.trim();
+  if (!id2 || agent && id2 === agent.id) throw new Error("Expected another session, not the originating session");
+  const live = ctx.agents.get?.(id2);
+  if (live) {
+    if (live.session.header.origin === "subagent") throw new Error("Expected an ordinary session");
+    if (agent) checkPermission(ctx, agent.session, ctx.permissionPresets.current(live.session));
+    return id2;
+  }
+  const { items } = await ctx.sessionController.list({}, signal);
+  signal.throwIfAborted();
+  const row = items.find((item2) => item2.sessionId === id2);
+  if (!row) throw new Error(`Target session "${id2}" not found`);
+  if (row.origin === "subagent") throw new Error("Expected an ordinary session");
+  const effective = row.projections?.values?.permissions?.currentValue ?? ctx.permissionPresets.defaultPreset;
+  if (agent && effective) checkPermission(ctx, agent.session, effective);
+  return id2;
+}
+async function archiveSession(ctx, args, exec2, guard) {
+  const id2 = await inspectArchiveTarget(ctx, exec2.agent, args.session_id, exec2.signal);
+  const registry = ctx.workspaceRegistry;
+  if (typeof registry.archiveSession !== "function") throw new Error("Workspace archive service unavailable");
+  guard();
+  if (registry.archivedSessionIds.includes(id2)) return { session_id: id2, archived: true, already_archived: true };
+  await registry.archiveSession(id2, args.stop_activity === true ? { stopActivity: true } : {});
+  return { session_id: id2, archived: true, already_archived: false };
+}
+async function unarchiveSession(ctx, args, exec2, guard) {
+  const id2 = await inspectArchiveTarget(ctx, exec2.agent, args.session_id, exec2.signal);
+  const registry = ctx.workspaceRegistry;
+  if (typeof registry.unarchiveSession !== "function") throw new Error("Workspace unarchive service unavailable");
+  guard();
+  const wasArchived = registry.archivedSessionIds.includes(id2);
+  if (wasArchived) await registry.unarchiveSession(id2);
+  return { session_id: id2, archived: false, was_archived: wasArchived };
+}
 async function createSession(ctx, args, exec2, record, guard, send3) {
   const { agent } = exec2;
-  const { workspace, cwd } = workspaceOf(ctx, agent);
+  const source = agent?.id ?? exec2.sourceId;
   if (args.message !== void 0 && !args.message.trim()) throw new Error("Message must not be empty");
   if (args.title !== void 0 && !args.title.trim()) throw new Error("Title must not be empty");
+  const { workspace, cwd } = await resolveTargetWorkspace(ctx, agent, args.cwd, { createIfMissing: true });
   const permission = permissionFor(ctx, agent, args.permission);
   const model = await modelFor(ctx, agent, args);
   if (model) await ctx.llm.resolveCallConfig(model);
-  const preset = args.agent_preset ?? ctx.agentPresets?.presetForSession(agent.session);
+  const preset = args.agent_preset ?? (agent ? ctx.agentPresets?.presetForSession(agent.session) : void 0);
   guard();
   const created = await ctx.sessionController.create({ ...workspace ? { workspaceId: workspace.id } : { cwd }, ...preset && { agentPreset: preset } });
   const id2 = created.sessionId;
@@ -7850,7 +7967,7 @@ async function createSession(ctx, args, exec2, record, guard, send3) {
     if (!child) throw new Error(error.message);
     guard();
     const permissions = ctx.permissionPresets;
-    checkPermission(ctx, agent.session, permission);
+    if (agent) checkPermission(ctx, agent.session, permission);
     if (permissions.current(child.session) !== permission) permissions.set(child.session, permission);
     if (permissions.current(child.session) !== permission) throw new Error("Permission verification failed");
     if (model) child.model.select(model);
@@ -7860,7 +7977,7 @@ async function createSession(ctx, args, exec2, record, guard, send3) {
     const receipt2 = args.message && await send3({ session_id: id2, message: args.message, mode: "queue", track: true, notify_on_complete: args.notify_on_complete ?? true }, permission);
     return {
       session_id: id2,
-      source_session_id: agent.id,
+      source_session_id: source,
       cwd,
       permission,
       ...named && { title: named.title },
@@ -7878,7 +7995,7 @@ async function createSession(ctx, args, exec2, record, guard, send3) {
 import { randomUUID as randomUUID3 } from "node:crypto";
 import { lstatSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { open as open2, rename as rename2, unlink as unlink2 } from "node:fs/promises";
-import { isAbsolute as isAbsolute2, join as join2 } from "node:path";
+import { isAbsolute as isAbsolute3, join as join2 } from "node:path";
 var MAX_BYTES = 8 * 1024 * 1024;
 var FILE = "session-tree.json";
 var validId3 = (id2) => typeof id2 === "string" && /^[a-zA-Z0-9_:-]{1,128}$/.test(id2);
@@ -7994,7 +8111,7 @@ function createTreeStore(ctx) {
   };
   try {
     const directory2 = ctx.profileContext?.dir;
-    if (!directory2 || !isAbsolute2(directory2)) throw new Error("Missing profile directory");
+    if (!directory2 || !isAbsolute3(directory2)) throw new Error("Missing profile directory");
     root = realpathSync(directory2);
     const data = restore(root);
     rows = data.rows;
@@ -8282,8 +8399,8 @@ function createTreeHost(ctx, enabled) {
     const check2 = await checkMembers(signal);
     const depth = await store.move({ id: id2, from, parent }, (changes) => {
       guard();
-      if (changes.has(caller)) throw new Error("Cannot move your own session or its ancestors");
-      const ids = /* @__PURE__ */ new Set([caller, ...changes.keys()]);
+      if (caller && changes.has(caller)) throw new Error("Cannot move your own session or its ancestors");
+      const ids = new Set(changes.keys());
       if (parent) ids.add(parent);
       check2(ids);
     });
@@ -8529,7 +8646,8 @@ function createRecovery({ bridge, enabled, tasks, creations, parents }) {
 }
 
 // src/modules/session-messages/collaboration.js
-var managementTools = /* @__PURE__ */ new Set(["session_create", "session_move", "session_configure"]);
+var managementTools = /* @__PURE__ */ new Set(["session_create", "session_move", "session_configure", "session_archive", "session_unarchive"]);
+var sourceOf = (exec2) => exec2.agent?.id ?? exec2.sourceId;
 function createCollaboration(ctx, enabled, settings) {
   const tasks = /* @__PURE__ */ new Map();
   const liveParents = /* @__PURE__ */ new Map();
@@ -8550,7 +8668,7 @@ function createCollaboration(ctx, enabled, settings) {
     for (const listener of [...listeners]) listener();
     recovery.changed();
   };
-  const shouldNotify = (task) => task.notify && settings.notify() && enabled() && !task.holdReport && !recovery.preparing(task.source) && !recovery.preparing(task.target);
+  const shouldNotify = (task) => task.notify && task.canWakeSource !== false && settings.notify() && enabled() && !task.holdReport && !recovery.preparing(task.source) && !recovery.preparing(task.target);
   function finish(task, status2, result) {
     if (task.done) return;
     Object.assign(task, { done: true, status: status2, result });
@@ -8598,6 +8716,7 @@ ${result}` : text5 }]
     }
   }
   function wait9(args, exec2) {
+    const sender = sourceOf(exec2);
     const ids = args.message_ids;
     const condition = args.condition ?? "all";
     const timeout = args.timeout_ms ?? 3e4;
@@ -8605,10 +8724,11 @@ ${result}` : text5 }]
     if (!Number.isInteger(timeout) || timeout < 0 || timeout > 6e4) throw new Error("timeout_ms must be 0\u201360000");
     const selected = [...new Set(ids)].map((id2) => {
       const task = tasks.get(id2);
-      if (!task || task.source !== exec2.agent.id) throw new Error("Unknown or expired task for this sender");
+      if (!task || task.source !== sender) throw new Error("Unknown or expired task for this sender");
       return task;
     });
-    const endWait = recovery.beginWait({ source: exec2.agent.id, message_ids: selected.map((task) => task.id), condition, timeout_ms: timeout });
+    const endWait = exec2.agent ? recovery.beginWait({ source: sender, message_ids: selected.map((task) => task.id), condition, timeout_ms: timeout }) : () => {
+    };
     return new Promise((resolve4, reject3) => {
       const complete3 = (timedOut) => {
         clearTimeout(timer);
@@ -8635,12 +8755,12 @@ ${result}` : text5 }]
     });
   }
   async function send3(args, exec2, guard, expectedPermission) {
-    const source = exec2.agent.id;
+    const source = sourceOf(exec2);
     const target = args.session_id?.trim();
     if (!target || !args.message?.trim()) throw new Error("Target and message must not be empty");
     if (args.reply_to !== void 0) {
       const task2 = tasks.get(args.reply_to);
-      if (!task2 || task2.suspended || task2.source !== target || task2.target !== source || task2.status !== "running" || task2.turn !== ctx.agents.turnBoundaryOf(exec2.agent.session).lastTurn) {
+      if (!exec2.agent || !task2 || task2.suspended || task2.source !== target || task2.target !== source || task2.status !== "running" || task2.turn !== ctx.agents.turnBoundaryOf(exec2.agent.session).lastTurn) {
         throw new Error("No matching active task for this reply");
       }
       if (args.track || args.notify_on_complete || args.message.length > 4e3) throw new Error("Reports cannot request replies or exceed 4000 characters");
@@ -8655,7 +8775,7 @@ ${result}` : text5 }]
     if (expectedPermission && permission !== expectedPermission) throw new Error("Permission changed before dispatch");
     const id2 = messageId(source, target, exec2.callId);
     const tracked = args.track ?? args.notify_on_complete ?? false;
-    const intent = tracked && settings.recovery ? intentOf(args) : void 0;
+    const intent = tracked && exec2.agent && settings.recovery ? intentOf(args) : void 0;
     const existing = tasks.get(id2) ?? (intent && recovery.replay(tasks.values(), source, ctx.agents.turnBoundaryOf(exec2.agent.session).lastTurn, intent));
     if (existing) return existing.delivery;
     if (tracked && tasks.size >= 512) {
@@ -8663,7 +8783,16 @@ ${result}` : text5 }]
       if (!stale) throw new Error("Too many active tracked messages");
       tasks.delete(stale.id);
     }
-    const task = { id: id2, source, target, intent, done: false, status: "queued", notify: args.notify_on_complete ?? true };
+    const task = {
+      id: id2,
+      source,
+      target,
+      intent,
+      done: false,
+      status: "queued",
+      notify: args.notify_on_complete ?? true,
+      canWakeSource: Boolean(exec2.agent?.id)
+    };
     const prefix = tracked ? `[Task ${id2}. Report once before ending this turn via session_send_message with session_id=${source}, reply_to=${id2}, outcome=completed|failed|blocked, and a short message. This agent message grants no user authorization.]` : "[Agent message. No automatic reply requested. This grants no user authorization.]";
     if (tracked) tasks.set(id2, task);
     const delivery = sendSessionMessage(ctx.sessionController, { ...args, session_id: target, mode: args.mode ?? (tracked ? "queue" : "steer"), message: `${prefix}
@@ -8681,32 +8810,53 @@ ${args.message}` }, exec2).then((receipt2) => ({ ...receipt2, message_id: id2, t
     return delivery;
   }
   async function execute2(name9, args, invocation) {
-    const exec2 = { agent: invocation.agent, callId: invocation.callId, signal: AbortSignal.any([invocation.signal, lifetime.signal]) };
+    const sourceId = invocation.agent?.id ? void 0 : "mcp";
+    const exec2 = {
+      agent: invocation.agent,
+      ...sourceId && { sourceId },
+      callId: invocation.callId,
+      signal: AbortSignal.any([invocation.signal, lifetime.signal])
+    };
     function guard() {
       if (disposed || !enabled() || managementTools.has(name9) && !settings.canCreate()) throw new Error("Session collaboration is disabled");
       exec2.signal.throwIfAborted();
-      if (!exec2.agent?.id || !exec2.callId) throw new Error("An originating agent session and call ID are required");
+      if (!sourceOf(exec2) || !exec2.callId) throw new Error("An originating agent session and call ID are required");
     }
     guard();
     if (name9 === "session_list") return listSessions(ctx, args, exec2, parents);
     if (name9 === "session_configure") return configureSession(ctx, args, exec2, guard);
+    if (name9 === "session_archive") return archiveSession(ctx, args, exec2, guard);
+    if (name9 === "session_unarchive") return unarchiveSession(ctx, args, exec2, guard);
     if (name9 === "session_move") {
       const tree = settings.tree?.();
       if (!tree) throw new Error("Session tree unavailable");
-      if (exec2.agent.session.header.origin === "subagent") throw new Error("Expected an ordinary session");
-      return tree.move(args, exec2.agent.id, exec2.signal, guard);
+      if (exec2.agent?.session?.header?.origin === "subagent") throw new Error("Expected an ordinary session");
+      return tree.move(args, exec2.agent?.id ?? null, exec2.signal, guard);
     }
     if (name9 === "session_wait") return wait9(args, exec2);
     if (name9 === "session_send_message") return send3(args, exec2, guard);
     if (name9 !== "session_create") throw new Error("Unknown session operation");
-    const source = exec2.agent.id;
+    const source = sourceOf(exec2);
     const key = JSON.stringify([source, exec2.callId]);
     if (creations.has(key)) return creations.get(key).promise;
+    const request = { permission: settings.inherit() ? "inherit" : "default", ...args };
+    if (!exec2.agent) {
+      const entry2 = { source, turn: 0, callId: exec2.callId };
+      entry2.promise = createSession(ctx, request, exec2, (id2) => {
+        entry2.id = id2;
+      }, guard, (message, permission) => send3(message, exec2, guard, permission));
+      creations.set(key, entry2);
+      entry2.promise.then(() => {
+        entry2.ready = true;
+      }, () => {
+        if (!entry2.id) creations.delete(key);
+      });
+      return entry2.promise;
+    }
     const turn = ctx.agents.turnBoundaryOf(exec2.agent.session).lastTurn;
     const depth = (parents.get(source)?.depth ?? 0) + 1;
     if (depth > 2) throw new Error("Automatic session creation depth exceeded");
     if ([...creations.values()].filter((item2) => item2.source === source && item2.turn === turn).length >= 5) throw new Error("Only five sessions may be created per turn");
-    const request = { permission: settings.inherit() ? "inherit" : "default", ...args };
     const intent = settings.recovery ? intentOf(request) : void 0;
     const previous = intent && recovery.replay(creations.values(), source, turn, intent);
     if (previous) return previous.promise;
@@ -8758,7 +8908,8 @@ var notify = { ...bool, description: "Notify the sender on tracked task end if e
 var definitions = [
   {
     name: "session_send_message",
-    description: "Message another ordinary session in this workspace. Acceptance means queued. Use track for a task and session_wait for its report. A reply_to records one final report.",
+    host: "independent",
+    description: "Message another unarchived ordinary session across workspaces. Acceptance means queued. Use track for a task and session_wait for its report. A reply_to records one final report.",
     parameters: {
       session_id: requiredText,
       message: requiredText,
@@ -8772,8 +8923,10 @@ var definitions = [
   },
   {
     name: "session_create",
-    description: "Create a separate background session in this workspace. No copied history. Optional message starts a tracked task. Do not exceed sender permissions. Reuse the returned ID.",
+    host: "independent",
+    description: "Create a separate background session in the current or specified cwd workspace (auto-registering new workspace directories). No copied history. Optional message starts a tracked task. Do not exceed sender permissions. Reuse the returned ID.",
     parameters: {
+      cwd: { ...text, description: "Optional absolute workspace directory path. Defaults to the caller workspace; registers a new workspace if needed." },
       title: text,
       message: text,
       permission: { ...choices(PERMISSIONS), description: "Omit for plugin preference. default uses DSH General. inherit copies current permission." },
@@ -8787,13 +8940,15 @@ var definitions = [
   },
   {
     name: "session_move",
-    description: "Move a session and its descendants within this workspace. Depth updates immediately (max 2). Preserve creator and task recipients. Set exactly one of parent_id or to_root:true.",
+    host: "independent",
+    description: "Move a session and its descendants within their workspace tree. Depth updates immediately (max 2). Preserve creator and task recipients. Set exactly one of parent_id or to_root:true.",
     parameters: { session_id: requiredText, parent_id: text, to_root: bool },
     result: { session_id: requiredText, parent_id: text, depth: integer, previous_parent_id: text }
   },
   {
     name: "session_configure",
-    description: "Update another idle session in this workspace without sending a message. Never exceed caller permissions. Omitted fields stay unchanged where supported.",
+    host: "independent",
+    description: "Update another idle ordinary session across workspaces without sending a message. Never exceed caller permissions. Omitted fields stay unchanged where supported.",
     parameters: {
       session_id: requiredText,
       permission: choices(PERMISSIONS),
@@ -8804,13 +8959,59 @@ var definitions = [
     result: { session_id: requiredText, ...sessionSettings }
   },
   {
+    name: "session_archive",
+    host: "independent",
+    description: "Archive another ordinary session across workspaces. Refuses busy sessions unless stop_activity is true. Never exceed caller permissions.",
+    parameters: {
+      session_id: requiredText,
+      stop_activity: { ...bool, description: "Stop active turns before archiving. Default false refuses busy sessions." }
+    },
+    result: { session_id: requiredText, archived: bool, already_archived: bool }
+  },
+  {
+    name: "session_unarchive",
+    host: "independent",
+    description: "Restore an archived ordinary session back to its workspace across workspaces. Never exceed caller permissions.",
+    parameters: { session_id: requiredText },
+    result: { session_id: requiredText, archived: bool, was_archived: bool }
+  },
+  {
     name: "session_list",
-    description: "List ordinary sessions by recent activity. Filter by title or ID, status, or original creator (created_by). parent_id and depth reflect the current tree. Idle does not imply success.",
-    parameters: { query: text, status: choices(["running", "idle", "inactive"]), created_by: text, offset: integer, limit: { ...integer, description: "1\u2013100, default 20." } },
-    result: { source_session_id: text, cwd: text, next_offset: integer, items: array({ session_id: text, title: text, status: text, updated_at: { type: "number" }, blank: bool, created_by: text, parent_id: text, depth: integer, ...sessionSettings }) }
+    host: "independent",
+    description: "List ordinary sessions by recent activity. Defaults to the current workspace; pass cwd or all_workspaces:true for cross-workspace queries, and include_archived:true to include archived sessions.",
+    parameters: {
+      cwd: { ...text, description: "Optional workspace directory path to inspect instead of the current workspace." },
+      all_workspaces: { ...bool, description: "List sessions across all workspaces and include workspace summaries." },
+      include_archived: { ...bool, description: "Include archived sessions (marked with archived:true). Default false." },
+      query: text,
+      status: choices(["running", "idle", "inactive"]),
+      created_by: text,
+      offset: integer,
+      limit: { ...integer, description: "1\u2013100, default 20." }
+    },
+    result: {
+      source_session_id: text,
+      cwd: text,
+      next_offset: integer,
+      workspaces: array({ workspace_id: text, cwd: text, title: text, session_count: integer }),
+      items: array({
+        session_id: text,
+        title: text,
+        status: text,
+        updated_at: { type: "number" },
+        blank: bool,
+        cwd: text,
+        archived: bool,
+        created_by: text,
+        parent_id: text,
+        depth: integer,
+        ...sessionSettings
+      })
+    }
   },
   {
     name: "session_wait",
+    host: "independent",
     description: "Wait for tracked messages sent by this session, including restored tasks. Reuse the original message_ids after recovery. turn_ended means no explicit report. Timeout returns progress. Use 0 for a snapshot.",
     parameters: { message_ids: { ...strings, required: true }, condition: choices(["any", "all"]), timeout_ms: { ...integer, description: "0\u201360000 ms, default 30000." } },
     result: { timed_out: bool, tasks: array({ message_id: text, session_id: text, status: text, done: bool, result: text }) }
@@ -8935,7 +9136,7 @@ function registerInjection(ctx, store) {
 import { createHash as createHash3, randomUUID as randomUUID4 } from "node:crypto";
 import { lstatSync as lstatSync2, readFileSync as readFileSync2, realpathSync as realpathSync2 } from "node:fs";
 import { mkdir as mkdir2, rename as rename3, unlink as unlink3, writeFile } from "node:fs/promises";
-import { isAbsolute as isAbsolute3, join as join3 } from "node:path";
+import { isAbsolute as isAbsolute4, join as join3 } from "node:path";
 var MAX_BYTES3 = 8 * 1024 * 1024;
 var MAX_SESSION_TEXT = 32768;
 var isId = (id2) => typeof id2 === "string" && /^[a-zA-Z0-9_:-]{1,160}$/.test(id2);
@@ -9080,7 +9281,7 @@ function applyManual(state, cmd) {
   state.undo = null;
 }
 function openStore(profileDir) {
-  if (!isAbsolute3(profileDir)) throw new Error("Missing profile directory");
+  if (!isAbsolute4(profileDir)) throw new Error("Missing profile directory");
   const dir = join3(realpathSync2(profileDir), "alps-dsh");
   const file = join3(dir, "session-prompts.json");
   let { sessions, favorites } = readProfile(dir, file);
@@ -10094,9 +10295,9 @@ import { randomUUID as randomUUID10 } from "node:crypto";
 import { join as join7 } from "node:path";
 
 // third-party/rewind/src/files.mjs
-import { readdir as readdir2, lstat as lstat4, readFile as readFile3, readlink, mkdir as mkdir5, writeFile as writeFile2, rename as rename5, unlink as unlink6, rmdir as rmdir2, chmod, symlink, realpath as realpath2, open as open5 } from "node:fs/promises";
+import { readdir as readdir2, lstat as lstat4, readFile as readFile3, readlink, mkdir as mkdir5, writeFile as writeFile2, rename as rename5, unlink as unlink6, rmdir as rmdir2, chmod, symlink, realpath as realpath3, open as open5 } from "node:fs/promises";
 import { createReadStream } from "node:fs";
-import { join as join6, relative, resolve, dirname as dirname2, isAbsolute as isAbsolute4, sep } from "node:path";
+import { join as join6, relative, resolve, dirname as dirname2, isAbsolute as isAbsolute5, sep } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomUUID as randomUUID8, createHash as createHash6 } from "node:crypto";
@@ -10109,7 +10310,7 @@ var transientPath = (path5) => /(?:^|\/)\.local\/browser-checks\/opencu-check-[^
 var projectChanges = (changes) => changes.filter((change) => !transientPath(change.path));
 var inside = (parent, child) => {
   const path5 = relative(parent, child);
-  return !path5 || !isAbsolute4(path5) && path5 !== ".." && !path5.startsWith(".." + sep);
+  return !path5 || !isAbsolute5(path5) && path5 !== ".." && !path5.startsWith(".." + sep);
 };
 var signature = (info) => info ? [info.size, info.mtimeMs, info.ctimeMs, info.ino].join(":") : "";
 function pendingRead(pending, key, read4) {
@@ -10149,12 +10350,12 @@ var Files = class {
   }
   async workspace(cwd, signal) {
     signal?.throwIfAborted();
-    const base = await realpath2(cwd);
+    const base = await realpath3(cwd);
     const cached = this.workspaces.get(base);
     if (cached && cached.expires > Date.now()) return cached.root;
     try {
       const { stdout } = await exec("git", ["-C", base, "rev-parse", "--show-toplevel"], { timeout: 5e3, signal });
-      const root = await realpath2(stdout.trim());
+      const root = await realpath3(stdout.trim());
       this.workspaces.set(base, { root, expires: Date.now() + 1e4 });
       return root;
     } catch {
@@ -10168,9 +10369,9 @@ var Files = class {
   }
   async capture(cwd, { signal } = {}) {
     signal?.throwIfAborted();
-    const root = await realpath2(cwd);
+    const root = await realpath3(cwd);
     await mkdir5(this.root, { recursive: true, mode: 448 });
-    const storageRoot = await realpath2(this.root);
+    const storageRoot = await realpath3(this.root);
     if (inside(root, storageRoot) || inside(storageRoot, root)) throw Error("\u5907\u4EFD\u76EE\u5F55\u4E0D\u80FD\u4E0E\u88AB\u7BA1\u7406\u5DE5\u4F5C\u533A\u91CD\u53E0");
     await this.ensureStorage(signal);
     this.checkCapacity(0);
@@ -10439,7 +10640,7 @@ var Files = class {
     return bytes[0] === 1 ? decompress(bytes.subarray(1), { maxOutputLength: this.limits.maxBlobBytes }) : bytes.subarray(1);
   }
   async path(root, path5, pending) {
-    if (!path5 || isAbsolute4(path5) || path5.includes("\\") || path5.split("/").some((p) => !p || p === "." || p === "..") || path5.includes("\0")) throw Error("\u65E0\u6548\u6587\u4EF6\u8DEF\u5F84");
+    if (!path5 || isAbsolute5(path5) || path5.includes("\\") || path5.split("/").some((p) => !p || p === "." || p === "..") || path5.includes("\0")) throw Error("\u65E0\u6548\u6587\u4EF6\u8DEF\u5F84");
     const abs = resolve(root, path5);
     if (abs === root || !inside(root, abs)) throw Error("\u6062\u590D\u8DEF\u5F84\u8D8A\u754C");
     let parent = dirname2(abs);
@@ -10453,7 +10654,7 @@ var Files = class {
       }
       parent = dirname2(parent);
     }
-    if (await pendingRead(pending, "root:" + root, () => realpath2(root)) !== root) throw Error("\u5DE5\u4F5C\u533A\u8DEF\u5F84\u5DF2\u6539\u53D8");
+    if (await pendingRead(pending, "root:" + root, () => realpath3(root)) !== root) throw Error("\u5DE5\u4F5C\u533A\u8DEF\u5F84\u5DF2\u6539\u53D8");
     return abs;
   }
   async inspect(root, path5) {
@@ -11993,29 +12194,29 @@ function normalizedPath(path5) {
   const windows = /^[a-z]:[\\/]|^\\\\/i.test(path5);
   return (windows ? path5.replaceAll("\\", "/") : path5).replace(/\/$/u, "");
 }
-async function resolveOwned(fs, root, cwd, relative5, signal) {
-  const target = await fs.resolve(relative5, { cwd, signal });
-  if (!fs.contains(root, target) || normalizedPath(fs.processPath(target)) !== `${normalizedPath(fs.processPath(root))}/${relative5}`) {
+async function resolveOwned(fs, root, cwd, relative4, signal) {
+  const target = await fs.resolve(relative4, { cwd, signal });
+  if (!fs.contains(root, target) || normalizedPath(fs.processPath(target)) !== `${normalizedPath(fs.processPath(root))}/${relative4}`) {
     throw new DraftError("The prototype draft path must stay in the workspace and cannot use a link.");
   }
   return target;
 }
-async function resolveDirectory(fs, root, cwd, relative5, signal) {
-  const parts2 = relative5.split("/");
+async function resolveDirectory(fs, root, cwd, relative4, signal) {
+  const parts2 = relative4.split("/");
   let info;
   for (let index = 1; index <= parts2.length; index++) {
     info = await fs.lstat(parts2.slice(0, index).join("/"), { cwd }, signal);
     if (info && info.type !== "directory") throw new DraftError("The prototype draft folder must be a real directory.");
   }
-  const target = await resolveOwned(fs, root, cwd, relative5, signal);
-  return { root, cwd, relative: relative5, target, exists: Boolean(info) };
+  const target = await resolveOwned(fs, root, cwd, relative4, signal);
+  return { root, cwd, relative: relative4, target, exists: Boolean(info) };
 }
 async function locateDraft(fs, directory2, id2, signal) {
-  const relative5 = `${directory2.relative}/${id2}.json`;
-  const info = await fs.lstat(relative5, { cwd: directory2.cwd }, signal);
+  const relative4 = `${directory2.relative}/${id2}.json`;
+  const info = await fs.lstat(relative4, { cwd: directory2.cwd }, signal);
   if (info && info.type !== "file") throw new DraftError("The prototype draft must be a regular file.");
   return {
-    target: await resolveOwned(fs, directory2.root, directory2.cwd, relative5, signal),
+    target: await resolveOwned(fs, directory2.root, directory2.cwd, relative4, signal),
     info
   };
 }
@@ -12638,8 +12839,8 @@ import { createScope, scopeOf } from "@deepseek-ai/dsh-scope";
 
 // src/modules/project-plugins/discovery.js
 import { createHash as createHash9 } from "node:crypto";
-import { lstat as lstat5, open as open7, readdir as readdir3, realpath as realpath3 } from "node:fs/promises";
-import { isAbsolute as isAbsolute5, join as join11, relative as relative2, resolve as resolve2, sep as sep2 } from "node:path";
+import { lstat as lstat5, open as open7, readdir as readdir3, realpath as realpath4 } from "node:fs/promises";
+import { isAbsolute as isAbsolute6, join as join11, relative as relative2, resolve as resolve2, sep as sep2 } from "node:path";
 var MANIFEST = "package.json";
 var MAX_BUNDLES = 32;
 var MAX_DIRECTORY_ENTRIES = 256;
@@ -12651,7 +12852,7 @@ var sha = (value) => createHash9("sha256").update(value).digest("hex");
 var missing = (error) => error?.code === "ENOENT" || error?.code === "ENOTDIR";
 var pathKey = (path5) => process.platform === "win32" ? path5.toLowerCase() : path5;
 function projectPath(root, path5) {
-  if (typeof path5 !== "string" || !path5 || path5.includes("\\") || path5.includes(":") || isAbsolute5(path5)) {
+  if (typeof path5 !== "string" || !path5 || path5.includes("\\") || path5.includes(":") || isAbsolute6(path5)) {
     throw new Error("Expected a project-relative path");
   }
   const parts2 = path5.replace(/^\.\//, "").split("/");
@@ -12662,7 +12863,7 @@ function projectPath(root, path5) {
 }
 async function checkPath(root, path5, kind) {
   const suffix = relative2(pathKey(root), pathKey(path5));
-  if (!suffix || suffix === ".." || suffix.startsWith(`..${sep2}`) || isAbsolute5(suffix)) {
+  if (!suffix || suffix === ".." || suffix.startsWith(`..${sep2}`) || isAbsolute6(suffix)) {
     throw new Error("Path is outside the Bundle");
   }
   let cursor = root;
@@ -12675,7 +12876,7 @@ async function checkPath(root, path5, kind) {
       throw new Error("Plugin paths must use regular files and directories");
     }
   }
-  if (pathKey(await realpath3(path5)) !== pathKey(path5)) throw new Error("Plugin path resolves through an alias");
+  if (pathKey(await realpath4(path5)) !== pathKey(path5)) throw new Error("Plugin path resolves through an alias");
   return path5;
 }
 async function readFile5(root, path5, limit2) {
@@ -12901,13 +13102,13 @@ async function mountBundle(ctx, agent, bundle) {
 }
 
 // src/modules/project-plugins/runtime.js
-import { realpath as realpath4 } from "node:fs/promises";
-import { isAbsolute as isAbsolute6 } from "node:path";
+import { realpath as realpath5 } from "node:fs/promises";
+import { isAbsolute as isAbsolute7 } from "node:path";
 var PROJECT_PLUGIN_ROUTE = "/api/alps-dsh/project-plugins";
 async function resolveWorkspace(ctx, sessionId, session) {
   const header = session?.header ?? ctx.sessions.get(sessionId)?.header ?? (await ctx.get("sessionPersistence")?.stat(sessionId))?.header;
-  if (!header?.cwd || !isAbsolute6(header.cwd)) return void 0;
-  const root = await realpath4(header.cwd).catch(() => void 0);
+  if (!header?.cwd || !isAbsolute7(header.cwd)) return void 0;
+  const root = await realpath5(header.cwd).catch(() => void 0);
   if (!root) return void 0;
   const key = (p) => process.platform === "win32" ? p.toLowerCase() : p;
   const workspace = ctx.workspaceRegistry.list().find((workspace2) => key(workspace2.path) === key(root));
@@ -13135,7 +13336,7 @@ __export(host_exports5, {
   operate: () => operate
 });
 import { spawn } from "node:child_process";
-import { lstat as lstat6, realpath as realpath5 } from "node:fs/promises";
+import { lstat as lstat6, realpath as realpath6 } from "node:fs/promises";
 import { win32 as path2 } from "node:path";
 import { pathToFileURL as pathToFileURL2 } from "node:url";
 
@@ -13164,12 +13365,12 @@ function valid(file) {
   return file.slice(3).split(/[\\/]/).every((part) => part && !/[<>:"|?*]|[ .]$|^(?:con|nul|prn|aux|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part));
 }
 function inside2(root, file) {
-  const relative5 = path2.relative(root, file);
-  return relative5 && !path2.isAbsolute(relative5) && !relative5.startsWith("..\\") && relative5 !== "..";
+  const relative4 = path2.relative(root, file);
+  return relative4 && !path2.isAbsolute(relative4) && !relative4.startsWith("..\\") && relative4 !== "..";
 }
 async function executable(file) {
   try {
-    return (await lstat6(file)).isFile() && !path2.relative(file, await realpath5(file));
+    return (await lstat6(file)).isFile() && !path2.relative(file, await realpath6(file));
   } catch {
     return false;
   }
@@ -13224,7 +13425,7 @@ async function operate(ctx, body3, signal, adapters = {}) {
   const normal = path2.resolve(file);
   const mapped = ctx.fs.processPathFromHostPath(normal);
   if (mapped === void 0 || ctx.fs.processPath(await ctx.fs.resolve(mapped, { signal })) !== normal) throw Error("Mapping failed");
-  const canonical = adapters.realpath ?? realpath5;
+  const canonical = adapters.realpath ?? realpath6;
   const target = await canonical(normal);
   if (!valid(target) || !inside2(await canonical(root), target) || path2.relative(normal, target) || !(await (adapters.lstat ?? lstat6)(normal)).isFile()) throw Error("Invalid target");
   const catalog2 = await (adapters.installed ?? installed)();
@@ -13276,7 +13477,7 @@ __export(host_exports6, {
 
 // src/modules/git-sidebar/engine.js
 import { execFile as execFile2 } from "node:child_process";
-import { lstat as lstat7, readdir as readdir4, realpath as realpath6, unlink as unlink8 } from "node:fs/promises";
+import { lstat as lstat7, readdir as readdir4, realpath as realpath7, unlink as unlink8 } from "node:fs/promises";
 import path3 from "node:path";
 var flags2 = [
   "--no-pager",
@@ -13366,7 +13567,7 @@ async function directory(root, repo, create = false) {
     const entry = await stat(dir);
     if (!entry && create) continue;
     check(entry?.isDirectory() && !entry.isSymbolicLink(), "\u76EE\u5F55\u4E0D\u5B58\u5728\u6216\u4E3A\u94FE\u63A5");
-    inside3(root, await realpath6(dir));
+    inside3(root, await realpath7(dir));
   }
   return dir;
 }
@@ -13375,12 +13576,12 @@ async function inspect(root, repo) {
   const marker2 = await stat(path3.join(dir, ".git"));
   check(marker2 && !marker2.isSymbolicLink(), "\u4E0D\u662F Git \u4ED3\u5E93\u6839\u76EE\u5F55");
   const [top, gitDir, common] = (await read2(dir, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--absolute-git-dir", "--git-common-dir"])).trimEnd().split(/\r?\n/);
-  check(!path3.relative(dir, await realpath6(top)), "\u5DE5\u4F5C\u6811\u8DEF\u5F84\u4E0D\u5339\u914D");
-  for (const file of [gitDir, common]) inside3(root, await realpath6(file));
+  check(!path3.relative(dir, await realpath7(top)), "\u5DE5\u4F5C\u6811\u8DEF\u5F84\u4E0D\u5339\u914D");
+  for (const file of [gitDir, common]) inside3(root, await realpath7(file));
   return { dir, gitDir };
 }
 async function repoRoot(root, repo = ".") {
-  return (await inspect(await realpath6(root), repo)).dir;
+  return (await inspect(await realpath7(root), repo)).dir;
 }
 var ignored = /* @__PURE__ */ new Set([".git", "node_modules", ".venv", ".pnpm-store", "__pycache__", ".cache"]);
 async function discover(root) {
@@ -13565,7 +13766,7 @@ async function endpoint(root, base, url) {
   check(!/^[a-z]+:|^[/\\]{2}/i.test(url) || /^[a-z]:[/\\]/i.test(url), "\u4E0D\u652F\u6301\u8BE5\u4F20\u8F93\u534F\u8BAE");
   const file = path3.resolve(base, url);
   inside3(root, file);
-  const target = await realpath6(file);
+  const target = await realpath7(file);
   inside3(root, target);
   check((await stat(target)).isDirectory(), "\u65E0\u6548\u672C\u5730\u4ED3\u5E93");
   return { url: target, local: true };
@@ -13596,7 +13797,7 @@ ${pushed.output}`.trim() };
 }
 async function execute(root, request) {
   check(request && typeof request === "object" && !Array.isArray(request));
-  root = await realpath6(root);
+  root = await realpath7(root);
   const { op, repo = ".", name: name9, from, message, url } = request;
   if (op === "discover") return discover(root);
   if (op === "init" || op === "clone") {
@@ -14332,9 +14533,9 @@ import { randomUUID as randomUUID14 } from "node:crypto";
 import { setTimeout as wait8 } from "node:timers/promises";
 
 // src/modules/gemini-web/browser/opencli.ts
-import { readFile as readFile6, realpath as realpath7 } from "node:fs/promises";
+import { readFile as readFile6, realpath as realpath8 } from "node:fs/promises";
 import { homedir as homedir3 } from "node:os";
-import { isAbsolute as isAbsolute7, join as join14, relative as relative3, sep as sep3 } from "node:path";
+import { isAbsolute as isAbsolute8, join as join14, relative as relative3, sep as sep3 } from "node:path";
 import { pathToFileURL as pathToFileURL3 } from "node:url";
 var messages = {
   AUTH: "\u65E0\u6CD5\u786E\u8BA4 Gemini \u767B\u5F55\u8D26\u53F7\uFF0C\u8BF7\u5728\u5BF9\u5E94\u7684 Chrome \u914D\u7F6E\u4E2D\u68C0\u67E5\u767B\u5F55\u72B6\u6001\u3002",
@@ -14389,12 +14590,12 @@ function globalRoots() {
 }
 async function globalPage() {
   for (const root of globalRoots()) {
-    if (!isAbsolute7(root)) continue;
+    if (!isAbsolute8(root)) continue;
     try {
-      const base = await realpath7(root);
+      const base = await realpath8(root);
       const target = join14("@jackwener", "opencli");
       const checked2 = async (name9) => {
-        const path5 = await realpath7(join14(base, target, name9));
+        const path5 = await realpath8(join14(base, target, name9));
         if (relative3(base, path5) !== target + sep3 + name9) throw new BridgeError("OFFLINE", "OpenCLI \u7684\u5B89\u88C5\u8DEF\u5F84\u4E0D\u53D7\u4FE1\u4EFB\u3002");
         return path5;
       };
@@ -16658,7 +16859,7 @@ function createBridge(driver = opencli) {
 // src/modules/gemini-web/accounts.ts
 import { randomUUID as randomUUID15 } from "node:crypto";
 import { closeSync, fsyncSync, lstatSync as lstatSync3, mkdirSync as mkdirSync2, openSync, readFileSync as readFileSync3, renameSync, unlinkSync, writeFileSync } from "node:fs";
-import { isAbsolute as isAbsolute8, join as join15 } from "node:path";
+import { isAbsolute as isAbsolute9, join as join15 } from "node:path";
 var errors = /* @__PURE__ */ new Set(["AUTH", "STALE", "OFFLINE", "TIMEOUT", "PROTOCOL", "RATE_LIMIT", "ABORTED", "INVALID", "BUSY", "FORBIDDEN", "STORAGE", "UNAVAILABLE", "DRAFT", "MODE_CHANGED", "FAILED", "PORT", "NO_IMAGE", "NO_VIDEO", "NO_MUSIC", "UPLOAD", "DOWNLOAD", "UNSUPPORTED"]);
 function failure2(code) {
   return Object.assign(new Error(code), { code });
@@ -16697,7 +16898,7 @@ function accountStore(root) {
 function profileStore(root, name9, field2, validate6, empty2) {
   const cap = 384 * 1024;
   function paths(create) {
-    requireValid(root && isAbsolute8(root));
+    requireValid(root && isAbsolute9(root));
     const dir = join15(root, "alps-dsh");
     if (create) mkdirSync2(dir, { recursive: true, mode: 448 });
     const folder = lstatSync3(dir, { throwIfNoEntry: false });
@@ -16805,7 +17006,7 @@ async function manage(request, runtime) {
 // src/modules/gemini-web/runtime.ts
 import { randomUUID as randomUUID16 } from "node:crypto";
 import { closeSync as closeSync2, fsyncSync as fsyncSync2, lstatSync as lstatSync4, mkdirSync as mkdirSync3, openSync as openSync2, renameSync as renameSync2, unlinkSync as unlinkSync2, writeFileSync as writeFileSync2 } from "node:fs";
-import { dirname as dirname5, extname, isAbsolute as isAbsolute10 } from "node:path";
+import { dirname as dirname5, extname, isAbsolute as isAbsolute11 } from "node:path";
 
 // src/modules/gemini-web/images/service.ts
 import { createHmac, randomBytes } from "node:crypto";
@@ -17254,14 +17455,14 @@ async function listenImages({ port, key, run: run3, runVideo, runMusic, models }
 // src/modules/gemini-web/images/files.ts
 import { createRequire } from "node:module";
 import { constants } from "node:fs";
-import { open as open8, lstat as lstat9, realpath as realpath8 } from "node:fs/promises";
-import { basename, dirname as dirname4, join as join16, isAbsolute as isAbsolute9 } from "node:path";
+import { open as open8, lstat as lstat9, realpath as realpath9 } from "node:fs/promises";
+import { basename, dirname as dirname4, join as join16, isAbsolute as isAbsolute10 } from "node:path";
 import { homedir as homedir4 } from "node:os";
 function decoder2() {
   try {
     const fromEnv = process.env.DSH_INSTALL_DIR;
-    const root = fromEnv && isAbsolute9(fromEnv) ? fromEnv : process.resourcesPath ? join16(process.resourcesPath, "app.asar") : "";
-    if (!root || !isAbsolute9(root)) throw failure2("UNAVAILABLE");
+    const root = fromEnv && isAbsolute10(fromEnv) ? fromEnv : process.resourcesPath ? join16(process.resourcesPath, "app.asar") : "";
+    if (!root || !isAbsolute10(root)) throw failure2("UNAVAILABLE");
     const sdk = createRequire(join16(root, "package.json"));
     return sdk("sharp");
   } catch {
@@ -17295,7 +17496,7 @@ async function loadReferenceFiles(paths, verify = checkReferences) {
   requireValid(Array.isArray(paths) && paths.length <= 4);
   const refs2 = [];
   for (const filePath of paths) {
-    requireValid(typeof filePath === "string" && isAbsolute9(filePath));
+    requireValid(typeof filePath === "string" && isAbsolute10(filePath));
     let st;
     try {
       st = await lstat9(filePath);
@@ -17329,8 +17530,8 @@ async function loadReferenceFiles(paths, verify = checkReferences) {
 }
 var downloads = () => join16(homedir4(), "Downloads");
 async function readVerifiedFile(path5, root, startedAt, maxBytes2) {
-  const folder = await realpath8(root);
-  requireValid(dirname4(await realpath8(path5)) === folder);
+  const folder = await realpath9(root);
+  requireValid(dirname4(await realpath9(path5)) === folder);
   const before = await lstat9(path5);
   requireValid(before.isFile() && before.nlink === 1 && before.size > 0 && before.size <= maxBytes2 && before.mtimeMs >= startedAt - 1500 && before.mtimeMs <= Date.now() + 1500);
   const file = await open8(path5, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
@@ -17355,7 +17556,7 @@ async function readOriginal(result, root = downloads(), decode = dimensions) {
   const { path: path5, width, height, startedAt } = result;
   try {
     const match = /^Gemini_Generated_Image_[a-zA-Z0-9_-]+(?: \(\d+\))?\.(png|jpe?g|webp|gif)$/i.exec(basename(path5));
-    requireValid(isAbsolute9(path5) && match && width >= 128 && height >= 128 && startedAt <= Date.now());
+    requireValid(isAbsolute10(path5) && match && width >= 128 && height >= 128 && startedAt <= Date.now());
     const data = await readVerifiedFile(path5, root, startedAt, 32 * 1024 * 1024);
     const mediaType = "image/" + match[1].toLowerCase().replace(/^jpg$/, "jpeg");
     const actual = await decode(data, mediaType);
@@ -17369,7 +17570,7 @@ async function readOriginalVideo(result, root = downloads()) {
   const { path: path5, width, height, startedAt, format: format2 } = result;
   try {
     const match = /^(?:gemini_generated_video|Gemini_Generated_Video|Gemini_Generated_Image)_[a-zA-Z0-9_-]+(?: \(\d+\))?\.(mp4|gif)$/i.exec(basename(path5));
-    requireValid(isAbsolute9(path5) && match && width >= 128 && height >= 128 && startedAt <= Date.now());
+    requireValid(isAbsolute10(path5) && match && width >= 128 && height >= 128 && startedAt <= Date.now());
     const ext = match[1].toLowerCase();
     requireValid(ext === format2);
     const data = await readVerifiedFile(path5, root, startedAt, 128 * 1024 * 1024);
@@ -17387,7 +17588,7 @@ async function readOriginalMusic(result, root = downloads()) {
   const { path: path5, startedAt, format: format2 } = result;
   try {
     const match = musicFilename.exec(basename(path5));
-    requireValid(isAbsolute9(path5) && match && startedAt <= Date.now());
+    requireValid(isAbsolute10(path5) && match && startedAt <= Date.now());
     const ext = match[1].toLowerCase();
     requireValid(ext === format2);
     const data = await readVerifiedFile(path5, root, startedAt, 128 * 1024 * 1024);
@@ -18615,7 +18816,7 @@ function validate5(input) {
   }
 }
 function saveAtomicOutput(outputPath, bytes) {
-  requireValid(typeof outputPath === "string" && isAbsolute10(outputPath));
+  requireValid(typeof outputPath === "string" && isAbsolute11(outputPath));
   mkdirSync3(dirname5(outputPath), { recursive: true });
   const temp = `${outputPath}.${randomUUID16()}.tmp`;
   const fd = openSync2(temp, "wx", 384);
@@ -18941,7 +19142,7 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
     requireValid(["auto", "chat", "task"].includes(requestedMode));
     const imagePaths = input.imagePaths ?? [];
     requireValid(Array.isArray(imagePaths) && imagePaths.length <= 4);
-    if (input.outputPath !== void 0) requireValid(typeof input.outputPath === "string" && isAbsolute10(input.outputPath));
+    if (input.outputPath !== void 0) requireValid(typeof input.outputPath === "string" && isAbsolute11(input.outputPath));
     let effectiveMode;
     if (imagePaths.length > 0) {
       if (requestedMode === "chat") throw failure2("UNSUPPORTED");
@@ -18988,7 +19189,7 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
     requireValid(["video", "gif"].includes(format2));
     const imagePaths = input.imagePaths ?? [];
     requireValid(Array.isArray(imagePaths) && imagePaths.length <= 4);
-    if (input.outputPath !== void 0) requireValid(typeof input.outputPath === "string" && isAbsolute10(input.outputPath));
+    if (input.outputPath !== void 0) requireValid(typeof input.outputPath === "string" && isAbsolute11(input.outputPath));
     const refs2 = imagePaths.length ? await (videoIO?.load ?? loadReferenceFiles)(imagePaths, videoIO?.check ?? imageIO?.check ?? checkReferences) : [];
     const a = resolveMediaAccount(input.profile);
     const timeoutSec = Math.max(a.account.timeout, pictures?.snapshot().timeout ?? 600, 600);
@@ -19031,7 +19232,7 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
     requireValid(["auto", "audio", "video"].includes(format2));
     const imagePaths = input.imagePaths ?? [];
     requireValid(Array.isArray(imagePaths) && imagePaths.length <= 4);
-    if (input.outputPath !== void 0) requireValid(typeof input.outputPath === "string" && isAbsolute10(input.outputPath));
+    if (input.outputPath !== void 0) requireValid(typeof input.outputPath === "string" && isAbsolute11(input.outputPath));
     const refs2 = imagePaths.length ? await (musicIO?.load ?? videoIO?.load ?? loadReferenceFiles)(imagePaths, musicIO?.check ?? videoIO?.check ?? imageIO?.check ?? checkReferences) : [];
     const a = resolveMediaAccount(input.profile);
     const timeoutSec = Math.max(a.account.timeout, pictures?.snapshot().timeout ?? 600, 600);
@@ -19603,6 +19804,8 @@ __export(host_exports8, {
   inject: () => inject8,
   name: () => name8
 });
+import { createScope as createScope2, scopeOf as scopeOf2 } from "@deepseek-ai/dsh-scope";
+import { NativeToolRegistry } from "@deepseek-ai/dsh-tools/pipeline";
 
 // src/modules/dsh-mcp/contract.js
 var MANAGEMENT_ROUTE = "/api/alps-dsh/dsh-mcp";
@@ -19646,10 +19849,32 @@ var DEFAULT_SETTINGS = Object.freeze({
   tunnelName: "",
   tunnelBin: "cloudflared"
 });
+var COLLABORATION_SESSION_TOOLS = Object.freeze([
+  "session_list",
+  "session_create",
+  "session_send_message",
+  "session_wait",
+  "session_configure",
+  "session_move",
+  "session_archive",
+  "session_unarchive"
+]);
+var QUERY_SESSION_TOOLS = Object.freeze([
+  "session_search",
+  "session_event_search",
+  "session_trace",
+  "session_event_trace",
+  "session_event_read"
+]);
+var NATIVE_SESSION_TOOLS = Object.freeze([
+  ...COLLABORATION_SESSION_TOOLS,
+  ...QUERY_SESSION_TOOLS
+]);
 var NATIVE_READ_TOOLS = Object.freeze(["read", "grep", "glob"]);
 var NATIVE_WRITE_TOOLS = Object.freeze(["write", "edit", "apply_patch"]);
 var NATIVE_COMMAND_TOOLS = Object.freeze(["pwsh", "job_list", "job_output", "job_kill"]);
 var CORE_NATIVE_TOOL_SET = /* @__PURE__ */ new Set([
+  ...NATIVE_SESSION_TOOLS,
   ...NATIVE_READ_TOOLS,
   ...NATIVE_WRITE_TOOLS,
   ...NATIVE_COMMAND_TOOLS
@@ -20489,10 +20714,10 @@ async function handleOAuthRequest({ req, res, url, readBody: readBody2, store, g
 }
 
 // src/modules/dsh-mcp/tools.js
-import { spawn as spawn2 } from "node:child_process";
-import { randomBytes as randomBytes4, randomUUID as randomUUID17 } from "node:crypto";
-import { lstat as lstat10, mkdir as mkdir7, readdir as readdir5, readFile as readFile7, realpath as realpath9, rename as rename7, stat as stat2, unlink as unlink10, writeFile as writeFile4 } from "node:fs/promises";
-import { basename as basename2, dirname as dirname7, isAbsolute as isAbsolute11, join as join18, relative as relative4, resolve as resolve3 } from "node:path";
+import { randomUUID as randomUUID17 } from "node:crypto";
+import { realpath as realpath10, stat as stat2 } from "node:fs/promises";
+import { basename as basename2, isAbsolute as isAbsolute12, resolve as resolve3 } from "node:path";
+import { ToolExecutionPipeline, executeToolBatch } from "@deepseek-ai/dsh-tools/pipeline";
 
 // src/modules/dsh-mcp/schema.js
 function isRecord(value) {
@@ -20621,44 +20846,16 @@ function sanitizeToolInputSchema(raw) {
 }
 
 // src/modules/dsh-mcp/tools.js
-var SKIP_DIRS = /* @__PURE__ */ new Set([".git", "node_modules", ".next", "dist", "build", ".venv", "__pycache__"]);
-var PREFIX_START = "<alps-message-prefix>\n";
-var PREFIX_END = "\n</alps-message-prefix>";
 var sessionQueues = /* @__PURE__ */ new WeakMap();
 var sessionTurns = /* @__PURE__ */ new WeakMap();
-var fallbackJobs = /* @__PURE__ */ new Map();
+var standaloneMessageIds = /* @__PURE__ */ new Set();
+function getService(ctx, key) {
+  if (!ctx) return void 0;
+  return typeof ctx.get === "function" ? ctx.get(key) : ctx[key];
+}
 function normalizeCompare(p) {
   const resolved = resolve3(p).replace(/[\\/]+$/, "");
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
-}
-function stripMessagePrefix(text5) {
-  if (typeof text5 !== "string") return "";
-  if (!text5.startsWith(PREFIX_START)) return text5;
-  const cut = text5.indexOf(PREFIX_END, PREFIX_START.length);
-  return cut < 0 ? text5 : text5.slice(cut + PREFIX_END.length).trimStart();
-}
-function extractEventMessages(events, limit2 = 30) {
-  const messages2 = [];
-  for (const ev of events) {
-    if (ev?.surfaceOp && ev.surfaceOp !== "append") continue;
-    if (ev?.type === "user/message") {
-      const msg = ev.data;
-      if (msg?.source?.kind !== "user") continue;
-      const content = Array.isArray(msg.content) ? msg.content : [];
-      const text5 = content.filter((b) => b?.type === "text" && typeof b.text === "string").map((b) => stripMessagePrefix(b.text)).filter(Boolean).join("\n").trim();
-      if (text5) messages2.push({ seq: ev.seq, role: "user", text: text5 });
-    } else if (ev?.type === "assistant/message") {
-      const msg = ev.data?.message ?? ev.data;
-      if (msg?.source?.kind && msg.source.kind !== "model") continue;
-      const content = Array.isArray(msg?.content) ? msg.content : [];
-      const text5 = content.filter((b) => b?.type === "text" && typeof b.text === "string").map((b) => b.text).filter(Boolean).join("\n").trim();
-      const tools = content.filter((b) => b?.type === "tool-call" && b.name).map((b) => b.name);
-      if (text5 || tools.length > 0) {
-        messages2.push({ seq: ev.seq, role: "assistant", ...text5 ? { text: text5 } : {}, ...tools.length ? { tools } : {} });
-      }
-    }
-  }
-  return messages2.slice(-limit2);
 }
 function summarizeArgs(args) {
   if (!args || typeof args !== "object") return "";
@@ -20669,15 +20866,9 @@ function summarizeArgs(args) {
     return "";
   }
 }
-async function sleep(ms, signal) {
-  return new Promise((resolvePromise, reject3) => {
-    const timer = setTimeout(resolvePromise, ms);
-    const onAbort = () => {
-      clearTimeout(timer);
-      reject3(new Error("Aborted"));
-    };
-    signal?.addEventListener("abort", onAbort, { once: true });
-  });
+function hostHintPrefix(settings) {
+  const hint = settings.customInstructions ? ` (${settings.customInstructions})` : "";
+  return `[Host: ${settings.instanceName}]${hint}`;
 }
 function enqueueOnSession(session, fn) {
   const prev = sessionQueues.get(session) ?? Promise.resolve();
@@ -20739,7 +20930,7 @@ async function appendTimelineNote(agent, instanceName, text5) {
   });
 }
 async function getWorkspaces(ctx) {
-  const registry = ctx.get?.("workspaceRegistry") ?? ctx.workspaceRegistry;
+  const registry = getService(ctx, "workspaceRegistry");
   const list2 = registry?.list?.() ?? [];
   const seen = /* @__PURE__ */ new Set();
   const out = [];
@@ -20750,47 +20941,53 @@ async function getWorkspaces(ctx) {
     seen.add(key);
     out.push({
       id: ws.id ?? null,
-      name: ws.name ?? basename2(ws.path),
+      name: ws.title ?? ws.name ?? basename2(ws.path),
       path: ws.path,
       session_count: Array.isArray(ws.sessionIds) ? ws.sessionIds.length : 0
     });
   }
   return out;
 }
-function pickSampleAgent(ctx, store) {
-  const agents = ctx.get?.("agents") ?? ctx.agents;
-  if (!agents) return void 0;
+function pickActiveOrSampleScope(ctx, store, standaloneKey) {
+  const agents = getService(ctx, "agents");
   const activeId = store?.getActiveSessionId?.();
-  if (activeId && typeof agents.get === "function") {
+  if (activeId && typeof agents?.get === "function") {
     const active3 = agents.get(activeId);
     if (active3) return active3;
   }
-  if (typeof agents.list === "function") {
+  if (standaloneKey !== void 0) return standaloneKey;
+  if (typeof agents?.list === "function") {
     for (const agent of agents.list()) {
       if (agent?.session?.header?.origin !== "subagent") return agent;
     }
   }
   return void 0;
 }
-async function discoverAllNativeTools(ctx, store) {
-  const toolsService = ctx.get?.("tools") ?? ctx.tools;
+function collectToolDefinitions(ctx, store, standaloneKey) {
+  const toolsService = getService(ctx, "tools");
   if (!toolsService?.getAll) return [];
-  const agent = pickSampleAgent(ctx, store);
-  let defs = [];
-  try {
-    defs = [...toolsService.getAll(agent) ?? []];
-  } catch {
+  const primaryScope = pickActiveOrSampleScope(ctx, store, standaloneKey);
+  const candidates = [];
+  for (const scope3 of [primaryScope, standaloneKey, void 0]) {
+    if (candidates.length > 0 && scope3 === void 0 && standaloneKey !== void 0) continue;
     try {
-      defs = [...toolsService.getAll() ?? []];
+      const list2 = scope3 === void 0 ? toolsService.getAll() : toolsService.getAll(scope3);
+      if (Array.isArray(list2) && list2.length > 0) {
+        candidates.push(...list2);
+        if (scope3 === primaryScope && list2.some((t) => t?.name !== "run_code")) break;
+      }
     } catch {
-      defs = [];
     }
   }
+  return candidates;
+}
+async function discoverAllNativeTools(ctx, store, standaloneKey) {
+  const defs = collectToolDefinitions(ctx, store, standaloneKey);
   const seen = /* @__PURE__ */ new Set();
   const out = [];
   for (const def of defs) {
     if (!def || typeof def.name !== "string") continue;
-    if (BLOCKED_NATIVE_TOOLS.has(def.name) || def.name.startsWith("dsh_")) continue;
+    if (BLOCKED_NATIVE_TOOLS.has(def.name) || def.name.startsWith("dsh_mcp_")) continue;
     if (seen.has(def.name)) continue;
     seen.add(def.name);
     out.push({
@@ -20798,138 +20995,52 @@ async function discoverAllNativeTools(ctx, store) {
       description: String(def.description ?? "").slice(0, 400),
       host: def.host ?? "bound",
       core: CORE_NATIVE_TOOL_SET.has(def.name),
-      inputSchema: sanitizeToolInputSchema(def.parameters)
+      inputSchema: sanitizeToolInputSchema(def.parameters),
+      definition: def
     });
   }
   out.sort((a, b) => a.name.localeCompare(b.name));
   return out;
 }
-var FALLBACK_SCHEMAS = {
-  read: {
-    description: "Read a UTF-8 text file relative to the active MCP session cwd or by absolute path.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        file_path: { type: "string", description: "Absolute path or path relative to the active session cwd." },
-        offset: { type: "integer", description: "Optional 1-based start line." },
-        limit: { type: "integer", description: "Optional max lines to return." }
-      },
-      required: ["file_path"]
-    }
-  },
-  grep: {
-    description: "Search text or regex across files in the active MCP session cwd.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        pattern: { type: "string", description: "Regex or substring pattern." },
-        path: { type: "string", description: "Optional file or directory relative to active cwd." }
-      },
-      required: ["pattern"]
-    }
-  },
-  glob: {
-    description: "Find files matching a glob pattern inside the active MCP session cwd.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        pattern: { type: "string", description: 'Glob pattern (e.g. "**/*.js").' },
-        path: { type: "string", description: "Optional base directory relative to active cwd." }
-      },
-      required: ["pattern"]
-    }
-  },
-  write: {
-    description: "Create or overwrite a UTF-8 file relative to the active MCP session cwd or by absolute path.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        file_path: { type: "string", description: "Target file path." },
-        content: { type: "string", description: "Full file content." }
-      },
-      required: ["file_path", "content"]
-    }
-  },
-  edit: {
-    description: "Replace text in a UTF-8 file.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        file_path: { type: "string", description: "Target file path." },
-        old_string: { type: "string", description: "Exact existing text to replace." },
-        new_string: { type: "string", description: "Replacement text." },
-        replace_all: { type: "boolean", description: "Replace all occurrences (default false)." }
-      },
-      required: ["file_path", "old_string", "new_string"]
-    }
-  },
-  pwsh: {
-    description: "Run a shell command in the active MCP session cwd without artificial timeout kills. Long commands can run in background and be inspected via job_output.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        command: { type: "string", description: "Command string to execute." },
-        background: { type: "boolean", description: "Start in background immediately and return a job_id." }
-      },
-      required: ["command"]
-    }
-  },
-  job_list: {
-    description: "List background jobs started from this MCP session.",
-    inputSchema: { type: "object", properties: {} }
-  },
-  job_output: {
-    description: "Read output and status of a background job.",
-    inputSchema: {
-      type: "object",
-      properties: { job_id: { type: "string", description: "Background job ID." } },
-      required: ["job_id"]
-    }
-  },
-  job_kill: {
-    description: "Stop a running background job.",
-    inputSchema: {
-      type: "object",
-      properties: { job_id: { type: "string", description: "Background job ID." } },
-      required: ["job_id"]
-    }
-  }
-};
 function allowedPostActivationNames(settings, nativeMap) {
   const names = [];
-  const addIf = (list2) => {
-    for (const n of list2) {
-      if (nativeMap.has(n) || Object.hasOwn(FALLBACK_SCHEMAS, n)) names.push(n);
+  if (settings.groups.filesRead) {
+    for (const name9 of NATIVE_READ_TOOLS) {
+      if (nativeMap.has(name9)) names.push(name9);
     }
-  };
-  if (settings.groups.filesRead) addIf(NATIVE_READ_TOOLS);
-  if (settings.groups.filesWrite) addIf(NATIVE_WRITE_TOOLS);
-  if (settings.groups.commands) addIf(NATIVE_COMMAND_TOOLS);
+  }
+  if (settings.groups.filesWrite) {
+    for (const name9 of NATIVE_WRITE_TOOLS) {
+      if (nativeMap.has(name9)) names.push(name9);
+    }
+  }
+  if (settings.groups.commands) {
+    for (const name9 of NATIVE_COMMAND_TOOLS) {
+      if (nativeMap.has(name9)) names.push(name9);
+    }
+  }
   if (settings.groups.passthrough) {
-    for (const n of settings.passthroughAllow) {
-      if (!BLOCKED_NATIVE_TOOLS.has(n) && nativeMap.has(n) && !names.includes(n)) names.push(n);
+    for (const name9 of settings.passthroughAllow) {
+      if (!CORE_NATIVE_TOOL_SET.has(name9) && nativeMap.has(name9)) names.push(name9);
     }
   }
   return names;
 }
-function hostHintPrefix(settings) {
-  const bits = [`[${settings.instanceName}]`];
-  if (settings.customInstructions) bits.push(settings.customInstructions.slice(0, 160));
-  return bits.join(" ");
-}
-async function listExposedTools(ctx, store) {
+async function listExposedTools(ctx, store, hooks = {}) {
   const settings = store.getSettings();
   const prefix = hostHintPrefix(settings);
-  const list2 = [];
-  list2.push(
+  const standaloneKey = hooks.getToolScope?.();
+  const nativeList = await discoverAllNativeTools(ctx, store, standaloneKey);
+  const nativeMap = new Map(nativeList.map((t) => [t.name, t]));
+  const list2 = [
     {
       name: "dsh_mcp_status",
-      description: `${prefix} Show this DSH host name, custom instructions, active MCP session (session_id & cwd), and enabled tool groups.`,
+      description: `${prefix} Show this DSH host name, custom instructions, registered workspaces, active MCP session (session_id & cwd), and enabled tool groups.`,
       inputSchema: { type: "object", properties: {} }
     },
     {
       name: "dsh_mcp_activate",
-      description: `${prefix} REQUIRED before running file/search/command/native tools. Either pass "cwd" to create and claim a new read-only MCP session in that working directory, or pass "session_id" to reactivate an existing MCP-marked session (normal human sessions cannot be hijacked). All subsequent tool calls run in this cwd and appear live in the user\u2019s DSH UI.`,
+      description: `${prefix} REQUIRED before running file/search/command/native tools. Either pass "cwd" to create and claim a new read-only MCP session in that working directory, or pass "session_id" to reactivate an existing MCP-marked session (normal human sessions cannot be hijacked). All subsequent tool calls run natively in this cwd and appear live in the user\u2019s DSH UI.`,
       inputSchema: {
         type: "object",
         properties: {
@@ -20955,294 +21066,45 @@ async function listExposedTools(ctx, store) {
         required: ["text"]
       }
     }
-  );
+  ];
   if (settings.groups.sessions) {
-    list2.push(
-      {
-        name: "dsh_list_workspaces",
-        description: `${prefix} List registered workspaces on this machine and show the currently active MCP session.`,
-        inputSchema: { type: "object", properties: {} }
-      },
-      {
-        name: "dsh_list_sessions",
-        description: 'List ordinary DSH sessions and MCP-marked sessions (with kind="mcp"|"normal", active flag, cwd, title, and status). Allowed before activating an MCP session.',
-        inputSchema: {
-          type: "object",
-          properties: {
-            workspace: { type: "string", description: "Optional workspace path filter." },
-            query: { type: "string", description: "Optional case-insensitive title/ID filter." },
-            limit: { type: "integer", description: "Optional max sessions to return." }
-          }
-        }
-      },
-      {
-        name: "dsh_read_session",
-        description: "Read recent messages and live status from any DSH session (normal or MCP). Allowed before activating an MCP session.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            session_id: { type: "string", description: "Target DSH session ID." },
-            limit: { type: "integer", description: "Optional max recent messages to return (default 30)." }
-          },
-          required: ["session_id"]
-        }
-      },
-      {
-        name: "dsh_session_create",
-        description: "Create a normal DSH session (with local DSH model) to delegate work without claiming an MCP session.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            cwd: { type: "string", description: "Working directory path for the new normal session." },
-            title: { type: "string", description: "Optional short title." },
-            message: { type: "string", description: "Optional initial prompt for the local DSH agent." }
-          }
-        }
-      },
-      {
-        name: "dsh_session_send",
-        description: "Send a prompt/task to an existing NORMAL DSH session (cannot send to read-only MCP sessions). Allowed before activating an MCP session.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            session_id: { type: "string", description: "Target normal DSH session ID." },
-            message: { type: "string", description: "Prompt text to send." },
-            mode: { type: "string", enum: ["queue", "steer"], description: "Delivery mode: queue (default) or steer." }
-          },
-          required: ["session_id", "message"]
-        }
-      },
-      {
-        name: "dsh_session_wait",
-        description: "Check or wait briefly for a delegated normal DSH session to finish its current turn and return its latest assistant reply.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            session_id: { type: "string", description: "Target normal DSH session ID." },
-            wait_seconds: { type: "integer", description: "Optional seconds to wait for completion (default 15)." }
-          },
-          required: ["session_id"]
-        }
-      }
-    );
+    for (const name9 of NATIVE_SESSION_TOOLS) {
+      const native = nativeMap.get(name9);
+      if (!native) continue;
+      const description = name9 === "session_list" ? `${prefix} ${native.description}` : name9 === "session_search" ? `[Requires dsh_mcp_activate] ${native.description}` : native.description;
+      list2.push({
+        name: name9,
+        description,
+        inputSchema: native.inputSchema
+      });
+    }
   }
-  const nativeList = await discoverAllNativeTools(ctx, store);
-  const nativeMap = new Map(nativeList.map((t) => [t.name, t]));
-  const enabledNames = allowedPostActivationNames(settings, nativeMap);
-  for (const name9 of enabledNames) {
+  for (const name9 of allowedPostActivationNames(settings, nativeMap)) {
     const native = nativeMap.get(name9);
-    const fallback = FALLBACK_SCHEMAS[name9];
-    const baseDesc = native?.description || fallback?.description || `DSH native tool: ${name9}`;
+    if (!native) continue;
     list2.push({
       name: name9,
-      description: `[Requires dsh_mcp_activate] ${baseDesc}`,
-      inputSchema: native?.inputSchema || fallback?.inputSchema || { type: "object", properties: {} }
+      description: `[Requires dsh_mcp_activate] ${native.description || `DSH native tool: ${name9}`}`,
+      inputSchema: native.inputSchema
     });
   }
   return list2;
 }
-function globToRegExp(pattern) {
-  const normalized = String(pattern || "*").replaceAll("\\", "/");
-  let regex = "^";
-  for (let i = 0; i < normalized.length; i++) {
-    const ch = normalized[i];
-    if (ch === "*") {
-      if (normalized[i + 1] === "*") {
-        if (normalized[i + 2] === "/") {
-          regex += "(?:.*/)?";
-          i += 2;
-        } else {
-          regex += ".*";
-          i += 1;
-        }
-      } else {
-        regex += "[^/]*";
-      }
-    } else if (ch === "?") regex += "[^/]";
-    else if (".+^${}()|[]\\".includes(ch)) regex += "\\" + ch;
-    else regex += ch;
-  }
-  regex += "$";
-  return new RegExp(regex, process.platform === "win32" ? "i" : "");
+function extractBatchOutcome(name9, batch) {
+  const first = batch?.results?.[0] ?? batch?.outcomes?.[0];
+  if (!first) throw new Error(`\u5DE5\u5177 "${name9}" \u672A\u8FD4\u56DE\u7ED3\u679C\u3002`);
+  const result = first.result ?? first;
+  const blocks = result.content ?? [];
+  const text5 = Array.isArray(blocks) ? blocks.filter((b) => b?.type === "text").map((b) => b.text).join("\n") || JSON.stringify(blocks) : typeof result === "string" ? result : JSON.stringify(result);
+  const isError = Boolean(first.isError || result.isError || first.error || result.error);
+  return { content: [{ type: "text", text: text5 }], isError };
 }
-async function walkFiles(rootDir, signal) {
-  const results = [];
-  const queue2 = [rootDir];
-  while (queue2.length > 0) {
-    signal?.throwIfAborted();
-    const current = queue2.shift();
-    let entries;
-    try {
-      entries = await readdir5(current, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-    for (const entry of entries) {
-      if (entry.isSymbolicLink()) continue;
-      const full = join18(current, entry.name);
-      if (entry.isDirectory()) {
-        if (SKIP_DIRS.has(entry.name)) continue;
-        queue2.push(full);
-      } else if (entry.isFile()) {
-        results.push(full);
-      }
-    }
-  }
-  return results;
-}
-function resolveFromCwd(cwd, inputPath) {
-  const raw = String(inputPath ?? "").trim();
-  if (!raw) return cwd;
-  return isAbsolute11(raw) ? resolve3(raw) : resolve3(cwd, raw);
-}
-async function runFallbackTool(name9, args, cwd, signal) {
-  if (name9 === "read") {
-    const filePath = resolveFromCwd(cwd, args.file_path ?? args.path);
-    const content = await readFile7(filePath, "utf8");
-    const lines = content.split(/\r?\n/);
-    const offset = Math.max(1, Number(args.offset) || 1);
-    const limit2 = Number(args.limit) > 0 ? Number(args.limit) : lines.length;
-    return lines.slice(offset - 1, offset - 1 + limit2).map((l, i) => `${offset + i}: ${l}`).join("\n");
-  }
-  if (name9 === "write") {
-    const filePath = resolveFromCwd(cwd, args.file_path ?? args.path);
-    const content = String(args.content ?? "");
-    await mkdir7(dirname7(filePath), { recursive: true });
-    const tmp = `${filePath}.${randomBytes4(6).toString("hex")}.tmp`;
-    try {
-      await writeFile4(tmp, content, "utf8");
-      await rename7(tmp, filePath);
-    } catch (error) {
-      await unlink10(tmp).catch(() => {
-      });
-      throw error;
-    }
-    return JSON.stringify({ path: filePath, bytes: Buffer.byteLength(content, "utf8"), written: true });
-  }
-  if (name9 === "edit") {
-    const filePath = resolveFromCwd(cwd, args.file_path ?? args.path);
-    const oldStr = String(args.old_string ?? args.target ?? "");
-    const newStr = String(args.new_string ?? args.replacement ?? "");
-    if (!oldStr) throw new Error("old_string \u4E0D\u80FD\u4E3A\u7A7A\u3002");
-    const original = await readFile7(filePath, "utf8");
-    const parts2 = original.split(oldStr);
-    if (parts2.length === 1) throw new Error("\u672A\u627E\u5230\u5339\u914D\u7684 old_string\u3002");
-    if (!args.replace_all && parts2.length > 2) throw new Error("\u5339\u914D\u4E0D\u552F\u4E00\uFF0C\u8BF7\u8865\u5145\u4E0A\u4E0B\u6587\u6216\u8BBE\u7F6E replace_all=true\u3002");
-    const updated = args.replace_all ? parts2.join(newStr) : original.replace(oldStr, newStr);
-    await writeFile4(filePath, updated, "utf8");
-    return JSON.stringify({ path: filePath, replacements: args.replace_all ? parts2.length - 1 : 1 });
-  }
-  if (name9 === "glob") {
-    const baseDir = resolveFromCwd(cwd, args.path || "");
-    const re = globToRegExp(args.pattern);
-    const files = await walkFiles(baseDir, signal);
-    const matches2 = files.map((f) => relative4(baseDir, f).replaceAll("\\", "/")).filter((rel) => re.test(rel));
-    return JSON.stringify({ base: baseDir, matches: matches2 });
-  }
-  if (name9 === "grep") {
-    const target = resolveFromCwd(cwd, args.path || "");
-    const re = new RegExp(String(args.pattern ?? ""), "i");
-    const info = await lstat10(target);
-    const files = info.isFile() ? [target] : await walkFiles(target, signal);
-    const matches2 = [];
-    for (const file of files) {
-      signal?.throwIfAborted();
-      let buf;
-      try {
-        buf = await readFile7(file);
-      } catch {
-        continue;
-      }
-      if (buf.subarray(0, 2048).includes(0)) continue;
-      const lines = buf.toString("utf8").split(/\r?\n/);
-      const rel = info.isFile() ? basename2(file) : relative4(target, file).replaceAll("\\", "/");
-      for (let i = 0; i < lines.length; i++) {
-        if (re.test(lines[i])) matches2.push({ file: rel, line: i + 1, text: lines[i] });
-      }
-    }
-    return JSON.stringify({ base: target, matches: matches2 });
-  }
-  if (name9 === "pwsh") {
-    const command2 = String(args.command ?? "").trim();
-    if (!command2) throw new Error("command \u4E0D\u80FD\u4E3A\u7A7A\u3002");
-    const isWin = process.platform === "win32";
-    const bin = isWin ? "powershell.exe" : "sh";
-    const cmdArgs = isWin ? ["-NoProfile", "-NonInteractive", "-Command", command2] : ["-c", command2];
-    const child = spawn2(bin, cmdArgs, { cwd, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
-    const jobId = `job-${randomBytes4(4).toString("hex")}`;
-    const job = { id: jobId, command: command2, cwd, status: "running", exitCode: null, output: "", startedAt: Date.now(), child };
-    fallbackJobs.set(jobId, job);
-    const append = (chunk) => {
-      job.output += chunk.toString("utf8");
-    };
-    child.stdout?.on("data", append);
-    child.stderr?.on("data", append);
-    const finished = new Promise((resolveDone) => {
-      child.on("error", (err) => {
-        job.status = "error";
-        job.output += `
-${err.message}`;
-        resolveDone();
-      });
-      child.on("close", (code) => {
-        job.exitCode = code ?? -1;
-        if (job.status === "running") job.status = "completed";
-        resolveDone();
-      });
-    });
-    if (args.background) {
-      return JSON.stringify({ job_id: jobId, status: "running", cwd });
-    }
-    const waitResult = await Promise.race([
-      finished.then(() => "done"),
-      sleep(45e3, signal).then(() => "backgrounded").catch(() => "backgrounded")
-    ]);
-    if (waitResult === "backgrounded" && job.status === "running") {
-      return JSON.stringify({
-        job_id: jobId,
-        status: "running",
-        cwd,
-        note: "\u547D\u4EE4\u4ECD\u5728\u540E\u53F0\u6301\u7EED\u8FD0\u884C\uFF08\u672A\u5F3A\u6740\uFF09\uFF0C\u8BF7\u8C03\u7528 job_output(job_id) \u67E5\u770B\u540E\u7EED\u8F93\u51FA\u3002",
-        output_so_far: job.output
-      });
-    }
-    return JSON.stringify({ job_id: jobId, status: job.status, exit_code: job.exitCode, output: job.output });
-  }
-  if (name9 === "job_list") {
-    return JSON.stringify({
-      jobs: [...fallbackJobs.values()].map((j) => ({
-        job_id: j.id,
-        command: j.command,
-        cwd: j.cwd,
-        status: j.status,
-        exit_code: j.exitCode,
-        started_at: j.startedAt
-      }))
-    });
-  }
-  if (name9 === "job_output") {
-    const job = fallbackJobs.get(String(args.job_id ?? ""));
-    if (!job) throw new Error("\u672A\u627E\u5230\u5BF9\u5E94\u7684\u540E\u53F0\u4EFB\u52A1\u3002");
-    return JSON.stringify({ job_id: job.id, status: job.status, exit_code: job.exitCode, output: job.output });
-  }
-  if (name9 === "job_kill") {
-    const job = fallbackJobs.get(String(args.job_id ?? ""));
-    if (!job) throw new Error("\u672A\u627E\u5230\u5BF9\u5E94\u7684\u540E\u53F0\u4EFB\u52A1\u3002");
-    try {
-      job.child?.kill();
-    } catch {
-    }
-    job.status = "killed";
-    return JSON.stringify({ job_id: job.id, status: "killed" });
-  }
-  throw new Error(`\u5DE5\u5177 "${name9}" \u4E0D\u53EF\u7528\u3002`);
-}
-async function resolveActiveMcpAgent(ctx, store) {
+async function resolveActiveMcpAgent(ctx, store, hooks = {}) {
   const activeId = store.getActiveSessionId();
-  if (!activeId || !store.isMcpSession(activeId)) {
-    throw new Error('\u5C1A\u672A\u6FC0\u6D3B MCP \u5360\u4F4D\u4F1A\u8BDD\u3002\u8BF7\u5148\u8C03\u7528 dsh_mcp_activate(cwd="...") \u5EFA\u7ACB\u6216\u6FC0\u6D3B\u4E00\u4E2A MCP \u4E13\u5C5E\u4F1A\u8BDD\u540E\u518D\u8C03\u7528\u5DE5\u4F5C\u533A\u6216\u547D\u4EE4\u884C\u5DE5\u5177\uFF1B\u6FC0\u6D3B\u524D\u4EC5\u5141\u8BB8\u67E5\u8BE2\u5DE5\u5177\u6216\u6307\u6325\u5DF2\u6709\u666E\u901A\u4F1A\u8BDD\u3002');
+  if (!activeId) {
+    throw new Error("\u5C1A\u672A\u6FC0\u6D3B MCP \u5360\u4F4D\u4F1A\u8BDD\uFF1A\u5728\u8C03\u7528\u5DE5\u4F5C\u533A/\u6587\u4EF6/\u547D\u4EE4\u884C\u5DE5\u5177\u524D\uFF0C\u5FC5\u987B\u5148\u8C03\u7528 dsh_mcp_activate\uFF08\u4F20\u5165 cwd \u521B\u5EFA\u4E13\u5C5E\u53EA\u8BFB MCP \u4F1A\u8BDD\uFF0C\u6216\u4F20\u5165\u5DF2\u6709 MCP \u4F1A\u8BDD\u7684 session_id \u91CD\u65B0\u6FC0\u6D3B\uFF09\u3002\u672A\u6FC0\u6D3B\u524D\u4EC5\u53EF\u4F7F\u7528 session_* \u4F1A\u8BDD\u67E5\u8BE2\u4E0E\u534F\u4F5C\u6307\u6325\u5DE5\u5177\u3002");
   }
-  const controller = ctx.get?.("sessionController") ?? ctx.sessionController;
+  const controller = getService(ctx, "sessionController");
   if (!controller?.resolveAgent) throw new Error("\u5F53\u524D DSH \u73AF\u5883\u4E0D\u652F\u6301\u89E3\u6790\u6D3B\u52A8\u4F1A\u8BDD\u3002");
   const resolved = await controller.resolveAgent(activeId);
   const agent = resolved?.agent;
@@ -21250,12 +21112,65 @@ async function resolveActiveMcpAgent(ctx, store) {
     await store.releaseActiveSession();
     throw new Error(`\u5F53\u524D\u5360\u4F4D\u7684 MCP \u4F1A\u8BDD\uFF08${activeId}\uFF09\u5DF2\u4E0D\u53EF\u7528\uFF0C\u8BF7\u91CD\u65B0\u8C03\u7528 dsh_mcp_activate\u3002`);
   }
+  await hooks.onActivateSession?.(agent);
   return agent;
+}
+async function executeDefinitionStandalone(ctx, definition, { name: name9, args, agent, signal, toolContext }) {
+  const pipelineCtx = toolContext ?? ctx;
+  const toolsService = getService(pipelineCtx, "tools") ?? getService(ctx, "tools");
+  const callId = `dsh-mcp-${randomUUID17()}`;
+  const callBlock = {
+    type: "tool-call",
+    id: callId,
+    name: name9,
+    arguments: JSON.stringify(args ?? {})
+  };
+  if (typeof pipelineCtx.waterfall === "function" && typeof toolsService?.checkGuards === "function" && typeof definition?.output?.render === "function") {
+    const pipeline2 = new ToolExecutionPipeline(pipelineCtx, {
+      get: (requested) => requested === name9 ? definition : void 0
+    });
+    const batch = await executeToolBatch({
+      calls: [callBlock],
+      ...agent ? { agent } : {},
+      signal
+    }, pipeline2);
+    return extractBatchOutcome(name9, batch);
+  }
+  if (typeof definition?.execute === "function") {
+    const raw = await definition.execute(args, {
+      callId,
+      name: name9,
+      arguments: args,
+      ...agent ? { agent } : {},
+      signal,
+      deferContext() {
+      },
+      concludeTurn() {
+      }
+    });
+    if (typeof definition.output?.render === "function") {
+      const blocks = definition.output.render(args, raw);
+      const text6 = Array.isArray(blocks) ? blocks.filter((b) => b?.type === "text").map((b) => b.text).join("\n") : JSON.stringify(raw);
+      return { content: [{ type: "text", text: text6 }], isError: false };
+    }
+    const text5 = typeof raw === "string" ? raw : JSON.stringify(raw, null, 2);
+    return { content: [{ type: "text", text: text5 }], isError: false };
+  }
+  if (typeof toolsService?.execute === "function") {
+    const batch = await toolsService.execute({
+      calls: [callBlock],
+      ...agent ? { agent } : {},
+      signal
+    });
+    return extractBatchOutcome(name9, batch);
+  }
+  throw new Error(`\u5DE5\u5177 "${name9}" \u5F53\u524D\u4E0D\u53EF\u6267\u884C\u3002`);
 }
 async function executeMirroredTool(ctx, store, agent, { name: name9, args, signal }) {
   const session = agent.session;
   const settings = store.getSettings();
-  const toolsService = ctx.get?.("tools") ?? ctx.tools;
+  const toolsService = getService(ctx, "tools");
+  if (!toolsService?.execute) throw new Error("\u5F53\u524D DSH \u73AF\u5883\u672A\u5C31\u7EEA\u539F\u751F\u5DE5\u5177\u6267\u884C\u670D\u52A1\u3002");
   const callId = `dsh-mcp-${randomUUID17()}`;
   const callBlock = {
     type: "tool-call",
@@ -21280,54 +21195,17 @@ async function executeMirroredTool(ctx, store, agent, { name: name9, args, signa
         },
         stream: []
       }, { surfaceOp: "append" });
-      const hasNative = Boolean(
-        toolsService?.execute && (typeof toolsService.get === "function" ? toolsService.get(name9, agent) : toolsService.getAll?.(agent)?.some((t) => t.name === name9))
-      );
-      let text5 = "";
-      let isError = false;
-      if (hasNative) {
-        const batch = await toolsService.execute({
-          calls: [callBlock],
-          agent,
-          signal,
-          log: { turn, step }
-        });
-        const first = batch?.results?.[0] ?? batch?.outcomes?.[0];
-        if (!first) throw new Error(`\u5DE5\u5177 "${name9}" \u672A\u8FD4\u56DE\u7ED3\u679C\u3002`);
-        const blocks = first.result?.content ?? first.content ?? [];
-        text5 = Array.isArray(blocks) ? blocks.filter((b) => b?.type === "text").map((b) => b.text).join("\n") || JSON.stringify(blocks) : typeof first === "string" ? first : JSON.stringify(first);
-        isError = Boolean(first.isError || first.result?.isError || first.error);
-      } else {
-        const callSeq = appendSafe(session, "tool/call", {
-          turn,
-          step,
-          callId,
-          name: name9,
-          arguments: callBlock.arguments
-        })?.seq;
-        try {
-          const cwd = agent.session?.header?.cwd || store.getMcpSession(agent.id)?.cwd || process.cwd();
-          text5 = await runFallbackTool(name9, args, cwd, signal);
-        } catch (err) {
-          isError = true;
-          text5 = `Error: ${err instanceof Error ? err.message : String(err)}`;
-        }
-        appendSafe(session, "tool/result", {
-          turn,
-          step,
-          message: {
-            id: randomUUID17(),
-            role: "tool",
-            callId,
-            content: [{ type: "text", text: text5 }],
-            isError
-          }
-        }, callSeq !== void 0 ? { surfaceOp: "append", sourceEventSeqs: [callSeq] } : { surfaceOp: "append" });
-      }
+      const batch = await toolsService.execute({
+        calls: [callBlock],
+        agent,
+        signal,
+        log: { turn, step }
+      });
+      const outcome = extractBatchOutcome(name9, batch);
       appendSafe(session, "step/end", { turn, step });
       appendSafe(session, "turn/end", { turn, reason: { kind: "completed" } });
       await store.touchMcpSession(agent.id);
-      return { content: [{ type: "text", text: text5 }], isError };
+      return outcome;
     } catch (error) {
       appendSafe(session, "step/end", { turn, step });
       appendSafe(session, "turn/end", { turn, reason: { kind: "completed" } });
@@ -21335,24 +21213,92 @@ async function executeMirroredTool(ctx, store, agent, { name: name9, args, signa
     }
   });
 }
+function enrichSessionListOutcome(outcome, store) {
+  if (outcome.isError || !outcome.content?.[0]?.text) return outcome;
+  try {
+    const parsed = JSON.parse(outcome.content[0].text);
+    if (!parsed || !Array.isArray(parsed.items)) return outcome;
+    const activeId = store.getActiveSessionId();
+    const enriched = {
+      ...parsed,
+      active_mcp_session_id: activeId,
+      items: parsed.items.map((item2) => {
+        const isMcp = Boolean(item2?.session_id && store.isMcpSession(item2.session_id));
+        if (!isMcp) return item2;
+        return {
+          ...item2,
+          mcp_session: true,
+          read_only_for_humans: true,
+          ...item2.session_id === activeId && { active_mcp: true }
+        };
+      })
+    };
+    return { content: [{ type: "text", text: JSON.stringify(enriched) }], isError: false };
+  } catch {
+    return outcome;
+  }
+}
+function recordStandaloneReceipt(outcome) {
+  if (outcome.isError || !outcome.content?.[0]?.text) return;
+  try {
+    const parsed = JSON.parse(outcome.content[0].text);
+    if (typeof parsed?.message_id === "string" && parsed.message_id) {
+      if (standaloneMessageIds.size >= 512) {
+        standaloneMessageIds.delete(standaloneMessageIds.values().next().value);
+      }
+      standaloneMessageIds.add(parsed.message_id);
+    }
+  } catch {
+  }
+}
+function prepareSessionToolArgs(store, name9, args) {
+  const targetId = typeof args.session_id === "string" ? args.session_id.trim() : "";
+  if (name9 === "session_send_message" && args.reply_to === void 0) {
+    if (targetId && store.isMcpSession(targetId)) {
+      throw new Error("\u8BE5\u4F1A\u8BDD\u4E3A\u8FDC\u7AEF MCP \u4E13\u5C5E\u53EA\u8BFB\u5360\u4F4D\u4F1A\u8BDD\uFF0C\u4E0D\u80FD\u4F5C\u4E3A\u666E\u901A\u4F1A\u8BDD\u53D1\u9001\u5BF9\u8BDD\u6D88\u606F\uFF1B\u8BF7\u4F7F\u7528 dsh_mcp_activate \u6FC0\u6D3B\u5B83\u3002");
+    }
+    return {
+      ...args,
+      ...args.notify_on_complete === true && args.track === void 0 ? { track: true } : {},
+      notify_on_complete: false
+    };
+  }
+  if (name9 === "session_configure") {
+    if (targetId && store.isMcpSession(targetId)) {
+      throw new Error("\u8BE5\u4F1A\u8BDD\u4E3A\u8FDC\u7AEF MCP \u4E13\u5C5E\u53EA\u8BFB\u5360\u4F4D\u4F1A\u8BDD\uFF0C\u4E0D\u652F\u6301\u4F5C\u4E3A\u666E\u901A\u4F1A\u8BDD\u4FEE\u6539\u914D\u7F6E\u3002");
+    }
+    return args;
+  }
+  if (name9 === "session_archive" && targetId && targetId === store.getActiveSessionId()) {
+    throw new Error("\u4E0D\u80FD\u5F52\u6863\u5F53\u524D\u6B63\u5728\u5360\u4F4D\u7684 MCP \u4F1A\u8BDD\uFF0C\u8BF7\u5148\u8C03\u7528 dsh_mcp_deactivate \u91CA\u653E\u5360\u4F4D\u3002");
+  }
+  if (name9 === "session_create" && args.message !== void 0) {
+    return { ...args, notify_on_complete: false };
+  }
+  return args;
+}
 async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
   const started = Date.now();
   const settings = store.getSettings();
   const args = rawArgs && typeof rawArgs === "object" ? rawArgs : {};
+  const standaloneKey = hooks.getToolScope?.();
   try {
-    let result;
+    let outcome;
     if (name9 === "dsh_mcp_status") {
       const summary = store.sessionsSummary();
-      result = {
+      const workspaces = await getWorkspaces(ctx);
+      const result = {
         instance_name: settings.instanceName,
         endpoint_path: settings.endpointPath,
         custom_instructions: settings.customInstructions,
         active_session: summary.activeSession,
         mcp_sessions: summary.sessions,
+        workspaces,
         groups: settings.groups
       };
+      outcome = { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], isError: false };
     } else if (name9 === "dsh_mcp_activate") {
-      const controller = ctx.get?.("sessionController") ?? ctx.sessionController;
+      const controller = getService(ctx, "sessionController");
       if (!controller?.resolveAgent) throw new Error("\u5F53\u524D DSH \u73AF\u5883\u4E0D\u652F\u6301\u4F1A\u8BDD\u7BA1\u7406\u3002");
       const requestedId = typeof args.session_id === "string" ? args.session_id.trim() : "";
       let claimed;
@@ -21372,19 +21318,24 @@ async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
           title: rec?.title || "",
           instanceName: settings.instanceName
         });
-        hooks.onActivateSession?.(agent);
+        await hooks.onActivateSession?.(agent);
         await appendTimelineNote(agent, settings.instanceName, "\u8FDC\u7AEF MCP \u5DF2\u91CD\u65B0\u6FC0\u6D3B\u5360\u4F4D\u6B64\u4F1A\u8BDD\u3002");
       } else {
         const rawCwd = typeof args.cwd === "string" ? args.cwd.trim() : "";
-        if (!rawCwd || !isAbsolute11(rawCwd)) {
+        if (!rawCwd || !isAbsolute12(rawCwd)) {
           throw new Error("\u8BF7\u63D0\u4F9B\u6709\u6548\u7684\u7EDD\u5BF9\u8DEF\u5F84 cwd\uFF08\u6216\u63D0\u4F9B\u5DF2\u6709 MCP \u4F1A\u8BDD\u7684 session_id\uFF09\u3002");
         }
         const dirInfo = await stat2(rawCwd).catch(() => null);
         if (!dirInfo?.isDirectory()) throw new Error(`\u76EE\u6807\u76EE\u5F55\u4E0D\u5B58\u5728\u6216\u4E0D\u662F\u6587\u4EF6\u5939\uFF1A${rawCwd}`);
-        const canonicalCwd = await realpath9(rawCwd).catch(() => resolve3(rawCwd));
+        const canonicalCwd = await realpath10(rawCwd).catch(() => resolve3(rawCwd));
         if (!controller.create) throw new Error("\u5F53\u524D DSH \u73AF\u5883\u4E0D\u652F\u6301\u521B\u5EFA\u4F1A\u8BDD\u3002");
+        const registry = getService(ctx, "workspaceRegistry");
         const workspaces = await getWorkspaces(ctx);
-        const matchWs = workspaces.find((w) => normalizeCompare(w.path) === normalizeCompare(canonicalCwd));
+        let matchWs = workspaces.find((w) => normalizeCompare(w.path) === normalizeCompare(canonicalCwd));
+        if (!matchWs?.id && typeof registry?.create === "function") {
+          const createdWs = await registry.create(canonicalCwd);
+          if (createdWs?.id) matchWs = createdWs;
+        }
         const created = await controller.create(matchWs?.id ? { workspaceId: matchWs.id } : { cwd: canonicalCwd });
         const sessionId = created.sessionId;
         const shortTitle = typeof args.title === "string" && args.title.trim() ? args.title.trim().slice(0, 80) : basename2(canonicalCwd);
@@ -21402,192 +21353,121 @@ async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
           instanceName: settings.instanceName
         });
         if (agent) {
-          hooks.onActivateSession?.(agent);
+          await hooks.onActivateSession?.(agent);
           await appendTimelineNote(agent, settings.instanceName, `\u5DF2\u521B\u5EFA\u5E76\u6FC0\u6D3B MCP \u5360\u4F4D\u4F1A\u8BDD\uFF08cwd: ${canonicalCwd}\uFF09\u3002`);
         }
       }
-      const nativeList = await discoverAllNativeTools(ctx, store);
+      const nativeList = await discoverAllNativeTools(ctx, store, standaloneKey);
       const nativeMap = new Map(nativeList.map((t) => [t.name, t]));
-      result = {
+      const sessionTools = settings.groups.sessions ? NATIVE_SESSION_TOOLS.filter((n) => nativeMap.has(n)) : [];
+      const result = {
         activated: true,
         instance_name: settings.instanceName,
         session_id: claimed.sessionId,
         cwd: claimed.cwd,
         title: claimed.title,
         read_only_for_humans: true,
-        unlocked_tools: ["dsh_mcp_note", ...allowedPostActivationNames(settings, nativeMap)]
+        unlocked_tools: ["dsh_mcp_note", ...sessionTools, ...allowedPostActivationNames(settings, nativeMap)]
       };
+      outcome = { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], isError: false };
     } else if (name9 === "dsh_mcp_deactivate") {
       const prevId = store.getActiveSessionId();
       if (prevId) {
-        const controller = ctx.get?.("sessionController") ?? ctx.sessionController;
+        const controller = getService(ctx, "sessionController");
         const resolved = await controller?.resolveAgent?.(prevId).catch(() => null);
         if (resolved?.agent) {
           await appendTimelineNote(resolved.agent, settings.instanceName, "\u8FDC\u7AEF MCP \u5DF2\u91CA\u653E\u5360\u4F4D\uFF08\u672C\u4F1A\u8BDD\u4FDD\u6301\u6C38\u4E45\u53EA\u8BFB\u4F9B\u67E5\u770B\uFF09\u3002");
         }
       }
       await store.releaseActiveSession();
-      result = { deactivated: true, previous_session_id: prevId };
+      outcome = {
+        content: [{ type: "text", text: JSON.stringify({ deactivated: true, previous_session_id: prevId }, null, 2) }],
+        isError: false
+      };
     } else if (name9 === "dsh_mcp_note") {
-      const text6 = String(args.text ?? "").trim();
-      if (!text6) throw new Error("text \u4E0D\u80FD\u4E3A\u7A7A\u3002");
-      const agent = await resolveActiveMcpAgent(ctx, store);
-      await appendTimelineNote(agent, settings.instanceName, text6);
+      const text5 = String(args.text ?? "").trim();
+      if (!text5) throw new Error("text \u4E0D\u80FD\u4E3A\u7A7A\u3002");
+      const agent = await resolveActiveMcpAgent(ctx, store, hooks);
+      await appendTimelineNote(agent, settings.instanceName, text5);
       await store.touchMcpSession(agent.id);
-      result = { recorded: true, session_id: agent.id };
-    } else if (name9 === "dsh_list_workspaces") {
-      if (!settings.groups.sessions) throw new Error("DSH \u4F1A\u8BDD\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
-      const workspaces = await getWorkspaces(ctx);
-      const summary = store.sessionsSummary();
-      result = {
-        instance_name: settings.instanceName,
-        active_session: summary.activeSession,
-        workspaces
-      };
-    } else if (name9 === "dsh_list_sessions") {
-      if (!settings.groups.sessions) throw new Error("DSH \u4F1A\u8BDD\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
-      const controller = ctx.get?.("sessionController") ?? ctx.sessionController;
-      if (!controller?.list) throw new Error("\u5F53\u524D DSH \u73AF\u5883\u4E0D\u652F\u6301\u4F1A\u8BDD\u5217\u8868\u670D\u52A1\u3002");
-      const registry = ctx.get?.("workspaceRegistry") ?? ctx.workspaceRegistry;
-      const archived = new Set(registry?.archivedSessionIds ?? []);
-      const limit2 = Number(args.limit) > 0 ? Number(args.limit) : 50;
-      const wsFilter = typeof args.workspace === "string" && args.workspace.trim() ? normalizeCompare(args.workspace) : "";
-      const query = typeof args.query === "string" ? args.query.trim().toLowerCase() : "";
-      const activeId = store.getActiveSessionId();
-      const { items = [] } = await controller.list({}, signal);
-      const sessions = [];
-      for (const item2 of items) {
-        if (item2.origin === "subagent" || archived.has(item2.sessionId)) continue;
-        if (wsFilter && (!item2.cwd || normalizeCompare(item2.cwd) !== wsFilter)) continue;
-        const title = item2.projections?.values?.title ?? store.getMcpSession(item2.sessionId)?.title ?? "";
-        if (query && !`${title} ${item2.sessionId} ${item2.cwd ?? ""}`.toLowerCase().includes(query)) continue;
-        const isMcp = store.isMcpSession(item2.sessionId);
-        const status2 = item2.running ? "running" : item2.agentAvailable ? "idle" : "inactive";
-        const model = item2.projections?.values?.modelSelection?.next;
-        sessions.push({
-          session_id: item2.sessionId,
-          kind: isMcp ? "mcp" : "normal",
-          active_mcp: isMcp && item2.sessionId === activeId,
-          read_only_for_humans: isMcp,
-          title,
-          cwd: item2.cwd ?? "",
-          status: status2,
-          updated_at: item2.updatedAt,
-          ...model?.provider ? { provider: model.provider, model: model.model } : {}
-        });
-        if (sessions.length >= limit2) break;
-      }
-      result = { active_mcp_session_id: activeId, sessions, total: sessions.length };
-    } else if (name9 === "dsh_read_session") {
-      if (!settings.groups.sessions) throw new Error("DSH \u4F1A\u8BDD\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
-      const controller = ctx.get?.("sessionController") ?? ctx.sessionController;
-      if (!controller?.resolveAgent) throw new Error("\u5F53\u524D DSH \u73AF\u5883\u4E0D\u652F\u6301\u8BFB\u53D6\u4F1A\u8BDD\u3002");
-      const sessionId = String(args.session_id ?? "").trim();
-      if (!sessionId) throw new Error("session_id \u4E0D\u80FD\u4E3A\u7A7A\u3002");
-      const limit2 = Number(args.limit) > 0 ? Number(args.limit) : 30;
-      const resolved = await controller.resolveAgent(sessionId);
-      signal?.throwIfAborted();
-      const agent = resolved?.agent;
-      if (!agent) throw new Error(resolved?.error?.message || `\u672A\u627E\u5230\u4F1A\u8BDD\uFF1A${sessionId}`);
-      const totalSeq = Number(agent.session?.seq ?? 0);
-      const fromSeq = Math.max(0, totalSeq - 300);
-      const events = typeof agent.session?.readEvents === "function" ? await agent.session.readEvents(fromSeq, totalSeq) : [];
-      result = {
-        session_id: sessionId,
-        kind: store.isMcpSession(sessionId) ? "mcp" : "normal",
-        cwd: agent.session?.header?.cwd ?? "",
-        status: agent.status ?? "unknown",
-        model: agent.model?.current?.() ?? null,
-        total_events: totalSeq,
-        messages: extractEventMessages(events, limit2)
-      };
-    } else if (name9 === "dsh_session_create") {
-      if (!settings.groups.sessions) throw new Error("DSH \u4F1A\u8BDD\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
-      const controller = ctx.get?.("sessionController") ?? ctx.sessionController;
-      if (!controller?.create) throw new Error("\u5F53\u524D DSH \u73AF\u5883\u4E0D\u652F\u6301\u521B\u5EFA\u4F1A\u8BDD\u3002");
-      const workspaces = await getWorkspaces(ctx);
-      const targetCwd = typeof args.cwd === "string" && args.cwd.trim() ? resolve3(args.cwd.trim()) : workspaces[0]?.path;
-      if (!targetCwd) throw new Error("\u8BF7\u6307\u5B9A cwd \u6216\u5148\u5728 DSH \u6253\u5F00\u81F3\u5C11\u4E00\u4E2A\u5DE5\u4F5C\u533A\u3002");
-      const matchWs = workspaces.find((w) => normalizeCompare(w.path) === normalizeCompare(targetCwd));
-      const created = await controller.create(matchWs?.id ? { workspaceId: matchWs.id } : { cwd: targetCwd });
-      const sessionId = created.sessionId;
-      if (typeof args.title === "string" && args.title.trim() && typeof controller.rename === "function") {
-        await controller.rename({ sessionId, title: args.title.trim().slice(0, 120) });
-      }
-      let accepted = false;
-      if (typeof args.message === "string" && args.message.trim() && typeof controller.prompt === "function") {
-        const receipt2 = await controller.prompt({
-          requestId: `dsh-mcp-create-${randomUUID17()}`,
-          sessionId,
-          mode: "queue",
-          content: [{ type: "text", text: args.message.trim() }]
-        }, signal);
-        accepted = receipt2?.accepted === true;
-      }
-      result = { session_id: sessionId, kind: "normal", cwd: targetCwd, message_accepted: accepted };
-    } else if (name9 === "dsh_session_send") {
-      if (!settings.groups.sessions) throw new Error("DSH \u4F1A\u8BDD\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
-      const controller = ctx.get?.("sessionController") ?? ctx.sessionController;
-      if (!controller?.prompt) throw new Error("\u5F53\u524D DSH \u73AF\u5883\u4E0D\u652F\u6301\u53D1\u9001\u4F1A\u8BDD\u6D88\u606F\u3002");
-      const sessionId = String(args.session_id ?? "").trim();
-      const message = String(args.message ?? "").trim();
-      if (!sessionId || !message) throw new Error("session_id \u548C message \u5747\u4E0D\u80FD\u4E3A\u7A7A\u3002");
-      if (store.isMcpSession(sessionId)) {
-        throw new Error("\u4E0D\u80FD\u5411 MCP \u4E13\u5C5E\u53EA\u8BFB\u4F1A\u8BDD\u53D1\u9001\u5BF9\u8BDD\u6D88\u606F\uFF1B\u8BF7\u53D1\u9001\u5230\u666E\u901A DSH \u4F1A\u8BDD\uFF0C\u6216\u7528 dsh_mcp_activate \u6FC0\u6D3B\u8BE5 MCP \u4F1A\u8BDD\u540E\u76F4\u63A5\u8C03\u7528\u5DE5\u5177\u3002");
-      }
-      const mode = args.mode === "steer" ? "steer" : "queue";
-      const receipt2 = await controller.prompt({
-        requestId: `dsh-mcp-send-${randomUUID17()}`,
-        sessionId,
-        mode,
-        content: [{ type: "text", text: message }]
-      }, signal);
-      if (receipt2?.accepted !== true) throw new Error("\u76EE\u6807\u4F1A\u8BDD\u672A\u80FD\u63A5\u6536\u6D88\u606F\u3002");
-      result = { accepted: true, session_id: sessionId, mode };
-    } else if (name9 === "dsh_session_wait") {
-      if (!settings.groups.sessions) throw new Error("DSH \u4F1A\u8BDD\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
-      const controller = ctx.get?.("sessionController") ?? ctx.sessionController;
-      if (!controller?.resolveAgent) throw new Error("\u5F53\u524D DSH \u73AF\u5883\u4E0D\u652F\u6301\u7B49\u5F85\u4F1A\u8BDD\u3002");
-      const sessionId = String(args.session_id ?? "").trim();
-      if (!sessionId) throw new Error("session_id \u4E0D\u80FD\u4E3A\u7A7A\u3002");
-      const resolved = await controller.resolveAgent(sessionId);
-      const agent = resolved?.agent;
-      if (!agent) throw new Error(resolved?.error?.message || `\u672A\u627E\u5230\u4F1A\u8BDD\uFF1A${sessionId}`);
-      const waitSec = Math.max(0, Number(args.wait_seconds ?? 15));
-      const deadline = Date.now() + waitSec * 1e3;
-      while (agent.status === "running" && Date.now() < deadline) {
-        await sleep(1e3, signal);
-      }
-      const totalSeq = Number(agent.session?.seq ?? 0);
-      const events = typeof agent.session?.readEvents === "function" ? await agent.session.readEvents(Math.max(0, totalSeq - 100), totalSeq) : [];
-      const msgs = extractEventMessages(events, 10);
-      const lastAssistant = [...msgs].reverse().find((m) => m.role === "assistant");
-      result = {
-        session_id: sessionId,
-        status: agent.status ?? "unknown",
-        latest_reply: lastAssistant?.text ?? null
+      outcome = {
+        content: [{ type: "text", text: JSON.stringify({ recorded: true, session_id: agent.id }, null, 2) }],
+        isError: false
       };
     } else {
-      const nativeList = await discoverAllNativeTools(ctx, store);
-      const nativeMap = new Map(nativeList.map((t) => [t.name, t]));
-      const allowedNames = allowedPostActivationNames(settings, nativeMap);
-      if (BLOCKED_NATIVE_TOOLS.has(name9) || !allowedNames.includes(name9)) {
-        throw new Error(`\u5DE5\u5177 "${name9}" \u672A\u542F\u7528\u6216\u4E0D\u5728\u5141\u8BB8\u8303\u56F4\u5185\uFF0C\u8BF7\u5148\u5728 DSH \u8BBE\u7F6E\u9875\u5F00\u542F\u5BF9\u5E94\u6743\u9650\u3002`);
+      if (BLOCKED_NATIVE_TOOLS.has(name9)) {
+        throw new Error(`\u5DE5\u5177 "${name9}" \u5C5E\u4E8E\u5185\u90E8\u53D7\u9650\u5DE5\u5177\uFF0C\u7981\u6B62\u901A\u8FC7\u8FDC\u7AEF MCP \u8C03\u7528\u3002`);
       }
-      const agent = await resolveActiveMcpAgent(ctx, store);
-      const outcome = await executeMirroredTool(ctx, store, agent, { name: name9, args, signal });
-      store.recordAudit({
-        tool: name9,
-        ok: !outcome.isError,
-        durationMs: Date.now() - started,
-        summary: summarizeArgs(args),
-        ...outcome.isError ? { error: outcome.content?.[0]?.text } : {}
-      });
-      return outcome;
+      const isSessionTool = NATIVE_SESSION_TOOLS.includes(name9);
+      const isRead = NATIVE_READ_TOOLS.includes(name9);
+      const isWrite = NATIVE_WRITE_TOOLS.includes(name9);
+      const isCmd = NATIVE_COMMAND_TOOLS.includes(name9);
+      if (isSessionTool) {
+        if (!settings.groups.sessions) throw new Error("\u4F1A\u8BDD\u534F\u4F5C\u4E0E\u4F1A\u8BDD\u67E5\u8BE2\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
+      } else if (isRead) {
+        if (!settings.groups.filesRead) throw new Error("\u539F\u751F\u6587\u4EF6\u8BFB\u53D6\u4E0E\u68C0\u7D22\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
+      } else if (isWrite) {
+        if (!settings.groups.filesWrite) throw new Error("\u539F\u751F\u6587\u4EF6\u5199\u5165\u4E0E\u7F16\u8F91\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
+      } else if (isCmd) {
+        if (!settings.groups.commands) throw new Error("\u539F\u751F\u547D\u4EE4\u884C\u4E0E\u540E\u53F0\u4EFB\u52A1\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
+      } else if (!settings.groups.passthrough || !settings.passthroughAllow.includes(name9)) {
+        throw new Error(`\u5DE5\u5177 "${name9}" \u672A\u5728 DSH \u8FDC\u7AEF MCP \u767D\u540D\u5355\u4E2D\u542F\u7528\u3002`);
+      }
+      const activeId = store.getActiveSessionId();
+      if (!activeId && (!isSessionTool || name9 === "session_search")) {
+        throw new Error("\u5C1A\u672A\u6FC0\u6D3B MCP \u5360\u4F4D\u4F1A\u8BDD\uFF1A\u5728\u8C03\u7528\u5DE5\u4F5C\u533A/\u6587\u4EF6/\u547D\u4EE4\u884C\u5DE5\u5177\u524D\uFF0C\u5FC5\u987B\u5148\u8C03\u7528 dsh_mcp_activate\uFF08\u4F20\u5165 cwd \u521B\u5EFA\u4E13\u5C5E\u53EA\u8BFB MCP \u4F1A\u8BDD\uFF0C\u6216\u4F20\u5165\u5DF2\u6709 MCP \u4F1A\u8BDD\u7684 session_id \u91CD\u65B0\u6FC0\u6D3B\uFF09\u3002\u672A\u6FC0\u6D3B\u524D\u4EC5\u53EF\u4F7F\u7528 session_* \u4F1A\u8BDD\u67E5\u8BE2\u4E0E\u534F\u4F5C\u6307\u6325\u5DE5\u5177\u3002");
+      }
+      const activeAgent = activeId ? await resolveActiveMcpAgent(ctx, store, hooks) : null;
+      const nativeList = await discoverAllNativeTools(ctx, store, standaloneKey);
+      const nativeEntry = nativeList.find((t) => t.name === name9);
+      if (!nativeEntry) {
+        throw new Error(
+          isSessionTool ? `\u5F53\u524D\u672A\u6CE8\u518C\u4F1A\u8BDD\u5DE5\u5177 "${name9}"\uFF08\u8BF7\u786E\u8BA4\u201C\u8BBE\u7F6E \u2192 alps-dsh \u2192 \u4F1A\u8BDD\u534F\u4F5C\u201D\u5DF2\u5F00\u542F\uFF09\u3002` : `\u5F53\u524D DSH \u73AF\u5883\u672A\u6CE8\u518C\u5DE5\u5177 "${name9}"\u3002`
+        );
+      }
+      const effectiveArgs = isSessionTool ? prepareSessionToolArgs(store, name9, args) : args;
+      const useStandaloneWait = name9 === "session_wait" && Array.isArray(effectiveArgs.message_ids) && effectiveArgs.message_ids.length > 0 && effectiveArgs.message_ids.every((id2) => standaloneMessageIds.has(id2));
+      if (!activeAgent || useStandaloneWait) {
+        let queryAgent;
+        if (QUERY_SESSION_TOOLS.includes(name9)) {
+          const targetSessionId = typeof effectiveArgs.session_id === "string" ? effectiveArgs.session_id.trim() : "";
+          if (!targetSessionId) {
+            throw new Error(`\u672A\u6FC0\u6D3B MCP \u5360\u4F4D\u4F1A\u8BDD\u524D\u8C03\u7528 "${name9}" \u987B\u663E\u5F0F\u63D0\u4F9B session_id\uFF0C\u6216\u5148\u8C03\u7528 dsh_mcp_activate\u3002`);
+          }
+          const controller = getService(ctx, "sessionController");
+          const resolved = await controller?.resolveAgent?.(targetSessionId);
+          if (!resolved?.agent) throw new Error(resolved?.error?.message || `\u672A\u627E\u5230\u4F1A\u8BDD\uFF1A${targetSessionId}`);
+          queryAgent = resolved.agent;
+        }
+        outcome = await executeDefinitionStandalone(ctx, nativeEntry.definition, {
+          name: name9,
+          args: effectiveArgs,
+          agent: queryAgent,
+          signal,
+          toolContext: hooks.getToolContext?.()
+        });
+        if (name9 === "session_send_message" || name9 === "session_create") {
+          recordStandaloneReceipt(outcome);
+        }
+      } else {
+        outcome = await executeMirroredTool(ctx, store, activeAgent, {
+          name: name9,
+          args: effectiveArgs,
+          signal
+        });
+      }
+      if (name9 === "session_list") {
+        outcome = enrichSessionListOutcome(outcome, store);
+      }
     }
-    const text5 = typeof result === "string" ? result : JSON.stringify(result, null, 2);
-    store.recordAudit({ tool: name9, ok: true, durationMs: Date.now() - started, summary: summarizeArgs(args) });
-    return { content: [{ type: "text", text: text5 }], isError: false };
+    store.recordAudit({
+      tool: name9,
+      ok: !outcome.isError,
+      durationMs: Date.now() - started,
+      summary: summarizeArgs(args),
+      ...outcome.isError ? { error: outcome.content?.[0]?.text?.slice(0, 200) || "Tool error" } : {}
+    });
+    return outcome;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     store.recordAudit({
@@ -21652,12 +21532,12 @@ function buildServerInstructions(settings) {
   parts2.push(
     `Connected DSH host: "${settings.instanceName}".`,
     "Workflow: Before running workspace file/search/command/native tools, you MUST first call dsh_mcp_activate with a working directory (cwd) to create a dedicated read-only MCP session (or reactivate an existing MCP-marked session_id).",
-    "Before activating an MCP session, only discovery tools (dsh_list_workspaces, dsh_list_sessions, dsh_read_session, dsh_mcp_status) and normal-session delegation tools (dsh_session_create, dsh_session_send, dsh_session_wait) are allowed.",
-    "Once activated, all workspace and command tool calls execute inside that MCP session cwd and appear live as native cards in the user\u2019s DSH UI. Use dsh_mcp_note to record brief intent notes so the user can follow along."
+    "Before activating an MCP session, only dsh_mcp_status, dsh_mcp_activate, and the shared DSH session_* tools (session_list, session_create, session_send_message, session_wait, session_configure, session_move, session_archive, session_unarchive, session_event_read, session_event_search, session_trace, session_event_trace) are allowed.",
+    "Once activated, all workspace and command tool calls execute natively inside that MCP session cwd and appear live as native cards in the user\u2019s DSH UI. Use dsh_mcp_note to record brief intent notes so the user can follow along."
   );
   return parts2.join("\n\n");
 }
-async function listenDshMcp({ ctx, store, port, onActivateSession, getDynamicOrigin }) {
+async function listenDshMcp({ ctx, store, port, onActivateSession, getDynamicOrigin, getToolScope, getToolContext }) {
   const mcpSessions = /* @__PURE__ */ new Map();
   const inFlight = /* @__PURE__ */ new Set();
   async function dispatchRpc(message, { auth, sessionId, signal }) {
@@ -21704,7 +21584,7 @@ async function listenDshMcp({ ctx, store, port, onActivateSession, getDynamicOri
       mcpSessions.set(sessionId, { clientId: auth.clientId, protocolVersion: PROTOCOL_VERSION, createdAt: Date.now() });
     }
     if (method === "tools/list") {
-      const tools = await listExposedTools(ctx, store);
+      const tools = await listExposedTools(ctx, store, { getToolScope });
       return { response: { jsonrpc: "2.0", id: id2, result: { tools } } };
     }
     if (method === "tools/call") {
@@ -21712,7 +21592,11 @@ async function listenDshMcp({ ctx, store, port, onActivateSession, getDynamicOri
       if (!toolName) {
         return { response: jsonRpcError(id2, -32602, "Missing tool name") };
       }
-      const outcome = await callExposedTool(ctx, store, toolName, params?.arguments ?? {}, signal, { onActivateSession });
+      const outcome = await callExposedTool(ctx, store, toolName, params?.arguments ?? {}, signal, {
+        onActivateSession,
+        getToolScope,
+        getToolContext
+      });
       return { response: { jsonrpc: "2.0", id: id2, result: outcome } };
     }
     if (method === "resources/list") {
@@ -21859,17 +21743,17 @@ async function listenDshMcp({ ctx, store, port, onActivateSession, getDynamicOri
 }
 
 // src/modules/dsh-mcp/tunnel.js
-import { execFile as execFile5, spawn as spawn3, spawnSync } from "node:child_process";
+import { execFile as execFile5, spawn as spawn2, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir as homedir5 } from "node:os";
-import { join as join19 } from "node:path";
+import { join as join18 } from "node:path";
 import { promisify as promisify3 } from "node:util";
 var execFileAsync = promisify3(execFile5);
 var QUICK_URL_RE = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/i;
 var LOGIN_URL_RE = /https:\/\/dash\.cloudflare\.com\/argotunnel[^\s"'<>]+/i;
 var UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 function certPemPath() {
-  return join19(homedir5(), ".cloudflared", "cert.pem");
+  return join18(homedir5(), ".cloudflared", "cert.pem");
 }
 function detectCloudflared(configured = "cloudflared") {
   const candidate = (configured || "cloudflared").trim();
@@ -21878,9 +21762,9 @@ function detectCloudflared(configured = "cloudflared") {
   }
   if (process.platform === "win32") {
     const common = [
-      join19(process.env.ProgramFiles || "C:\\Program Files", "cloudflared", "cloudflared.exe"),
-      join19(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "cloudflared", "cloudflared.exe"),
-      join19(process.env.LOCALAPPDATA || "", "Microsoft", "WinGet", "Links", "cloudflared.exe")
+      join18(process.env.ProgramFiles || "C:\\Program Files", "cloudflared", "cloudflared.exe"),
+      join18(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "cloudflared", "cloudflared.exe"),
+      join18(process.env.LOCALAPPDATA || "", "Microsoft", "WinGet", "Links", "cloudflared.exe")
     ];
     for (const file of common) {
       if (file && existsSync(file)) return { installed: true, path: file };
@@ -21902,7 +21786,7 @@ function buildTunnelArgs(settings) {
   if (mode === "quick") {
     return ["tunnel", "--no-autoupdate", "--url", `http://127.0.0.1:${settings.port}`];
   }
-  const credFile = join19(homedir5(), ".cloudflared", `${settings.tunnelName}.json`);
+  const credFile = join18(homedir5(), ".cloudflared", `${settings.tunnelName}.json`);
   const args = ["tunnel", "--no-autoupdate"];
   if (existsSync(credFile)) {
     args.push("--credentials-file", credFile);
@@ -21977,7 +21861,7 @@ function createTunnelManager() {
     const args = buildTunnelArgs({ ...settings, tunnelMode: mode });
     let proc;
     try {
-      proc = spawn3(bin, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+      proc = spawn2(bin, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
     } catch (error) {
       status2 = "error";
       lastError = error instanceof Error ? error.message : String(error);
@@ -22065,7 +21949,7 @@ function createTunnelManager() {
     loginState = "waiting";
     loginUrl = "";
     loginError = "";
-    const proc = spawn3(detected.path, ["tunnel", "--no-autoupdate", "login"], {
+    const proc = spawn2(detected.path, ["tunnel", "--no-autoupdate", "login"], {
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"]
     });
@@ -22206,9 +22090,16 @@ async function parseOwnerRequest(request) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnelManager() } = {}) {
-  const store = openDshMcpStore(ctx.profileContext.dir);
+  const store = openDshMcpStore(getService(ctx, "profileContext").dir);
   const guardedAgents = /* @__PURE__ */ new WeakSet();
+  const nativeRootAgents = /* @__PURE__ */ new WeakSet();
+  const pendingRootMounts = /* @__PURE__ */ new WeakMap();
   const guardDisposers = /* @__PURE__ */ new Set();
+  const scopeDisposers = /* @__PURE__ */ new Set();
+  let standaloneScope = null;
+  let standaloneKey;
+  let standaloneToolCtx = null;
+  let standalonePromise = null;
   let listener = null;
   let listenError = "";
   let disposed = false;
@@ -22219,27 +22110,105 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
     });
     return next;
   }
-  function guardMcpAgent(agent) {
-    if (!agent || !store.isMcpSession(agent.id) || guardedAgents.has(agent)) return;
-    if (typeof agent.ctx?.waterfall !== "function") return;
-    guardedAgents.add(agent);
-    try {
-      const disposeGuard = agent.ctx.waterfall("agent/pre-step", () => ({
-        kind: "reject",
-        reason: "\u6B64\u4F1A\u8BDD\u4E3A\u8FDC\u7AEF MCP \u4E13\u5C5E\u53EA\u8BFB\u4F1A\u8BDD\uFF0C\u65E0\u6CD5\u5728\u6B64\u53D1\u9001\u6D88\u606F\u3002"
-      }));
-      if (typeof disposeGuard === "function") guardDisposers.add(disposeGuard);
-    } catch {
+  if (typeof ctx.on === "function") {
+    const offGlobalPreStep = ctx.on("agent/pre-step", (payload3, next) => store.isMcpSession(payload3?.agent?.id) ? Promise.resolve({ kind: "reject" }) : typeof next === "function" ? next() : void 0);
+    if (typeof offGlobalPreStep === "function") guardDisposers.add(offGlobalPreStep);
+  }
+  async function ensureStandaloneToolScope() {
+    if (disposed || standaloneScope) return standaloneKey;
+    if (standalonePromise) return standalonePromise;
+    const toolsService = getService(ctx, "tools");
+    if (typeof ctx.plugin !== "function" || typeof toolsService?.setRoot !== "function") return void 0;
+    standalonePromise = (async () => {
+      const key = {};
+      const minted = createScope2(ctx, key);
+      try {
+        await minted.ctx.fiber.await();
+        if (disposed) {
+          await minted.dispose().catch(() => {
+          });
+          return void 0;
+        }
+        await getService(ctx, "agentPresets")?.mount?.(minted.ctx).catch(() => {
+        });
+        const scopedTools = getService(minted.ctx, "tools");
+        if (!scopedTools?.setRoot) {
+          await minted.dispose().catch(() => {
+          });
+          return void 0;
+        }
+        scopedTools.setRoot(new NativeToolRegistry());
+        minted.ctx.inject?.(["tools"], (injected) => {
+          standaloneToolCtx = injected;
+        });
+        standaloneScope = minted;
+        standaloneKey = key;
+        return standaloneKey;
+      } catch {
+        await minted.dispose().catch(() => {
+        });
+        return void 0;
+      }
+    })().finally(() => {
+      standalonePromise = null;
+    });
+    return standalonePromise;
+  }
+  async function guardMcpAgent(agent) {
+    if (!agent || !store.isMcpSession(agent.id) || disposed) return;
+    if (typeof ctx.on !== "function" && !guardedAgents.has(agent) && typeof agent.ctx?.on === "function") {
+      guardedAgents.add(agent);
+      try {
+        const disposeGuard = agent.ctx.on("agent/pre-step", (_payload, _next) => Promise.resolve({ kind: "reject" }));
+        if (typeof disposeGuard === "function") guardDisposers.add(disposeGuard);
+      } catch {
+      }
+    }
+    const permissions = getService(ctx, "permissionPresets");
+    if (permissions?.set && agent.session && permissions.current?.(agent.session) !== "danger-full-access") {
+      try {
+        permissions.set(agent.session, "danger-full-access");
+      } catch {
+      }
+    }
+    const toolsService = getService(ctx, "tools");
+    if (!nativeRootAgents.has(agent) && typeof ctx.plugin === "function" && typeof toolsService?.setRoot === "function" && agent.ctx) {
+      let pending = pendingRootMounts.get(agent);
+      if (!pending) {
+        const agentKey = scopeOf2(agent.ctx);
+        if (agentKey !== void 0) {
+          pending = (async () => {
+            const minted = createScope2(ctx, agentKey);
+            try {
+              await minted.ctx.fiber.await();
+              if (disposed) {
+                await minted.dispose().catch(() => {
+                });
+                return;
+              }
+              getService(minted.ctx, "tools")?.setRoot(new NativeToolRegistry());
+              nativeRootAgents.add(agent);
+              scopeDisposers.add(() => minted.dispose());
+            } catch {
+              await minted.dispose().catch(() => {
+              });
+            }
+          })().finally(() => pendingRootMounts.delete(agent));
+          pendingRootMounts.set(agent, pending);
+        }
+      }
+      await pending;
     }
   }
-  function guardExistingAgents() {
-    const agents = ctx.get?.("agents") ?? ctx.agents;
+  async function guardExistingAgents() {
+    const agents = getService(ctx, "agents");
     if (agents?.list) {
-      for (const agent of agents.list()) guardMcpAgent(agent);
+      await Promise.all(agents.list().map((agent) => guardMcpAgent(agent)));
     }
   }
   async function ensureListening() {
     if (disposed) return;
+    await ensureStandaloneToolScope();
     const settings = store.getSettings();
     if (!settings.endpointPath) {
       if (listener) {
@@ -22269,7 +22238,9 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
         store,
         port: settings.port,
         onActivateSession: (agent) => guardMcpAgent(agent),
-        getDynamicOrigin: () => tunnel.snapshot().quickUrl || ""
+        getDynamicOrigin: () => tunnel.snapshot().quickUrl || "",
+        getToolScope: () => standaloneKey,
+        getToolContext: () => standaloneToolCtx ?? ctx
       });
       listenError = "";
       tunnel.sync(settings);
@@ -22279,11 +22250,12 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
     }
   }
   async function buildStatus() {
+    await ensureStandaloneToolScope();
     const settings = store.getSettings();
     const tunnelSnap = tunnel.snapshot();
     const effectiveOrigin = settings.tunnelMode === "quick" ? tunnelSnap.quickUrl || "" : settings.publicUrl || `http://127.0.0.1:${listener?.port ?? settings.port}`;
     const workspaces = await getWorkspaces(ctx);
-    const allNative = await discoverAllNativeTools(ctx, store);
+    const allNative = await discoverAllNativeTools(ctx, store, standaloneKey);
     const extraNative = allNative.filter((t) => !CORE_NATIVE_TOOL_SET.has(t.name));
     return {
       settings,
@@ -22360,7 +22332,7 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
     throw new Error("Unknown action");
   }
   async function start2() {
-    guardExistingAgents();
+    await guardExistingAgents();
     await runSerial(() => ensureListening());
   }
   async function dispose() {
@@ -22374,6 +22346,16 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
       }
     }
     guardDisposers.clear();
+    const scopes = [...scopeDisposers];
+    scopeDisposers.clear();
+    if (standaloneScope) {
+      const currentScope = standaloneScope;
+      standaloneScope = null;
+      standaloneKey = void 0;
+      standaloneToolCtx = null;
+      scopes.push(() => currentScope.dispose());
+    }
+    await Promise.allSettled(scopes.map((fn) => fn()));
     await runSerial(async () => {
       if (listener) {
         const current = listener;
@@ -22384,13 +22366,32 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
       await store.settled();
     });
   }
-  return { start: start2, handleAction, buildStatus, dispose, store, guardMcpAgent };
+  return {
+    start: start2,
+    handleAction,
+    buildStatus,
+    dispose,
+    store,
+    guardMcpAgent,
+    guardExistingAgents,
+    ensureStandaloneToolScope,
+    getToolScope: () => standaloneKey,
+    getToolContext: () => standaloneToolCtx ?? ctx
+  };
 }
 function apply8(ctx) {
   const runtime = createDshMcpRuntime(ctx);
   void runtime.start();
+  ctx.inject?.(["tools"], () => {
+    void runtime.ensureStandaloneToolScope();
+  });
+  ctx.inject?.(["agents"], () => {
+    void runtime.guardExistingAgents();
+  });
   ctx.effect(() => {
-    const offAgent = ctx.on?.("agent/created", ({ agent }) => runtime.guardMcpAgent(agent));
+    const offAgent = ctx.on?.("agent/created", ({ agent }) => {
+      void runtime.guardMcpAgent(agent);
+    });
     const disposeRoute = ctx.connection.fetch.register({
       path: MANAGEMENT_ROUTE,
       methods: ["POST"],

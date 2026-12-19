@@ -44,10 +44,32 @@ export const DEFAULT_SETTINGS = Object.freeze({
   tunnelBin: 'cloudflared',
 })
 
+export const COLLABORATION_SESSION_TOOLS = Object.freeze([
+  'session_list',
+  'session_create',
+  'session_send_message',
+  'session_wait',
+  'session_configure',
+  'session_move',
+  'session_archive',
+  'session_unarchive',
+])
+export const QUERY_SESSION_TOOLS = Object.freeze([
+  'session_search',
+  'session_event_search',
+  'session_trace',
+  'session_event_trace',
+  'session_event_read',
+])
+export const NATIVE_SESSION_TOOLS = Object.freeze([
+  ...COLLABORATION_SESSION_TOOLS,
+  ...QUERY_SESSION_TOOLS,
+])
 export const NATIVE_READ_TOOLS = Object.freeze(['read', 'grep', 'glob'])
 export const NATIVE_WRITE_TOOLS = Object.freeze(['write', 'edit', 'apply_patch'])
 export const NATIVE_COMMAND_TOOLS = Object.freeze(['pwsh', 'job_list', 'job_output', 'job_kill'])
 export const CORE_NATIVE_TOOL_SET = new Set([
+  ...NATIVE_SESSION_TOOLS,
   ...NATIVE_READ_TOOLS,
   ...NATIVE_WRITE_TOOLS,
   ...NATIVE_COMMAND_TOOLS,

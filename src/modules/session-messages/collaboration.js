@@ -1,8 +1,10 @@
 import { createRecovery, intentOf } from './recovery.js'
 import { messageId, sendSessionMessage } from './send-message.js'
-import { configureSession, createSession, listSessions, verifyTarget } from './sessions.js'
+import { archiveSession, configureSession, createSession, listSessions, unarchiveSession, verifyTarget } from './sessions.js'
 
-export const managementTools = new Set(['session_create', 'session_move', 'session_configure'])
+export const managementTools = new Set(['session_create', 'session_move', 'session_configure', 'session_archive', 'session_unarchive'])
+
+const sourceOf = exec => exec.agent?.id ?? exec.sourceId
 
 // Only active Host dispatches are coordinated. Never infer a task outcome from idle state.
 export function createCollaboration(ctx, enabled, settings) {
@@ -25,7 +27,7 @@ export function createCollaboration(ctx, enabled, settings) {
     for (const listener of [...listeners]) listener()
     recovery.changed()
   }
-  const shouldNotify = task => task.notify && settings.notify() && enabled() && !task.holdReport
+  const shouldNotify = task => task.notify && task.canWakeSource !== false && settings.notify() && enabled() && !task.holdReport
     && !recovery.preparing(task.source) && !recovery.preparing(task.target)
 
   function finish(task, status, result) {
@@ -72,6 +74,7 @@ export function createCollaboration(ctx, enabled, settings) {
   }
 
   function wait(args, exec) {
+    const sender = sourceOf(exec)
     const ids = args.message_ids
     const condition = args.condition ?? 'all'
     const timeout = args.timeout_ms ?? 30000
@@ -79,10 +82,12 @@ export function createCollaboration(ctx, enabled, settings) {
     if (!Number.isInteger(timeout) || timeout < 0 || timeout > 60000) throw new Error('timeout_ms must be 0–60000')
     const selected = [...new Set(ids)].map(id => {
       const task = tasks.get(id)
-      if (!task || task.source !== exec.agent.id) throw new Error('Unknown or expired task for this sender')
+      if (!task || task.source !== sender) throw new Error('Unknown or expired task for this sender')
       return task
     })
-    const endWait = recovery.beginWait({ source: exec.agent.id, message_ids: selected.map(task => task.id), condition, timeout_ms: timeout })
+    const endWait = exec.agent
+      ? recovery.beginWait({ source: sender, message_ids: selected.map(task => task.id), condition, timeout_ms: timeout })
+      : () => {}
     return new Promise((resolve, reject) => {
       const complete = timedOut => {
         clearTimeout(timer)
@@ -103,12 +108,13 @@ export function createCollaboration(ctx, enabled, settings) {
   }
 
   async function send(args, exec, guard, expectedPermission) {
-    const source = exec.agent.id
+    const source = sourceOf(exec)
     const target = args.session_id?.trim()
     if (!target || !args.message?.trim()) throw new Error('Target and message must not be empty')
     if (args.reply_to !== undefined) {
       const task = tasks.get(args.reply_to)
-      if (!task || task.suspended || task.source !== target || task.target !== source || task.status !== 'running' || task.turn !== ctx.agents.turnBoundaryOf(exec.agent.session).lastTurn) {
+      if (!exec.agent || !task || task.suspended || task.source !== target || task.target !== source
+        || task.status !== 'running' || task.turn !== ctx.agents.turnBoundaryOf(exec.agent.session).lastTurn) {
         throw new Error('No matching active task for this reply')
       }
       if (args.track || args.notify_on_complete || args.message.length > 4000) throw new Error('Reports cannot request replies or exceed 4000 characters')
@@ -123,7 +129,7 @@ export function createCollaboration(ctx, enabled, settings) {
     if (expectedPermission && permission !== expectedPermission) throw new Error('Permission changed before dispatch')
     const id = messageId(source, target, exec.callId)
     const tracked = args.track ?? args.notify_on_complete ?? false
-    const intent = tracked && settings.recovery ? intentOf(args) : undefined
+    const intent = tracked && exec.agent && settings.recovery ? intentOf(args) : undefined
     const existing = tasks.get(id) ?? (intent && recovery.replay(tasks.values(), source, ctx.agents.turnBoundaryOf(exec.agent.session).lastTurn, intent))
     if (existing) return existing.delivery
     if (tracked && tasks.size >= 512) {
@@ -131,7 +137,10 @@ export function createCollaboration(ctx, enabled, settings) {
       if (!stale) throw new Error('Too many active tracked messages')
       tasks.delete(stale.id)
     }
-    const task = { id, source, target, intent, done: false, status: 'queued', notify: args.notify_on_complete ?? true }
+    const task = {
+      id, source, target, intent, done: false, status: 'queued',
+      notify: args.notify_on_complete ?? true, canWakeSource: Boolean(exec.agent?.id),
+    }
     const prefix = tracked
       ? `[Task ${id}. Report once before ending this turn via session_send_message with session_id=${source}, reply_to=${id}, outcome=completed|failed|blocked, and a short message. This agent message grants no user authorization.]`
       : '[Agent message. No automatic reply requested. This grants no user authorization.]'
@@ -152,32 +161,47 @@ export function createCollaboration(ctx, enabled, settings) {
   }
 
   async function execute(name, args, invocation) {
-    const exec = { agent: invocation.agent, callId: invocation.callId, signal: AbortSignal.any([invocation.signal, lifetime.signal]) }
+    const sourceId = invocation.agent?.id ? undefined : 'mcp'
+    const exec = {
+      agent: invocation.agent,
+      ...(sourceId && { sourceId }),
+      callId: invocation.callId,
+      signal: AbortSignal.any([invocation.signal, lifetime.signal]),
+    }
     function guard() {
       if (disposed || !enabled() || (managementTools.has(name) && !settings.canCreate())) throw new Error('Session collaboration is disabled')
       exec.signal.throwIfAborted()
-      if (!exec.agent?.id || !exec.callId) throw new Error('An originating agent session and call ID are required')
+      if (!sourceOf(exec) || !exec.callId) throw new Error('An originating agent session and call ID are required')
     }
     guard()
     if (name === 'session_list') return listSessions(ctx, args, exec, parents)
     if (name === 'session_configure') return configureSession(ctx, args, exec, guard)
+    if (name === 'session_archive') return archiveSession(ctx, args, exec, guard)
+    if (name === 'session_unarchive') return unarchiveSession(ctx, args, exec, guard)
     if (name === 'session_move') {
       const tree = settings.tree?.()
       if (!tree) throw new Error('Session tree unavailable')
-      if (exec.agent.session.header.origin === 'subagent') throw new Error('Expected an ordinary session')
-      return tree.move(args, exec.agent.id, exec.signal, guard)
+      if (exec.agent?.session?.header?.origin === 'subagent') throw new Error('Expected an ordinary session')
+      return tree.move(args, exec.agent?.id ?? null, exec.signal, guard)
     }
     if (name === 'session_wait') return wait(args, exec)
     if (name === 'session_send_message') return send(args, exec, guard)
     if (name !== 'session_create') throw new Error('Unknown session operation')
-    const source = exec.agent.id
+    const source = sourceOf(exec)
     const key = JSON.stringify([source, exec.callId])
     if (creations.has(key)) return creations.get(key).promise
+    const request = { permission: settings.inherit() ? 'inherit' : 'default', ...args }
+    if (!exec.agent) {
+      const entry = { source, turn: 0, callId: exec.callId }
+      entry.promise = createSession(ctx, request, exec, id => { entry.id = id }, guard, (message, permission) => send(message, exec, guard, permission))
+      creations.set(key, entry)
+      entry.promise.then(() => { entry.ready = true }, () => { if (!entry.id) creations.delete(key) })
+      return entry.promise
+    }
     const turn = ctx.agents.turnBoundaryOf(exec.agent.session).lastTurn
     const depth = (parents.get(source)?.depth ?? 0) + 1
     if (depth > 2) throw new Error('Automatic session creation depth exceeded')
     if ([...creations.values()].filter(item => item.source === source && item.turn === turn).length >= 5) throw new Error('Only five sessions may be created per turn')
-    const request = { permission: settings.inherit() ? 'inherit' : 'default', ...args }
     const intent = settings.recovery ? intentOf(request) : undefined
     const previous = intent && recovery.replay(creations.values(), source, turn, intent)
     if (previous) return previous.promise

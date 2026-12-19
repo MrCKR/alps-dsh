@@ -744,7 +744,7 @@ var zh2 = {
   "dshMcp.tunnelBin": "cloudflared \u8DEF\u5F84",
   "dshMcp.tunnelStatus": "\u96A7\u9053\u72B6\u6001\uFF1A{status}",
   "dshMcp.toolsTitle": "\u5DE5\u5177\u6743\u9650\u5206\u7EC4\uFF08\u6FC0\u6D3B MCP \u4F1A\u8BDD\u540E\u89E3\u9501\uFF0C\u65E0\u989D\u5916\u65F6\u95F4/\u5927\u5C0F\u786C\u9650\u5236\uFF09",
-  "dshMcp.group.sessions": "\u67E5\u8BE2\u5DE5\u4F5C\u533A/\u4F1A\u8BDD + \u6307\u6325\u5DF2\u6709\u666E\u901A\u4F1A\u8BDD\uFF08\u6FC0\u6D3B\u524D\u5373\u53EF\u4F7F\u7528\uFF09",
+  "dshMcp.group.sessions": "\u4F1A\u8BDD\u534F\u4F5C\u4E0E\u539F\u751F\u4F1A\u8BDD\u67E5\u8BE2\uFF08session_*\uFF0C\u6FC0\u6D3B\u524D\u5373\u53EF\u8DE8\u5DE5\u4F5C\u533A\u67E5\u8BE2\u3001\u6307\u6325\u4E0E\u5F52\u6863\uFF09",
   "dshMcp.group.filesRead": "\u539F\u751F\u6587\u4EF6\u8BFB\u53D6\u4E0E\u68C0\u7D22\uFF08read / grep / glob\uFF09",
   "dshMcp.group.filesWrite": "\u539F\u751F\u6587\u4EF6\u5199\u5165\u4E0E\u7F16\u8F91\uFF08write / edit / apply_patch\uFF09",
   "dshMcp.group.commands": "\u539F\u751F\u547D\u4EE4\u884C\u4E0E\u540E\u53F0\u4EFB\u52A1\uFF08pwsh / job_list / job_output / job_kill\uFF0C\u65E0\u8D85\u65F6\u5F3A\u6740\uFF09",
@@ -815,7 +815,7 @@ var en2 = {
   "dshMcp.tunnelBin": "cloudflared executable",
   "dshMcp.tunnelStatus": "Tunnel status: {status}",
   "dshMcp.toolsTitle": "Tool Permission Groups (unlocked after MCP session activation, no artificial caps)",
-  "dshMcp.group.sessions": "Discovery + delegate to existing normal sessions (available before activation)",
+  "dshMcp.group.sessions": "Session collaboration & native session queries (session_*, usable across workspaces before activation)",
   "dshMcp.group.filesRead": "Native file read & search (read / grep / glob)",
   "dshMcp.group.filesWrite": "Native file write & edit (write / edit / apply_patch)",
   "dshMcp.group.commands": "Native shell & background jobs (pwsh / job_list / job_output / job_kill)",
@@ -2363,10 +2363,32 @@ var DEFAULT_SETTINGS = Object.freeze({
   tunnelName: "",
   tunnelBin: "cloudflared"
 });
+var COLLABORATION_SESSION_TOOLS = Object.freeze([
+  "session_list",
+  "session_create",
+  "session_send_message",
+  "session_wait",
+  "session_configure",
+  "session_move",
+  "session_archive",
+  "session_unarchive"
+]);
+var QUERY_SESSION_TOOLS = Object.freeze([
+  "session_search",
+  "session_event_search",
+  "session_trace",
+  "session_event_trace",
+  "session_event_read"
+]);
+var NATIVE_SESSION_TOOLS = Object.freeze([
+  ...COLLABORATION_SESSION_TOOLS,
+  ...QUERY_SESSION_TOOLS
+]);
 var NATIVE_READ_TOOLS = Object.freeze(["read", "grep", "glob"]);
 var NATIVE_WRITE_TOOLS = Object.freeze(["write", "edit", "apply_patch"]);
 var NATIVE_COMMAND_TOOLS = Object.freeze(["pwsh", "job_list", "job_output", "job_kill"]);
 var CORE_NATIVE_TOOL_SET = /* @__PURE__ */ new Set([
+  ...NATIVE_SESSION_TOOLS,
   ...NATIVE_READ_TOOLS,
   ...NATIVE_WRITE_TOOLS,
   ...NATIVE_COMMAND_TOOLS

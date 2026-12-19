@@ -4,11 +4,13 @@
 
 | 工具 | 示例参数 | 结果 |
 | --- | --- | --- |
-| `session_create` | `{"title":"核对说明","permission":"read-only","message":"检查说明并回报"}` | 新会话 ID、权限、模型和跟踪 ID。省略消息只创建。 |
-| `session_list` | `{"query":"说明","limit":20}` | 按最近活动列出工作区内未归档的普通会话，支持 `status`、`created_by`、`offset`。显示可用的权限、模型和思考强度信息。 |
-| `session_configure` | `{"session_id":"目标ID","permission":"read-only","provider":"antigravity","model":"gemini-4-neon","reasoning_effort":"high"}` | 修改同一工作区内另一个空闲普通会话，返回修改后的设置。不会发送消息或改变全局默认值。 |
-| `session_move` | `{"session_id":"孙会话ID","parent_id":"主会话ID"}` | 移动整个分支，返回原父会话、新父会话和新深度。要移到顶层，用 `"to_root":true` 代替 `parent_id`。 |
-| `session_send_message` | `{"session_id":"目标ID","message":"再检查一次","track":true}` | `accepted` 表示原生收件箱已接纳。普通消息默认插话，跟踪任务默认排队。 |
+| `session_create` | `{"cwd":"D:\\workspace\\other","title":"核对说明","permission":"read-only","message":"检查说明并回报"}` | 在当前或指定 `cwd` 工作区创建普通会话（未打开过的目录会自动注册为新工作区），返回新会话 ID、权限、模型和跟踪 ID。省略消息只创建。 |
+| `session_list` | `{"query":"说明","all_workspaces":true,"include_archived":true,"limit":20}` | 默认按最近活动列出当前工作区未归档的普通会话；传 `cwd` 或 `all_workspaces: true` 可跨工作区查询（并附工作区汇总），传 `include_archived: true` 包含已归档会话。 |
+| `session_configure` | `{"session_id":"目标ID","permission":"read-only","provider":"antigravity","model":"gemini-4-neon","reasoning_effort":"high"}` | 跨工作区修改另一个空闲普通会话，返回修改后的设置。不会发送消息或改变全局默认值。 |
+| `session_archive` | `{"session_id":"目标ID","stop_activity":false}` | 跨工作区归档另一个普通会话；默认拒绝运行中会话，传 `stop_activity: true` 会先停止活动再归档。 |
+| `session_unarchive` | `{"session_id":"目标ID"}` | 跨工作区取消归档（恢复）已归档的普通会话到原工作区位置。 |
+| `session_move` | `{"session_id":"孙会话ID","parent_id":"主会话ID"}` | 在目标会话所属工作区树内移动整个分支，返回原父会话、新父会话和新深度。要移到顶层，用 `"to_root":true` 代替 `parent_id`。 |
+| `session_send_message` | `{"session_id":"目标ID","message":"再检查一次","track":true}` | 跨工作区向未归档普通会话发送消息；`accepted` 表示原生收件箱已接纳。普通消息默认插话，跟踪任务默认排队。 |
 | `session_send_message` | `{"session_id":"发起方ID","reply_to":"消息ID","outcome":"completed","message":"已核对"}` | 仅任务接收方可在对应轮次报告一次，可选 `failed` 或 `blocked`。 |
 | `session_wait` | `{"message_ids":["消息ID"],"condition":"all","timeout_ms":30000}` | 等全部或任意一条任务，最多 20 条和 60 秒。传 0 读取快照。 |
 

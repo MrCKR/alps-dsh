@@ -59,13 +59,13 @@ function buildServerInstructions(settings) {
   parts.push(
     `Connected DSH host: "${settings.instanceName}".`,
     'Workflow: Before running workspace file/search/command/native tools, you MUST first call dsh_mcp_activate with a working directory (cwd) to create a dedicated read-only MCP session (or reactivate an existing MCP-marked session_id).',
-    'Before activating an MCP session, only discovery tools (dsh_list_workspaces, dsh_list_sessions, dsh_read_session, dsh_mcp_status) and normal-session delegation tools (dsh_session_create, dsh_session_send, dsh_session_wait) are allowed.',
-    'Once activated, all workspace and command tool calls execute inside that MCP session cwd and appear live as native cards in the user’s DSH UI. Use dsh_mcp_note to record brief intent notes so the user can follow along.',
+    'Before activating an MCP session, only dsh_mcp_status, dsh_mcp_activate, and the shared DSH session_* tools (session_list, session_create, session_send_message, session_wait, session_configure, session_move, session_archive, session_unarchive, session_event_read, session_event_search, session_trace, session_event_trace) are allowed.',
+    'Once activated, all workspace and command tool calls execute natively inside that MCP session cwd and appear live as native cards in the user’s DSH UI. Use dsh_mcp_note to record brief intent notes so the user can follow along.',
   )
   return parts.join('\n\n')
 }
 
-export async function listenDshMcp({ ctx, store, port, onActivateSession, getDynamicOrigin }) {
+export async function listenDshMcp({ ctx, store, port, onActivateSession, getDynamicOrigin, getToolScope, getToolContext }) {
   const mcpSessions = new Map()
   const inFlight = new Set()
 
@@ -118,7 +118,7 @@ export async function listenDshMcp({ ctx, store, port, onActivateSession, getDyn
     }
 
     if (method === 'tools/list') {
-      const tools = await listExposedTools(ctx, store)
+      const tools = await listExposedTools(ctx, store, { getToolScope })
       return { response: { jsonrpc: '2.0', id, result: { tools } } }
     }
 
@@ -127,7 +127,11 @@ export async function listenDshMcp({ ctx, store, port, onActivateSession, getDyn
       if (!toolName) {
         return { response: jsonRpcError(id, -32602, 'Missing tool name') }
       }
-      const outcome = await callExposedTool(ctx, store, toolName, params?.arguments ?? {}, signal, { onActivateSession })
+      const outcome = await callExposedTool(ctx, store, toolName, params?.arguments ?? {}, signal, {
+        onActivateSession,
+        getToolScope,
+        getToolContext,
+      })
       return { response: { jsonrpc: '2.0', id, result: outcome } }
     }
 

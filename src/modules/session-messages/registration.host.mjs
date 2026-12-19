@@ -29,7 +29,7 @@ try {
   const plugin = ctx.plugin(Alps, { rewindEnabled: false, projectPluginsEnabled: false })
   await plugin
   await new Promise(resolve => setImmediate(resolve))
-  assert.deepEqual(ctx.tools.getAll().map(tool => tool.name).sort(), ['session_configure', 'session_create', 'session_list', 'session_move', 'session_send_message', 'session_wait'])
+  assert.deepEqual(ctx.tools.getAll().map(tool => tool.name).sort(), ['session_archive', 'session_configure', 'session_create', 'session_list', 'session_move', 'session_send_message', 'session_unarchive', 'session_wait'])
   assert.ok(routes.has('/api/alps-dsh/session-tree'))
   await plugin.dispose()
   assert.equal(routes.size, 0)

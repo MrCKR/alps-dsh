@@ -6,22 +6,47 @@ function fixture() {
   const events = []
   const prompts = []
   const agents = new Map()
-  const workspace = { id: 'w', path: '/project', sessionIds: [] }
+  const workspace = { id: 'w', path: '/project', title: 'project', sessionIds: [] }
+  const workspaces = [workspace]
   const flags = { notify: true, inherit: false, create: true, enabled: true }
   let count = 0
-  function add(id, permission = 'workspace-write') {
-    const session = { id, header: { cwd: workspace.path }, permission, turn: 1 }
+  let wsCount = 1
+  function add(id, permission = 'workspace-write', targetWs = workspace) {
+    const session = { id, header: { cwd: targetWs.path }, permission, turn: 1 }
     let selection = { provider: 'p', model: 'm' }
     const agent = { id, session, status: 'idle', runMaintenance: fn => fn(new AbortController().signal),
       model: { current: () => selection, select(selected) { selection = selected; events.push(['select', selected]) } } }
     agents.set(id, agent)
-    workspace.sessionIds.push(id)
+    if (!targetWs.sessionIds.includes(id)) targetWs.sessionIds.push(id)
     return agent
   }
   const root = add('root', 'danger-full-access')
   const target = add('target')
   const ctx = {
-    workspaceRegistry: { list: () => [workspace], archivedSessionIds: [] },
+    workspaceRegistry: {
+      list: () => workspaces,
+      archivedSessionIds: [],
+      async create(path) {
+        const existing = workspaces.find(w => w.path === path)
+        if (existing) return existing
+        const created = { id: `w-${++wsCount}`, path, title: path.split('/').at(-1), sessionIds: [] }
+        workspaces.push(created)
+        events.push(['workspace-create', path])
+        return created
+      },
+      async archiveSession(id, options = {}) {
+        const agent = agents.get(id)
+        if (!agent) throw new Error(`Unknown session: ${id}`)
+        if (agent.status === 'running' && options.stopActivity !== true) throw new Error('Session is active')
+        if (agent.status === 'running' && options.stopActivity === true) agent.status = 'idle'
+        if (!this.archivedSessionIds.includes(id)) this.archivedSessionIds.push(id)
+        events.push(['archive', id, Boolean(options.stopActivity)])
+      },
+      async unarchiveSession(id) {
+        this.archivedSessionIds = this.archivedSessionIds.filter(x => x !== id)
+        events.push(['unarchive', id])
+      },
+    },
     agentPresets: { presetForSession: () => 'standard' },
     agents: { get: id => agents.get(id), turnBoundaryOf: session => ({ lastTurn: session.turn }) },
     llm: { resolveCallConfig: async () => ({}) },
@@ -34,11 +59,32 @@ function fixture() {
       async catalog() { return { routableProviders: ['p'], groups: [{ id: 'p', models: ['m', 'other'].map(id => ({ id, reasoning: { efforts: [{ id: 'high' }] } })) }] } },
     },
     sessionController: {
-      async create(request) { events.push(['create', request]); return { sessionId: add('child-' + ++count, ctx.permissionPresets.defaultPreset).id, agentPreset: request.agentPreset } },
-      async resolveAgent(id) { return { agent: agents.get(id) } },
+      async create(request) {
+        events.push(['create', request])
+        const targetWs = request.workspaceId
+          ? workspaces.find(w => w.id === request.workspaceId)
+          : (workspaces.find(w => w.path === request.cwd) ?? workspace)
+        return { sessionId: add('child-' + ++count, ctx.permissionPresets.defaultPreset, targetWs).id, agentPreset: request.agentPreset }
+      },
+      async resolveAgent(id) {
+        const agent = agents.get(id)
+        return agent ? { agent } : { error: { message: `Session "${id}" not found` } }
+      },
       async rename({ title }) { events.push(['rename', title]); return { title } },
       async prompt(request) { events.push(['prompt']); prompts.push(request); return { accepted: true } },
-      async list() { return { items: [...agents.keys()].map(sessionId => ({ sessionId, agentAvailable: true, updatedAt: 10, blank: false, projections: { values: { title: `Title ${sessionId}` } } })) } },
+      async list() {
+        return {
+          items: [...agents.values()].map(a => ({
+            sessionId: a.id,
+            cwd: a.session.header.cwd,
+            running: a.status === 'running',
+            agentAvailable: true,
+            updatedAt: 10,
+            blank: false,
+            projections: { values: { title: `Title ${a.id}`, permissions: { currentValue: a.session.permission } } },
+          })),
+        }
+      },
     },
   }
   const service = createCollaboration(ctx, () => flags.enabled, { canCreate: () => flags.create, inherit: () => flags.inherit, notify: () => flags.notify })
@@ -47,7 +93,7 @@ function fixture() {
   const send = (extra = {}) => run('send_message', { session_id: 'target', message: 'work', track: true, ...extra })
   function claim(id, agent = target) { service.observe(agent.session, { type: 'user/message', data: { source: { kind: 'user', rpcId: id } } }) }
   function end(reason = 'completed', agent = target) { service.observe(agent.session, { type: 'turn/end', data: { turn: agent.session.turn, reason: { kind: reason } } }) }
-  return { ctx, events, prompts, root, target, agents, flags, service, run, send, claim, end }
+  return { ctx, events, prompts, root, target, agents, workspaces, add, flags, service, run, send, claim, end }
 }
 
 test('configure another session independently, carry compatible effort and reset to model default', async () => {
@@ -67,12 +113,12 @@ test('configure another session independently, carry compatible effort and reset
   assert.equal(f.prompts.length, 0)
 })
 
-test('configuration rejects invalid routes, busy targets, escalation and cross-workspace writes before mutation', async () => {
+test('configuration rejects invalid routes, busy targets, unknown targets and escalation before mutation', async () => {
   const f = fixture()
   const configure = args => f.run('configure', { session_id: 'target', ...args })
   await assert.rejects(configure({}), /Provide/)
   await assert.rejects(configure({ session_id: 'root', permission: 'read-only' }), /originating/)
-  await assert.rejects(configure({ session_id: 'external', permission: 'read-only' }), /outside/)
+  await assert.rejects(configure({ session_id: 'missing', permission: 'read-only' }), /not found/)
   await assert.rejects(configure({ permission: 'read-only', model: 'other' }), /both/)
   await assert.rejects(configure({ provider: 'p', model: 'missing' }), /unavailable/)
   await assert.rejects(configure({ permission: 'read-only', reasoning_effort: 'invalid' }), /Unsupported/)
@@ -148,7 +194,75 @@ test('limits counts per turn and depth independently, filters creator and archiv
   assert.deepEqual(page.items.map(item => item.session_id), ['child-2', 'child-3'])
   assert.equal(page.next_offset, 2)
   await assert.rejects(f.send({ session_id: 'child-1' }), /archived/)
-  await assert.rejects(f.send({ session_id: 'another-project' }), /outside/)
+  await assert.rejects(f.send({ session_id: 'missing-session' }), /not found/)
+})
+
+test('cross-workspace create auto-registers new cwd, list stays local by default, and archive/unarchive work across workspaces', async () => {
+  const f = fixture()
+  await assert.rejects(f.run('create', { cwd: 'relative/path' }), /absolute/)
+
+  // Creating in an unopened directory registers a new workspace and creates the child session there.
+  const cross = await f.run('create', { cwd: '/project-b', title: 'Other Repo', permission: 'read-only' })
+  assert.equal(cross.cwd, '/project-b')
+  assert.equal(f.workspaces.length, 2)
+  assert.equal(f.workspaces[1].path, '/project-b')
+
+  // Default session_list stays scoped to the caller's own workspace unless cwd or all_workspaces is passed.
+  const localList = await f.run('list')
+  assert.deepEqual(localList.items.map(i => i.session_id), ['root', 'target'])
+  assert.equal(localList.workspaces, undefined)
+
+  const targetWsList = await f.run('list', { cwd: '/project-b' })
+  assert.deepEqual(targetWsList.items.map(i => i.session_id), [cross.session_id])
+
+  const allList = await f.run('list', { all_workspaces: true })
+  assert.deepEqual(allList.items.map(i => i.session_id), ['root', 'target', cross.session_id])
+  assert.equal(allList.workspaces.length, 2)
+
+  // Cross-workspace configure & send_message succeed while respecting permissions.
+  const reconf = await f.run('configure', { session_id: cross.session_id, permission: 'workspace-write' })
+  assert.equal(reconf.permission, 'workspace-write')
+  const sent = await f.run('send_message', { session_id: cross.session_id, message: 'inspect repo b', track: true })
+  assert.equal(sent.accepted, true)
+
+  // Archive & unarchive across workspaces, respecting self-protection, permission ceiling, and running guard.
+  await assert.rejects(f.run('archive', { session_id: 'root' }), /originating/)
+  await assert.rejects(f.run('archive', { session_id: 'root' }, f.target), /Cannot delegate/)
+
+  const crossAgent = f.agents.get(cross.session_id)
+  crossAgent.status = 'running'
+  await assert.rejects(f.run('archive', { session_id: cross.session_id }), /active/)
+  const archived = await f.run('archive', { session_id: cross.session_id, stop_activity: true })
+  assert.deepEqual(archived, { session_id: cross.session_id, archived: true, already_archived: false })
+  assert.deepEqual(await f.run('archive', { session_id: cross.session_id }), { session_id: cross.session_id, archived: true, already_archived: true })
+
+  assert.deepEqual((await f.run('list', { cwd: '/project-b' })).items, [])
+  const withArchived = await f.run('list', { cwd: '/project-b', include_archived: true })
+  assert.equal(withArchived.items.length, 1)
+  assert.equal(withArchived.items[0].archived, true)
+
+  const restored = await f.run('unarchive', { session_id: cross.session_id })
+  assert.deepEqual(restored, { session_id: cross.session_id, archived: false, was_archived: true })
+  assert.deepEqual(await f.run('unarchive', { session_id: cross.session_id }), { session_id: cross.session_id, archived: false, was_archived: false })
+  assert.deepEqual((await f.run('list', { cwd: '/project-b' })).items.map(i => i.session_id), [cross.session_id])
+})
+
+test('standalone execution (no originating agent) lists all workspaces and coordinates tracked tasks', async () => {
+  const f = fixture()
+  const runStandalone = (name, args = {}, callId = `mcp-${Math.random()}`) =>
+    f.service.execute('session_' + name, args, { agent: undefined, signal: new AbortController().signal, callId })
+
+  const list = await runStandalone('list')
+  assert.equal(list.workspaces.length, 1)
+  assert.deepEqual(list.items.map(i => i.session_id), ['root', 'target'])
+
+  const dispatched = await runStandalone('send_message', { session_id: 'target', message: 'check build', track: true }, 'mcp-call-1')
+  assert.equal(dispatched.source_session_id, 'mcp')
+  f.claim(dispatched.message_id)
+  await f.run('send_message', { session_id: 'mcp', reply_to: dispatched.message_id, outcome: 'completed', message: 'all green' }, f.target)
+  const waited = await runStandalone('wait', { message_ids: [dispatched.message_id], timeout_ms: 0 })
+  assert.equal(waited.timed_out, false)
+  assert.equal(waited.tasks[0].result, 'all green')
 })
 
 test('wait any/all tracks exact RPC and turn, accepts only the recipient report and prevents reply loops', async () => {

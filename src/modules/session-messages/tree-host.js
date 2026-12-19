@@ -170,8 +170,8 @@ export function createTreeHost(ctx, enabled) {
     const check = await checkMembers(signal)
     const depth = await store.move({ id, from, parent }, changes => {
       guard()
-      if (changes.has(caller)) throw new Error('Cannot move your own session or its ancestors')
-      const ids = new Set([caller, ...changes.keys()])
+      if (caller && changes.has(caller)) throw new Error('Cannot move your own session or its ancestors')
+      const ids = new Set(changes.keys())
       if (parent) ids.add(parent)
       check(ids)
     })

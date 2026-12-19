@@ -208,6 +208,9 @@ test('move independent roots, block cycles, stale moves, unavailable targets and
   for (const args of [['root', 'a'], ['root', 'root'], ['root', 'b'], ['b', 'c'], ['a', 'other'], ['a', 'missing']]) {
     await assert.rejects(f.move(...args))
   }
+  // Cross-workspace caller can reorganize sessions that live together inside another workspace.
+  assert.deepEqual(await f.move('elsewhere', 'other'), { session_id: 'elsewhere', parent_id: 'other', depth: 1 })
+  assert.deepEqual(await f.move('elsewhere', null), { session_id: 'elsewhere', previous_parent_id: 'other', depth: 0 })
   f.registry.archivedSessionIds.push('c')
   await assert.rejects(f.move('a', 'c'))
   f.registry.archivedSessionIds = []

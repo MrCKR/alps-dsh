@@ -1,7 +1,9 @@
+import { createScope, scopeOf } from '@deepseek-ai/dsh-scope'
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
 import { CORE_NATIVE_TOOL_SET, MANAGEMENT_ROUTE } from './contract.js'
 import { listenDshMcp } from './server.js'
 import { openDshMcpStore } from './store.js'
-import { discoverAllNativeTools, getWorkspaces } from './tools.js'
+import { discoverAllNativeTools, getService, getWorkspaces } from './tools.js'
 import { createTunnelManager } from './tunnel.js'
 
 export const name = 'my-dsh/dsh-mcp'
@@ -35,9 +37,16 @@ async function parseOwnerRequest(request) {
 }
 
 export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnelManager() } = {}) {
-  const store = openDshMcpStore(ctx.profileContext.dir)
+  const store = openDshMcpStore(getService(ctx, 'profileContext').dir)
   const guardedAgents = new WeakSet()
+  const nativeRootAgents = new WeakSet()
+  const pendingRootMounts = new WeakMap()
   const guardDisposers = new Set()
+  const scopeDisposers = new Set()
+  let standaloneScope = null
+  let standaloneKey
+  let standaloneToolCtx = null
+  let standalonePromise = null
   let listener = null
   let listenError = ''
   let disposed = false
@@ -49,31 +58,109 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
     return next
   }
 
-  // Permanently block human/local LLM turns on any MCP-marked session.
-  function guardMcpAgent(agent) {
-    if (!agent || !store.isMcpSession(agent.id) || guardedAgents.has(agent)) return
-    if (typeof agent.ctx?.waterfall !== 'function') return
-    guardedAgents.add(agent)
-    try {
-      const disposeGuard = agent.ctx.waterfall('agent/pre-step', () => ({
-        kind: 'reject',
-        reason: '此会话为远端 MCP 专属只读会话，无法在此发送消息。',
-      }))
-      if (typeof disposeGuard === 'function') guardDisposers.add(disposeGuard)
-    } catch {
-      // Ignore if agent scope is already disposed.
+  // Global Cordis waterfall listener for `agent/pre-step` (same pattern as DSH ArchivedSessionGate).
+  // Never call `ctx.waterfall('agent/pre-step', ...)`, which *emits* the waterfall instead of subscribing!
+  if (typeof ctx.on === 'function') {
+    const offGlobalPreStep = ctx.on('agent/pre-step', (payload, next) =>
+      store.isMcpSession(payload?.agent?.id)
+        ? Promise.resolve({ kind: 'reject' })
+        : (typeof next === 'function' ? next() : undefined))
+    if (typeof offGlobalPreStep === 'function') guardDisposers.add(offGlobalPreStep)
+  }
+
+  async function ensureStandaloneToolScope() {
+    if (disposed || standaloneScope) return standaloneKey
+    if (standalonePromise) return standalonePromise
+    const toolsService = getService(ctx, 'tools')
+    if (typeof ctx.plugin !== 'function' || typeof toolsService?.setRoot !== 'function') return undefined
+    standalonePromise = (async () => {
+      const key = {}
+      const minted = createScope(ctx, key)
+      try {
+        await minted.ctx.fiber.await()
+        if (disposed) {
+          await minted.dispose().catch(() => {})
+          return undefined
+        }
+        await getService(ctx, 'agentPresets')?.mount?.(minted.ctx).catch(() => {})
+        const scopedTools = getService(minted.ctx, 'tools')
+        if (!scopedTools?.setRoot) {
+          await minted.dispose().catch(() => {})
+          return undefined
+        }
+        scopedTools.setRoot(new NativeToolRegistry())
+        minted.ctx.inject?.(['tools'], injected => {
+          standaloneToolCtx = injected
+        })
+        standaloneScope = minted
+        standaloneKey = key
+        return standaloneKey
+      } catch {
+        await minted.dispose().catch(() => {})
+        return undefined
+      }
+    })().finally(() => {
+      standalonePromise = null
+    })
+    return standalonePromise
+  }
+
+  // Permanently block human/local LLM turns on any MCP-marked session,
+  // grant owner tool preset, and mount DSH NativeToolRegistry on its Agent scope.
+  async function guardMcpAgent(agent) {
+    if (!agent || !store.isMcpSession(agent.id) || disposed) return
+    if (typeof ctx.on !== 'function' && !guardedAgents.has(agent) && typeof agent.ctx?.on === 'function') {
+      guardedAgents.add(agent)
+      try {
+        const disposeGuard = agent.ctx.on('agent/pre-step', (_payload, _next) =>
+          Promise.resolve({ kind: 'reject' }))
+        if (typeof disposeGuard === 'function') guardDisposers.add(disposeGuard)
+      } catch {
+        // Ignore if agent scope is already disposed.
+      }
+    }
+    const permissions = getService(ctx, 'permissionPresets')
+    if (permissions?.set && agent.session && permissions.current?.(agent.session) !== 'danger-full-access') {
+      try { permissions.set(agent.session, 'danger-full-access') } catch {}
+    }
+    const toolsService = getService(ctx, 'tools')
+    if (!nativeRootAgents.has(agent) && typeof ctx.plugin === 'function' && typeof toolsService?.setRoot === 'function' && agent.ctx) {
+      let pending = pendingRootMounts.get(agent)
+      if (!pending) {
+        const agentKey = scopeOf(agent.ctx)
+        if (agentKey !== undefined) {
+          pending = (async () => {
+            const minted = createScope(ctx, agentKey)
+            try {
+              await minted.ctx.fiber.await()
+              if (disposed) {
+                await minted.dispose().catch(() => {})
+                return
+              }
+              getService(minted.ctx, 'tools')?.setRoot(new NativeToolRegistry())
+              nativeRootAgents.add(agent)
+              scopeDisposers.add(() => minted.dispose())
+            } catch {
+              await minted.dispose().catch(() => {})
+            }
+          })().finally(() => pendingRootMounts.delete(agent))
+          pendingRootMounts.set(agent, pending)
+        }
+      }
+      await pending
     }
   }
 
-  function guardExistingAgents() {
-    const agents = ctx.get?.('agents') ?? ctx.agents
+  async function guardExistingAgents() {
+    const agents = getService(ctx, 'agents')
     if (agents?.list) {
-      for (const agent of agents.list()) guardMcpAgent(agent)
+      await Promise.all(agents.list().map(agent => guardMcpAgent(agent)))
     }
   }
 
   async function ensureListening() {
     if (disposed) return
+    await ensureStandaloneToolScope()
     const settings = store.getSettings()
     if (!settings.endpointPath) {
       if (listener) {
@@ -102,6 +189,8 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
         port: settings.port,
         onActivateSession: agent => guardMcpAgent(agent),
         getDynamicOrigin: () => tunnel.snapshot().quickUrl || '',
+        getToolScope: () => standaloneKey,
+        getToolContext: () => standaloneToolCtx ?? ctx,
       })
       listenError = ''
       tunnel.sync(settings)
@@ -114,13 +203,14 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
   }
 
   async function buildStatus() {
+    await ensureStandaloneToolScope()
     const settings = store.getSettings()
     const tunnelSnap = tunnel.snapshot()
     const effectiveOrigin = settings.tunnelMode === 'quick'
       ? (tunnelSnap.quickUrl || '')
       : (settings.publicUrl || `http://127.0.0.1:${listener?.port ?? settings.port}`)
     const workspaces = await getWorkspaces(ctx)
-    const allNative = await discoverAllNativeTools(ctx, store)
+    const allNative = await discoverAllNativeTools(ctx, store, standaloneKey)
     const extraNative = allNative.filter(t => !CORE_NATIVE_TOOL_SET.has(t.name))
     return {
       settings,
@@ -199,7 +289,7 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
   }
 
   async function start() {
-    guardExistingAgents()
+    await guardExistingAgents()
     await runSerial(() => ensureListening())
   }
 
@@ -211,6 +301,16 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
       try { off() } catch {}
     }
     guardDisposers.clear()
+    const scopes = [...scopeDisposers]
+    scopeDisposers.clear()
+    if (standaloneScope) {
+      const currentScope = standaloneScope
+      standaloneScope = null
+      standaloneKey = undefined
+      standaloneToolCtx = null
+      scopes.push(() => currentScope.dispose())
+    }
+    await Promise.allSettled(scopes.map(fn => fn()))
     await runSerial(async () => {
       if (listener) {
         const current = listener
@@ -221,15 +321,30 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
     })
   }
 
-  return { start, handleAction, buildStatus, dispose, store, guardMcpAgent }
+  return {
+    start,
+    handleAction,
+    buildStatus,
+    dispose,
+    store,
+    guardMcpAgent,
+    guardExistingAgents,
+    ensureStandaloneToolScope,
+    getToolScope: () => standaloneKey,
+    getToolContext: () => standaloneToolCtx ?? ctx,
+  }
 }
 
 export function apply(ctx) {
   const runtime = createDshMcpRuntime(ctx)
   void runtime.start()
 
+  // `tools` and `agents` may mount after `dsh-mcp` during Host boot; wire them reactively without blocking startup.
+  ctx.inject?.(['tools'], () => { void runtime.ensureStandaloneToolScope() })
+  ctx.inject?.(['agents'], () => { void runtime.guardExistingAgents() })
+
   ctx.effect(() => {
-    const offAgent = ctx.on?.('agent/created', ({ agent }) => runtime.guardMcpAgent(agent))
+    const offAgent = ctx.on?.('agent/created', ({ agent }) => { void runtime.guardMcpAgent(agent) })
     const disposeRoute = ctx.connection.fetch.register({
       path: MANAGEMENT_ROUTE,
       methods: ['POST'],

@@ -9,7 +9,7 @@ export function messageId(source, target, callId) {
 /** Use the native session controller for both delivery modes. */
 export async function sendSessionMessage(controller, args, exec, enabled = true) {
   if (!enabled) throw new Error('Cross-session messages are disabled in Settings → alps-dsh')
-  const source = exec.agent?.id
+  const source = exec.agent?.id ?? exec.sourceId
   if (typeof source !== 'string' || !source) throw new Error('An originating agent session is required')
   if (typeof args.session_id !== 'string' || !args.session_id.trim()) throw new Error('session_id must not be empty')
   if (typeof args.message !== 'string' || !args.message.trim()) throw new Error('message must not be empty')

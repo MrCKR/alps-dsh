@@ -1,71 +1,34 @@
-import { spawn } from 'node:child_process'
-import { randomBytes, randomUUID } from 'node:crypto'
-import { lstat, mkdir, readdir, readFile, realpath, rename, stat, unlink, writeFile } from 'node:fs/promises'
-import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { realpath, stat } from 'node:fs/promises'
+import { basename, isAbsolute, resolve } from 'node:path'
+import { ToolExecutionPipeline, executeToolBatch } from '@deepseek-ai/dsh-tools/pipeline'
 import {
   BLOCKED_NATIVE_TOOLS,
   CORE_NATIVE_TOOL_SET,
   NATIVE_COMMAND_TOOLS,
   NATIVE_READ_TOOLS,
+  NATIVE_SESSION_TOOLS,
   NATIVE_WRITE_TOOLS,
+  QUERY_SESSION_TOOLS,
 } from './contract.js'
 import { sanitizeToolInputSchema } from './schema.js'
-
-const SKIP_DIRS = new Set(['.git', 'node_modules', '.next', 'dist', 'build', '.venv', '__pycache__'])
-const PREFIX_START = '<alps-message-prefix>\n'
-const PREFIX_END = '\n</alps-message-prefix>'
 
 // Per-session serialization queue & turn counter for clean DSH timeline mirroring.
 const sessionQueues = new WeakMap()
 const sessionTurns = new WeakMap()
-const fallbackJobs = new Map() // jobId -> { id, command, cwd, status, exitCode, output, startedAt, child }
+// Track message_ids dispatched before MCP session activation so session_wait still resolves them after activation.
+const standaloneMessageIds = new Set()
+
+// Safe service lookup: on a Cordis Context (`typeof ctx.get === 'function'`), NEVER read `ctx[key]`
+// directly when `ctx.get(key)` returns undefined, or Cordis's Proxy throws `cannot get property without inject`!
+export function getService(ctx, key) {
+  if (!ctx) return undefined
+  return typeof ctx.get === 'function' ? ctx.get(key) : ctx[key]
+}
 
 function normalizeCompare(p) {
   const resolved = resolve(p).replace(/[\\/]+$/, '')
   return process.platform === 'win32' ? resolved.toLowerCase() : resolved
-}
-
-function stripMessagePrefix(text) {
-  if (typeof text !== 'string') return ''
-  if (!text.startsWith(PREFIX_START)) return text
-  const cut = text.indexOf(PREFIX_END, PREFIX_START.length)
-  return cut < 0 ? text : text.slice(cut + PREFIX_END.length).trimStart()
-}
-
-function extractEventMessages(events, limit = 30) {
-  const messages = []
-  for (const ev of events) {
-    if (ev?.surfaceOp && ev.surfaceOp !== 'append') continue
-    if (ev?.type === 'user/message') {
-      const msg = ev.data
-      if (msg?.source?.kind !== 'user') continue
-      const content = Array.isArray(msg.content) ? msg.content : []
-      const text = content
-        .filter(b => b?.type === 'text' && typeof b.text === 'string')
-        .map(b => stripMessagePrefix(b.text))
-        .filter(Boolean)
-        .join('\n')
-        .trim()
-      if (text) messages.push({ seq: ev.seq, role: 'user', text })
-    } else if (ev?.type === 'assistant/message') {
-      const msg = ev.data?.message ?? ev.data
-      if (msg?.source?.kind && msg.source.kind !== 'model') continue
-      const content = Array.isArray(msg?.content) ? msg.content : []
-      const text = content
-        .filter(b => b?.type === 'text' && typeof b.text === 'string')
-        .map(b => b.text)
-        .filter(Boolean)
-        .join('\n')
-        .trim()
-      const tools = content
-        .filter(b => b?.type === 'tool-call' && b.name)
-        .map(b => b.name)
-      if (text || tools.length > 0) {
-        messages.push({ seq: ev.seq, role: 'assistant', ...(text ? { text } : {}), ...(tools.length ? { tools } : {}) })
-      }
-    }
-  }
-  return messages.slice(-limit)
 }
 
 function summarizeArgs(args) {
@@ -78,15 +41,9 @@ function summarizeArgs(args) {
   }
 }
 
-async function sleep(ms, signal) {
-  return new Promise((resolvePromise, reject) => {
-    const timer = setTimeout(resolvePromise, ms)
-    const onAbort = () => {
-      clearTimeout(timer)
-      reject(new Error('Aborted'))
-    }
-    signal?.addEventListener('abort', onAbort, { once: true })
-  })
+function hostHintPrefix(settings) {
+  const hint = settings.customInstructions ? ` (${settings.customInstructions})` : ''
+  return `[Host: ${settings.instanceName}]${hint}`
 }
 
 function enqueueOnSession(session, fn) {
@@ -153,7 +110,7 @@ async function appendTimelineNote(agent, instanceName, text) {
 }
 
 export async function getWorkspaces(ctx) {
-  const registry = ctx.get?.('workspaceRegistry') ?? ctx.workspaceRegistry
+  const registry = getService(ctx, 'workspaceRegistry')
   const list = registry?.list?.() ?? []
   const seen = new Set()
   const out = []
@@ -164,7 +121,7 @@ export async function getWorkspaces(ctx) {
     seen.add(key)
     out.push({
       id: ws.id ?? null,
-      name: ws.name ?? basename(ws.path),
+      name: ws.title ?? ws.name ?? basename(ws.path),
       path: ws.path,
       session_count: Array.isArray(ws.sessionIds) ? ws.sessionIds.length : 0,
     })
@@ -172,15 +129,15 @@ export async function getWorkspaces(ctx) {
   return out
 }
 
-function pickSampleAgent(ctx, store) {
-  const agents = ctx.get?.('agents') ?? ctx.agents
-  if (!agents) return undefined
+function pickActiveOrSampleScope(ctx, store, standaloneKey) {
+  const agents = getService(ctx, 'agents')
   const activeId = store?.getActiveSessionId?.()
-  if (activeId && typeof agents.get === 'function') {
+  if (activeId && typeof agents?.get === 'function') {
     const active = agents.get(activeId)
     if (active) return active
   }
-  if (typeof agents.list === 'function') {
+  if (standaloneKey !== undefined) return standaloneKey
+  if (typeof agents?.list === 'function') {
     for (const agent of agents.list()) {
       if (agent?.session?.header?.origin !== 'subagent') return agent
     }
@@ -188,25 +145,33 @@ function pickSampleAgent(ctx, store) {
   return undefined
 }
 
-export async function discoverAllNativeTools(ctx, store) {
-  const toolsService = ctx.get?.('tools') ?? ctx.tools
+function collectToolDefinitions(ctx, store, standaloneKey) {
+  const toolsService = getService(ctx, 'tools')
   if (!toolsService?.getAll) return []
-  const agent = pickSampleAgent(ctx, store)
-  let defs = []
-  try {
-    defs = [...(toolsService.getAll(agent) ?? [])]
-  } catch {
+  const primaryScope = pickActiveOrSampleScope(ctx, store, standaloneKey)
+  const candidates = []
+  for (const scope of [primaryScope, standaloneKey, undefined]) {
+    if (candidates.length > 0 && scope === undefined && standaloneKey !== undefined) continue
     try {
-      defs = [...(toolsService.getAll() ?? [])]
+      const list = scope === undefined ? toolsService.getAll() : toolsService.getAll(scope)
+      if (Array.isArray(list) && list.length > 0) {
+        candidates.push(...list)
+        if (scope === primaryScope && list.some(t => t?.name !== 'run_code')) break
+      }
     } catch {
-      defs = []
+      // Try next scope fallback.
     }
   }
+  return candidates
+}
+
+export async function discoverAllNativeTools(ctx, store, standaloneKey) {
+  const defs = collectToolDefinitions(ctx, store, standaloneKey)
   const seen = new Set()
   const out = []
   for (const def of defs) {
     if (!def || typeof def.name !== 'string') continue
-    if (BLOCKED_NATIVE_TOOLS.has(def.name) || def.name.startsWith('dsh_')) continue
+    if (BLOCKED_NATIVE_TOOLS.has(def.name) || def.name.startsWith('dsh_mcp_')) continue
     if (seen.has(def.name)) continue
     seen.add(def.name)
     out.push({
@@ -215,143 +180,53 @@ export async function discoverAllNativeTools(ctx, store) {
       host: def.host ?? 'bound',
       core: CORE_NATIVE_TOOL_SET.has(def.name),
       inputSchema: sanitizeToolInputSchema(def.parameters),
+      definition: def,
     })
   }
   out.sort((a, b) => a.name.localeCompare(b.name))
   return out
 }
 
-const FALLBACK_SCHEMAS = {
-  read: {
-    description: 'Read a UTF-8 text file relative to the active MCP session cwd or by absolute path.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        file_path: { type: 'string', description: 'Absolute path or path relative to the active session cwd.' },
-        offset: { type: 'integer', description: 'Optional 1-based start line.' },
-        limit: { type: 'integer', description: 'Optional max lines to return.' },
-      },
-      required: ['file_path'],
-    },
-  },
-  grep: {
-    description: 'Search text or regex across files in the active MCP session cwd.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        pattern: { type: 'string', description: 'Regex or substring pattern.' },
-        path: { type: 'string', description: 'Optional file or directory relative to active cwd.' },
-      },
-      required: ['pattern'],
-    },
-  },
-  glob: {
-    description: 'Find files matching a glob pattern inside the active MCP session cwd.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        pattern: { type: 'string', description: 'Glob pattern (e.g. "**/*.js").' },
-        path: { type: 'string', description: 'Optional base directory relative to active cwd.' },
-      },
-      required: ['pattern'],
-    },
-  },
-  write: {
-    description: 'Create or overwrite a UTF-8 file relative to the active MCP session cwd or by absolute path.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        file_path: { type: 'string', description: 'Target file path.' },
-        content: { type: 'string', description: 'Full file content.' },
-      },
-      required: ['file_path', 'content'],
-    },
-  },
-  edit: {
-    description: 'Replace text in a UTF-8 file.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        file_path: { type: 'string', description: 'Target file path.' },
-        old_string: { type: 'string', description: 'Exact existing text to replace.' },
-        new_string: { type: 'string', description: 'Replacement text.' },
-        replace_all: { type: 'boolean', description: 'Replace all occurrences (default false).' },
-      },
-      required: ['file_path', 'old_string', 'new_string'],
-    },
-  },
-  pwsh: {
-    description: 'Run a shell command in the active MCP session cwd without artificial timeout kills. Long commands can run in background and be inspected via job_output.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        command: { type: 'string', description: 'Command string to execute.' },
-        background: { type: 'boolean', description: 'Start in background immediately and return a job_id.' },
-      },
-      required: ['command'],
-    },
-  },
-  job_list: {
-    description: 'List background jobs started from this MCP session.',
-    inputSchema: { type: 'object', properties: {} },
-  },
-  job_output: {
-    description: 'Read output and status of a background job.',
-    inputSchema: {
-      type: 'object',
-      properties: { job_id: { type: 'string', description: 'Background job ID.' } },
-      required: ['job_id'],
-    },
-  },
-  job_kill: {
-    description: 'Stop a running background job.',
-    inputSchema: {
-      type: 'object',
-      properties: { job_id: { type: 'string', description: 'Background job ID.' } },
-      required: ['job_id'],
-    },
-  },
-}
-
 function allowedPostActivationNames(settings, nativeMap) {
   const names = []
-  const addIf = list => {
-    for (const n of list) {
-      if (nativeMap.has(n) || Object.hasOwn(FALLBACK_SCHEMAS, n)) names.push(n)
+  if (settings.groups.filesRead) {
+    for (const name of NATIVE_READ_TOOLS) {
+      if (nativeMap.has(name)) names.push(name)
     }
   }
-  if (settings.groups.filesRead) addIf(NATIVE_READ_TOOLS)
-  if (settings.groups.filesWrite) addIf(NATIVE_WRITE_TOOLS)
-  if (settings.groups.commands) addIf(NATIVE_COMMAND_TOOLS)
+  if (settings.groups.filesWrite) {
+    for (const name of NATIVE_WRITE_TOOLS) {
+      if (nativeMap.has(name)) names.push(name)
+    }
+  }
+  if (settings.groups.commands) {
+    for (const name of NATIVE_COMMAND_TOOLS) {
+      if (nativeMap.has(name)) names.push(name)
+    }
+  }
   if (settings.groups.passthrough) {
-    for (const n of settings.passthroughAllow) {
-      if (!BLOCKED_NATIVE_TOOLS.has(n) && nativeMap.has(n) && !names.includes(n)) names.push(n)
+    for (const name of settings.passthroughAllow) {
+      if (!CORE_NATIVE_TOOL_SET.has(name) && nativeMap.has(name)) names.push(name)
     }
   }
   return names
 }
 
-function hostHintPrefix(settings) {
-  const bits = [`[${settings.instanceName}]`]
-  if (settings.customInstructions) bits.push(settings.customInstructions.slice(0, 160))
-  return bits.join(' ')
-}
-
-export async function listExposedTools(ctx, store) {
+export async function listExposedTools(ctx, store, hooks = {}) {
   const settings = store.getSettings()
   const prefix = hostHintPrefix(settings)
-  const list = []
-
-  // Phase-1 tools: always available before activating an MCP session.
-  list.push(
+  const standaloneKey = hooks.getToolScope?.()
+  const nativeList = await discoverAllNativeTools(ctx, store, standaloneKey)
+  const nativeMap = new Map(nativeList.map(t => [t.name, t]))
+  const list = [
     {
       name: 'dsh_mcp_status',
-      description: `${prefix} Show this DSH host name, custom instructions, active MCP session (session_id & cwd), and enabled tool groups.`,
+      description: `${prefix} Show this DSH host name, custom instructions, registered workspaces, active MCP session (session_id & cwd), and enabled tool groups.`,
       inputSchema: { type: 'object', properties: {} },
     },
     {
       name: 'dsh_mcp_activate',
-      description: `${prefix} REQUIRED before running file/search/command/native tools. Either pass "cwd" to create and claim a new read-only MCP session in that working directory, or pass "session_id" to reactivate an existing MCP-marked session (normal human sessions cannot be hijacked). All subsequent tool calls run in this cwd and appear live in the user’s DSH UI.`,
+      description: `${prefix} REQUIRED before running file/search/command/native tools. Either pass "cwd" to create and claim a new read-only MCP session in that working directory, or pass "session_id" to reactivate an existing MCP-marked session (normal human sessions cannot be hijacked). All subsequent tool calls run natively in this cwd and appear live in the user’s DSH UI.`,
       inputSchema: {
         type: 'object',
         properties: {
@@ -377,277 +252,58 @@ export async function listExposedTools(ctx, store) {
         required: ['text'],
       },
     },
-  )
+  ]
 
+  // Shared DSH session collaboration & session query tools (usable before and after dsh_mcp_activate).
   if (settings.groups.sessions) {
-    list.push(
-      {
-        name: 'dsh_list_workspaces',
-        description: `${prefix} List registered workspaces on this machine and show the currently active MCP session.`,
-        inputSchema: { type: 'object', properties: {} },
-      },
-      {
-        name: 'dsh_list_sessions',
-        description: 'List ordinary DSH sessions and MCP-marked sessions (with kind="mcp"|"normal", active flag, cwd, title, and status). Allowed before activating an MCP session.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            workspace: { type: 'string', description: 'Optional workspace path filter.' },
-            query: { type: 'string', description: 'Optional case-insensitive title/ID filter.' },
-            limit: { type: 'integer', description: 'Optional max sessions to return.' },
-          },
-        },
-      },
-      {
-        name: 'dsh_read_session',
-        description: 'Read recent messages and live status from any DSH session (normal or MCP). Allowed before activating an MCP session.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            session_id: { type: 'string', description: 'Target DSH session ID.' },
-            limit: { type: 'integer', description: 'Optional max recent messages to return (default 30).' },
-          },
-          required: ['session_id'],
-        },
-      },
-      {
-        name: 'dsh_session_create',
-        description: 'Create a normal DSH session (with local DSH model) to delegate work without claiming an MCP session.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            cwd: { type: 'string', description: 'Working directory path for the new normal session.' },
-            title: { type: 'string', description: 'Optional short title.' },
-            message: { type: 'string', description: 'Optional initial prompt for the local DSH agent.' },
-          },
-        },
-      },
-      {
-        name: 'dsh_session_send',
-        description: 'Send a prompt/task to an existing NORMAL DSH session (cannot send to read-only MCP sessions). Allowed before activating an MCP session.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            session_id: { type: 'string', description: 'Target normal DSH session ID.' },
-            message: { type: 'string', description: 'Prompt text to send.' },
-            mode: { type: 'string', enum: ['queue', 'steer'], description: 'Delivery mode: queue (default) or steer.' },
-          },
-          required: ['session_id', 'message'],
-        },
-      },
-      {
-        name: 'dsh_session_wait',
-        description: 'Check or wait briefly for a delegated normal DSH session to finish its current turn and return its latest assistant reply.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            session_id: { type: 'string', description: 'Target normal DSH session ID.' },
-            wait_seconds: { type: 'integer', description: 'Optional seconds to wait for completion (default 15).' },
-          },
-          required: ['session_id'],
-        },
-      },
-    )
+    for (const name of NATIVE_SESSION_TOOLS) {
+      const native = nativeMap.get(name)
+      if (!native) continue
+      const description = name === 'session_list'
+        ? `${prefix} ${native.description}`
+        : name === 'session_search'
+          ? `[Requires dsh_mcp_activate] ${native.description}`
+          : native.description
+      list.push({
+        name,
+        description,
+        inputSchema: native.inputSchema,
+      })
+    }
   }
 
-  // Phase-2 tools: native DSH tools gated behind an active MCP session.
-  const nativeList = await discoverAllNativeTools(ctx, store)
-  const nativeMap = new Map(nativeList.map(t => [t.name, t]))
-  const enabledNames = allowedPostActivationNames(settings, nativeMap)
-  for (const name of enabledNames) {
+  // Workspace, command, and passthrough native DSH tools (gated behind an active MCP session).
+  for (const name of allowedPostActivationNames(settings, nativeMap)) {
     const native = nativeMap.get(name)
-    const fallback = FALLBACK_SCHEMAS[name]
-    const baseDesc = native?.description || fallback?.description || `DSH native tool: ${name}`
+    if (!native) continue
     list.push({
       name,
-      description: `[Requires dsh_mcp_activate] ${baseDesc}`,
-      inputSchema: native?.inputSchema || fallback?.inputSchema || { type: 'object', properties: {} },
+      description: `[Requires dsh_mcp_activate] ${native.description || `DSH native tool: ${name}`}`,
+      inputSchema: native.inputSchema,
     })
   }
 
   return list
 }
 
-function globToRegExp(pattern) {
-  const normalized = String(pattern || '*').replaceAll('\\', '/')
-  let regex = '^'
-  for (let i = 0; i < normalized.length; i++) {
-    const ch = normalized[i]
-    if (ch === '*') {
-      if (normalized[i + 1] === '*') {
-        if (normalized[i + 2] === '/') { regex += '(?:.*/)?'; i += 2 }
-        else { regex += '.*'; i += 1 }
-      } else {
-        regex += '[^/]*'
-      }
-    } else if (ch === '?') regex += '[^/]'
-    else if ('.+^${}()|[]\\'.includes(ch)) regex += '\\' + ch
-    else regex += ch
-  }
-  regex += '$'
-  return new RegExp(regex, process.platform === 'win32' ? 'i' : '')
+function extractBatchOutcome(name, batch) {
+  const first = batch?.results?.[0] ?? batch?.outcomes?.[0]
+  if (!first) throw new Error(`工具 "${name}" 未返回结果。`)
+  const result = first.result ?? first
+  const blocks = result.content ?? []
+  const text = Array.isArray(blocks)
+    ? blocks.filter(b => b?.type === 'text').map(b => b.text).join('\n') || JSON.stringify(blocks)
+    : typeof result === 'string' ? result : JSON.stringify(result)
+  const isError = Boolean(first.isError || result.isError || first.error || result.error)
+  return { content: [{ type: 'text', text }], isError }
 }
 
-async function walkFiles(rootDir, signal) {
-  const results = []
-  const queue = [rootDir]
-  while (queue.length > 0) {
-    signal?.throwIfAborted()
-    const current = queue.shift()
-    let entries
-    try { entries = await readdir(current, { withFileTypes: true }) } catch { continue }
-    for (const entry of entries) {
-      if (entry.isSymbolicLink()) continue
-      const full = join(current, entry.name)
-      if (entry.isDirectory()) {
-        if (SKIP_DIRS.has(entry.name)) continue
-        queue.push(full)
-      } else if (entry.isFile()) {
-        results.push(full)
-      }
-    }
-  }
-  return results
-}
-
-function resolveFromCwd(cwd, inputPath) {
-  const raw = String(inputPath ?? '').trim()
-  if (!raw) return cwd
-  return isAbsolute(raw) ? resolve(raw) : resolve(cwd, raw)
-}
-
-async function runFallbackTool(name, args, cwd, signal) {
-  if (name === 'read') {
-    const filePath = resolveFromCwd(cwd, args.file_path ?? args.path)
-    const content = await readFile(filePath, 'utf8')
-    const lines = content.split(/\r?\n/)
-    const offset = Math.max(1, Number(args.offset) || 1)
-    const limit = Number(args.limit) > 0 ? Number(args.limit) : lines.length
-    return lines.slice(offset - 1, offset - 1 + limit).map((l, i) => `${offset + i}: ${l}`).join('\n')
-  }
-  if (name === 'write') {
-    const filePath = resolveFromCwd(cwd, args.file_path ?? args.path)
-    const content = String(args.content ?? '')
-    await mkdir(dirname(filePath), { recursive: true })
-    const tmp = `${filePath}.${randomBytes(6).toString('hex')}.tmp`
-    try {
-      await writeFile(tmp, content, 'utf8')
-      await rename(tmp, filePath)
-    } catch (error) {
-      await unlink(tmp).catch(() => {})
-      throw error
-    }
-    return JSON.stringify({ path: filePath, bytes: Buffer.byteLength(content, 'utf8'), written: true })
-  }
-  if (name === 'edit') {
-    const filePath = resolveFromCwd(cwd, args.file_path ?? args.path)
-    const oldStr = String(args.old_string ?? args.target ?? '')
-    const newStr = String(args.new_string ?? args.replacement ?? '')
-    if (!oldStr) throw new Error('old_string 不能为空。')
-    const original = await readFile(filePath, 'utf8')
-    const parts = original.split(oldStr)
-    if (parts.length === 1) throw new Error('未找到匹配的 old_string。')
-    if (!args.replace_all && parts.length > 2) throw new Error('匹配不唯一，请补充上下文或设置 replace_all=true。')
-    const updated = args.replace_all ? parts.join(newStr) : original.replace(oldStr, newStr)
-    await writeFile(filePath, updated, 'utf8')
-    return JSON.stringify({ path: filePath, replacements: args.replace_all ? parts.length - 1 : 1 })
-  }
-  if (name === 'glob') {
-    const baseDir = resolveFromCwd(cwd, args.path || '')
-    const re = globToRegExp(args.pattern)
-    const files = await walkFiles(baseDir, signal)
-    const matches = files.map(f => relative(baseDir, f).replaceAll('\\', '/')).filter(rel => re.test(rel))
-    return JSON.stringify({ base: baseDir, matches })
-  }
-  if (name === 'grep') {
-    const target = resolveFromCwd(cwd, args.path || '')
-    const re = new RegExp(String(args.pattern ?? ''), 'i')
-    const info = await lstat(target)
-    const files = info.isFile() ? [target] : await walkFiles(target, signal)
-    const matches = []
-    for (const file of files) {
-      signal?.throwIfAborted()
-      let buf
-      try { buf = await readFile(file) } catch { continue }
-      if (buf.subarray(0, 2048).includes(0)) continue
-      const lines = buf.toString('utf8').split(/\r?\n/)
-      const rel = info.isFile() ? basename(file) : relative(target, file).replaceAll('\\', '/')
-      for (let i = 0; i < lines.length; i++) {
-        if (re.test(lines[i])) matches.push({ file: rel, line: i + 1, text: lines[i] })
-      }
-    }
-    return JSON.stringify({ base: target, matches })
-  }
-  if (name === 'pwsh') {
-    const command = String(args.command ?? '').trim()
-    if (!command) throw new Error('command 不能为空。')
-    const isWin = process.platform === 'win32'
-    const bin = isWin ? 'powershell.exe' : 'sh'
-    const cmdArgs = isWin ? ['-NoProfile', '-NonInteractive', '-Command', command] : ['-c', command]
-    const child = spawn(bin, cmdArgs, { cwd, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
-    const jobId = `job-${randomBytes(4).toString('hex')}`
-    const job = { id: jobId, command, cwd, status: 'running', exitCode: null, output: '', startedAt: Date.now(), child }
-    fallbackJobs.set(jobId, job)
-    const append = chunk => { job.output += chunk.toString('utf8') }
-    child.stdout?.on('data', append)
-    child.stderr?.on('data', append)
-    const finished = new Promise(resolveDone => {
-      child.on('error', err => {
-        job.status = 'error'
-        job.output += `\n${err.message}`
-        resolveDone()
-      })
-      child.on('close', code => {
-        job.exitCode = code ?? -1
-        if (job.status === 'running') job.status = 'completed'
-        resolveDone()
-      })
-    })
-    if (args.background) {
-      return JSON.stringify({ job_id: jobId, status: 'running', cwd })
-    }
-    // Wait up to 45s for synchronous return; NEVER kill the process—if still running, hand back job_id!
-    const waitResult = await Promise.race([
-      finished.then(() => 'done'),
-      sleep(45000, signal).then(() => 'backgrounded').catch(() => 'backgrounded'),
-    ])
-    if (waitResult === 'backgrounded' && job.status === 'running') {
-      return JSON.stringify({
-        job_id: jobId, status: 'running', cwd,
-        note: '命令仍在后台持续运行（未强杀），请调用 job_output(job_id) 查看后续输出。',
-        output_so_far: job.output,
-      })
-    }
-    return JSON.stringify({ job_id: jobId, status: job.status, exit_code: job.exitCode, output: job.output })
-  }
-  if (name === 'job_list') {
-    return JSON.stringify({
-      jobs: [...fallbackJobs.values()].map(j => ({
-        job_id: j.id, command: j.command, cwd: j.cwd, status: j.status, exit_code: j.exitCode, started_at: j.startedAt,
-      })),
-    })
-  }
-  if (name === 'job_output') {
-    const job = fallbackJobs.get(String(args.job_id ?? ''))
-    if (!job) throw new Error('未找到对应的后台任务。')
-    return JSON.stringify({ job_id: job.id, status: job.status, exit_code: job.exitCode, output: job.output })
-  }
-  if (name === 'job_kill') {
-    const job = fallbackJobs.get(String(args.job_id ?? ''))
-    if (!job) throw new Error('未找到对应的后台任务。')
-    try { job.child?.kill() } catch {}
-    job.status = 'killed'
-    return JSON.stringify({ job_id: job.id, status: 'killed' })
-  }
-  throw new Error(`工具 "${name}" 不可用。`)
-}
-
-async function resolveActiveMcpAgent(ctx, store) {
+async function resolveActiveMcpAgent(ctx, store, hooks = {}) {
   const activeId = store.getActiveSessionId()
-  if (!activeId || !store.isMcpSession(activeId)) {
-    throw new Error('尚未激活 MCP 占位会话。请先调用 dsh_mcp_activate(cwd="...") 建立或激活一个 MCP 专属会话后再调用工作区或命令行工具；激活前仅允许查询工具或指挥已有普通会话。')
+  if (!activeId) {
+    throw new Error('尚未激活 MCP 占位会话：在调用工作区/文件/命令行工具前，必须先调用 dsh_mcp_activate（传入 cwd 创建专属只读 MCP 会话，或传入已有 MCP 会话的 session_id 重新激活）。未激活前仅可使用 session_* 会话查询与协作指挥工具。')
   }
-  const controller = ctx.get?.('sessionController') ?? ctx.sessionController
+  const controller = getService(ctx, 'sessionController')
   if (!controller?.resolveAgent) throw new Error('当前 DSH 环境不支持解析活动会话。')
   const resolved = await controller.resolveAgent(activeId)
   const agent = resolved?.agent
@@ -655,13 +311,67 @@ async function resolveActiveMcpAgent(ctx, store) {
     await store.releaseActiveSession()
     throw new Error(`当前占位的 MCP 会话（${activeId}）已不可用，请重新调用 dsh_mcp_activate。`)
   }
+  await hooks.onActivateSession?.(agent)
   return agent
+}
+
+async function executeDefinitionStandalone(ctx, definition, { name, args, agent, signal, toolContext }) {
+  const pipelineCtx = toolContext ?? ctx
+  const toolsService = getService(pipelineCtx, 'tools') ?? getService(ctx, 'tools')
+  const callId = `dsh-mcp-${randomUUID()}`
+  const callBlock = {
+    type: 'tool-call',
+    id: callId,
+    name,
+    arguments: JSON.stringify(args ?? {}),
+  }
+  if (typeof pipelineCtx.waterfall === 'function' && typeof toolsService?.checkGuards === 'function' && typeof definition?.output?.render === 'function') {
+    const pipeline = new ToolExecutionPipeline(pipelineCtx, {
+      get: requested => (requested === name ? definition : undefined),
+    })
+    const batch = await executeToolBatch({
+      calls: [callBlock],
+      ...(agent ? { agent } : {}),
+      signal,
+    }, pipeline)
+    return extractBatchOutcome(name, batch)
+  }
+  if (typeof definition?.execute === 'function') {
+    const raw = await definition.execute(args, {
+      callId,
+      name,
+      arguments: args,
+      ...(agent ? { agent } : {}),
+      signal,
+      deferContext() {},
+      concludeTurn() {},
+    })
+    if (typeof definition.output?.render === 'function') {
+      const blocks = definition.output.render(args, raw)
+      const text = Array.isArray(blocks)
+        ? blocks.filter(b => b?.type === 'text').map(b => b.text).join('\n')
+        : JSON.stringify(raw)
+      return { content: [{ type: 'text', text }], isError: false }
+    }
+    const text = typeof raw === 'string' ? raw : JSON.stringify(raw, null, 2)
+    return { content: [{ type: 'text', text }], isError: false }
+  }
+  if (typeof toolsService?.execute === 'function') {
+    const batch = await toolsService.execute({
+      calls: [callBlock],
+      ...(agent ? { agent } : {}),
+      signal,
+    })
+    return extractBatchOutcome(name, batch)
+  }
+  throw new Error(`工具 "${name}" 当前不可执行。`)
 }
 
 async function executeMirroredTool(ctx, store, agent, { name, args, signal }) {
   const session = agent.session
   const settings = store.getSettings()
-  const toolsService = ctx.get?.('tools') ?? ctx.tools
+  const toolsService = getService(ctx, 'tools')
+  if (!toolsService?.execute) throw new Error('当前 DSH 环境未就绪原生工具执行服务。')
   const callId = `dsh-mcp-${randomUUID()}`
   const callBlock = {
     type: 'tool-call',
@@ -688,55 +398,18 @@ async function executeMirroredTool(ctx, store, agent, { name, args, signal }) {
         stream: [],
       }, { surfaceOp: 'append' })
 
-      const hasNative = Boolean(
-        toolsService?.execute
-        && (typeof toolsService.get === 'function' ? toolsService.get(name, agent) : toolsService.getAll?.(agent)?.some(t => t.name === name)),
-      )
-
-      let text = ''
-      let isError = false
-      if (hasNative) {
-        const batch = await toolsService.execute({
-          calls: [callBlock],
-          agent,
-          signal,
-          log: { turn, step },
-        })
-        const first = batch?.results?.[0] ?? batch?.outcomes?.[0]
-        if (!first) throw new Error(`工具 "${name}" 未返回结果。`)
-        const blocks = first.result?.content ?? first.content ?? []
-        text = Array.isArray(blocks)
-          ? blocks.filter(b => b?.type === 'text').map(b => b.text).join('\n') || JSON.stringify(blocks)
-          : typeof first === 'string' ? first : JSON.stringify(first)
-        isError = Boolean(first.isError || first.result?.isError || first.error)
-      } else {
-        const callSeq = appendSafe(session, 'tool/call', {
-          turn, step, callId, name, arguments: callBlock.arguments,
-        })?.seq
-        try {
-          const cwd = agent.session?.header?.cwd || store.getMcpSession(agent.id)?.cwd || process.cwd()
-          text = await runFallbackTool(name, args, cwd, signal)
-        } catch (err) {
-          isError = true
-          text = `Error: ${err instanceof Error ? err.message : String(err)}`
-        }
-        appendSafe(session, 'tool/result', {
-          turn,
-          step,
-          message: {
-            id: randomUUID(),
-            role: 'tool',
-            callId,
-            content: [{ type: 'text', text }],
-            isError,
-          },
-        }, callSeq !== undefined ? { surfaceOp: 'append', sourceEventSeqs: [callSeq] } : { surfaceOp: 'append' })
-      }
+      const batch = await toolsService.execute({
+        calls: [callBlock],
+        agent,
+        signal,
+        log: { turn, step },
+      })
+      const outcome = extractBatchOutcome(name, batch)
 
       appendSafe(session, 'step/end', { turn, step })
       appendSafe(session, 'turn/end', { turn, reason: { kind: 'completed' } })
       await store.touchMcpSession(agent.id)
-      return { content: [{ type: 'text', text }], isError }
+      return outcome
     } catch (error) {
       appendSafe(session, 'step/end', { turn, step })
       appendSafe(session, 'turn/end', { turn, reason: { kind: 'completed' } })
@@ -745,26 +418,96 @@ async function executeMirroredTool(ctx, store, agent, { name, args, signal }) {
   })
 }
 
+function enrichSessionListOutcome(outcome, store) {
+  if (outcome.isError || !outcome.content?.[0]?.text) return outcome
+  try {
+    const parsed = JSON.parse(outcome.content[0].text)
+    if (!parsed || !Array.isArray(parsed.items)) return outcome
+    const activeId = store.getActiveSessionId()
+    const enriched = {
+      ...parsed,
+      active_mcp_session_id: activeId,
+      items: parsed.items.map(item => {
+        const isMcp = Boolean(item?.session_id && store.isMcpSession(item.session_id))
+        if (!isMcp) return item
+        return {
+          ...item,
+          mcp_session: true,
+          read_only_for_humans: true,
+          ...(item.session_id === activeId && { active_mcp: true }),
+        }
+      }),
+    }
+    return { content: [{ type: 'text', text: JSON.stringify(enriched) }], isError: false }
+  } catch {
+    return outcome
+  }
+}
+
+function recordStandaloneReceipt(outcome) {
+  if (outcome.isError || !outcome.content?.[0]?.text) return
+  try {
+    const parsed = JSON.parse(outcome.content[0].text)
+    if (typeof parsed?.message_id === 'string' && parsed.message_id) {
+      if (standaloneMessageIds.size >= 512) {
+        standaloneMessageIds.delete(standaloneMessageIds.values().next().value)
+      }
+      standaloneMessageIds.add(parsed.message_id)
+    }
+  } catch {}
+}
+
+function prepareSessionToolArgs(store, name, args) {
+  const targetId = typeof args.session_id === 'string' ? args.session_id.trim() : ''
+  if (name === 'session_send_message' && args.reply_to === undefined) {
+    if (targetId && store.isMcpSession(targetId)) {
+      throw new Error('该会话为远端 MCP 专属只读占位会话，不能作为普通会话发送对话消息；请使用 dsh_mcp_activate 激活它。')
+    }
+    return {
+      ...args,
+      ...(args.notify_on_complete === true && args.track === undefined ? { track: true } : {}),
+      notify_on_complete: false,
+    }
+  }
+  if (name === 'session_configure') {
+    if (targetId && store.isMcpSession(targetId)) {
+      throw new Error('该会话为远端 MCP 专属只读占位会话，不支持作为普通会话修改配置。')
+    }
+    return args
+  }
+  if (name === 'session_archive' && targetId && targetId === store.getActiveSessionId()) {
+    throw new Error('不能归档当前正在占位的 MCP 会话，请先调用 dsh_mcp_deactivate 释放占位。')
+  }
+  if (name === 'session_create' && args.message !== undefined) {
+    return { ...args, notify_on_complete: false }
+  }
+  return args
+}
+
 export async function callExposedTool(ctx, store, name, rawArgs, signal, hooks = {}) {
   const started = Date.now()
   const settings = store.getSettings()
   const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
+  const standaloneKey = hooks.getToolScope?.()
 
   try {
-    let result
+    let outcome
 
     if (name === 'dsh_mcp_status') {
       const summary = store.sessionsSummary()
-      result = {
+      const workspaces = await getWorkspaces(ctx)
+      const result = {
         instance_name: settings.instanceName,
         endpoint_path: settings.endpointPath,
         custom_instructions: settings.customInstructions,
         active_session: summary.activeSession,
         mcp_sessions: summary.sessions,
+        workspaces,
         groups: settings.groups,
       }
+      outcome = { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], isError: false }
     } else if (name === 'dsh_mcp_activate') {
-      const controller = ctx.get?.('sessionController') ?? ctx.sessionController
+      const controller = getService(ctx, 'sessionController')
       if (!controller?.resolveAgent) throw new Error('当前 DSH 环境不支持会话管理。')
       const requestedId = typeof args.session_id === 'string' ? args.session_id.trim() : ''
       let claimed
@@ -785,7 +528,7 @@ export async function callExposedTool(ctx, store, name, rawArgs, signal, hooks =
           title: rec?.title || '',
           instanceName: settings.instanceName,
         })
-        hooks.onActivateSession?.(agent)
+        await hooks.onActivateSession?.(agent)
         await appendTimelineNote(agent, settings.instanceName, '远端 MCP 已重新激活占位此会话。')
       } else {
         const rawCwd = typeof args.cwd === 'string' ? args.cwd.trim() : ''
@@ -796,8 +539,13 @@ export async function callExposedTool(ctx, store, name, rawArgs, signal, hooks =
         if (!dirInfo?.isDirectory()) throw new Error(`目标目录不存在或不是文件夹：${rawCwd}`)
         const canonicalCwd = await realpath(rawCwd).catch(() => resolve(rawCwd))
         if (!controller.create) throw new Error('当前 DSH 环境不支持创建会话。')
+        const registry = getService(ctx, 'workspaceRegistry')
         const workspaces = await getWorkspaces(ctx)
-        const matchWs = workspaces.find(w => normalizeCompare(w.path) === normalizeCompare(canonicalCwd))
+        let matchWs = workspaces.find(w => normalizeCompare(w.path) === normalizeCompare(canonicalCwd))
+        if (!matchWs?.id && typeof registry?.create === 'function') {
+          const createdWs = await registry.create(canonicalCwd)
+          if (createdWs?.id) matchWs = createdWs
+        }
         const created = await controller.create(matchWs?.id ? { workspaceId: matchWs.id } : { cwd: canonicalCwd })
         const sessionId = created.sessionId
         const shortTitle = typeof args.title === 'string' && args.title.trim() ? args.title.trim().slice(0, 80) : basename(canonicalCwd)
@@ -814,199 +562,135 @@ export async function callExposedTool(ctx, store, name, rawArgs, signal, hooks =
           instanceName: settings.instanceName,
         })
         if (agent) {
-          hooks.onActivateSession?.(agent)
+          await hooks.onActivateSession?.(agent)
           await appendTimelineNote(agent, settings.instanceName, `已创建并激活 MCP 占位会话（cwd: ${canonicalCwd}）。`)
         }
       }
 
-      const nativeList = await discoverAllNativeTools(ctx, store)
+      const nativeList = await discoverAllNativeTools(ctx, store, standaloneKey)
       const nativeMap = new Map(nativeList.map(t => [t.name, t]))
-      result = {
+      const sessionTools = settings.groups.sessions ? NATIVE_SESSION_TOOLS.filter(n => nativeMap.has(n)) : []
+      const result = {
         activated: true,
         instance_name: settings.instanceName,
         session_id: claimed.sessionId,
         cwd: claimed.cwd,
         title: claimed.title,
         read_only_for_humans: true,
-        unlocked_tools: ['dsh_mcp_note', ...allowedPostActivationNames(settings, nativeMap)],
+        unlocked_tools: ['dsh_mcp_note', ...sessionTools, ...allowedPostActivationNames(settings, nativeMap)],
       }
+      outcome = { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], isError: false }
     } else if (name === 'dsh_mcp_deactivate') {
       const prevId = store.getActiveSessionId()
       if (prevId) {
-        const controller = ctx.get?.('sessionController') ?? ctx.sessionController
+        const controller = getService(ctx, 'sessionController')
         const resolved = await controller?.resolveAgent?.(prevId).catch(() => null)
         if (resolved?.agent) {
           await appendTimelineNote(resolved.agent, settings.instanceName, '远端 MCP 已释放占位（本会话保持永久只读供查看）。')
         }
       }
       await store.releaseActiveSession()
-      result = { deactivated: true, previous_session_id: prevId }
+      outcome = {
+        content: [{ type: 'text', text: JSON.stringify({ deactivated: true, previous_session_id: prevId }, null, 2) }],
+        isError: false,
+      }
     } else if (name === 'dsh_mcp_note') {
       const text = String(args.text ?? '').trim()
       if (!text) throw new Error('text 不能为空。')
-      const agent = await resolveActiveMcpAgent(ctx, store)
+      const agent = await resolveActiveMcpAgent(ctx, store, hooks)
       await appendTimelineNote(agent, settings.instanceName, text)
       await store.touchMcpSession(agent.id)
-      result = { recorded: true, session_id: agent.id }
-    } else if (name === 'dsh_list_workspaces') {
-      if (!settings.groups.sessions) throw new Error('DSH 会话工具组未启用。')
-      const workspaces = await getWorkspaces(ctx)
-      const summary = store.sessionsSummary()
-      result = {
-        instance_name: settings.instanceName,
-        active_session: summary.activeSession,
-        workspaces,
-      }
-    } else if (name === 'dsh_list_sessions') {
-      if (!settings.groups.sessions) throw new Error('DSH 会话工具组未启用。')
-      const controller = ctx.get?.('sessionController') ?? ctx.sessionController
-      if (!controller?.list) throw new Error('当前 DSH 环境不支持会话列表服务。')
-      const registry = ctx.get?.('workspaceRegistry') ?? ctx.workspaceRegistry
-      const archived = new Set(registry?.archivedSessionIds ?? [])
-      const limit = Number(args.limit) > 0 ? Number(args.limit) : 50
-      const wsFilter = typeof args.workspace === 'string' && args.workspace.trim() ? normalizeCompare(args.workspace) : ''
-      const query = typeof args.query === 'string' ? args.query.trim().toLowerCase() : ''
-      const activeId = store.getActiveSessionId()
-      const { items = [] } = await controller.list({}, signal)
-      const sessions = []
-      for (const item of items) {
-        if (item.origin === 'subagent' || archived.has(item.sessionId)) continue
-        if (wsFilter && (!item.cwd || normalizeCompare(item.cwd) !== wsFilter)) continue
-        const title = item.projections?.values?.title ?? store.getMcpSession(item.sessionId)?.title ?? ''
-        if (query && !`${title} ${item.sessionId} ${item.cwd ?? ''}`.toLowerCase().includes(query)) continue
-        const isMcp = store.isMcpSession(item.sessionId)
-        const status = item.running ? 'running' : item.agentAvailable ? 'idle' : 'inactive'
-        const model = item.projections?.values?.modelSelection?.next
-        sessions.push({
-          session_id: item.sessionId,
-          kind: isMcp ? 'mcp' : 'normal',
-          active_mcp: isMcp && item.sessionId === activeId,
-          read_only_for_humans: isMcp,
-          title,
-          cwd: item.cwd ?? '',
-          status,
-          updated_at: item.updatedAt,
-          ...(model?.provider ? { provider: model.provider, model: model.model } : {}),
-        })
-        if (sessions.length >= limit) break
-      }
-      result = { active_mcp_session_id: activeId, sessions, total: sessions.length }
-    } else if (name === 'dsh_read_session') {
-      if (!settings.groups.sessions) throw new Error('DSH 会话工具组未启用。')
-      const controller = ctx.get?.('sessionController') ?? ctx.sessionController
-      if (!controller?.resolveAgent) throw new Error('当前 DSH 环境不支持读取会话。')
-      const sessionId = String(args.session_id ?? '').trim()
-      if (!sessionId) throw new Error('session_id 不能为空。')
-      const limit = Number(args.limit) > 0 ? Number(args.limit) : 30
-      const resolved = await controller.resolveAgent(sessionId)
-      signal?.throwIfAborted()
-      const agent = resolved?.agent
-      if (!agent) throw new Error(resolved?.error?.message || `未找到会话：${sessionId}`)
-      const totalSeq = Number(agent.session?.seq ?? 0)
-      const fromSeq = Math.max(0, totalSeq - 300)
-      const events = typeof agent.session?.readEvents === 'function'
-        ? await agent.session.readEvents(fromSeq, totalSeq)
-        : []
-      result = {
-        session_id: sessionId,
-        kind: store.isMcpSession(sessionId) ? 'mcp' : 'normal',
-        cwd: agent.session?.header?.cwd ?? '',
-        status: agent.status ?? 'unknown',
-        model: agent.model?.current?.() ?? null,
-        total_events: totalSeq,
-        messages: extractEventMessages(events, limit),
-      }
-    } else if (name === 'dsh_session_create') {
-      if (!settings.groups.sessions) throw new Error('DSH 会话工具组未启用。')
-      const controller = ctx.get?.('sessionController') ?? ctx.sessionController
-      if (!controller?.create) throw new Error('当前 DSH 环境不支持创建会话。')
-      const workspaces = await getWorkspaces(ctx)
-      const targetCwd = typeof args.cwd === 'string' && args.cwd.trim() ? resolve(args.cwd.trim()) : workspaces[0]?.path
-      if (!targetCwd) throw new Error('请指定 cwd 或先在 DSH 打开至少一个工作区。')
-      const matchWs = workspaces.find(w => normalizeCompare(w.path) === normalizeCompare(targetCwd))
-      const created = await controller.create(matchWs?.id ? { workspaceId: matchWs.id } : { cwd: targetCwd })
-      const sessionId = created.sessionId
-      if (typeof args.title === 'string' && args.title.trim() && typeof controller.rename === 'function') {
-        await controller.rename({ sessionId, title: args.title.trim().slice(0, 120) })
-      }
-      let accepted = false
-      if (typeof args.message === 'string' && args.message.trim() && typeof controller.prompt === 'function') {
-        const receipt = await controller.prompt({
-          requestId: `dsh-mcp-create-${randomUUID()}`,
-          sessionId,
-          mode: 'queue',
-          content: [{ type: 'text', text: args.message.trim() }],
-        }, signal)
-        accepted = receipt?.accepted === true
-      }
-      result = { session_id: sessionId, kind: 'normal', cwd: targetCwd, message_accepted: accepted }
-    } else if (name === 'dsh_session_send') {
-      if (!settings.groups.sessions) throw new Error('DSH 会话工具组未启用。')
-      const controller = ctx.get?.('sessionController') ?? ctx.sessionController
-      if (!controller?.prompt) throw new Error('当前 DSH 环境不支持发送会话消息。')
-      const sessionId = String(args.session_id ?? '').trim()
-      const message = String(args.message ?? '').trim()
-      if (!sessionId || !message) throw new Error('session_id 和 message 均不能为空。')
-      if (store.isMcpSession(sessionId)) {
-        throw new Error('不能向 MCP 专属只读会话发送对话消息；请发送到普通 DSH 会话，或用 dsh_mcp_activate 激活该 MCP 会话后直接调用工具。')
-      }
-      const mode = args.mode === 'steer' ? 'steer' : 'queue'
-      const receipt = await controller.prompt({
-        requestId: `dsh-mcp-send-${randomUUID()}`,
-        sessionId,
-        mode,
-        content: [{ type: 'text', text: message }],
-      }, signal)
-      if (receipt?.accepted !== true) throw new Error('目标会话未能接收消息。')
-      result = { accepted: true, session_id: sessionId, mode }
-    } else if (name === 'dsh_session_wait') {
-      if (!settings.groups.sessions) throw new Error('DSH 会话工具组未启用。')
-      const controller = ctx.get?.('sessionController') ?? ctx.sessionController
-      if (!controller?.resolveAgent) throw new Error('当前 DSH 环境不支持等待会话。')
-      const sessionId = String(args.session_id ?? '').trim()
-      if (!sessionId) throw new Error('session_id 不能为空。')
-      const resolved = await controller.resolveAgent(sessionId)
-      const agent = resolved?.agent
-      if (!agent) throw new Error(resolved?.error?.message || `未找到会话：${sessionId}`)
-      const waitSec = Math.max(0, Number(args.wait_seconds ?? 15))
-      const deadline = Date.now() + waitSec * 1000
-      while (agent.status === 'running' && Date.now() < deadline) {
-        await sleep(1000, signal)
-      }
-      const totalSeq = Number(agent.session?.seq ?? 0)
-      const events = typeof agent.session?.readEvents === 'function'
-        ? await agent.session.readEvents(Math.max(0, totalSeq - 100), totalSeq)
-        : []
-      const msgs = extractEventMessages(events, 10)
-      const lastAssistant = [...msgs].reverse().find(m => m.role === 'assistant')
-      result = {
-        session_id: sessionId,
-        status: agent.status ?? 'unknown',
-        latest_reply: lastAssistant?.text ?? null,
+      outcome = {
+        content: [{ type: 'text', text: JSON.stringify({ recorded: true, session_id: agent.id }, null, 2) }],
+        isError: false,
       }
     } else {
-      // Phase-2 tools: strictly require active MCP session + group/allowlist check!
-      const nativeList = await discoverAllNativeTools(ctx, store)
-      const nativeMap = new Map(nativeList.map(t => [t.name, t]))
-      const allowedNames = allowedPostActivationNames(settings, nativeMap)
-      if (BLOCKED_NATIVE_TOOLS.has(name) || !allowedNames.includes(name)) {
-        throw new Error(`工具 "${name}" 未启用或不在允许范围内，请先在 DSH 设置页开启对应权限。`)
+      if (BLOCKED_NATIVE_TOOLS.has(name)) {
+        throw new Error(`工具 "${name}" 属于内部受限工具，禁止通过远端 MCP 调用。`)
       }
-      const agent = await resolveActiveMcpAgent(ctx, store)
-      const outcome = await executeMirroredTool(ctx, store, agent, { name, args, signal })
-      store.recordAudit({
-        tool: name,
-        ok: !outcome.isError,
-        durationMs: Date.now() - started,
-        summary: summarizeArgs(args),
-        ...(outcome.isError ? { error: outcome.content?.[0]?.text } : {}),
-      })
-      return outcome
+      const isSessionTool = NATIVE_SESSION_TOOLS.includes(name)
+      const isRead = NATIVE_READ_TOOLS.includes(name)
+      const isWrite = NATIVE_WRITE_TOOLS.includes(name)
+      const isCmd = NATIVE_COMMAND_TOOLS.includes(name)
+
+      if (isSessionTool) {
+        if (!settings.groups.sessions) throw new Error('会话协作与会话查询工具组未启用。')
+      } else if (isRead) {
+        if (!settings.groups.filesRead) throw new Error('原生文件读取与检索工具组未启用。')
+      } else if (isWrite) {
+        if (!settings.groups.filesWrite) throw new Error('原生文件写入与编辑工具组未启用。')
+      } else if (isCmd) {
+        if (!settings.groups.commands) throw new Error('原生命令行与后台任务工具组未启用。')
+      } else if (!settings.groups.passthrough || !settings.passthroughAllow.includes(name)) {
+        throw new Error(`工具 "${name}" 未在 DSH 远端 MCP 白名单中启用。`)
+      }
+
+      const activeId = store.getActiveSessionId()
+      if (!activeId && (!isSessionTool || name === 'session_search')) {
+        throw new Error('尚未激活 MCP 占位会话：在调用工作区/文件/命令行工具前，必须先调用 dsh_mcp_activate（传入 cwd 创建专属只读 MCP 会话，或传入已有 MCP 会话的 session_id 重新激活）。未激活前仅可使用 session_* 会话查询与协作指挥工具。')
+      }
+
+      // Resolve active MCP agent first when claimed so agent-scoped native tools are discovered accurately.
+      const activeAgent = activeId ? await resolveActiveMcpAgent(ctx, store, hooks) : null
+      const nativeList = await discoverAllNativeTools(ctx, store, standaloneKey)
+      const nativeEntry = nativeList.find(t => t.name === name)
+      if (!nativeEntry) {
+        throw new Error(
+          isSessionTool
+            ? `当前未注册会话工具 "${name}"（请确认“设置 → alps-dsh → 会话协作”已开启）。`
+            : `当前 DSH 环境未注册工具 "${name}"。`,
+        )
+      }
+
+      const effectiveArgs = isSessionTool ? prepareSessionToolArgs(store, name, args) : args
+      const useStandaloneWait = name === 'session_wait'
+        && Array.isArray(effectiveArgs.message_ids)
+        && effectiveArgs.message_ids.length > 0
+        && effectiveArgs.message_ids.every(id => standaloneMessageIds.has(id))
+
+      if (!activeAgent || useStandaloneWait) {
+        let queryAgent
+        if (QUERY_SESSION_TOOLS.includes(name)) {
+          const targetSessionId = typeof effectiveArgs.session_id === 'string' ? effectiveArgs.session_id.trim() : ''
+          if (!targetSessionId) {
+            throw new Error(`未激活 MCP 占位会话前调用 "${name}" 须显式提供 session_id，或先调用 dsh_mcp_activate。`)
+          }
+          const controller = getService(ctx, 'sessionController')
+          const resolved = await controller?.resolveAgent?.(targetSessionId)
+          if (!resolved?.agent) throw new Error(resolved?.error?.message || `未找到会话：${targetSessionId}`)
+          queryAgent = resolved.agent
+        }
+        outcome = await executeDefinitionStandalone(ctx, nativeEntry.definition, {
+          name,
+          args: effectiveArgs,
+          agent: queryAgent,
+          signal,
+          toolContext: hooks.getToolContext?.(),
+        })
+        if (name === 'session_send_message' || name === 'session_create') {
+          recordStandaloneReceipt(outcome)
+        }
+      } else {
+        outcome = await executeMirroredTool(ctx, store, activeAgent, {
+          name,
+          args: effectiveArgs,
+          signal,
+        })
+      }
+
+      if (name === 'session_list') {
+        outcome = enrichSessionListOutcome(outcome, store)
+      }
     }
 
-    const text = typeof result === 'string' ? result : JSON.stringify(result, null, 2)
-    store.recordAudit({ tool: name, ok: true, durationMs: Date.now() - started, summary: summarizeArgs(args) })
-    return { content: [{ type: 'text', text }], isError: false }
+    store.recordAudit({
+      tool: name,
+      ok: !outcome.isError,
+      durationMs: Date.now() - started,
+      summary: summarizeArgs(args),
+      ...(outcome.isError ? { error: outcome.content?.[0]?.text?.slice(0, 200) || 'Tool error' } : {}),
+    })
+    return outcome
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     store.recordAudit({
