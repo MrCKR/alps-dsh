@@ -1,0 +1,190 @@
+.dmcp-panel {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.22));
+  background: var(--dsw-alias-bg-layer-1, rgba(128, 128, 128, 0.05));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 13px;
+}
+
+.dmcp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dmcp-grow {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.dmcp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--dsw-alias-bg-layer-2, rgba(128, 128, 128, 0.14));
+}
+
+.dmcp-badge.dmcp-ok {
+  color: var(--dsw-alias-state-success-primary, #16a34a);
+}
+
+.dmcp-badge.dmcp-err {
+  color: var(--dsw-alias-state-error-primary, #dc2626);
+}
+
+.dmcp-section {
+  border-top: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dmcp-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.dmcp-muted {
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+.dmcp-error {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--dsw-alias-state-error-primary, #dc2626);
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+
+.dmcp-notice {
+  font-size: 12px;
+  color: var(--dsw-alias-state-success-primary, #16a34a);
+}
+
+.dmcp-codebox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-base, rgba(0, 0, 0, 0.06));
+  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.2));
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.dmcp-pairing {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--dsw-alias-state-business-primary, #2563eb);
+}
+
+.dmcp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.dmcp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.dmcp-field input,
+.dmcp-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.dmcp-field textarea {
+  min-height: 58px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+}
+
+.dmcp-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.dmcp-btn {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dmcp-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dmcp-btn.dmcp-primary {
+  background: var(--dsw-alias-state-business-primary, #2563eb);
+  border-color: transparent;
+  color: #fff;
+}
+
+.dmcp-btn.dmcp-danger {
+  color: var(--dsw-alias-state-error-primary, #dc2626);
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+.dmcp-tool-list {
+  max-height: 220px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-base);
+  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.2));
+}
+
+.dmcp-audit-item {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-base);
+  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
