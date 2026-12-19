@@ -700,7 +700,8 @@ var zh2 = {
   "dshMcp.localUrl": "\u672C\u673A\u76D1\u542C\u5730\u5740",
   "dshMcp.identityTitle": "\u5B9E\u4F8B\u6807\u8BC6\u4E0E\u7ED9 AI \u7684\u8BF4\u660E",
   "dshMcp.instanceName": "\u5B9E\u4F8B\u540D\u79F0\uFF08\u5982 \u516C\u53F8\u7535\u8111 / \u5BB6\u91CC\u7535\u8111\uFF09",
-  "dshMcp.endpointPath": "\u8DEF\u5F84\u540E\u7F00\uFF08\u5982 /mcp \u6216 /office\uFF09",
+  "dshMcp.endpointPath": "\u8DEF\u5F84\u540E\u7F00\uFF08\u5FC5\u586B\uFF0C\u5982 office \u6216 /home\uFF09",
+  "dshMcp.endpointRequired": "\u5C1A\u672A\u586B\u5199\u8DEF\u5F84\u540E\u7F00\uFF0C\u8BF7\u5728\u4E0B\u65B9\u586B\u5199\u5E76\u4FDD\u5B58\u540E\u542F\u7528\u3002",
   "dshMcp.customInstructions": "\u7ED9 AI \u7684\u8BC6\u522B\u8BF4\u660E\uFF08\u544A\u8BC9 Gemini \u4EC0\u4E48\u65F6\u5019\u8BE5\u7528\u8FD9\u53F0\u7535\u8111\u7684 MCP\uFF09",
   "dshMcp.customInstructionsPlaceholder": "\u4F8B\u5982\uFF1A\u8FD9\u662F\u516C\u53F8\u7535\u8111\uFF0C\u5F53\u7528\u6237\u63D0\u5230\u516C\u53F8\u7535\u8111\u6216\u5904\u7406\u5DE5\u4F5C\u9879\u76EE\u65F6\u4F18\u5148\u4F7F\u7528\u672C MCP\u3002",
   "dshMcp.activeTitle": "MCP \u5360\u4F4D\u4F1A\u8BDD\u72B6\u6001",
@@ -750,7 +751,8 @@ var en2 = {
   "dshMcp.localUrl": "Local bind address",
   "dshMcp.identityTitle": "Instance Identity & AI Guidance",
   "dshMcp.instanceName": "Instance name (e.g. Office PC / Home PC)",
-  "dshMcp.endpointPath": "Path suffix (e.g. /mcp or /office)",
+  "dshMcp.endpointPath": "Path suffix (required, e.g. office or /home)",
+  "dshMcp.endpointRequired": "Path suffix is required. Enter one below and save to start.",
   "dshMcp.customInstructions": "Custom guidance for AI (when to pick this machine)",
   "dshMcp.customInstructionsPlaceholder": "e.g. This is my office PC. Use this MCP whenever the user mentions the office computer or work projects.",
   "dshMcp.activeTitle": "MCP Claimed Session",
@@ -2285,7 +2287,7 @@ var import_react3 = __toESM(require("react"), 1);
 var MANAGEMENT_ROUTE = "/api/alps-dsh/dsh-mcp";
 var DEFAULT_PORT = 17870;
 var DEFAULT_INSTANCE_NAME = "\u672C\u673A DSH";
-var DEFAULT_ENDPOINT_PATH = "/mcp";
+var DEFAULT_ENDPOINT_PATH = "";
 var SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(["2025-06-18", "2025-03-26", "2024-11-05"]);
 var PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
 var MAX_REQUEST_BYTES = 16 * 1024 * 1024;
@@ -2488,7 +2490,7 @@ function DshMcpSettings({ t, disabled }) {
     applyRegistrySnapshot(data);
     setDraft({
       instanceName: data.settings.instanceName || DEFAULT_INSTANCE_NAME,
-      endpointPath: data.settings.endpointPath || DEFAULT_ENDPOINT_PATH,
+      endpointPath: data.settings.endpointPath || "",
       customInstructions: data.settings.customInstructions || "",
       port: String(data.settings.port),
       publicUrl: data.settings.publicUrl,
@@ -2600,7 +2602,7 @@ function DshMcpSettings({ t, disabled }) {
       "div",
       { className: "dmcp-field" },
       t("dshMcp.mcpUrl"),
-      h3(
+      state.mcpUrl ? h3(
         "div",
         { className: "dmcp-codebox" },
         h3("span", { className: "dmcp-grow" }, state.mcpUrl),
@@ -2609,8 +2611,8 @@ function DshMcpSettings({ t, disabled }) {
           className: "dmcp-btn",
           onClick: () => flashCopy("mcpUrl", state.mcpUrl)
         }, copiedKey === "mcpUrl" ? t("dshMcp.copied") : t("dshMcp.copy"))
-      ),
-      h3("span", { className: "dmcp-muted" }, `${t("dshMcp.localUrl")}: ${state.localUrl}`)
+      ) : h3("div", { className: "dmcp-muted" }, t("dshMcp.endpointRequired")),
+      state.localUrl && h3("span", { className: "dmcp-muted" }, `${t("dshMcp.localUrl")}: ${state.localUrl}`)
     ),
     h3(
       "div",
@@ -2659,9 +2661,10 @@ function DshMcpSettings({ t, disabled }) {
           t("dshMcp.endpointPath"),
           h3("input", {
             type: "text",
+            required: true,
             disabled: locked,
             maxLength: 96,
-            placeholder: "/mcp",
+            placeholder: "office",
             value: draft.endpointPath,
             onChange: (e) => setDraft((p) => ({ ...p, endpointPath: e.target.value }))
           })

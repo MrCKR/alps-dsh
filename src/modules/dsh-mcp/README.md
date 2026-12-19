@@ -6,7 +6,7 @@
 
 ## 核心工作流（两阶段 + 专属只读占位会话）
 
-1. **实例标识与后缀**：支持自定义机器名称（如「公司电脑」「家里电脑」）、路径后缀（如 `/mcp`、`/office`）以及一段给 AI 的识别说明（同步写入 MCP `initialize.instructions` 和入口工具说明）。
+1. **实例标识与必填后缀**：支持自定义机器名称（如「公司电脑」「家里电脑」）、**必填路径后缀**（默认无后缀，必须填写如 `office` → `/office`、`home` → `/home`，未填写时不对外监听）以及一段给 AI 的识别说明（同步写入 MCP `initialize.instructions` 和入口工具说明）。
 2. **未激活 MCP 占位会话前**：
    - 仅允许查询类工具（`dsh_mcp_status`、`dsh_list_workspaces`、`dsh_list_sessions`、`dsh_read_session`）与指挥已有普通会话的协作工具（`dsh_session_create`、`dsh_session_send`、`dsh_session_wait`）。
    - 禁止直接执行工作区文件读写、搜索或命令行工具。

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
-import { DEFAULT_ENDPOINT_PATH, MAX_REQUEST_BYTES, PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from './contract.js'
+import { MAX_REQUEST_BYTES, PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from './contract.js'
 import { handleOAuthRequest, resolvePublicOrigin } from './oauth.js'
 import { callExposedTool, listExposedTools } from './tools.js'
 
@@ -151,7 +151,7 @@ export async function listenDshMcp({ ctx, store, port, onActivateSession }) {
     }
 
     const settings = store.getSettings()
-    const endpointPath = settings.endpointPath || DEFAULT_ENDPOINT_PATH
+    const endpointPath = settings.endpointPath
     const url = new URL(req.url || '/', `http://${req.headers.host || `127.0.0.1:${port}`}`)
 
     if (req.method === 'GET' && url.pathname === '/health') {
@@ -167,7 +167,7 @@ export async function listenDshMcp({ ctx, store, port, onActivateSession }) {
       return
     }
 
-    if (url.pathname !== endpointPath) {
+    if (!endpointPath || url.pathname !== endpointPath) {
       sendJson(res, 404, { error: 'Not Found' })
       return
     }

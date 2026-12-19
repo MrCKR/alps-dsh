@@ -1,5 +1,5 @@
 import React from 'react'
-import { DEFAULT_ENDPOINT_PATH, DEFAULT_INSTANCE_NAME, MANAGEMENT_ROUTE, TOOL_GROUPS } from '../contract.js'
+import { DEFAULT_INSTANCE_NAME, MANAGEMENT_ROUTE, TOOL_GROUPS } from '../contract.js'
 import { SETTINGS_NS } from '../../../shared/modules.js'
 import CSS from './settings.css'
 
@@ -167,7 +167,7 @@ export function DshMcpSettings({ t, disabled }) {
     applyRegistrySnapshot(data)
     setDraft({
       instanceName: data.settings.instanceName || DEFAULT_INSTANCE_NAME,
-      endpointPath: data.settings.endpointPath || DEFAULT_ENDPOINT_PATH,
+      endpointPath: data.settings.endpointPath || '',
       customInstructions: data.settings.customInstructions || '',
       port: String(data.settings.port),
       publicUrl: data.settings.publicUrl,
@@ -275,14 +275,16 @@ export function DshMcpSettings({ t, disabled }) {
 
     h('div', { className: 'dmcp-field' },
       t('dshMcp.mcpUrl'),
-      h('div', { className: 'dmcp-codebox' },
-        h('span', { className: 'dmcp-grow' }, state.mcpUrl),
-        h('button', {
-          type: 'button', className: 'dmcp-btn',
-          onClick: () => flashCopy('mcpUrl', state.mcpUrl),
-        }, copiedKey === 'mcpUrl' ? t('dshMcp.copied') : t('dshMcp.copy')),
-      ),
-      h('span', { className: 'dmcp-muted' }, `${t('dshMcp.localUrl')}: ${state.localUrl}`),
+      state.mcpUrl
+        ? h('div', { className: 'dmcp-codebox' },
+          h('span', { className: 'dmcp-grow' }, state.mcpUrl),
+          h('button', {
+            type: 'button', className: 'dmcp-btn',
+            onClick: () => flashCopy('mcpUrl', state.mcpUrl),
+          }, copiedKey === 'mcpUrl' ? t('dshMcp.copied') : t('dshMcp.copy')),
+        )
+        : h('div', { className: 'dmcp-muted' }, t('dshMcp.endpointRequired')),
+      state.localUrl && h('span', { className: 'dmcp-muted' }, `${t('dshMcp.localUrl')}: ${state.localUrl}`),
     ),
 
     h('div', { className: 'dmcp-section' },
@@ -313,7 +315,7 @@ export function DshMcpSettings({ t, disabled }) {
         h('label', { className: 'dmcp-field' },
           t('dshMcp.endpointPath'),
           h('input', {
-            type: 'text', disabled: locked, maxLength: 96, placeholder: '/mcp',
+            type: 'text', required: true, disabled: locked, maxLength: 96, placeholder: 'office',
             value: draft.endpointPath, onChange: e => setDraft(p => ({ ...p, endpointPath: e.target.value })),
           }),
         ),

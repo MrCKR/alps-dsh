@@ -19608,7 +19608,7 @@ __export(host_exports8, {
 var MANAGEMENT_ROUTE = "/api/alps-dsh/dsh-mcp";
 var DEFAULT_PORT = 17870;
 var DEFAULT_INSTANCE_NAME = "\u672C\u673A DSH";
-var DEFAULT_ENDPOINT_PATH = "/mcp";
+var DEFAULT_ENDPOINT_PATH = "";
 var SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(["2025-06-18", "2025-03-26", "2024-11-05"]);
 var PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
 var MCP_SCOPE = "mcp:tools";
@@ -19668,12 +19668,15 @@ function normalizeInstanceName(value) {
   }
   return trimmed;
 }
-function normalizeEndpointPath(value) {
-  if (typeof value !== "string" || !value.trim()) return DEFAULT_ENDPOINT_PATH;
+function normalizeEndpointPath(value, { allowEmpty = false } = {}) {
+  if (typeof value !== "string" || !value.trim()) {
+    if (allowEmpty) return "";
+    throw new Error("\u8BF7\u586B\u5199\u8DEF\u5F84\u540E\u7F00\uFF08\u4F8B\u5982 office \u6216 /office\uFF09\uFF0C\u9ED8\u8BA4\u4E0D\u8BBE\u56FA\u5B9A\u540E\u7F00\u3002");
+  }
   const raw = value.trim().replaceAll("\\", "/").replace(/\/+/g, "/").replace(/\/+$/, "");
   const withSlash = raw.startsWith("/") ? raw : `/${raw}`;
   if (withSlash === "/" || withSlash.length > 96 || !/^\/[a-zA-Z0-9._~/-]+$/.test(withSlash) || withSlash.includes("..")) {
-    throw new Error("\u8DEF\u5F84\u540E\u7F00\u53EA\u80FD\u5305\u542B\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u70B9\u3001\u4E0B\u5212\u7EBF\u3001\u8FDE\u5B57\u7B26\u548C\u659C\u6760\uFF0C\u5982 /mcp \u6216 /office\u3002");
+    throw new Error("\u8DEF\u5F84\u540E\u7F00\u53EA\u80FD\u5305\u542B\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u70B9\u3001\u4E0B\u5212\u7EBF\u3001\u8FDE\u5B57\u7B26\u548C\u659C\u6760\uFF0C\u5982 /office \u6216 /home\u3002");
   }
   const lower = withSlash.toLowerCase();
   if (lower === "/health" || lower.startsWith("/oauth") || lower.startsWith("/.well-known")) {
@@ -19781,11 +19784,11 @@ function normalizeTunnelBin(value) {
   }
   return trimmed;
 }
-function validateSettings(raw, current = DEFAULT_SETTINGS) {
+function validateSettings(raw, current = DEFAULT_SETTINGS, { allowEmptyEndpoint = false } = {}) {
   const merged = { ...current, ...raw && typeof raw === "object" ? raw : {} };
   return {
     instanceName: normalizeInstanceName(merged.instanceName),
-    endpointPath: normalizeEndpointPath(merged.endpointPath),
+    endpointPath: normalizeEndpointPath(merged.endpointPath, { allowEmpty: allowEmptyEndpoint }),
     customInstructions: normalizeCustomInstructions(merged.customInstructions),
     port: validatePort(merged.port ?? DEFAULT_SETTINGS.port),
     publicUrl: normalizePublicUrl(merged.publicUrl ?? ""),
@@ -19825,7 +19828,7 @@ function openDshMcpStore(profileDir) {
   const loadedSettings = readJsonOrNull(settingsPath);
   if (loadedSettings && typeof loadedSettings === "object") {
     try {
-      settings = validateSettings(loadedSettings, settings);
+      settings = validateSettings(loadedSettings, settings, { allowEmptyEndpoint: true });
     } catch {
     }
   }
@@ -20240,7 +20243,7 @@ function authorizePage({ instanceName, clientName, redirectHost, scope: scope3, 
 </body>
 </html>`;
 }
-function protectedResourceMetadata(origin, endpointPath = DEFAULT_ENDPOINT_PATH) {
+function protectedResourceMetadata(origin, endpointPath) {
   return {
     resource: `${origin}${endpointPath}`,
     authorization_servers: [origin],
@@ -20265,9 +20268,9 @@ function authorizationServerMetadata(origin) {
 async function handleOAuthRequest({ req, res, url, readBody: readBody2, store }) {
   const settings = store.getSettings();
   const origin = resolvePublicOrigin(req, settings);
-  const endpointPath = settings.endpointPath || DEFAULT_ENDPOINT_PATH;
+  const endpointPath = settings.endpointPath;
   const pathname = url.pathname;
-  if (req.method === "GET" && (pathname === "/.well-known/oauth-protected-resource" || pathname === `/.well-known/oauth-protected-resource${endpointPath}`)) {
+  if (req.method === "GET" && endpointPath && (pathname === "/.well-known/oauth-protected-resource" || pathname === `/.well-known/oauth-protected-resource${endpointPath}`)) {
     sendJson(res, 200, protectedResourceMetadata(origin, endpointPath));
     return true;
   }
@@ -21702,7 +21705,7 @@ async function listenDshMcp({ ctx, store, port, onActivateSession }) {
       return;
     }
     const settings = store.getSettings();
-    const endpointPath = settings.endpointPath || DEFAULT_ENDPOINT_PATH;
+    const endpointPath = settings.endpointPath;
     const url = new URL(req.url || "/", `http://${req.headers.host || `127.0.0.1:${port}`}`);
     if (req.method === "GET" && url.pathname === "/health") {
       sendJson2(res, 200, { ok: true, server: "alps-dsh-mcp", instanceName: settings.instanceName, endpointPath });
@@ -21715,7 +21718,7 @@ async function listenDshMcp({ ctx, store, port, onActivateSession }) {
       sendJson2(res, error?.status || 500, { error: "server_error", error_description: "OAuth handler failed." });
       return;
     }
-    if (url.pathname !== endpointPath) {
+    if (!endpointPath || url.pathname !== endpointPath) {
       sendJson2(res, 404, { error: "Not Found" });
       return;
     }
@@ -21996,7 +21999,19 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
   async function ensureListening() {
     if (disposed) return;
     const settings = store.getSettings();
+    if (!settings.endpointPath) {
+      if (listener) {
+        const old = listener;
+        listener = null;
+        await old.close().catch(() => {
+        });
+      }
+      tunnel.stop();
+      listenError = "\u8BF7\u5148\u586B\u5199\u8DEF\u5F84\u540E\u7F00\uFF08\u4F8B\u5982 office \u6216 /office\uFF09\u5E76\u4FDD\u5B58\u540E\u542F\u52A8\u670D\u52A1\u3002";
+      return;
+    }
     if (listener && listener.port === settings.port) {
+      listenError = "";
       tunnel.sync(settings);
       return;
     }
@@ -22030,8 +22045,8 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
       settings,
       running: Boolean(listener) && !disposed,
       port: listener?.port ?? settings.port,
-      localUrl: `http://127.0.0.1:${listener?.port ?? settings.port}${settings.endpointPath}`,
-      mcpUrl: `${effectiveOrigin}${settings.endpointPath}`,
+      localUrl: settings.endpointPath ? `http://127.0.0.1:${listener?.port ?? settings.port}${settings.endpointPath}` : "",
+      mcpUrl: settings.endpointPath ? `${effectiveOrigin}${settings.endpointPath}` : "",
       error: listenError,
       auth: store.authSummary(),
       mcpSessions: store.sessionsSummary(),

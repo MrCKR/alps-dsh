@@ -1,4 +1,4 @@
-import { DEFAULT_ENDPOINT_PATH, MCP_SCOPE } from './contract.js'
+import { MCP_SCOPE } from './contract.js'
 import { safeEqual, sha256Base64Url } from './store.js'
 
 function escapeHtml(text) {
@@ -110,7 +110,7 @@ function authorizePage({ instanceName, clientName, redirectHost, scope, csrf, hi
 </html>`
 }
 
-export function protectedResourceMetadata(origin, endpointPath = DEFAULT_ENDPOINT_PATH) {
+export function protectedResourceMetadata(origin, endpointPath) {
   return {
     resource: `${origin}${endpointPath}`,
     authorization_servers: [origin],
@@ -137,11 +137,11 @@ export function authorizationServerMetadata(origin) {
 export async function handleOAuthRequest({ req, res, url, readBody, store }) {
   const settings = store.getSettings()
   const origin = resolvePublicOrigin(req, settings)
-  const endpointPath = settings.endpointPath || DEFAULT_ENDPOINT_PATH
+  const endpointPath = settings.endpointPath
   const pathname = url.pathname
 
-  // RFC 9728 Protected Resource Metadata (root + configured endpointPath suffix).
-  if (req.method === 'GET' && (
+  // RFC 9728 Protected Resource Metadata (only served once endpointPath is configured).
+  if (req.method === 'GET' && endpointPath && (
     pathname === '/.well-known/oauth-protected-resource'
     || pathname === `/.well-known/oauth-protected-resource${endpointPath}`
   )) {

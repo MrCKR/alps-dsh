@@ -397,6 +397,15 @@ test('runtime management actions save V2 settings, pair, deactivate, and dispose
     },
   })
   await runtime.start()
+  // Default has no endpointPath; server must stay stopped and empty suffix save must fail.
+  const initial = await runtime.handleAction({ action: 'status' })
+  assert.equal(initial.running, false)
+  assert.equal(initial.mcpUrl, '')
+  await assert.rejects(() => runtime.handleAction({
+    action: 'save',
+    settings: { instanceName: '家里电脑', endpointPath: '' },
+  }), /路径后缀/)
+
   const saved = await runtime.handleAction({
     action: 'save',
     settings: {
@@ -409,6 +418,7 @@ test('runtime management actions save V2 settings, pair, deactivate, and dispose
       tunnelName: 'dsh-mcp',
     },
   })
+  assert.equal(saved.running, true)
   assert.equal(saved.settings.instanceName, '家里电脑')
   assert.equal(saved.settings.endpointPath, '/home')
   assert.equal(saved.mcpUrl, 'https://dsh-mcp.alpsckr.top/home')

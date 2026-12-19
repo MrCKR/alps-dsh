@@ -1,7 +1,7 @@
 export const MANAGEMENT_ROUTE = '/api/alps-dsh/dsh-mcp'
 export const DEFAULT_PORT = 17870
 export const DEFAULT_INSTANCE_NAME = '本机 DSH'
-export const DEFAULT_ENDPOINT_PATH = '/mcp'
+export const DEFAULT_ENDPOINT_PATH = ''
 export const SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(['2025-06-18', '2025-03-26', '2024-11-05'])
 export const PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
 export const MCP_SCOPE = 'mcp:tools'
@@ -69,12 +69,15 @@ export function normalizeInstanceName(value) {
   return trimmed
 }
 
-export function normalizeEndpointPath(value) {
-  if (typeof value !== 'string' || !value.trim()) return DEFAULT_ENDPOINT_PATH
+export function normalizeEndpointPath(value, { allowEmpty = false } = {}) {
+  if (typeof value !== 'string' || !value.trim()) {
+    if (allowEmpty) return ''
+    throw new Error('请填写路径后缀（例如 office 或 /office），默认不设固定后缀。')
+  }
   const raw = value.trim().replaceAll('\\', '/').replace(/\/+/g, '/').replace(/\/+$/, '')
   const withSlash = raw.startsWith('/') ? raw : `/${raw}`
   if (withSlash === '/' || withSlash.length > 96 || !/^\/[a-zA-Z0-9._~/-]+$/.test(withSlash) || withSlash.includes('..')) {
-    throw new Error('路径后缀只能包含字母、数字、点、下划线、连字符和斜杠，如 /mcp 或 /office。')
+    throw new Error('路径后缀只能包含字母、数字、点、下划线、连字符和斜杠，如 /office 或 /home。')
   }
   const lower = withSlash.toLowerCase()
   if (lower === '/health' || lower.startsWith('/oauth') || lower.startsWith('/.well-known')) {

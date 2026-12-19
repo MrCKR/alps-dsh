@@ -75,7 +75,18 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
   async function ensureListening() {
     if (disposed) return
     const settings = store.getSettings()
+    if (!settings.endpointPath) {
+      if (listener) {
+        const old = listener
+        listener = null
+        await old.close().catch(() => {})
+      }
+      tunnel.stop()
+      listenError = '请先填写路径后缀（例如 office 或 /office）并保存后启动服务。'
+      return
+    }
     if (listener && listener.port === settings.port) {
+      listenError = ''
       tunnel.sync(settings)
       return
     }
@@ -111,8 +122,8 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
       settings,
       running: Boolean(listener) && !disposed,
       port: listener?.port ?? settings.port,
-      localUrl: `http://127.0.0.1:${listener?.port ?? settings.port}${settings.endpointPath}`,
-      mcpUrl: `${effectiveOrigin}${settings.endpointPath}`,
+      localUrl: settings.endpointPath ? `http://127.0.0.1:${listener?.port ?? settings.port}${settings.endpointPath}` : '',
+      mcpUrl: settings.endpointPath ? `${effectiveOrigin}${settings.endpointPath}` : '',
       error: listenError,
       auth: store.authSummary(),
       mcpSessions: store.sessionsSummary(),

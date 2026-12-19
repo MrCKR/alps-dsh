@@ -83,11 +83,11 @@ function normalizeTunnelBin(value) {
   return trimmed
 }
 
-export function validateSettings(raw, current = DEFAULT_SETTINGS) {
+export function validateSettings(raw, current = DEFAULT_SETTINGS, { allowEmptyEndpoint = false } = {}) {
   const merged = { ...current, ...(raw && typeof raw === 'object' ? raw : {}) }
   return {
     instanceName: normalizeInstanceName(merged.instanceName),
-    endpointPath: normalizeEndpointPath(merged.endpointPath),
+    endpointPath: normalizeEndpointPath(merged.endpointPath, { allowEmpty: allowEmptyEndpoint }),
     customInstructions: normalizeCustomInstructions(merged.customInstructions),
     port: validatePort(merged.port ?? DEFAULT_SETTINGS.port),
     publicUrl: normalizePublicUrl(merged.publicUrl ?? ''),
@@ -130,7 +130,7 @@ export function openDshMcpStore(profileDir) {
   const loadedSettings = readJsonOrNull(settingsPath)
   if (loadedSettings && typeof loadedSettings === 'object') {
     try {
-      settings = validateSettings(loadedSettings, settings)
+      settings = validateSettings(loadedSettings, settings, { allowEmptyEndpoint: true })
     } catch {
       // Fall back safely to defaults on malformed disk file.
     }
