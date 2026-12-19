@@ -278,6 +278,59 @@ export function DshMcpSettings({ t, disabled }) {
   const locked = Boolean(disabled || busy)
   const activeSession = state.mcpSessions?.activeSession
   const mcpSessionCount = state.mcpSessions?.sessions?.length ?? 0
+  const hostOutdated = state.tunnel?.installed === undefined
+  const namedConfigured = Boolean(state.settings?.publicUrl && state.settings?.tunnelName)
+
+  const renderWizardBody = () => h('div', { className: 'dmcp-wizard' },
+    h('div', { className: 'dmcp-row' },
+      h('span', { className: 'dmcp-title dmcp-grow' }, t('dshMcp.wizardTitle')),
+      state.tunnel?.loggedIn && h('span', { className: 'dmcp-badge dmcp-ok' }, t('dshMcp.cfLoggedIn')),
+    ),
+    h('div', { className: 'dmcp-row' },
+      h('button', {
+        type: 'button', className: 'dmcp-btn', disabled: locked || !state.tunnel?.installed,
+        onClick: () => run({ action: 'loginCloudflared' }, { keepDraft: true }),
+      }, t('dshMcp.cfLoginBtn')),
+    ),
+    state.tunnel?.loginState === 'waiting' && h('div', { className: 'dmcp-field' },
+      h('span', { className: 'dmcp-muted' }, t('dshMcp.cfLoginWaiting')),
+      state.tunnel?.loginUrl && h('div', { className: 'dmcp-codebox' },
+        h('span', { className: 'dmcp-grow' }, state.tunnel.loginUrl),
+        h('button', {
+          type: 'button', className: 'dmcp-btn',
+          onClick: () => flashCopy('loginUrl', state.tunnel.loginUrl),
+        }, copiedKey === 'loginUrl' ? t('dshMcp.copied') : t('dshMcp.copy')),
+      ),
+    ),
+    h('div', { className: 'dmcp-grid' },
+      h('label', { className: 'dmcp-field' },
+        t('dshMcp.wizardHostname'),
+        h('input', {
+          type: 'text', disabled: locked, placeholder: 'dsh-mcp.example.com',
+          value: wizardHost, onChange: e => setWizardHost(e.target.value),
+        }),
+      ),
+      h('label', { className: 'dmcp-field' },
+        t('dshMcp.wizardTunnelName'),
+        h('input', {
+          type: 'text', disabled: locked, placeholder: 'dsh-mcp',
+          value: wizardTunnel, onChange: e => setWizardTunnel(e.target.value),
+        }),
+      ),
+    ),
+    h('div', { className: 'dmcp-row' },
+      h('button', {
+        type: 'button', className: 'dmcp-btn dmcp-primary',
+        disabled: locked || !state.tunnel?.installed || !state.tunnel?.loggedIn || !wizardHost.trim(),
+        onClick: () => run({
+          action: 'setupNamedTunnel',
+          hostname: wizardHost.trim(),
+          tunnelName: wizardTunnel.trim() || 'dsh-mcp',
+          endpointPath: draft.endpointPath,
+        }, { successNotice: t('dshMcp.wizardDone') }),
+      }, t('dshMcp.wizardSetupBtn')),
+    ),
+  )
 
   return h('div', { className: 'dmcp-panel' },
     h('style', null, CSS),
@@ -291,6 +344,7 @@ export function DshMcpSettings({ t, disabled }) {
         onClick: () => run({ action: 'status' }, { keepDraft: true }),
       }, t('dshMcp.refresh')),
     ),
+    hostOutdated && h('div', { className: 'dmcp-error', role: 'alert' }, t('dshMcp.hostOutdated')),
     (error || state.error || state.tunnel?.error || state.tunnel?.loginError) && h('div', { className: 'dmcp-error', role: 'alert' },
       error || state.error || state.tunnel?.error || state.tunnel?.loginError),
     notice && h('div', { className: 'dmcp-notice', role: 'status' }, notice),
@@ -401,7 +455,7 @@ export function DshMcpSettings({ t, disabled }) {
         ),
       ),
 
-      draft.tunnelMode !== 'none' && h('div', { className: 'dmcp-row' },
+      draft.tunnelMode !== 'none' && !hostOutdated && h('div', { className: 'dmcp-row' },
         h('span', { className: `dmcp-badge ${state.tunnel?.installed ? 'dmcp-ok' : 'dmcp-err'}` },
           state.tunnel?.installed ? t('dshMcp.cfInstalled') : t('dshMcp.cfMissing')),
         !state.tunnel?.installed && h('button', {
@@ -412,55 +466,13 @@ export function DshMcpSettings({ t, disabled }) {
 
       draft.tunnelMode === 'quick' && h('div', { className: 'dmcp-muted' }, t('dshMcp.quickNote')),
 
-      draft.tunnelMode === 'named' && h('div', { className: 'dmcp-wizard' },
-        h('div', { className: 'dmcp-row' },
-          h('span', { className: 'dmcp-title dmcp-grow' }, t('dshMcp.wizardTitle')),
-          state.tunnel?.loggedIn && h('span', { className: 'dmcp-badge dmcp-ok' }, t('dshMcp.cfLoggedIn')),
-        ),
-        h('div', { className: 'dmcp-row' },
-          h('button', {
-            type: 'button', className: 'dmcp-btn', disabled: locked || !state.tunnel?.installed,
-            onClick: () => run({ action: 'loginCloudflared' }, { keepDraft: true }),
-          }, t('dshMcp.cfLoginBtn')),
-        ),
-        state.tunnel?.loginState === 'waiting' && h('div', { className: 'dmcp-field' },
-          h('span', { className: 'dmcp-muted' }, t('dshMcp.cfLoginWaiting')),
-          state.tunnel?.loginUrl && h('div', { className: 'dmcp-codebox' },
-            h('span', { className: 'dmcp-grow' }, state.tunnel.loginUrl),
-            h('button', {
-              type: 'button', className: 'dmcp-btn',
-              onClick: () => flashCopy('loginUrl', state.tunnel.loginUrl),
-            }, copiedKey === 'loginUrl' ? t('dshMcp.copied') : t('dshMcp.copy')),
-          ),
-        ),
-        h('div', { className: 'dmcp-grid' },
-          h('label', { className: 'dmcp-field' },
-            t('dshMcp.wizardHostname'),
-            h('input', {
-              type: 'text', disabled: locked, placeholder: 'dsh-mcp.example.com',
-              value: wizardHost, onChange: e => setWizardHost(e.target.value),
-            }),
-          ),
-          h('label', { className: 'dmcp-field' },
-            t('dshMcp.wizardTunnelName'),
-            h('input', {
-              type: 'text', disabled: locked, placeholder: 'dsh-mcp',
-              value: wizardTunnel, onChange: e => setWizardTunnel(e.target.value),
-            }),
-          ),
-        ),
-        h('div', { className: 'dmcp-row' },
-          h('button', {
-            type: 'button', className: 'dmcp-btn dmcp-primary',
-            disabled: locked || !state.tunnel?.installed || !state.tunnel?.loggedIn || !wizardHost.trim(),
-            onClick: () => run({
-              action: 'setupNamedTunnel',
-              hostname: wizardHost.trim(),
-              tunnelName: wizardTunnel.trim() || 'dsh-mcp',
-              endpointPath: draft.endpointPath,
-            }, { successNotice: t('dshMcp.wizardDone') }),
-          }, t('dshMcp.wizardSetupBtn')),
-        ),
+      draft.tunnelMode === 'named' && !hostOutdated && (
+        namedConfigured
+          ? h('details', null,
+            h('summary', { className: 'dmcp-muted', style: { cursor: 'pointer' } }, t('dshMcp.wizardReconfigure')),
+            h('div', { style: { marginTop: '8px' } }, renderWizardBody()),
+          )
+          : renderWizardBody()
       ),
 
       draft.tunnelMode !== 'quick' && h('div', { className: 'dmcp-grid' },
