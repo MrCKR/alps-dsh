@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react'
 import { MAX_TEXT } from './contract.js'
-import { createPanelModel } from './client/model.js'
+import { currentToolSource, latestChange, outputText, receipt } from './client/receipts.js'
 import { css } from './style.js'
 
 const paths = {
@@ -9,6 +9,7 @@ const paths = {
   trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
   star: 'M12 2l3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z',
   spark: 'M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4Z M18 1v7M14.5 4.5h7',
+  edit: 'M14 5l5 5M4 20l4.5-1L21 6.5 17.5 3 5 15.5z',
 }
 
 function Icon({ name, filled }) {
@@ -23,28 +24,34 @@ function Button({ icon, label, children, ...props }) {
 }
 
 function Rule({ rule, model, t, confirm }) {
-  const [expanded, setExpanded] = useState(true)
-  return <div className="sp-rule">
+  const [expanded, setExpanded] = useState(false)
+  return <div className="sp-rule" role="group"
+    aria-label={[t(rule.position), rule.author === 'ai' && t('ai'), rule.text.slice(0, 48)].filter(Boolean).join(' · ')}>
     <div className="sp-row">
-      <Button className="sp-fold" icon={expanded ? 'down' : 'right'} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {t(rule.position)}{!expanded && <span>{rule.text}</span>}
-      </Button>
-      <Button className="sp-muted" onClick={() => model.open(rule)}>{t('edit')}</Button>
-      <Button className="sp-danger" icon="trash" label={t('deleteRule')} onClick={() => confirm('deleteRule', rule)}/>
+      <span className={`sp-tag sp-${rule.position}`}>{t(rule.position)}</span>
+      {rule.author === 'ai' && <span className="sp-tag sp-ai" title={t('ai')}><Icon name="spark"/>AI</span>}
+      <div className="sp-actions sp-end">
+        <Button className="sp-muted" icon="edit" label={t('edit')} onClick={() => model.open(rule)}/>
+        <Button className="sp-muted sp-remove" icon="trash" label={t('deleteRule')} onClick={() => confirm('deleteRule', rule)}/>
+      </div>
     </div>
-    {expanded && <p className="sp-text" dir="auto">{rule.text}</p>}
+    <Button className="sp-body" dir="auto" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{rule.text}</Button>
   </div>
 }
 
+const actions = { add: 'added', update: 'updated', delete: 'deleted' }
+
 function RuleList({ model, data, t, confirm }) {
-  const [expanded, setExpanded] = useState(true)
+  const auto = (data.mode ?? 'auto') === 'auto'
   return <>
-    <div className="sp-row">
-      {data.rules.length > 0 && <Button icon={expanded ? 'down' : 'right'} label={t('title')}
-        aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{data.rules.length}</Button>}
+    <div className="sp-row sp-controls">
+      <Button className="sp-auto" role="switch" aria-checked={auto} title={t('autoHint')}
+        onClick={() => model.setMode(auto ? 'off' : 'auto')}>
+        {t('mode')}<span aria-hidden="true"/>
+      </Button>
       <Button className="sp-link sp-end" icon="plus" onClick={() => model.open()}>{t('add')}</Button>
     </div>
-    {expanded && data.rules.map(rule => <Rule key={rule.id} {...{ rule, model, t, confirm }}/>)}
+    {data.rules.map(rule => <Rule key={rule.id} {...{ rule, model, t, confirm }}/>)}
   </>
 }
 
@@ -104,12 +111,47 @@ function Editor({ model, data, draft, t, confirm }) {
   </>
 }
 
-export function Panel({ sessionId, t }) {
-  const [model] = useState(() => createPanelModel(sessionId))
+function useModel(pool, sessionId) {
+  const [model, setModel] = useState(null)
+  useEffect(() => {
+    const ref = pool.acquire(sessionId)
+    setModel(ref.model)
+    return ref.release
+  }, [pool, sessionId])
+  return model
+}
+
+const noTools = { getSnapshot: () => null, subscribe: () => () => {} }
+
+export function RuleCount({ pool, sessionId }) {
+  const model = useModel(pool, sessionId)
+  const state = useSyncExternalStore(model?.subscribe ?? noTools.subscribe, model?.snapshot ?? noTools.getSnapshot)
+  const count = state?.data?.rules.length
+  return count ? <span style={{ color: 'var(--dsw-alias-label-secondary)', fontSize: '12px' }}>{count}</span> : null
+}
+
+function WatchTools({ model, useChat }) {
+  const source = useChat(currentToolSource) ?? noTools
+  const rows = useSyncExternalStore(source.subscribe, source.getSnapshot)
+  useEffect(() => {
+    if (rows) void model.toolChanged(latestChange(rows))
+  }, [model, rows])
+  return null
+}
+
+export function Panel({ pool, sessionId, t, useChat }) {
+  const model = useModel(pool, sessionId)
+  if (!model) return null
+  return <>
+    {useChat && <WatchTools {...{ model, useChat }}/>}
+    <PanelBody {...{ model, t }}/>
+  </>
+}
+
+function PanelBody({ model, t }) {
   const { data, draft, busy, error } = useSyncExternalStore(model.subscribe, model.snapshot)
   const [pending, setPending] = useState(null)
-  useEffect(() => model.mount(), [model])
-  const props = { model, data, draft, t, confirm: (action, item) => setPending({ action, item }) }
+  const props = { model, data, draft, t, confirm: (action, item) => setPending({ action, item, revision: data.revision }) }
   return <div className="alps-session-prompts">
     <style>{css}</style>
     {pending ? <div role="group">
@@ -117,9 +159,9 @@ export function Panel({ sessionId, t }) {
       <p className="sp-text" dir="auto">{pending.item.text}</p>
       <div className="sp-row">
         <Button className="sp-end" onClick={() => setPending(null)}>{t('cancel')}</Button>
-        <Button className="sp-danger" icon="trash" onClick={() => {
+        <Button className="sp-danger" icon="trash" disabled={!!busy} onClick={() => {
           setPending(null)
-          void model[pending.action](pending.item.id)
+          void model[pending.action](pending.item.id, pending.revision)
         }}>{t(pending.action)}</Button>
       </div>
     </div> : data && <fieldset disabled={!!busy} aria-busy={!!busy}>
@@ -131,7 +173,49 @@ export function Panel({ sessionId, t }) {
     </div>}
     {error && <div role="alert" className="sp-danger sp-gap">
       {error.detail || t(error.key)}
-      {!data && <Button onClick={model.reload}>{t('retry')}</Button>}
+      {(!data || error.key === 'failed') && <Button disabled={!!busy} onClick={model.reload}>{t('retry')}</Button>}
+    </div>}
+  </div>
+}
+
+function ToolUndo({ pool, sessionId, t, block, change }) {
+  const model = useModel(pool, sessionId)
+  useEffect(() => { if (model) void model.toolChanged(block.seq) }, [model, block.seq])
+  return model && <UndoButton model={model} id={change.undoId} t={t}/>
+}
+
+function UndoButton({ model, id, t }) {
+  const { data, busy, error } = useSyncExternalStore(model.subscribe, model.snapshot)
+  const [requested, setRequested] = useState(false)
+  if (!data && error) return <Button className="sp-danger" disabled={!!busy} label={error.detail || t(error.key)}
+    onClick={model.reload}>{t('retry')}</Button>
+  if (requested && error && data?.undo?.id !== id) return <span role="alert" className="sp-danger">{error.detail || t(error.key)}</span>
+  if (data?.undo?.id !== id) return null
+  return <>
+    <Button className="sp-link" disabled={!!busy} onClick={() => { setRequested(true); void model.undo(id) }}>{t('undo')}</Button>
+    {requested && error && <span role="alert" className="sp-danger">{error.detail || t(error.key)}</span>}
+  </>
+}
+
+export function RuleTool({ phase, block, useDisclosure, inspect, t, pool, sessionId }) {
+  const { expanded, toggle } = useDisclosure()
+  const result = phase === 'result' ? receipt(block) : null
+  const raw = phase === 'result' ? outputText(block) : block.argsRaw
+  const label = phase !== 'result' ? t('loading') : block.isError ? t('failed')
+    : result?.status === 'declined' ? t('declined') : result?.undoId ? t(actions[result.action])
+      : result?.action === 'list' ? t('list') : t('title')
+  return <div className="alps-session-prompts sp-tool">
+    <style>{css}</style>
+    <div className="sp-row">
+      <Button icon={expanded ? 'down' : 'right'} className={'sp-fold ' + (block.isError ? 'sp-danger' : 'sp-muted')}
+        aria-expanded={expanded} disabled={!raw} onClick={toggle}>
+        {label}<span>{result?.undoId ? `${t(result.position)} · ${result.text}` : phase === 'result' ? '' : t('title')}</span>
+      </Button>
+      {result?.undoId && sessionId && <ToolUndo {...{ pool, sessionId, t, block }} change={result}/>}
+    </div>
+    {expanded && <div className="sp-preview">
+      <p className="sp-text" dir="auto">{result?.undoId ? [result.text, result.reason].filter(Boolean).join('\n') : raw}</p>
+      {inspect && <Button className="sp-link" onClick={inspect}>{t('inspect')}</Button>}
     </div>}
   </div>
 }

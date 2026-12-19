@@ -2814,8 +2814,8 @@ function install(ctx) {
         throw Error(`\u5BF9\u8BDD\u5DF2\u64A4\u56DE\uFF0C\u6587\u5B57\u5DF2\u56DE\u586B\uFF1B${missing} \u4E2A\u9644\u4EF6\u6682\u65F6\u4E0D\u53EF\u7528\uFF0C\u53EF\u91CD\u65B0\u6DFB\u52A0\u6216\u7A0D\u540E\u56DE\u586B\u3002`);
       }
       setPendingDraft(null);
-      const receipt = states2.get(id2)?.pendingDraft;
-      if (receipt) update(id2, await api("ack", { sessionId: id2, draftToken: receipt.id }));
+      const receipt2 = states2.get(id2)?.pendingDraft;
+      if (receipt2) update(id2, await api("ack", { sessionId: id2, draftToken: receipt2.id }));
     };
     const confirm = async () => {
       setBusy(true);
@@ -7530,154 +7530,36 @@ function matchPrefix(text, from) {
   return { id: "alps-message-prefix", start: 0, end: offset, data: { text: text.slice(start.length, cut) } };
 }
 
-// src/modules/session-prompts/client/model.js
-async function post(body, signal) {
-  const response = await fetch(route.slice(1), {
-    method: "POST",
-    credentials: "same-origin",
-    signal,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-  const result = await response.json().catch(() => null);
-  if (!response.ok) throw Object.assign(new Error(result?.error), { status: response.status });
-  if (body.action === "suggest") {
-    if (typeof result?.text !== "string" || !result.text.trim() || result.text.length > MAX_TEXT) throw Error();
-  } else if (typeof result?.revision !== "string" || !Array.isArray(result.rules) || !Array.isArray(result.favorites)) {
-    throw Error();
-  }
-  return result;
+// src/modules/session-prompts/client/receipts.js
+var toolName = "session_rules";
+function outputText(block) {
+  return (block?.content ?? []).filter((part) => part.type === "text").map((part) => part.text).join("\n");
 }
-function createPanelModel(sessionId, request2 = post) {
-  let state = { data: null, draft: null, busy: null, error: null };
-  let active = null;
-  let mounted = false;
-  const listeners = /* @__PURE__ */ new Set();
-  function publish(patch) {
-    state = { ...state, ...patch };
-    for (const notify of listeners) notify();
+function receipt(block) {
+  if (block?.kind !== "tool-result" || block.name !== toolName || block.isError) return null;
+  let data;
+  try {
+    data = JSON.parse(outputText(block));
+  } catch {
+    return null;
   }
-  function edit(patch) {
-    if (!state.draft || state.busy) return;
-    if (state.draft.suggestion && patch.suggestion !== "") return;
-    publish({ draft: { ...state.draft, suggestion: "", ...patch }, error: null });
+  if (data?.status === "declined") return { status: "declined" };
+  if (data?.action === "list") return { action: "list" };
+  if (!["add", "update", "delete"].includes(data?.action) || !["system", "prefix"].includes(data.position) || typeof data.undoId !== "string" || !data.undoId || typeof data.text !== "string") return null;
+  return data;
+}
+function currentToolSource(chat) {
+  const turn = chat.timeline.turnOrder.at(-1);
+  return turn == null ? null : chat.nodes.turnDataSource(turn, "tool-call");
+}
+function latestChange(rows) {
+  let latest = -1;
+  function visit(block) {
+    if (block.seq > latest && receipt(block)?.undoId) latest = block.seq;
+    for (const child of block.subCalls ?? []) visit(child);
   }
-  function abort() {
-    active?.abort();
-    active = null;
-  }
-  async function run(action, fields = {}) {
-    if (!mounted || active || action !== "get" && !state.data) return;
-    const { data, draft } = state;
-    const controller = new AbortController();
-    active = controller;
-    const write = action !== "get" && action !== "suggest";
-    const body = { ...fields, sessionId, action };
-    if (write) body.revision = data.revision;
-    publish({ busy: action, error: null });
-    try {
-      const result = await request2(body, controller.signal);
-      if (controller.signal.aborted) return;
-      if (action === "suggest") publish({ draft: { ...draft, suggestion: result.text } });
-      else if (action === "saveRule") publish({ data: result, draft: null });
-      else {
-        const invalid2 = draft?.favoriteId && !result.favorites.some((f) => f.id === draft.favoriteId);
-        const previous = data?.rules.find((r) => r.id === draft?.id);
-        const current = result.rules.find((r) => r.id === draft?.id);
-        const changed2 = previous && (previous.text !== current?.text || previous.position !== current?.position);
-        publish({ data: result, draft: draft && {
-          ...draft,
-          favoriteId: invalid2 ? "" : draft.favoriteId,
-          id: changed2 ? void 0 : draft.id
-        }, error: changed2 ? { key: "copyConflict" } : null });
-      }
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      if (write && error.status === 409) {
-        try {
-          const fresh = await request2({ sessionId, action: "get" }, controller.signal);
-          if (controller.signal.aborted) return;
-          const current = fresh.rules.find((r) => r.id === draft?.id);
-          const previous = data.rules.find((r) => r.id === draft?.id);
-          const changed2 = previous && (previous.text !== current?.text || previous.position !== current?.position);
-          publish({
-            data: fresh,
-            draft: draft && { ...draft, favoriteId: "", id: changed2 ? void 0 : draft.id },
-            error: { key: changed2 ? "copyConflict" : "conflict" }
-          });
-        } catch {
-          if (!controller.signal.aborted) publish({ error: { key: "failed" } });
-        }
-      } else publish({ error: { key: "failed", detail: error.message } });
-    } finally {
-      if (active === controller) {
-        active = null;
-        publish({ busy: null });
-      }
-    }
-  }
-  return {
-    snapshot: () => state,
-    subscribe(fn) {
-      listeners.add(fn);
-      return () => listeners.delete(fn);
-    },
-    mount() {
-      mounted = true;
-      void run("get");
-      return () => {
-        mounted = false;
-        abort();
-      };
-    },
-    reload: () => run("get"),
-    open(rule) {
-      if (state.busy || !state.data) return;
-      publish({ draft: {
-        id: rule?.id,
-        position: rule?.position ?? "system",
-        source: "manual",
-        manual: rule?.text ?? "",
-        favorites: "",
-        favoriteId: "",
-        suggestion: ""
-      }, error: null });
-    },
-    close() {
-      if (!state.busy) publish({ draft: null, error: null });
-    },
-    edit,
-    chooseSource(source) {
-      if (state.busy || !state.draft || state.draft.suggestion || state.draft.source === source) return;
-      edit({ source });
-      if (source === "favorites") return run("get");
-    },
-    selectFavorite(id2) {
-      const favorite = state.data.favorites.find((f) => f.id === id2);
-      edit({ favoriteId: favorite?.id ?? "", favorites: favorite?.text ?? "" });
-    },
-    cancelSuggestion() {
-      if (state.busy === "suggest") {
-        abort();
-        publish({ busy: null });
-      } else edit({ suggestion: "" });
-    },
-    acceptSuggestion() {
-      const { draft } = state;
-      if (draft?.suggestion) edit({ [draft.source]: draft.suggestion, suggestion: "" });
-    },
-    submit(action) {
-      const { draft } = state;
-      if (!draft || draft.suggestion) return;
-      const text = draft[draft.source].trim();
-      if (text.length > MAX_TEXT || !text && action !== "suggest") return;
-      if (action === "addFavorite") return run(action, { text });
-      if (action === "suggest") return run(action, { text, position: draft.position });
-      if (action === "saveRule") return run(action, { text, position: draft.position, ...draft.id ? { id: draft.id } : {} });
-    },
-    deleteRule: (id2) => run("deleteRule", { id: id2 }),
-    deleteFavorite: (id2) => run("deleteFavorite", { id: id2 })
-  };
+  for (const { root } of rows) if (root) visit(root);
+  return latest;
 }
 
 // src/modules/session-prompts/style.js
@@ -7685,7 +7567,7 @@ var css = `
 .alps-session-prompts {
   --sp-fg: var(--dsw-alias-label-primary);
   --sp-muted: var(--dsw-alias-label-secondary);
-  --sp-accent: var(--dsw-alias-brand-primary);
+  --sp-accent: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
   --sp-border: var(--dsw-alias-border-l1);
   --sp-control: var(--dsw-alias-bg-base);
   --sp-hover: color-mix(in srgb, var(--sp-fg) 7%, transparent);
@@ -7710,11 +7592,33 @@ var css = `
 .alps-session-prompts .sp-link { color: var(--sp-accent); }
 .alps-session-prompts .sp-danger { color: var(--dsw-alias-state-error-primary); }
 .alps-session-prompts .sp-saved { color: var(--dsw-alias-state-warn-primary); cursor: default; }
-.alps-session-prompts .sp-rule { padding-block: 7px; border-top: 1px solid var(--sp-border); }
+.alps-session-prompts .sp-controls { padding-inline: 4px; }
+.alps-session-prompts .sp-controls button { font-weight: 400; font-size: 12px; min-height: 26px; padding-inline: 2px; }
+.alps-session-prompts .sp-controls .sp-auto { gap: 9px; }
+.alps-session-prompts .sp-auto span { display: flex; width: 30px; flex: none; padding: 3px; border-radius: 12px; background: var(--sp-muted); }
+.alps-session-prompts .sp-auto span::after { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--sp-control); }
+.alps-session-prompts .sp-auto[aria-checked=true] span { background: var(--sp-accent); justify-content: flex-end; }
+.alps-session-prompts .sp-rule { padding-block: 9px; border-top: 1px solid var(--sp-border); }
+.alps-session-prompts .sp-rule:last-child { padding-bottom: 0; }
+.alps-session-prompts .sp-tag { display: inline-flex; gap: 3px; align-items: center; font-size: 12px; line-height: 20px; padding-inline: 7px; border-radius: 5px; color: var(--tag); background: color-mix(in srgb,var(--tag) 13%,transparent); }
+.alps-session-prompts .sp-system { --tag: color-mix(in srgb, var(--sp-accent) 58%, var(--dsw-alias-state-error-primary)); }
+.alps-session-prompts .sp-prefix { --tag: var(--sp-accent); }
+.alps-session-prompts .sp-ai { --tag: var(--dsw-alias-state-success-primary, var(--sp-fg)); font-weight: 600; }
+.alps-session-prompts .sp-ai svg { width: 12px; height: 12px; }
+.alps-session-prompts .sp-actions { display: flex; gap: 2px; }
+.alps-session-prompts .sp-actions button { padding-inline: 5px; }
+.alps-session-prompts .sp-remove:hover { color: var(--dsw-alias-state-error-primary); }
+@media (hover:hover) and (pointer:fine) {
+  .alps-session-prompts .sp-rule:not(:hover):not(:focus-within) .sp-actions { opacity: 0; }
+}
+.alps-session-prompts button.sp-body { display: block; width: 100%; text-align: start; padding: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; user-select: text; }
+.alps-session-prompts .sp-body[aria-expanded=false] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.alps-session-prompts.sp-tool .sp-fold { flex: 0 1 auto; max-width: 100%; }
+.alps-session-prompts.sp-tool button:not(.sp-fold) { flex: none; }
+.alps-session-prompts.sp-tool .sp-row { flex-wrap: nowrap; }
 .alps-session-prompts .sp-fold { flex: 1; justify-content: flex-start; padding-inline-start: 0; white-space: nowrap; }
 .alps-session-prompts .sp-fold span { color: var(--sp-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .alps-session-prompts .sp-text { white-space: pre-wrap; margin: 4px 0; max-height: 12em; overflow: auto; user-select: text; }
-.alps-session-prompts .sp-rule .sp-text { margin-inline-start: 19px; color: var(--sp-muted); }
 .alps-session-prompts .sp-gap, .alps-session-prompts .sp-choice { margin-top: 9px; }
 .alps-session-prompts .sp-choice { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px; padding: 3px; border-radius: 9px; background: var(--sp-control); }
 .alps-session-prompts .sp-choice button { color: var(--sp-muted); }
@@ -7737,7 +7641,6 @@ var css = `
 @container alps-prompts (max-width: 225px) {
   .alps-session-prompts button { font-size: 12px; padding-inline: 3px; }
   .alps-session-prompts .sp-fold { flex-basis: 100%; white-space: normal; }
-  .alps-session-prompts .sp-rule .sp-muted { margin-inline-start: auto; }
   .alps-session-prompts .sp-choice svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7754,7 +7657,8 @@ var paths = {
   right: "M9 6l6 6-6 6",
   trash: "M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
   star: "M12 2l3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z",
-  spark: "M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4Z M18 1v7M14.5 4.5h7"
+  spark: "M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4Z M18 1v7M14.5 4.5h7",
+  edit: "M14 5l5 5M4 20l4.5-1L21 6.5 17.5 3 5 15.5z"
 };
 function Icon({ name: name2, filled }) {
   return /* @__PURE__ */ import_react14.default.createElement(
@@ -7777,21 +7681,33 @@ function Button2({ icon: icon2, label, children, ...props }) {
   return /* @__PURE__ */ import_react14.default.createElement("button", { type: "button", "aria-label": label, title: label, ...props }, icon2 && /* @__PURE__ */ import_react14.default.createElement(Icon, { name: icon2 }), children);
 }
 function Rule({ rule, model, t, confirm }) {
-  const [expanded, setExpanded] = (0, import_react14.useState)(true);
-  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-rule" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-fold", icon: expanded ? "down" : "right", "aria-expanded": expanded, onClick: () => setExpanded(!expanded) }, t(rule.position), !expanded && /* @__PURE__ */ import_react14.default.createElement("span", null, rule.text)), /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-muted", onClick: () => model.open(rule) }, t("edit")), /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-danger", icon: "trash", label: t("deleteRule"), onClick: () => confirm("deleteRule", rule) })), expanded && /* @__PURE__ */ import_react14.default.createElement("p", { className: "sp-text", dir: "auto" }, rule.text));
+  const [expanded, setExpanded] = (0, import_react14.useState)(false);
+  return /* @__PURE__ */ import_react14.default.createElement(
+    "div",
+    {
+      className: "sp-rule",
+      role: "group",
+      "aria-label": [t(rule.position), rule.author === "ai" && t("ai"), rule.text.slice(0, 48)].filter(Boolean).join(" \xB7 ")
+    },
+    /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: `sp-tag sp-${rule.position}` }, t(rule.position)), rule.author === "ai" && /* @__PURE__ */ import_react14.default.createElement("span", { className: "sp-tag sp-ai", title: t("ai") }, /* @__PURE__ */ import_react14.default.createElement(Icon, { name: "spark" }), "AI"), /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-actions sp-end" }, /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-muted", icon: "edit", label: t("edit"), onClick: () => model.open(rule) }), /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-muted sp-remove", icon: "trash", label: t("deleteRule"), onClick: () => confirm("deleteRule", rule) }))),
+    /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-body", dir: "auto", "aria-expanded": expanded, onClick: () => setExpanded(!expanded) }, rule.text)
+  );
 }
+var actions = { add: "added", update: "updated", delete: "deleted" };
 function RuleList({ model, data, t, confirm }) {
-  const [expanded, setExpanded] = (0, import_react14.useState)(true);
-  return /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-row" }, data.rules.length > 0 && /* @__PURE__ */ import_react14.default.createElement(
+  const auto = (data.mode ?? "auto") === "auto";
+  return /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-row sp-controls" }, /* @__PURE__ */ import_react14.default.createElement(
     Button2,
     {
-      icon: expanded ? "down" : "right",
-      label: t("title"),
-      "aria-expanded": expanded,
-      onClick: () => setExpanded(!expanded)
+      className: "sp-auto",
+      role: "switch",
+      "aria-checked": auto,
+      title: t("autoHint"),
+      onClick: () => model.setMode(auto ? "off" : "auto")
     },
-    data.rules.length
-  ), /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-link sp-end", icon: "plus", onClick: () => model.open() }, t("add"))), expanded && data.rules.map((rule) => /* @__PURE__ */ import_react14.default.createElement(Rule, { key: rule.id, ...{ rule, model, t, confirm } })));
+    t("mode"),
+    /* @__PURE__ */ import_react14.default.createElement("span", { "aria-hidden": "true" })
+  ), /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-link sp-end", icon: "plus", onClick: () => model.open() }, t("add"))), data.rules.map((rule) => /* @__PURE__ */ import_react14.default.createElement(Rule, { key: rule.id, ...{ rule, model, t, confirm } })));
 }
 function Choice({ values, value, onSelect, t, disabled }) {
   return /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-choice" }, values.map((key2) => /* @__PURE__ */ import_react14.default.createElement(Button2, { key: key2, disabled, "aria-pressed": value === key2, onClick: () => onSelect(key2) }, key2 === "favorites" && /* @__PURE__ */ import_react14.default.createElement(Icon, { name: "star" }), t(key2))));
@@ -7852,21 +7768,304 @@ function Editor2({ model, data, draft, t, confirm }) {
     t(draft.id ? "save" : "add")
   )));
 }
-function Panel({ sessionId, t }) {
-  const [model] = (0, import_react14.useState)(() => createPanelModel(sessionId));
+function useModel(pool, sessionId) {
+  const [model, setModel] = (0, import_react14.useState)(null);
+  (0, import_react14.useEffect)(() => {
+    const ref = pool.acquire(sessionId);
+    setModel(ref.model);
+    return ref.release;
+  }, [pool, sessionId]);
+  return model;
+}
+var noTools = { getSnapshot: () => null, subscribe: () => () => {
+} };
+function RuleCount({ pool, sessionId }) {
+  const model = useModel(pool, sessionId);
+  const state = (0, import_react14.useSyncExternalStore)(model?.subscribe ?? noTools.subscribe, model?.snapshot ?? noTools.getSnapshot);
+  const count = state?.data?.rules.length;
+  return count ? /* @__PURE__ */ import_react14.default.createElement("span", { style: { color: "var(--dsw-alias-label-secondary)", fontSize: "12px" } }, count) : null;
+}
+function WatchTools({ model, useChat }) {
+  const source = useChat(currentToolSource) ?? noTools;
+  const rows = (0, import_react14.useSyncExternalStore)(source.subscribe, source.getSnapshot);
+  (0, import_react14.useEffect)(() => {
+    if (rows) void model.toolChanged(latestChange(rows));
+  }, [model, rows]);
+  return null;
+}
+function Panel({ pool, sessionId, t, useChat }) {
+  const model = useModel(pool, sessionId);
+  if (!model) return null;
+  return /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, useChat && /* @__PURE__ */ import_react14.default.createElement(WatchTools, { ...{ model, useChat } }), /* @__PURE__ */ import_react14.default.createElement(PanelBody, { ...{ model, t } }));
+}
+function PanelBody({ model, t }) {
   const { data, draft, busy, error } = (0, import_react14.useSyncExternalStore)(model.subscribe, model.snapshot);
   const [pending, setPending] = (0, import_react14.useState)(null);
-  (0, import_react14.useEffect)(() => model.mount(), [model]);
-  const props = { model, data, draft, t, confirm: (action, item) => setPending({ action, item }) };
-  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "alps-session-prompts" }, /* @__PURE__ */ import_react14.default.createElement("style", null, css), pending ? /* @__PURE__ */ import_react14.default.createElement("div", { role: "group" }, /* @__PURE__ */ import_react14.default.createElement("strong", null, t(pending.action === "deleteRule" ? "confirmRule" : "confirmFavorite")), /* @__PURE__ */ import_react14.default.createElement("p", { className: "sp-text", dir: "auto" }, pending.item.text), /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-end", onClick: () => setPending(null) }, t("cancel")), /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-danger", icon: "trash", onClick: () => {
+  const props = { model, data, draft, t, confirm: (action, item) => setPending({ action, item, revision: data.revision }) };
+  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "alps-session-prompts" }, /* @__PURE__ */ import_react14.default.createElement("style", null, css), pending ? /* @__PURE__ */ import_react14.default.createElement("div", { role: "group" }, /* @__PURE__ */ import_react14.default.createElement("strong", null, t(pending.action === "deleteRule" ? "confirmRule" : "confirmFavorite")), /* @__PURE__ */ import_react14.default.createElement("p", { className: "sp-text", dir: "auto" }, pending.item.text), /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-end", onClick: () => setPending(null) }, t("cancel")), /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-danger", icon: "trash", disabled: !!busy, onClick: () => {
     setPending(null);
-    void model[pending.action](pending.item.id);
-  } }, t(pending.action)))) : data && /* @__PURE__ */ import_react14.default.createElement("fieldset", { disabled: !!busy, "aria-busy": !!busy }, draft ? /* @__PURE__ */ import_react14.default.createElement(Editor2, { ...props }) : /* @__PURE__ */ import_react14.default.createElement(RuleList, { ...props })), busy && /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react14.default.createElement("progress", { "aria-label": t("loading") }), busy === "suggest" && /* @__PURE__ */ import_react14.default.createElement(Button2, { onClick: model.cancelSuggestion }, t("cancel"))), error && /* @__PURE__ */ import_react14.default.createElement("div", { role: "alert", className: "sp-danger sp-gap" }, error.detail || t(error.key), !data && /* @__PURE__ */ import_react14.default.createElement(Button2, { onClick: model.reload }, t("retry"))));
+    void model[pending.action](pending.item.id, pending.revision);
+  } }, t(pending.action)))) : data && /* @__PURE__ */ import_react14.default.createElement("fieldset", { disabled: !!busy, "aria-busy": !!busy }, draft ? /* @__PURE__ */ import_react14.default.createElement(Editor2, { ...props }) : /* @__PURE__ */ import_react14.default.createElement(RuleList, { ...props })), busy && /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react14.default.createElement("progress", { "aria-label": t("loading") }), busy === "suggest" && /* @__PURE__ */ import_react14.default.createElement(Button2, { onClick: model.cancelSuggestion }, t("cancel"))), error && /* @__PURE__ */ import_react14.default.createElement("div", { role: "alert", className: "sp-danger sp-gap" }, error.detail || t(error.key), (!data || error.key === "failed") && /* @__PURE__ */ import_react14.default.createElement(Button2, { disabled: !!busy, onClick: model.reload }, t("retry"))));
+}
+function ToolUndo({ pool, sessionId, t, block, change }) {
+  const model = useModel(pool, sessionId);
+  (0, import_react14.useEffect)(() => {
+    if (model) void model.toolChanged(block.seq);
+  }, [model, block.seq]);
+  return model && /* @__PURE__ */ import_react14.default.createElement(UndoButton, { model, id: change.undoId, t });
+}
+function UndoButton({ model, id: id2, t }) {
+  const { data, busy, error } = (0, import_react14.useSyncExternalStore)(model.subscribe, model.snapshot);
+  const [requested, setRequested] = (0, import_react14.useState)(false);
+  if (!data && error) return /* @__PURE__ */ import_react14.default.createElement(
+    Button2,
+    {
+      className: "sp-danger",
+      disabled: !!busy,
+      label: error.detail || t(error.key),
+      onClick: model.reload
+    },
+    t("retry")
+  );
+  if (requested && error && data?.undo?.id !== id2) return /* @__PURE__ */ import_react14.default.createElement("span", { role: "alert", className: "sp-danger" }, error.detail || t(error.key));
+  if (data?.undo?.id !== id2) return null;
+  return /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-link", disabled: !!busy, onClick: () => {
+    setRequested(true);
+    void model.undo(id2);
+  } }, t("undo")), requested && error && /* @__PURE__ */ import_react14.default.createElement("span", { role: "alert", className: "sp-danger" }, error.detail || t(error.key)));
+}
+function RuleTool({ phase, block, useDisclosure, inspect, t, pool, sessionId }) {
+  const { expanded, toggle: toggle3 } = useDisclosure();
+  const result = phase === "result" ? receipt(block) : null;
+  const raw = phase === "result" ? outputText(block) : block.argsRaw;
+  const label = phase !== "result" ? t("loading") : block.isError ? t("failed") : result?.status === "declined" ? t("declined") : result?.undoId ? t(actions[result.action]) : result?.action === "list" ? t("list") : t("title");
+  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "alps-session-prompts sp-tool" }, /* @__PURE__ */ import_react14.default.createElement("style", null, css), /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react14.default.createElement(
+    Button2,
+    {
+      icon: expanded ? "down" : "right",
+      className: "sp-fold " + (block.isError ? "sp-danger" : "sp-muted"),
+      "aria-expanded": expanded,
+      disabled: !raw,
+      onClick: toggle3
+    },
+    label,
+    /* @__PURE__ */ import_react14.default.createElement("span", null, result?.undoId ? `${t(result.position)} \xB7 ${result.text}` : phase === "result" ? "" : t("title"))
+  ), result?.undoId && sessionId && /* @__PURE__ */ import_react14.default.createElement(ToolUndo, { ...{ pool, sessionId, t, block }, change: result })), expanded && /* @__PURE__ */ import_react14.default.createElement("div", { className: "sp-preview" }, /* @__PURE__ */ import_react14.default.createElement("p", { className: "sp-text", dir: "auto" }, result?.undoId ? [result.text, result.reason].filter(Boolean).join("\n") : raw), inspect && /* @__PURE__ */ import_react14.default.createElement(Button2, { className: "sp-link", onClick: inspect }, t("inspect"))));
+}
+
+// src/modules/session-prompts/client/model.js
+async function post(body, signal) {
+  const response = await fetch(route.slice(1), {
+    method: "POST",
+    credentials: "same-origin",
+    signal,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok) throw Object.assign(new Error(result?.error), { status: response.status });
+  if (body.action === "suggest") {
+    if (typeof result?.text !== "string" || !result.text.trim() || result.text.length > MAX_TEXT) throw Error();
+  } else if (typeof result?.revision !== "string" || !Array.isArray(result.rules) || !Array.isArray(result.favorites)) {
+    throw Error();
+  }
+  return result;
+}
+function createModelPool(request2 = post) {
+  const sessions = /* @__PURE__ */ new Map();
+  return {
+    acquire(sessionId) {
+      let item = sessions.get(sessionId);
+      if (!item) {
+        const model = createPanelModel(sessionId, request2);
+        item = { model, refs: 0, dispose: model.mount() };
+        sessions.set(sessionId, item);
+      }
+      item.refs++;
+      return { model: item.model, release() {
+        if (--item.refs === 0 && sessions.get(sessionId) === item) {
+          sessions.delete(sessionId);
+          item.dispose();
+        }
+      } };
+    },
+    dispose() {
+      for (const item of sessions.values()) item.dispose();
+      sessions.clear();
+    }
+  };
+}
+function createPanelModel(sessionId, request2 = post) {
+  let state = { data: null, draft: null, busy: null, error: null };
+  let active = null;
+  let reading = null;
+  let needsRefresh = false;
+  let lastSeq = -1;
+  let mounted = false;
+  const listeners = /* @__PURE__ */ new Set();
+  function publish(patch) {
+    state = { ...state, ...patch };
+    for (const notify of listeners) notify();
+  }
+  function edit(patch) {
+    if (!state.draft || state.busy) return;
+    if (state.draft.suggestion && patch.suggestion !== "") return;
+    publish({ draft: { ...state.draft, suggestion: "", ...patch }, error: null });
+  }
+  function abort() {
+    active?.abort();
+    active = null;
+  }
+  function reconcile(data, conflict = false) {
+    const { draft } = state;
+    const previous = state.data?.rules.find((rule) => rule.id === draft?.id);
+    const current = data.rules.find((rule) => rule.id === draft?.id);
+    const changed2 = previous && (previous.text !== current?.text || previous.position !== current?.position || previous.author !== current?.author);
+    const keep = data.favorites.some((f) => f.id === draft?.favoriteId);
+    publish({
+      data,
+      draft: draft && {
+        ...draft,
+        id: changed2 ? void 0 : draft.id,
+        favoriteId: keep ? draft.favoriteId : ""
+      },
+      error: changed2 ? { key: "copyConflict" } : conflict ? { key: "conflict" } : state.error
+    });
+  }
+  async function refresh() {
+    if (!mounted || !needsRefresh || reading || active && state.busy !== "suggest") return;
+    const controller = new AbortController();
+    reading = controller;
+    needsRefresh = false;
+    try {
+      const result = await request2({ sessionId, action: "get" }, controller.signal);
+      if (!controller.signal.aborted && result.revision !== state.data?.revision) reconcile(result);
+    } catch {
+      if (!controller.signal.aborted) publish({ error: { key: "failed" } });
+    } finally {
+      if (controller === reading) {
+        reading = null;
+        void refresh();
+      }
+    }
+  }
+  async function run(action, fields = {}) {
+    if (!mounted || active || action !== "get" && !state.data) return;
+    const { data } = state;
+    if (action !== "suggest" && reading) {
+      reading.abort();
+      reading = null;
+      needsRefresh = true;
+    }
+    const controller = new AbortController();
+    active = controller;
+    const write = action !== "get" && action !== "suggest";
+    const body = { ...fields, sessionId, action };
+    if (write) body.revision = data.revision;
+    publish({ busy: action, error: null });
+    try {
+      const result = await request2(body, controller.signal);
+      if (controller.signal.aborted) return;
+      if (action === "suggest") publish({ draft: { ...state.draft, suggestion: result.text } });
+      else if (action === "saveRule") publish({ data: result, draft: null });
+      else reconcile(result);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      if (write && error.status === 409) {
+        try {
+          const fresh = await request2({ sessionId, action: "get" }, controller.signal);
+          if (controller.signal.aborted) return;
+          reconcile(fresh, true);
+        } catch {
+          if (!controller.signal.aborted) publish({ error: { key: "failed" } });
+        }
+      } else publish({ error: { key: "failed", detail: error.message } });
+    } finally {
+      if (active === controller) {
+        active = null;
+        publish({ busy: null });
+        void refresh();
+      }
+    }
+  }
+  return {
+    snapshot: () => state,
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    mount() {
+      mounted = true;
+      void run("get");
+      return () => {
+        mounted = false;
+        abort();
+        reading?.abort();
+        reading = null;
+      };
+    },
+    reload: () => run("get"),
+    toolChanged(seq) {
+      if (!Number.isSafeInteger(seq) || seq <= lastSeq) return;
+      lastSeq = seq;
+      needsRefresh = true;
+      return refresh();
+    },
+    open(rule) {
+      if (state.busy || !state.data) return;
+      publish({ draft: {
+        id: rule?.id,
+        position: rule?.position ?? "system",
+        source: "manual",
+        manual: rule?.text ?? "",
+        favorites: "",
+        favoriteId: "",
+        suggestion: ""
+      }, error: null });
+    },
+    close() {
+      if (!state.busy) publish({ draft: null, error: null });
+    },
+    edit,
+    chooseSource(source) {
+      if (state.busy || !state.draft || state.draft.suggestion || state.draft.source === source) return;
+      edit({ source });
+      if (source === "favorites") return run("get");
+    },
+    selectFavorite(id2) {
+      const favorite = state.data.favorites.find((f) => f.id === id2);
+      edit({ favoriteId: favorite?.id ?? "", favorites: favorite?.text ?? "" });
+    },
+    cancelSuggestion() {
+      if (state.busy === "suggest") {
+        abort();
+        publish({ busy: null });
+      } else edit({ suggestion: "" });
+    },
+    acceptSuggestion() {
+      const { draft } = state;
+      if (draft?.suggestion) edit({ [draft.source]: draft.suggestion, suggestion: "" });
+    },
+    submit(action) {
+      const { draft } = state;
+      if (!draft || draft.suggestion) return;
+      const text = draft[draft.source].trim();
+      if (text.length > MAX_TEXT || !text && action !== "suggest") return;
+      if (action === "addFavorite") return run(action, { text });
+      if (action === "suggest") return run(action, { text, position: draft.position });
+      if (action === "saveRule") return run(action, { text, position: draft.position, ...draft.id ? { id: draft.id } : {} });
+    },
+    setMode: (mode) => run("setMode", { mode }),
+    undo: (id2) => id2 && state.data?.undo?.id === id2 ? run("undo", { id: id2 }) : void 0,
+    deleteRule: (id2, revision = state.data?.revision) => revision === state.data?.revision ? run("deleteRule", { id: id2 }) : publish({ error: { key: "conflict" } }),
+    deleteFavorite: (id2, revision = state.data?.revision) => revision === state.data?.revision ? run("deleteFavorite", { id: id2 }) : publish({ error: { key: "conflict" } })
+  };
 }
 
 // src/modules/session-prompts/client.jsx
 var inject8 = ["slots", "locale", "uiConversation"];
 var slot = "conversation.session.panel.section";
+var sectionId = "alps-dsh.session-prompts";
 var ns = "alpsSessionPrompts";
 var locales = {
   zh: {
@@ -7876,6 +8075,16 @@ var locales = {
     save: "\u4FDD\u5B58",
     cancel: "\u53D6\u6D88",
     close: "\u5173\u95ED",
+    mode: "AI \u81EA\u52A8\u7BA1\u7406",
+    ai: "AI \u521B\u5EFA",
+    autoHint: "\u4EC5\u5141\u8BB8 AI \u589E\u5220\u6539\u81EA\u5DF1\u521B\u5EFA\u7684\u89C4\u5219",
+    undo: "\u64A4\u9500",
+    inspect: "\u67E5\u770B\u8C03\u7528",
+    declined: "\u5DF2\u53D6\u6D88\u53D8\u66F4",
+    list: "\u67E5\u770B\u4F1A\u8BDD\u89C4\u5219",
+    added: "AI \u5DF2\u6DFB\u52A0",
+    updated: "AI \u5DF2\u4FEE\u6539",
+    deleted: "AI \u5DF2\u5220\u9664",
     addRule: "\u6DFB\u52A0\u89C4\u5219",
     editRule: "\u7F16\u8F91\u89C4\u5219",
     deleteRule: "\u5220\u9664\u89C4\u5219",
@@ -7909,6 +8118,16 @@ var locales = {
     save: "Save",
     cancel: "Cancel",
     close: "Close",
+    mode: "AI auto-management",
+    ai: "Created by AI",
+    autoHint: "Allow AI to manage only rules it creates",
+    undo: "Undo",
+    inspect: "Inspect",
+    declined: "Change cancelled",
+    list: "View session rules",
+    added: "AI added",
+    updated: "AI updated",
+    deleted: "AI deleted",
     addRule: "Add rule",
     editRule: "Edit rule",
     deleteRule: "Delete rule",
@@ -7936,9 +8155,6 @@ var locales = {
     tooLong: "Character limit exceeded"
   }
 };
-function Section({ sessionId, t }) {
-  return sessionId ? /* @__PURE__ */ import_react15.default.createElement(Panel, { key: sessionId, sessionId, t }) : null;
-}
 function Prefix({ node, interactive, t }) {
   const [open, setOpen] = import_react15.default.useState(false);
   const text = node.data.text;
@@ -7958,6 +8174,8 @@ function Prefix({ node, interactive, t }) {
   ), open && /* @__PURE__ */ import_react15.default.createElement("span", { style: { display: "block", whiteSpace: "pre-wrap" } }, text), " ");
 }
 function apply8(ctx) {
+  const pool = createModelPool();
+  ctx.effect(() => () => pool.dispose());
   ctx.effect(() => ctx.locale.register(ns, locales));
   const t = ctx.locale.bind(ns);
   ctx.effect(() => ctx.uiConversation.userText.register({ id: "alps-message-prefix", order: -50, match: matchPrefix }));
@@ -7968,11 +8186,20 @@ function apply8(ctx) {
   }, Prefix));
   ctx.slots.inject(slot, () => ctx.slots.register({
     name: slot,
-    id: "alps-dsh.session-prompts",
+    id: sectionId,
     locale: ns,
     label: () => t("title"),
     order: 10
-  }, Section));
+  }, ({ sessionId, t: t2, useChat }) => sessionId ? /* @__PURE__ */ import_react15.default.createElement(Panel, { key: sessionId, ...{ sessionId, t: t2, useChat, pool } }) : null));
+  ctx.slots.inject(`${slot}.actions`, () => ctx.slots.register({
+    name: `${slot}.actions`,
+    key: sectionId
+  }, ({ sessionId }) => sessionId ? /* @__PURE__ */ import_react15.default.createElement(RuleCount, { key: sessionId, sessionId, pool }) : null));
+  ctx.slots.inject("tool.call.toolview", () => ctx.slots.register({
+    name: "tool.call.toolview",
+    key: toolName,
+    locale: ns
+  }, (props) => /* @__PURE__ */ import_react15.default.createElement(RuleTool, { key: props.sessionId + ":" + props.callId, ...props, pool })));
 }
 
 // src/modules/file-open/client.jsx
@@ -8517,7 +8744,7 @@ var import_react23 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/controls.jsx
 var import_react19 = __toESM(require("react"), 1);
-function Section2({ title, tools, children, count, initial = true, major }) {
+function Section({ title, tools, children, count, initial = true, major }) {
   const [expanded, set] = (0, import_react19.useState)(initial);
   return /* @__PURE__ */ import_react19.default.createElement("section", { className: major ? "major" : "" }, /* @__PURE__ */ import_react19.default.createElement("div", { className: "sc-row sc-heading" }, /* @__PURE__ */ import_react19.default.createElement("button", { "aria-expanded": expanded, onClick: () => set(!expanded) }, /* @__PURE__ */ import_react19.default.createElement(Icon2, { name: expanded ? "down" : "right", size: 14 }), title), tools, count != null && /* @__PURE__ */ import_react19.default.createElement("small", null, count)), expanded && children);
 }
@@ -8559,7 +8786,7 @@ function Dialog({ spec, close, t }) {
     choose(() => submit(values));
   } }, /* @__PURE__ */ import_react19.default.createElement("div", { className: "sc-row" }, /* @__PURE__ */ import_react19.default.createElement("strong", null, title), /* @__PURE__ */ import_react19.default.createElement("button", { type: "button", onClick: close }, "\xD7")), text && /* @__PURE__ */ import_react19.default.createElement("pre", null, text), items && /* @__PURE__ */ import_react19.default.createElement(import_react19.default.Fragment, null, /* @__PURE__ */ import_react19.default.createElement("input", { type: "search", autoFocus: true, placeholder: t("\u7B5B\u9009\u2026", "Filter\u2026"), value: filter, onChange: (e) => set(e.target.value) }), /* @__PURE__ */ import_react19.default.createElement("div", { className: "sc-options" }, choices2.map(([label, action], i) => /* @__PURE__ */ import_react19.default.createElement("button", { key: i, type: "button", onClick: () => choose(action) }, label)))), fields.map(([key2, label, value, optional], i) => /* @__PURE__ */ import_react19.default.createElement("label", { key: key2 }, label, /* @__PURE__ */ import_react19.default.createElement("input", { name: key2, defaultValue: value, required: !optional, autoFocus: i === 0 }))), !items && /* @__PURE__ */ import_react19.default.createElement("footer", null, /* @__PURE__ */ import_react19.default.createElement("button", { type: "button", onClick: close }, t("\u53D6\u6D88", "Cancel")), /* @__PURE__ */ import_react19.default.createElement("button", { className: "primary" }, title))));
 }
-function actions({ t, run, show, refs, status, message, setMessage, call, report }) {
+function actions2({ t, run, show, refs, status, message, setMessage, call, report }) {
   const menu = (title, items, event) => show({ title, items, point: event && { x: event.clientX, y: event.clientY } });
   const confirm = (title, text, submit) => show({ title, text, submit });
   const ask = (title, op, fields, extra = {}) => show({ title, fields, submit: (values) => run({ op, ...extra, ...values }) });
@@ -8677,7 +8904,7 @@ function Files({ kind, title, files, asTree, open, run, menu, confirm, t }) {
       if (e.key === "Escape") select([]);
     } }, /* @__PURE__ */ import_react20.default.createElement(FileIcon, { path }), /* @__PURE__ */ import_react20.default.createElement("span", null, path.split("/").pop()), !asTree && /* @__PURE__ */ import_react20.default.createElement("em", null, path.slice(0, Math.max(0, path.lastIndexOf("/"))))), /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-hover" }, !removed && /* @__PURE__ */ import_react20.default.createElement("button", { title: t("\u67E5\u770B\u5DEE\u5F02", "View diff"), onClick: diff }, /* @__PURE__ */ import_react20.default.createElement(Icon2, { name: "diff" })), tools(list), /* @__PURE__ */ import_react20.default.createElement("button", { title: t("\u66F4\u591A", "More"), onClick: context }, /* @__PURE__ */ import_react20.default.createElement(Icon2, { name: "more" }))), /* @__PURE__ */ import_react20.default.createElement("b", null, mark));
   }
-  return /* @__PURE__ */ import_react20.default.createElement(Section2, { title, count: files.length, tools: tools(paths3) }, asTree ? /* @__PURE__ */ import_react20.default.createElement(Directory, { node: tree(files), render }) : files.map(render));
+  return /* @__PURE__ */ import_react20.default.createElement(Section, { title, count: files.length, tools: tools(paths3) }, asTree ? /* @__PURE__ */ import_react20.default.createElement(Directory, { node: tree(files), render }) : files.map(render));
 }
 
 // src/modules/git-sidebar/graph.jsx
@@ -8720,7 +8947,7 @@ function Graph({ call, version, visible, t, report, open, menu, ask, run, confir
     };
   }, [call, hash]);
   const rows = (0, import_react21.useMemo)(() => lanes(data.commits), [data]);
-  return /* @__PURE__ */ import_react21.default.createElement(Section2, { major: true, title: t("\u6E90\u4EE3\u7801\u7BA1\u7406\u56FE", "Source Control Graph") }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-log" }, rows.map((row) => {
+  return /* @__PURE__ */ import_react21.default.createElement(Section, { major: true, title: t("\u6E90\u4EE3\u7801\u7BA1\u7406\u56FE", "Source Control Graph") }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-log" }, rows.map((row) => {
     const { commit: c } = row;
     const info = `${c.subject}
 ${c.author} \xB7 ${new Date(c.date).toLocaleString()}
@@ -9021,7 +9248,7 @@ function Repository(props) {
     };
   }, [visible, call, version, status?.head, status?.branch]);
   if (!status || !refs) return null;
-  const { more, menu, confirm, branch, commits, commit, network, ask } = actions({ ...props, refs, status });
+  const { more, menu, confirm, branch, commits, commit, network, ask } = actions2({ ...props, refs, status });
   const grouped = groups(status.files);
   const titles = { conflict: t("\u5408\u5E76\u66F4\u6539", "Merge Changes"), staged: t("\u6682\u5B58\u7684\u66F4\u6539", "Staged Changes"), changes: t("\u66F4\u6539", "Changes") };
   const branchTitle = status.branch || status.head.slice(0, 8) || "HEAD";

@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises'
 import { setImmediate as tick } from 'node:timers/promises'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
-import { createPanelModel } from './client/model.js'
+import { createModelPool, createPanelModel } from './client/model.js'
+import { currentToolSource, latestChange, receipt, toolName } from './client/receipts.js'
 import { MAX_TEXT, matchPrefix } from './contract.js'
 
 const initial = {
@@ -19,9 +20,10 @@ test('registers a session section with localized title, keys content by session 
   })
   const plugin = {}
   const react = { createElement: (type, props) => ({ type, props }) }
-  runInNewContext(outputText, { exports: plugin, require: name => name === 'react' ? { default: react } : { Panel: 'panel', matchPrefix } })
+  runInNewContext(outputText, { exports: plugin, require: name => name === 'react' ? { default: react }
+    : { Panel: 'panel', matchPrefix, createModelPool, toolName } })
   const cleanup = []
-  let entry, render, dictionaries, matcher, inline
+  let entry, render, dictionaries, matcher, inline, tool, counter
   plugin.apply({
     effect: setup => cleanup.push(setup()),
     uiConversation: { userText: { register(rule) { matcher = rule; return () => { matcher = null } } } },
@@ -32,14 +34,18 @@ test('registers a session section with localized title, keys content by session 
     slots: {
       inject(slot, setup) { cleanup.push(setup()) },
       register(options, component) {
+        if (options.name === 'conversation.session.panel.section.actions') { counter = options; return () => { counter = null } }
+        if (options.name === 'tool.call.toolview') { tool = options; return () => { tool = null } }
         if (options.name === 'conversation.user.text.node') { inline = options; return () => { inline = null } }
         entry = options; render = component; return () => { entry = null }
       },
     },
   })
   assert.equal(entry.label(), '会话规则')
+  assert.equal(counter.key, entry.id)
   assert.equal(matcher.match, matchPrefix)
   assert.equal(matcher.id, inline.key)
+  assert.equal(tool.key, 'session_rules')
   assert.equal(entry.name, 'conversation.session.panel.section')
   assert.notEqual(entry.id, 'environment')
   assert.deepEqual(Object.keys(dictionaries.zh).sort(), Object.keys(dictionaries.en).sort())
@@ -47,8 +53,10 @@ test('registers a session section with localized title, keys content by session 
   for (const sessionId of ['A', 'B']) assert.equal(render({ sessionId }).props.key, sessionId)
   for (const dispose of cleanup.reverse()) dispose()
   assert.equal(entry, null)
+  assert.equal(counter, null)
   assert.equal(matcher, null)
   assert.equal(inline, null)
+  assert.equal(tool, null)
   assert.equal(dictionaries, null)
 })
 
@@ -187,4 +195,102 @@ test('panel posts relative JSON and keeps drafts on server failures', async t =>
   assert.equal(requests[1].headers['Content-Type'], 'application/json')
   assert.equal(model.snapshot().draft.manual, 'old')
   assert.equal(model.snapshot().error.detail, 'Unavailable')
+})
+
+test('panel and receipts share a session subscription, send guarded updates and ignore old undo buttons', async () => {
+  const calls = []
+  const pool = createModelPool(async body => {
+    calls.push(body)
+    return { ...initial, revision: `v${calls.length}`, mode: body.mode ?? 'auto', undo: body.action === 'undo' ? null : { id: 'U' } }
+  })
+  const first = pool.acquire('A')
+  const second = pool.acquire('A')
+  const other = pool.acquire('B')
+  await tick()
+  assert.equal(first.model, second.model)
+  assert.notEqual(first.model, other.model)
+  first.release()
+  await second.model.setMode('off')
+  assert.equal(second.model.snapshot().data.mode, 'off')
+  await second.model.setMode('auto')
+  await second.model.undo('stale')
+  await second.model.undo('U')
+  await second.model.undo('U')
+  assert.deepEqual(calls.slice(2), [
+    { sessionId: 'A', action: 'setMode', mode: 'off', revision: 'v1' },
+    { sessionId: 'A', action: 'setMode', mode: 'auto', revision: 'v3' },
+    { sessionId: 'A', action: 'undo', id: 'U', revision: 'v4' },
+  ])
+  second.release()
+  await first.model.setMode('auto')
+  pool.dispose()
+  await other.model.setMode('off')
+  assert.equal(calls.length, 5)
+})
+
+test('DSH latest-turn selector detects AI writes in folded PTC children, not list, errors or declines', () => {
+  const source = { subscribe() {} }
+  assert.equal(currentToolSource({ timeline: { turnOrder: [1, 3] }, nodes: { turnDataSource(turn, kind) {
+    assert.deepEqual([turn, kind], [3, 'tool-call'])
+    return source
+  } } }), source)
+  assert.equal(currentToolSource({ timeline: { turnOrder: [] } }), null)
+  const row = (seq, change) => ({ kind: 'tool-result', seq, name: 'session_rules', content: [{ type: 'text', text: JSON.stringify(change) }] })
+  const receiptData = { action: 'update', undoId: 'u', position: 'system', text: 'abc' }
+  const change = row(40, receiptData)
+  assert.deepEqual(receipt(change), receiptData)
+  const ignored = [row(50, { action: 'list' }), row(51, { action: 'delete', status: 'declined' }),
+    { ...change, seq: 52, isError: true }, { ...change, seq: 53, name: 'other' }, { ...change, content: [{ type: 'text', text: 'failure' }] }]
+  assert.equal(latestChange(ignored.map(root => ({ root }))), -1)
+  assert.equal(latestChange([{ root: { name: 'run_code', subCalls: [...ignored, change] } }]), 40)
+})
+
+test('AI refresh keeps typing and removes stale edit authority; deletion checks the displayed revision', async t => {
+  let finish
+  const { model, calls } = await fixture(t, () => new Promise(resolve => { finish = resolve }))
+  model.open(initial.rules[0])
+  const pending = model.toolChanged(10)
+  model.edit({ manual: 'typing' })
+  model.toolChanged(10)
+  finish({ ...initial, revision: 'r2', rules: [] })
+  await pending
+  assert.equal(model.snapshot().draft.manual, 'typing')
+  assert.equal(model.snapshot().draft.id, undefined)
+  assert.equal(model.snapshot().error.key, 'copyConflict')
+  await model.deleteRule('r', 'r1')
+  assert.equal(model.snapshot().error.key, 'conflict')
+  assert.equal(calls.length, 2)
+})
+
+test('new tool completions while a suggestion is running never restore a stale draft id', async t => {
+  let complete
+  const { model } = await fixture(t, body => body.action === 'get' ? { ...initial, revision: 'r3', rules: [] }
+    : new Promise(resolve => { complete = resolve }))
+  model.open(initial.rules[0])
+  const pending = model.submit('suggest')
+  await model.toolChanged(23)
+  assert.equal(model.snapshot().draft.id, undefined)
+  complete({ text: 'AI text' })
+  await pending
+  assert.equal(model.snapshot().draft.suggestion, 'AI text')
+  assert.equal(model.snapshot().draft.id, undefined)
+})
+
+test('queued background reads coalesce while saving and cannot publish after disposal', async t => {
+  const pending = []
+  const { model, calls, unmount } = await fixture(t, (_, signal) => new Promise(resolve => pending.push({ resolve, signal })))
+  const save = model.setMode('off')
+  model.toolChanged(67)
+  model.toolChanged(69)
+  model.toolChanged(68)
+  assert.equal(calls.length, 2)
+  pending[0].resolve({ ...initial, revision: 'r2', mode: 'off' })
+  await save
+  assert.equal(calls.length, 3)
+  assert.equal(calls.at(-1).action, 'get')
+  unmount()
+  assert.ok(pending[1].signal.aborted)
+  pending[1].resolve(initial)
+  await tick()
+  assert.equal(model.snapshot().data.mode, 'off')
 })

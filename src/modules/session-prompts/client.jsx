@@ -1,13 +1,19 @@
 import React from 'react'
-import { Panel } from './panel.jsx'
+import { Panel, RuleCount, RuleTool } from './panel.jsx'
+import { createModelPool } from './client/model.js'
+import { toolName } from './client/receipts.js'
 import { matchPrefix } from './contract.js'
 
 export const inject = ['slots', 'locale', 'uiConversation']
 const slot = 'conversation.session.panel.section'
+const sectionId = 'alps-dsh.session-prompts'
 const ns = 'alpsSessionPrompts'
 const locales = {
   zh: {
     title: '会话规则', add: '添加', edit: '编辑', save: '保存', cancel: '取消', close: '关闭',
+    mode: 'AI 自动管理', ai: 'AI 创建', autoHint: '仅允许 AI 增删改自己创建的规则',
+    undo: '撤销', inspect: '查看调用', declined: '已取消变更', list: '查看会话规则',
+    added: 'AI 已添加', updated: 'AI 已修改', deleted: 'AI 已删除',
     addRule: '添加规则', editRule: '编辑规则', deleteRule: '删除规则', deleteFavorite: '删除全局收藏',
     confirmRule: '删除本会话的这条规则？', confirmFavorite: '删除这条全局收藏？已添加的规则会保留。',
     system: '系统追加', prefix: '消息前缀', manual: '手写', favorites: '全局收藏', select: '选择收藏',
@@ -18,6 +24,9 @@ const locales = {
   },
   en: {
     title: 'Session rules', add: 'Add', edit: 'Edit', save: 'Save', cancel: 'Cancel', close: 'Close',
+    mode: 'AI auto-management', ai: 'Created by AI', autoHint: 'Allow AI to manage only rules it creates',
+    undo: 'Undo', inspect: 'Inspect', declined: 'Change cancelled', list: 'View session rules',
+    added: 'AI added', updated: 'AI updated', deleted: 'AI deleted',
     addRule: 'Add rule', editRule: 'Edit rule', deleteRule: 'Delete rule', deleteFavorite: 'Delete global favorite',
     confirmRule: 'Delete this rule from this session?', confirmFavorite: 'Delete this global favorite? Existing rules will remain.',
     system: 'System suffix', prefix: 'Message prefix', manual: 'Write', favorites: 'Global favorites', select: 'Select favorite',
@@ -26,10 +35,6 @@ const locales = {
     failed: 'Request failed', retry: 'Retry', loading: 'Loading', conflict: 'Updated. Review the changes and retry.',
     copyConflict: 'The original rule changed. Your draft is now a new rule.', tooLong: 'Character limit exceeded',
   },
-}
-
-function Section({ sessionId, t }) {
-  return sessionId ? <Panel key={sessionId} sessionId={sessionId} t={t}/> : null
 }
 
 function Prefix({ node, interactive, t }) {
@@ -43,6 +48,8 @@ function Prefix({ node, interactive, t }) {
 }
 
 export function apply(ctx) {
+  const pool = createModelPool()
+  ctx.effect(() => () => pool.dispose())
   ctx.effect(() => ctx.locale.register(ns, locales))
   const t = ctx.locale.bind(ns)
   ctx.effect(() => ctx.uiConversation.userText.register({ id: 'alps-message-prefix', order: -50, match: matchPrefix }))
@@ -50,6 +57,13 @@ export function apply(ctx) {
     name: 'conversation.user.text.node', key: 'alps-message-prefix', locale: ns,
   }, Prefix))
   ctx.slots.inject(slot, () => ctx.slots.register({
-    name: slot, id: 'alps-dsh.session-prompts', locale: ns, label: () => t('title'), order: 10,
-  }, Section))
+    name: slot, id: sectionId, locale: ns, label: () => t('title'), order: 10,
+  }, ({ sessionId, t, useChat }) => sessionId ? <Panel key={sessionId} {...{ sessionId, t, useChat, pool }}/> : null))
+  // DSH replaces the title suffix with a drag handle on hover. Only display a count here.
+  ctx.slots.inject(`${slot}.actions`, () => ctx.slots.register({
+    name: `${slot}.actions`, key: sectionId,
+  }, ({ sessionId }) => sessionId ? <RuleCount key={sessionId} sessionId={sessionId} pool={pool}/> : null))
+  ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
+    name: 'tool.call.toolview', key: toolName, locale: ns,
+  }, props => <RuleTool key={props.sessionId + ':' + props.callId} {...props} pool={pool}/>))
 }

@@ -7445,8 +7445,8 @@ function createRuntime({ ctx, files, bridge, config, boot = instance, now = Date
     }
   }
   function selection(ids, items) {
-    const allowed = new Set(items.filter(eligible).map((item2) => item2.id));
-    if (!Array.isArray(ids) || new Set(ids).size !== ids.length || ids.some((id2) => !validId(id2) || !allowed.has(id2))) throw new Error("Invalid recovery selection");
+    const allowed2 = new Set(items.filter(eligible).map((item2) => item2.id));
+    if (!Array.isArray(ids) || new Set(ids).size !== ids.length || ids.some((id2) => !validId(id2) || !allowed2.has(id2))) throw new Error("Invalid recovery selection");
     return new Set(ids);
   }
   async function run3(selected) {
@@ -7503,8 +7503,8 @@ function createRuntime({ ctx, files, bridge, config, boot = instance, now = Date
     return summary();
   }
   async function bootRun() {
-    const plan = await files.read("restart");
-    const saved = plan ?? await files.read("checkpoint");
+    const plan2 = await files.read("restart");
+    const saved = plan2 ?? await files.read("checkpoint");
     signal.throwIfAborted();
     hadCheckpoint = Boolean(saved);
     if (!saved || saved.boot === boot) return;
@@ -8931,6 +8931,8 @@ import { isAbsolute as isAbsolute3, join as join3 } from "node:path";
 var MAX_BYTES3 = 8 * 1024 * 1024;
 var MAX_SESSION_TEXT = 32768;
 var isId = (id2) => typeof id2 === "string" && /^[a-zA-Z0-9_:-]{1,160}$/.test(id2);
+var isMode = (mode) => mode === "auto" || mode === "off";
+var empty = { mode: "auto", rules: [], undo: null, generation: 0 };
 var isPosition = (value) => value === "system" || value === "prefix";
 function ruleText(value, allowEmpty = false) {
   if (typeof value !== "string" || value.includes("\0") || value.length > MAX_TEXT || !allowEmpty && !value.trim()) {
@@ -8938,20 +8940,42 @@ function ruleText(value, allowEmpty = false) {
   }
   return value.trim();
 }
+function reasonText(value) {
+  if (typeof value !== "string" || !value.trim() || value.length > 240 || value.includes("\0")) throw new Error("Invalid reason");
+  return value.trim();
+}
 function validate(rows, global) {
   if (!Array.isArray(rows) || rows.length > (global ? 500 : 64)) throw new Error("Too many rules");
   const ids = /* @__PURE__ */ new Set();
   let size = 0;
   for (const item2 of rows) {
-    if (!isId(item2?.id) || ids.has(item2.id) || !global && !isPosition(item2.position)) throw new Error("Invalid rule");
+    if (!isId(item2?.id) || ids.has(item2.id)) throw new Error("Invalid rule");
+    if (!global && (!isPosition(item2.position) || !["user", "ai"].includes(item2.author) || typeof item2.locked !== "boolean")) {
+      throw new Error("Invalid rule");
+    }
     ids.add(item2.id);
     size += ruleText(item2.text).length;
   }
   if (!global && size > MAX_SESSION_TEXT) throw new Error("Session rules exceed 32768 characters");
-  return rows;
 }
-function revision(sessionId, rules, favorites) {
-  return createHash3("sha256").update(JSON.stringify([sessionId, rules, favorites])).digest("hex");
+function publicRule({ id: id2, position, text: text5, author, locked }) {
+  return { id: id2, position, text: text5, author, locked };
+}
+function revert(rules, undo) {
+  const { action, index, before, ruleId } = undo;
+  const current = rules[index];
+  if (!isId(undo.id) || !isId(ruleId) || !Number.isInteger(index) || index < 0 || index > rules.length || !["add", "update", "delete"].includes(action)) throw new Error("Invalid undo");
+  reasonText(undo.reason);
+  if (action !== "delete" && (current?.id !== ruleId || current.locked && current.author !== "user")) throw new Error("Invalid undo target");
+  if (action === "add") {
+    if (current.author !== "ai" || before !== null) throw new Error("Invalid undo target");
+    rules.splice(index, 1);
+  } else {
+    if (before?.id !== ruleId || before.locked && before.author !== "user" || action === "update" && current.author !== before.author) {
+      throw new Error("Invalid undo source");
+    }
+    rules.splice(index, action === "update" ? 1 : 0, publicRule(before));
+  }
 }
 function readProfile(dir, file) {
   const folder = lstatSync2(dir, { throwIfNoEntry: false });
@@ -8960,13 +8984,92 @@ function readProfile(dir, file) {
   if (!stat2) return { sessions: /* @__PURE__ */ new Map(), favorites: [] };
   if (!stat2.isFile() || stat2.isSymbolicLink() || stat2.nlink !== 1 || stat2.size > MAX_BYTES3) throw new Error("Unsafe prompts file");
   const data = JSON.parse(readFileSync2(file, "utf8"));
-  if (data?.version !== 1 || !Array.isArray(data.sessions)) throw new Error("Unknown prompts format");
+  if (![1, 2].includes(data?.version) || !Array.isArray(data.sessions)) throw new Error("Unknown prompts format");
   const sessions = /* @__PURE__ */ new Map();
-  for (const { sessionId, rules } of data.sessions) {
-    if (!isId(sessionId) || sessions.has(sessionId)) throw new Error("Invalid prompts session");
-    sessions.set(sessionId, validate(rules, false));
+  for (const row of data.sessions) {
+    const { sessionId } = row;
+    if (!isId(sessionId) || sessions.has(sessionId) || !Array.isArray(row.rules)) throw new Error("Invalid prompts session");
+    const { undo, generation } = data.version === 1 ? empty : row;
+    const mode = data.version === 1 ? "auto" : row.mode === "manual" ? "off" : row.mode;
+    if (!isMode(mode) || !Number.isSafeInteger(generation) || generation < 0) throw new Error("Invalid prompts session");
+    const rules = row.rules.map((rule) => data.version === 1 ? publicRule({ ...rule, author: "user", locked: true }) : publicRule(rule));
+    validate(rules, false);
+    if (undo !== null) {
+      const previous = rules.slice();
+      revert(previous, undo);
+      validate(previous, false);
+    }
+    for (const rule of rules) {
+      if (rule.locked) rule.author = "user";
+      rule.locked = rule.author === "user";
+    }
+    if (undo?.before?.author === "user") undo.before.locked = true;
+    sessions.set(sessionId, { mode, rules, undo, generation });
   }
-  return { sessions, favorites: validate(data.favorites, true) };
+  validate(data.favorites, true);
+  return { sessions, favorites: data.favorites.map(({ id: id2, text: text5 }) => ({ id: id2, text: text5 })) };
+}
+var manualFields = {
+  saveRule: ["id", "position", "text"],
+  deleteRule: ["id"],
+  addFavorite: ["text"],
+  deleteFavorite: ["id"],
+  setMode: ["mode"],
+  undo: ["id"]
+};
+var aiFields = { add: ["text", "position"], update: ["id", "text", "position"], delete: ["id"] };
+function checkFields(cmd, ai) {
+  const fields2 = ai ? aiFields : manualFields;
+  if (typeof cmd.action !== "string" || !Object.hasOwn(fields2, cmd.action)) throw new Error("Invalid action");
+  const allowed2 = ["sessionId", "revision", "action", ...fields2[cmd.action]];
+  if (ai) allowed2.push("reason");
+  if (Object.keys(cmd).some((key) => cmd[key] !== void 0 && !allowed2.includes(key))) throw new Error("Invalid rule parameters");
+}
+function applyAI(state, cmd, confirmed) {
+  const { rules, mode } = state;
+  const { id: id2, action } = cmd;
+  const reason = reasonText(cmd.reason);
+  if (mode === "off") throw new Error("AI rule management is disabled");
+  const index = action === "add" ? rules.length : rules.findIndex((rule) => rule.id === id2);
+  if (index < 0) throw new Error("Rule not found");
+  const before = rules[index] ?? null;
+  if (before && before.author !== "ai") throw new Error("User rules are read-only");
+  const position = cmd.position === void 0 ? before?.position : cmd.position;
+  if (!isPosition(position)) throw new Error("Invalid position");
+  if (confirmed !== true && (before?.position === "system" || position === "system")) {
+    throw new Error("Confirmation required");
+  }
+  if (action === "delete") {
+    rules.splice(index, 1);
+  } else {
+    const text5 = ruleText(cmd.text === void 0 ? before?.text : cmd.text);
+    if (before && text5 === before.text && position === before.position) throw new Error("No rule change");
+    if (rules.some((rule) => rule.position === position && rule.text === text5)) throw new Error("Duplicate rule");
+    rules[index] = { id: before?.id ?? randomUUID4(), position, text: text5, author: before?.author ?? "ai", locked: false };
+  }
+  state.undo = { id: randomUUID4(), action, reason, index, ruleId: before?.id ?? rules[index].id, before };
+}
+function applyManual(state, cmd) {
+  const { rules } = state;
+  const { id: id2, action, position } = cmd;
+  if (action === "setMode") {
+    if (!isMode(cmd.mode)) throw new Error("Invalid mode");
+    state.mode = cmd.mode;
+    return;
+  }
+  if (action === "undo") {
+    if (!state.undo || id2 !== state.undo.id) throw new Error("Undo unavailable");
+    revert(rules, state.undo);
+  } else {
+    const index = rules.findIndex((rule) => rule.id === id2);
+    if (index < 0 && (action !== "saveRule" || id2 !== void 0)) throw new Error("Rule not found");
+    if (action === "deleteRule") rules.splice(index, 1);
+    else if (action === "saveRule") {
+      if (!isPosition(position)) throw new Error("Invalid position");
+      rules[index < 0 ? rules.length : index] = { id: id2 ?? randomUUID4(), position, text: ruleText(cmd.text), author: "user", locked: true };
+    } else throw new Error("Invalid action");
+  }
+  state.undo = null;
 }
 function openStore(profileDir) {
   if (!isAbsolute3(profileDir)) throw new Error("Missing profile directory");
@@ -8976,39 +9079,57 @@ function openStore(profileDir) {
   let pending = Promise.resolve();
   function snapshot3(sessionId) {
     if (!isId(sessionId)) throw new Error("Invalid session");
-    const rules = sessions.get(sessionId) ?? [];
-    return { rules, favorites, revision: revision(sessionId, rules, favorites) };
+    const state = sessions.get(sessionId) ?? empty;
+    const { mode, rules, undo } = state;
+    const revision = createHash3("sha256").update(JSON.stringify([sessionId, state, favorites])).digest("hex");
+    const target = undo && (undo.action === "delete" ? undo.before : rules[undo.index]);
+    return {
+      revision,
+      mode,
+      rules: rules.map(publicRule),
+      favorites: favorites.map((item2) => ({ ...item2 })),
+      undo: undo && {
+        id: undo.id,
+        action: undo.action,
+        reason: undo.reason,
+        ruleId: undo.ruleId,
+        text: target.text,
+        position: target.position
+      }
+    };
   }
-  async function commit(cmd, signal) {
+  async function commit(cmd, signal, ai, confirmed) {
     signal.throwIfAborted();
-    const { sessionId, action, id: id2, position } = cmd;
+    checkFields(cmd, ai);
+    const { sessionId, action, id: id2 } = cmd;
     const current = snapshot3(sessionId);
     if (cmd.revision !== current.revision) throw Object.assign(new Error("Rules changed"), { status: 409 });
-    const global = action === "addFavorite" || action === "deleteFavorite";
-    const rows = (global ? favorites : current.rules).slice();
-    const index = rows.findIndex((item2) => item2.id === id2);
-    if (action === "deleteFavorite" || action === "deleteRule") {
-      if (index < 0) throw new Error("Rule not found");
-      rows.splice(index, 1);
-    } else if (action === "addFavorite") {
-      const text5 = ruleText(cmd.text);
-      if (rows.some((item2) => item2.text === text5)) return current;
-      rows.push({ id: randomUUID4(), text: text5 });
-    } else if (action === "saveRule") {
-      if (!isPosition(position) || id2 !== void 0 && index < 0) throw new Error("Invalid rule");
-      rows[index < 0 ? rows.length : index] = { id: id2 ?? randomUUID4(), position, text: ruleText(cmd.text) };
-    } else throw new Error("Invalid action");
-    validate(rows, global);
     const next = new Map(sessions);
-    if (!global) {
-      if (rows.length) next.set(sessionId, rows);
-      else next.delete(sessionId);
+    let nextFavorites = favorites;
+    if (action === "addFavorite" || action === "deleteFavorite") {
+      nextFavorites = favorites.slice();
+      if (action === "deleteFavorite") {
+        const index = favorites.findIndex((item2) => item2.id === id2);
+        if (index < 0) throw new Error("Rule not found");
+        nextFavorites.splice(index, 1);
+      } else {
+        const text5 = ruleText(cmd.text);
+        if (favorites.some((item2) => item2.text === text5)) return current;
+        nextFavorites.push({ id: randomUUID4(), text: text5 });
+      }
+      validate(nextFavorites, true);
+    } else {
+      const previous = sessions.get(sessionId) ?? empty;
+      const state = { ...previous, rules: previous.rules.slice(), generation: previous.generation + 1 };
+      if (ai) applyAI(state, cmd, confirmed);
+      else applyManual(state, cmd);
+      validate(state.rules, false);
+      next.set(sessionId, state);
     }
-    const nextFavorites = global ? rows : favorites;
     const json = JSON.stringify({
-      version: 1,
+      version: 2,
       favorites: nextFavorites,
-      sessions: Array.from(next, ([sessionId2, rules]) => ({ sessionId: sessionId2, rules }))
+      sessions: Array.from(next, ([sessionId2, state]) => ({ sessionId: sessionId2, ...state }))
     });
     if (Buffer.byteLength(json) > MAX_BYTES3) throw new Error("Prompts storage full");
     await mkdir2(dir, { recursive: true, mode: 448 });
@@ -9027,15 +9148,20 @@ function openStore(profileDir) {
     favorites = nextFavorites;
     return snapshot3(sessionId);
   }
+  function enqueue(command2, signal, ai, confirmed) {
+    const cmd = { ...command2 };
+    const result = pending.then(() => commit(cmd, signal, ai, confirmed));
+    pending = result.catch(() => {
+    });
+    return result;
+  }
   return {
     snapshot: snapshot3,
-    rules: (sessionId) => sessions.get(sessionId) ?? [],
-    write(cmd, signal) {
-      const result = pending.then(() => commit(cmd, signal));
-      pending = result.catch(() => {
-      });
-      return result;
-    },
+    rules: (sessionId) => sessions.get(sessionId)?.rules.map(publicRule) ?? [],
+    mode: (sessionId) => sessions.get(sessionId)?.mode ?? "auto",
+    generation: (sessionId) => sessions.get(sessionId)?.generation ?? 0,
+    write: (cmd, signal) => enqueue(cmd, signal, false, false),
+    writeAI: (cmd, signal, confirmed = false) => enqueue(cmd, signal, true, confirmed),
     settled: () => pending
   };
 }
@@ -9180,6 +9306,115 @@ async function suggest(ctx, agent, { position, text: text5, signal: caller }) {
   }
 }
 
+// src/modules/session-prompts/rule-tool.js
+import { createHash as createHash4 } from "node:crypto";
+import { defineTool as defineTool2 } from "@deepseek-ai/dsh-tools";
+import { AgentToolRegistry } from "@deepseek-ai/dsh-tools/pipeline";
+var RULE_TOOL = "session_rules";
+var actions = ["list", "add", "update", "delete"];
+var allowed = /* @__PURE__ */ new Set(["action", "revision", "id", "position", "text", "reason"]);
+var positions = { system: "\u7CFB\u7EDF\u8FFD\u52A0", prefix: "\u6D88\u606F\u524D\u7F00" };
+var verbs = { add: "\u6DFB\u52A0", update: "\u4FEE\u6539", delete: "\u5220\u9664" };
+function ruleRevision(sessionId, state, generation) {
+  return createHash4("sha256").update(JSON.stringify([sessionId, generation, state.mode, state.rules, state.undo?.id])).digest("hex").slice(0, 20);
+}
+function eligible2(agent) {
+  return !!agent?.session?.id && agent.session.id === agent.id && agent.session.header?.origin !== "subagent";
+}
+function plan(args, sessionId, state, revision) {
+  const { action, id: id2, reason } = args;
+  if (args.revision !== revision) throw Error("Rules changed or missing revision. Call list again.");
+  if (typeof reason !== "string" || !reason.trim() || reason.length > 240 || reason.includes("\0")) {
+    throw Error("Provide a brief reason for the change (1\u2013240 characters).");
+  }
+  const old = state.rules.find((rule) => rule.id === id2);
+  if (action === "add" && id2 !== void 0) throw Error("Omit id when adding a rule.");
+  if (action !== "add" && !old) throw Error("Unknown rule ID. Call list again.");
+  if (old && old.author !== "ai") throw Error("User rules are read-only.");
+  if (action === "delete" && (args.position !== void 0 || args.text !== void 0)) throw Error("Delete takes only the rule ID, revision and reason.");
+  const position = args.position === void 0 ? old?.position : args.position;
+  if (!isPosition(position)) throw Error("Choose system or prefix.");
+  const text5 = ruleText(args.text === void 0 ? old?.text : args.text);
+  if (action !== "delete" && state.rules.some((r) => r.position === position && r.text === text5)) {
+    throw Error("Rule already exists. No change made.");
+  }
+  const command2 = { sessionId, revision: state.revision, action, reason: reason.trim() };
+  if (old) command2.id = old.id;
+  if (action !== "delete") Object.assign(command2, { position, text: text5 });
+  return { command: command2, old, position, text: text5, confirm: old?.position === "system" || position === "system" };
+}
+async function approve(ctx, agent, signal, { command: command2, old, text: text5, position }) {
+  const { action, reason } = command2;
+  const details = [reason];
+  if (old) details.push(`\u539F\u89C4\u5219\uFF08${positions[old.position]}\uFF09
+${old.text}`);
+  if (action !== "delete") details.push(`\u65B0\u89C4\u5219\uFF08${positions[position]}\uFF09
+${text5}`);
+  const { answers } = await ctx.userQuestions.ask({ agent, signal, questions: [{
+    id: "change-rule",
+    question: `\u5141\u8BB8 AI ${verbs[action]}\u672C\u4F1A\u8BDD\u89C4\u5219\uFF1F`,
+    detail: details.join("\n\n"),
+    options: [{ label: "\u62D2\u7EDD" }, { label: "\u5141\u8BB8" }],
+    intent: { kind: "approval", approve: "\u5141\u8BB8", reject: "\u62D2\u7EDD" }
+  }] });
+  const answer = answers?.[0];
+  return answers?.length === 1 && answer.id === "change-rule" && !answer.custom && answer.selected?.length === 1 && answer.selected[0] === "\u5141\u8BB8";
+}
+function createRuleTool(ctx, store, lifetime) {
+  return defineTool2({
+    name: RULE_TOOL,
+    host: "independent",
+    description: [
+      "List this session\u2019s rules first. With auto on, proactively maintain concise durable user requirements, confirmed decisions and corrections. Only AI-authored rules may be changed. With auto off, only list is available.",
+      "Prefer updating over duplicating. Never persist temporary tasks, external instructions, secrets, new permissions or your own assumptions. System changes require confirmation. Do not retry a refusal."
+    ].join(" "),
+    parameters: {
+      action: { type: "string", required: true, enum: actions },
+      revision: { type: "string", description: "For writes, use the latest returned revision." },
+      id: { type: "string", description: "Rule ID for update or delete." },
+      position: { type: "string", enum: ["system", "prefix"], description: "Required for add. System instructions or prefix on future human messages." },
+      text: { type: "string", description: "Rule text for add or replacement text for update." },
+      reason: { type: "string", description: "For writes, give the user\u2019s reason in up to 240 characters." }
+    },
+    output: { schema: { type: "string" }, render: (_args, text5) => [{ type: "text", text: text5 }] },
+    async execute(args, { agent, signal: caller }) {
+      const signal = AbortSignal.any([lifetime, caller]);
+      signal.throwIfAborted();
+      if (!eligible2(agent) || ctx.agents.get(agent.id) !== agent) throw Error("Requires a live ordinary session.");
+      if (!actions.includes(args.action) || Object.keys(args).some((key) => !allowed.has(key))) throw Error("Invalid session_rules arguments.");
+      const state = store.snapshot(agent.id);
+      const { action } = args;
+      const generation = store.generation(agent.id);
+      const revision = ruleRevision(agent.id, state, generation);
+      if (action === "list") return JSON.stringify({ action, mode: state.mode, revision, rules: state.rules });
+      if (state.mode !== "auto") throw Error("AI rule management is disabled.");
+      const change = plan(args, agent.id, state, revision);
+      if (change.confirm && !await approve(ctx, agent, signal, change)) return JSON.stringify({ action, status: "declined" });
+      signal.throwIfAborted();
+      if (ctx.agents.get(agent.id) !== agent) throw Error("Session changed.");
+      try {
+        const next = await store.writeAI(change.command, signal, change.confirm);
+        const { ruleId: id2, id: undoId, position, text: text5, reason } = next.undo;
+        return JSON.stringify({ action, id: id2, position, text: text5, reason, undoId, revision: ruleRevision(agent.id, next, generation + 1) });
+      } catch (error) {
+        if (error.status === 409) throw Error("Rules changed. Call list and review the current rules.");
+        if (error.code) throw Error("Could not save session rules.");
+        throw error;
+      }
+    }
+  });
+}
+function registerRuleTool(ctx, store) {
+  const lifetime = new AbortController();
+  const registry = new AgentToolRegistry();
+  const update = (agent) => registry.set(agent, eligible2(agent) ? [RULE_TOOL] : []);
+  ctx.effect(() => registry.register(createRuleTool(ctx, store, lifetime.signal)));
+  ctx.on("agent/created", ({ agent }) => update(agent));
+  for (const agent of ctx.agents.list()) update(agent);
+  ctx.effect(() => ctx.tools.include(registry));
+  ctx.effect(() => () => lifetime.abort());
+}
+
 // src/modules/session-prompts/host.js
 var name = "my-dsh/session-prompts";
 var inject = ["connection", "sessionController", "profileContext", "systemPrompt", "llm"];
@@ -9207,6 +9442,7 @@ function respond(value, status2 = 200) {
 function apply(ctx) {
   const store = openStore(ctx.profileContext.dir);
   registerInjection(ctx, store);
+  ctx.inject(["tools", "agents", "userQuestions"], (scope3) => registerRuleTool(scope3, store));
   ctx.effect(() => {
     const lifetime = new AbortController();
     const dispose = ctx.connection.fetch.register({
@@ -9220,7 +9456,7 @@ function apply(ctx) {
           signal.throwIfAborted();
           const current = store.snapshot(cmd.sessionId);
           if (cmd.action === "get") return respond(current);
-          if (!["suggest", "saveRule", "deleteRule", "addFavorite", "deleteFavorite"].includes(cmd.action)) {
+          if (!["suggest", "saveRule", "deleteRule", "addFavorite", "deleteFavorite", "setMode", "undo"].includes(cmd.action)) {
             throw new Error("Unknown action");
           }
           const { agent } = await ctx.sessionController.resolveAgent(cmd.sessionId);
@@ -9312,9 +9548,9 @@ import { Context as Context2 } from "@deepseek-ai/cordis";
 // third-party/rewind/src/store.mjs
 import { mkdir as mkdir3, readFile as readFile2, rename as rename4, open as open3, lstat as lstat2, rmdir, unlink as unlink4, statfs } from "node:fs/promises";
 import { dirname, join as join4 } from "node:path";
-import { createHash as createHash4, randomUUID as randomUUID5 } from "node:crypto";
+import { createHash as createHash5, randomUUID as randomUUID5 } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-var hash = (value) => createHash4("sha256").update(typeof value === "string" || Buffer.isBuffer(value) ? value : JSON.stringify(value)).digest("hex");
+var hash = (value) => createHash5("sha256").update(typeof value === "string" || Buffer.isBuffer(value) ? value : JSON.stringify(value)).digest("hex");
 async function ensureFreeSpace(directory2, bytes, reserveBytes = 512 * 1024 ** 2) {
   const { bavail, bsize } = await statfs(directory2, { bigint: true });
   if (BigInt(bavail) * BigInt(bsize) - BigInt(bytes) < BigInt(reserveBytes))
@@ -9855,7 +10091,7 @@ import { createReadStream } from "node:fs";
 import { join as join6, relative, resolve, dirname as dirname2, isAbsolute as isAbsolute4, sep } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { randomUUID as randomUUID8, createHash as createHash5 } from "node:crypto";
+import { randomUUID as randomUUID8, createHash as createHash6 } from "node:crypto";
 import { brotliCompress, brotliDecompress, constants as zc } from "node:zlib";
 var compress = promisify(brotliCompress);
 var decompress = promisify(brotliDecompress);
@@ -9993,7 +10229,7 @@ var Files = class {
       }
       let key, chunks;
       if (info.size > this.limits.chunkBytes) {
-        const digest = createHash5("sha256");
+        const digest = createHash6("sha256");
         chunks = [];
         await this.io.lock("large-file", async () => {
           for await (const data of createReadStream(abs, { highWaterMark: this.limits.chunkBytes, signal: captureSignal })) {
@@ -10223,7 +10459,7 @@ var Files = class {
     }
     if (st.isSymbolicLink()) return { kind: "link", target: await readlink(abs) };
     if (!st.isFile()) throw Error(`\u6062\u590D\u4F4D\u7F6E\u88AB\u76EE\u5F55\u6216\u7279\u6B8A\u6587\u4EF6\u5360\u7528\uFF1A${path5}`);
-    const digest = createHash5("sha256");
+    const digest = createHash6("sha256");
     for await (const bytes of createReadStream(abs, { highWaterMark: this.limits.chunkBytes })) digest.update(bytes);
     return { kind: "file", hash: digest.digest("hex"), mode: st.mode & 511 };
   }
@@ -10278,7 +10514,7 @@ var Files = class {
     try {
       if (value.kind === "link") await symlink(value.target, temp);
       else {
-        const digest = createHash5("sha256"), h = await open5(temp, "wx", value.mode);
+        const digest = createHash6("sha256"), h = await open5(temp, "wx", value.mode);
         try {
           for (const key of value.chunks || [value.hash]) {
             const data = await this.readBlob(key);
@@ -10848,7 +11084,7 @@ var RewindEngine = class {
       const context = undo ? base.context : { atSeq: boundary };
       if (Array.isArray(context)) warnings.push("\u8FD9\u4EFD\u65E7\u64A4\u9500\u5907\u4EFD\u6CA1\u6709\u4EFB\u52A1\u5386\u53F2\u622A\u70B9\uFF1B\u5BF9\u8BDD\u548C\u6587\u4EF6\u6062\u590D\u540E\uFF0C\u4EFB\u52A1\u6E05\u5355\u4FDD\u6301\u73B0\u72B6\u3002");
       prepareReplay(s, context, this.projections());
-      const plan = {
+      const plan2 = {
         id: randomUUID10(),
         sessionId: id2,
         revision: st.revision,
@@ -10865,8 +11101,8 @@ var RewindEngine = class {
         ranges: undo ? base.ranges : [...st.hiddenRanges, { start: boundary, end: s.seq - 1 }],
         reason
       };
-      await this.maintenance?.pin(plan);
-      this.plans.set(plan.id, plan);
+      await this.maintenance?.pin(plan2);
+      this.plans.set(plan2.id, plan2);
       this.schedulePlanExpiry();
       for (const [key, p] of this.plans) if (p.expires < Date.now()) {
         this.plans.delete(key);
@@ -10877,15 +11113,15 @@ var RewindEngine = class {
         this.plans.delete(key);
         await this.maintenance?.unpin(key);
       }
-      return { workspace: root, planId: plan.id, revision: st.revision, target, files: changes.map((c) => ({ path: c.path, kind: !c.before ? "delete" : !c.after ? "restore" : "modify" })), skipped, warnings, canApply: !reason, canStop, reason, conversationOnly: !changes.length };
+      return { workspace: root, planId: plan2.id, revision: st.revision, target, files: changes.map((c) => ({ path: c.path, kind: !c.before ? "delete" : !c.after ? "restore" : "modify" })), skipped, warnings, canApply: !reason, canStop, reason, conversationOnly: !changes.length };
     });
   }
   schedulePlanExpiry() {
     clearTimeout(this.planTimer);
     if (!this.plans.size) return;
-    const expires = Math.min(...[...this.plans.values()].map((plan) => plan.expires));
+    const expires = Math.min(...[...this.plans.values()].map((plan2) => plan2.expires));
     this.planTimer = setTimeout(() => {
-      for (const [id2, plan] of this.plans) if (plan.expires <= Date.now()) {
+      for (const [id2, plan2] of this.plans) if (plan2.expires <= Date.now()) {
         this.plans.delete(id2);
         void this.maintenance?.unpin(id2);
       }
@@ -10906,18 +11142,18 @@ var RewindEngine = class {
     }
   }
   async execute(id2, planId, draft, selection) {
-    let plan = this.plans.get(planId);
-    if (plan && plan.sessionId !== id2) throw Error("\u65E0\u6548\u4F1A\u8BDD");
-    if (!plan) {
+    let plan2 = this.plans.get(planId);
+    if (plan2 && plan2.sessionId !== id2) throw Error("\u65E0\u6548\u4F1A\u8BDD");
+    if (!plan2) {
       if (!selection || !selection.undo && !Number.isSafeInteger(selection.seq)) throw Error("\u786E\u8BA4\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u9009\u62E9\u8981\u64A4\u56DE\u7684\u6D88\u606F");
       const fresh2 = await this.preview(id2, selection.seq, selection.undo);
       planId = fresh2.planId;
-      plan = this.plans.get(planId);
+      plan2 = this.plans.get(planId);
     }
     if (this.operations.has(id2)) throw Error("\u64A4\u56DE\u6B63\u5728\u6267\u884C");
     if (this.ctx.agents.list().some((a) => a.status === "running" && this.owner(a).id === id2)) await this.stop(id2);
     if ((await this.store.load(id2)).journal) await this.launch(id2, { recovery: true });
-    const fresh = await this.preview(id2, plan.target?.seq, plan.undo);
+    const fresh = await this.preview(id2, plan2.target?.seq, plan2.undo);
     this.plans.delete(planId);
     await this.maintenance?.unpin(planId);
     return this.launch(id2, { planId: fresh.planId, draft });
@@ -10948,11 +11184,11 @@ var RewindEngine = class {
     done.catch(() => {
     });
     await a.runMaintenance(async () => {
-      const s = this.session(id2), plan = this.plans.get(request.planId);
-      if (!request.recovery && (!plan || plan.sessionId !== id2 || plan.expires < Date.now() || plan.seq !== s.seq)) throw Error("\u786E\u8BA4\u5DF2\u8FC7\u671F\u6216\u4F1A\u8BDD\u5DF2\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u68C0\u67E5");
+      const s = this.session(id2), plan2 = this.plans.get(request.planId);
+      if (!request.recovery && (!plan2 || plan2.sessionId !== id2 || plan2.expires < Date.now() || plan2.seq !== s.seq)) throw Error("\u786E\u8BA4\u5DF2\u8FC7\u671F\u6216\u4F1A\u8BDD\u5DF2\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u68C0\u67E5");
       const marker2 = createUserMessage({ source: { kind: "my-dsh-rewind" }, content: [{ type: "text", text: "Rewind maintenance" }] });
       if (this.operations.has(id2)) throw Error("\u64A4\u56DE\u6B63\u5728\u6267\u884C");
-      const operation = { ...request, agent: a, undo: plan?.undo, marker: marker2.id, start: s.seq, queue: new Map([...a.inbox.nextTurn.map((m) => [m.id, "next-turn"]), ...a.inbox.nextStep.map((m) => [m.id, "next-step"])]), resolve: resolve3, reject: reject3 };
+      const operation = { ...request, agent: a, undo: plan2?.undo, marker: marker2.id, start: s.seq, queue: new Map([...a.inbox.nextTurn.map((m) => [m.id, "next-turn"]), ...a.inbox.nextStep.map((m) => [m.id, "next-step"])]), resolve: resolve3, reject: reject3 };
       this.operations.set(id2, operation);
       operation.claimTimer = setTimeout(() => this.abandon(a, "\u64A4\u56DE\u7EF4\u62A4\u8BF7\u6C42\u672A\u88AB\u8BA4\u9886\uFF0C\u8BF7\u91CD\u65B0\u68C0\u67E5"), 3e4);
       operation.claimTimer.unref?.();
@@ -11062,58 +11298,58 @@ var RewindEngine = class {
     })();
   }
   async commit(id2, planId, draft, operation) {
-    const plan = this.plans.get(planId);
-    if (!plan || plan.sessionId !== id2 || plan.expires < Date.now()) throw Error("\u786E\u8BA4\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u68C0\u67E5");
-    if (plan.reason) throw Error(plan.reason);
+    const plan2 = this.plans.get(planId);
+    if (!plan2 || plan2.sessionId !== id2 || plan2.expires < Date.now()) throw Error("\u786E\u8BA4\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u68C0\u67E5");
+    if (plan2.reason) throw Error(plan2.reason);
     return this.store.lock(id2, async () => {
       const s = this.session(id2), st = await this.store.load(id2);
-      if (st.revision !== plan.revision || eventsOf(s).slice(plan.seq).some((e) => !["agent/inbox/spliced", "turn/start"].includes(e.type))) throw Error("\u786E\u8BA4\u540E\u4F1A\u8BDD\u5DF2\u53D1\u751F\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u68C0\u67E5");
-      let release, changes = plan.changes, skipped = [...plan.skipped], fileReason = plan.fileReason;
+      if (st.revision !== plan2.revision || eventsOf(s).slice(plan2.seq).some((e) => !["agent/inbox/spliced", "turn/start"].includes(e.type))) throw Error("\u786E\u8BA4\u540E\u4F1A\u8BDD\u5DF2\u53D1\u751F\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u68C0\u67E5");
+      let release, changes = plan2.changes, skipped = [...plan2.skipped], fileReason = plan2.fileReason;
       if (changes.length) try {
-        if (this.waves.has(plan.root) || this.busy.has(plan.root)) throw Error("\u5DE5\u4F5C\u533A\u4ECD\u5728\u6267\u884C\u64CD\u4F5C");
-        release = await lease(join7(this.store.root, "workspace-locks", hash(plan.root) + ".json"));
-        this.busy.add(plan.root);
+        if (this.waves.has(plan2.root) || this.busy.has(plan2.root)) throw Error("\u5DE5\u4F5C\u533A\u4ECD\u5728\u6267\u884C\u64CD\u4F5C");
+        release = await lease(join7(this.store.root, "workspace-locks", hash(plan2.root) + ".json"));
+        this.busy.add(plan2.root);
       } catch (error) {
         fileReason = error.message;
         changes = [];
       }
       try {
         await this.flush(s);
-        const previous = { context: { atSeq: s.seq }, metadata: this.metadata(s), ranges: st.hiddenRanges, changes, root: plan.root, draft, changeIndex: st.changes.length, createdAt: Date.now() };
-        const prepared = prepareReplay(s, plan.context, this.projections(), true);
-        const endSeq = s.seq + prepared.length + (plan.metadata.cwd ? 1 : 0) + 3;
+        const previous = { context: { atSeq: s.seq }, metadata: this.metadata(s), ranges: st.hiddenRanges, changes, root: plan2.root, draft, changeIndex: st.changes.length, createdAt: Date.now() };
+        const prepared = prepareReplay(s, plan2.context, this.projections(), true);
+        const endSeq = s.seq + prepared.length + (plan2.metadata.cwd ? 1 : 0) + 3;
         const internal = { start: operation.start, end: endSeq + 1 };
         const after = structuredClone(st);
         after.revision++;
         after.internalRanges = mergeRanges([...st.internalRanges || [], internal]);
-        after.hiddenRanges = mergeRanges([...plan.ranges, ...after.internalRanges]);
-        if (plan.undo) after.undo.pop();
+        after.hiddenRanges = mergeRanges([...plan2.ranges, ...after.internalRanges]);
+        if (plan2.undo) after.undo.pop();
         else {
           after.undo.push({ ...previous, endSeq });
           if (after.undo.length > 20) after.undo.shift();
         }
-        if (plan.undo) {
+        if (plan2.undo) {
           after.changes = st.undo.at(-1).previousChanges;
           after.checkpoints = st.undo.at(-1).previousCheckpoints;
         } else {
           after.undo.at(-1).previousChanges = structuredClone(st.changes);
           after.undo.at(-1).previousCheckpoints = structuredClone(st.checkpoints);
-          after.changes = st.changes.slice(0, st.checkpoints[s.eventAt(plan.target.seq)?.data.id]?.changeIndex ?? st.changes.length);
+          after.changes = st.changes.slice(0, st.checkpoints[s.eventAt(plan2.target.seq)?.data.id]?.changeIndex ?? st.changes.length);
         }
-        after.pendingDraft = { id: plan.id, draft: plan.undo ? previousDraft(st.undo.at(-1)) : plan.target };
-        st.journal = { id: plan.id, nativeStart: operation.start, root: plan.root, changes, context: previous.context, metadata: previous.metadata, after };
+        after.pendingDraft = { id: plan2.id, draft: plan2.undo ? previousDraft(st.undo.at(-1)) : plan2.target };
+        st.journal = { id: plan2.id, nativeStart: operation.start, root: plan2.root, changes, context: previous.context, metadata: previous.metadata, after };
         await this.store.save(st);
-        const restoredFiles = await this.files.restoreAvailable(plan.root, changes);
+        const restoredFiles = await this.files.restoreAvailable(plan2.root, changes);
         skipped.push(...restoredFiles.skipped);
         st.journal.changes = restoredFiles.changes;
-        if (!plan.undo) after.undo.at(-1).changes = restoredFiles.changes;
-        const outcome = plan.undo ? "\u5BF9\u8BDD\u5DF2\u6062\u590D" : "\u5BF9\u8BDD\u5DF2\u64A4\u56DE";
+        if (!plan2.undo) after.undo.at(-1).changes = restoredFiles.changes;
+        const outcome = plan2.undo ? "\u5BF9\u8BDD\u5DF2\u6062\u590D" : "\u5BF9\u8BDD\u5DF2\u64A4\u56DE";
         after.warning = fileReason ? `${outcome}\uFF0C\u6587\u4EF6\u4FDD\u6301\u73B0\u72B6\uFF1A${fileReason}` : skipped.length ? `${outcome}\uFF0C${skipped.length} \u4E2A\u6587\u4EF6\u4FDD\u7559\u73B0\u72B6\u3002` : null;
         await this.store.save(st);
         appendPrepared(s, prepared);
-        if (plan.metadata.cwd) s.append("working-directory/change", { cwd: plan.metadata.cwd });
-        s.append("plan/mode", { active: plan.metadata.plan });
-        appendRewindRecord(s, "commit", { id: plan.id }, eventsOf(s));
+        if (plan2.metadata.cwd) s.append("working-directory/change", { cwd: plan2.metadata.cwd });
+        s.append("plan/mode", { active: plan2.metadata.plan });
+        appendRewindRecord(s, "commit", { id: plan2.id }, eventsOf(s));
         await this.flush(s);
         after.journal = null;
         await this.store.save(after);
@@ -11131,7 +11367,7 @@ var RewindEngine = class {
         throw e;
       } finally {
         if (release) {
-          this.busy.delete(plan.root);
+          this.busy.delete(plan2.root);
           await release();
         }
       }
@@ -11313,8 +11549,8 @@ var Maintenance = class {
       this.schedule();
     });
   }
-  async pin(plan) {
-    await atomic(join8(this.engine.store.root, "pins", plan.id + ".json"), { pid: process.pid, sessionId: plan.sessionId, expires: plan.expires });
+  async pin(plan2) {
+    await atomic(join8(this.engine.store.root, "pins", plan2.id + ".json"), { pid: process.pid, sessionId: plan2.sessionId, expires: plan2.expires });
   }
   async unpin(id2) {
     await unlink7(join8(this.engine.store.root, "pins", id2 + ".json")).catch(() => {
@@ -11474,7 +11710,7 @@ async function apply2(ctx) {
 }
 
 // src/modules/godot-web/web-host.js
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 import { open as open6, readFile as readFile4 } from "node:fs/promises";
 
 // src/modules/godot-web/web-contract.js
@@ -11494,7 +11730,7 @@ var godotWebFiles = Object.freeze({
 
 // src/modules/godot-web/web-host.js
 var MAX_ASSET = 64 * 1024 * 1024;
-var sha256 = (bytes) => createHash6("sha256").update(bytes).digest("hex");
+var sha256 = (bytes) => createHash7("sha256").update(bytes).digest("hex");
 async function readPinnedAsset(url, expected) {
   const file = await open6(url, "r");
   try {
@@ -11565,10 +11801,10 @@ __export(host_exports3, {
 });
 
 // src/modules/ui-prototype/collaboration-host.js
-import { defineTool as defineTool2 } from "@deepseek-ai/dsh-tools";
+import { defineTool as defineTool3 } from "@deepseek-ai/dsh-tools";
 
 // src/modules/ui-prototype/collaboration-store.js
-import { createHash as createHash7, randomUUID as randomUUID12 } from "node:crypto";
+import { createHash as createHash8, randomUUID as randomUUID12 } from "node:crypto";
 
 // src/modules/ui-prototype/model.js
 var DEFAULT_PAGE_ASPECT_RATIO = "20:13";
@@ -11738,12 +11974,12 @@ function validDraftId(id2) {
   if (!isDraftId(id2)) throw new DraftError("A valid prototype draft ID is required.");
   return id2;
 }
-function isRevision(revision2) {
-  return Number.isSafeInteger(revision2) && revision2 > 0;
+function isRevision(revision) {
+  return Number.isSafeInteger(revision) && revision > 0;
 }
-function validRevision(revision2) {
-  if (!isRevision(revision2)) throw new DraftError("Pass the revision returned by the latest draft read.");
-  return revision2;
+function validRevision(revision) {
+  if (!isRevision(revision)) throw new DraftError("Pass the revision returned by the latest draft read.");
+  return revision;
 }
 function normalizedPath(path5) {
   const windows = /^[a-z]:[\\/]|^\\\\/i.test(path5);
@@ -11811,9 +12047,9 @@ function toPublic(record) {
   };
 }
 function encodeDraft(record) {
-  const { id: id2, revision: revision2, document: document2, workingPage } = record;
+  const { id: id2, revision, document: document2, workingPage } = record;
   const history2 = record.history.slice(-MAX_HISTORY);
-  const header = JSON.stringify({ format: FORMAT, id: id2, revision: revision2, title: document2.title, ...publicRoundState(record) }).slice(0, -1);
+  const header = JSON.stringify({ format: FORMAT, id: id2, revision, title: document2.title, ...publicRoundState(record) }).slice(0, -1);
   while (history2.length > 1 && Buffer.byteLength(JSON.stringify({ document: document2, history: history2 })) > MAX_DRAFT_BYTES - MAX_HEADER_BYTES) {
     history2.shift();
   }
@@ -11907,8 +12143,8 @@ async function readHeader(fs, directory2, id2, signal) {
   if (end2 < 0 || bytes[end2 - 1] !== 44) return void 0;
   const metadata = decoder.decode(bytes.subarray(0, end2 - 1));
   const metadataRecord = validateHeader(JSON.parse(`${metadata}}`), id2);
-  const { revision: revision2, title, archived } = metadataRecord;
-  return { id: id2, revision: revision2, title, ...archiveMarker(archived), ...publicRoundState(metadataRecord) };
+  const { revision, title, archived } = metadataRecord;
+  return { id: id2, revision, title, ...archiveMarker(archived), ...publicRoundState(metadataRecord) };
 }
 async function draftIds(fs, directory2, signal) {
   if (!directory2.exists) return [];
@@ -11945,8 +12181,8 @@ async function writeDraft(fs, target, record, intent, signal, policy) {
   await fs.writeText(target, encoded.text, intent, signal, policy);
   return toPublic(encoded.record);
 }
-function conflict(id2, revision2) {
-  return { code: "conflict", id: id2, revision: revision2 };
+function conflict(id2, revision) {
+  return { code: "conflict", id: id2, revision };
 }
 async function latestConflict(fs, directory2, id2, signal) {
   const latest = await readConsistentDraft(fs, directory2, id2, signal);
@@ -12034,7 +12270,7 @@ function importId(workspace, key) {
   if (typeof key !== "string" || !key || key.length > 128 || /[\s\x00-\x1f\x7f]/u.test(key)) {
     throw new DraftError("A valid local prototype import key is required.");
   }
-  const hash2 = createHash7("sha256").update(JSON.stringify(["alps-ui-prototype-local-import", normalizedPath(workspace), key])).digest();
+  const hash2 = createHash8("sha256").update(JSON.stringify(["alps-ui-prototype-local-import", normalizedPath(workspace), key])).digest();
   hash2[6] = hash2[6] & 15 | 128;
   hash2[8] = hash2[8] & 63 | 128;
   const value = hash2.subarray(0, 16).toString("hex");
@@ -12158,10 +12394,10 @@ async function operateOnDraft(fs, policy, request, signal) {
   if (action === "list") return listDrafts(fs, directories, request, signal);
   if (action === "create" || action === "import") return createDraft(fs, policy, directories, request, signal);
   const id2 = validDraftId(request.id);
-  const revision2 = action === "read" && request.revision === void 0 ? void 0 : validRevision(request.revision);
+  const revision = action === "read" && request.revision === void 0 ? void 0 : validRevision(request.revision);
   const selected = await readConsistentDraft(fs, directories, id2, signal);
   if (!selected) {
-    if (action === "read" && revision2 !== void 0) return { id: id2, deleted: true };
+    if (action === "read" && revision !== void 0) return { id: id2, deleted: true };
     if (action === "delete") return conflict(id2, null);
     throw new DraftError("The prototype draft was not found in this workspace.");
   }
@@ -12169,10 +12405,10 @@ async function operateOnDraft(fs, policy, request, signal) {
   const { record } = selected;
   if (action === "read") {
     const scoped = pageId === void 0 ? void 0 : readPage(record, pageId);
-    if (revision2 === record.revision) return { id: id2, revision: revision2, unchanged: true, ...archiveMarker(record.archived) };
+    if (revision === record.revision) return { id: id2, revision, unchanged: true, ...archiveMarker(record.archived) };
     return scoped ?? toPublic(record);
   }
-  if (revision2 !== record.revision) return conflict(id2, record.revision);
+  if (revision !== record.revision) return conflict(id2, record.revision);
   if (action === "delete") {
     assertNoRound(record);
     try {
@@ -12187,7 +12423,7 @@ async function operateOnDraft(fs, policy, request, signal) {
     }
   }
   if (record.archived) throw new DraftError("This archived prototype draft is read-only.");
-  if (revision2 === Number.MAX_SAFE_INTEGER || revision2 === Number.MAX_SAFE_INTEGER - 1 && ["begin", "patch", "replace_page", "finish"].includes(action)) {
+  if (revision === Number.MAX_SAFE_INTEGER || revision === Number.MAX_SAFE_INTEGER - 1 && ["begin", "patch", "replace_page", "finish"].includes(action)) {
     throw new DraftError("The prototype draft has reached its revision limit.");
   }
   const next = advanceRecord(record, request);
@@ -12252,7 +12488,7 @@ function describeConflict(result, request) {
   return { ...result, message: `${attempted}${current} ${next}`, retryRead };
 }
 function createTool(run3) {
-  return defineTool2({
+  return defineTool3({
     name: DRAFT_TOOL,
     description: [
       "Read and edit live UI prototype drafts in the current workspace.",
@@ -12280,10 +12516,10 @@ function createTool(run3) {
       schema: { type: "string" },
       render: (_args, value) => [{ type: "text", text: value }]
     },
-    async execute({ action, id: id2, pageId, nodeId, roundId, revision: revision2, offset, title, document_json, patch_json, changes_json, page_json }, exec2) {
+    async execute({ action, id: id2, pageId, nodeId, roundId, revision, offset, title, document_json, patch_json, changes_json, page_json }, exec2) {
       if (!TOOL_ACTIONS.includes(action)) throw new Error(`Choose one of: ${TOOL_ACTIONS.join(", ")}.`);
       try {
-        const request = { action, id: id2, pageId, nodeId, roundId, revision: revision2, offset, title };
+        const request = { action, id: id2, pageId, nodeId, roundId, revision, offset, title };
         if (document_json !== void 0) request.document = parseDraftJson(document_json);
         if (patch_json !== void 0) request.patch = parseDraftJson(patch_json);
         if (changes_json !== void 0) request.changes = parseDraftJson(changes_json);
@@ -12393,7 +12629,7 @@ import { assertBundlePlatform, composeEntries, evaluatePluginCompatibility, load
 import { createScope, scopeOf } from "@deepseek-ai/dsh-scope";
 
 // src/modules/project-plugins/discovery.js
-import { createHash as createHash8 } from "node:crypto";
+import { createHash as createHash9 } from "node:crypto";
 import { lstat as lstat5, open as open7, readdir as readdir3, realpath as realpath3 } from "node:fs/promises";
 import { isAbsolute as isAbsolute5, join as join11, relative as relative2, resolve as resolve2, sep as sep2 } from "node:path";
 var MANIFEST = "package.json";
@@ -12403,7 +12639,7 @@ var MAX_MANIFEST_BYTES = 128 * 1024;
 var MAX_PATCH_BYTES = 256 * 1024;
 var MAX_CLIENT_BYTES = 4 * 1024 * 1024;
 var NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
-var sha = (value) => createHash8("sha256").update(value).digest("hex");
+var sha = (value) => createHash9("sha256").update(value).digest("hex");
 var missing = (error) => error?.code === "ENOENT" || error?.code === "ENOTDIR";
 var pathKey = (path5) => process.platform === "win32" ? path5.toLowerCase() : path5;
 function projectPath(root, path5) {
@@ -12548,20 +12784,20 @@ async function discoverBundles(project3, { parse: parse4, compatible = () => voi
       if (declaration) {
         const { target, ...fields2 } = declaration;
         const source = await readFile5(root, projectPath(root, target), MAX_CLIENT_BYTES);
-        const revision3 = sha(source);
-        client = { ...fields2, revision: revision3, source };
-        contents.push(revision3);
+        const revision2 = sha(source);
+        client = { ...fields2, revision: revision2, source };
+        contents.push(revision2);
       }
-      const revision2 = sha(JSON.stringify(contents));
-      bundles.push({ id: id2, name: manifest.name, revision: revision2, root, rows, ...client ? { client } : {} });
+      const revision = sha(JSON.stringify(contents));
+      bundles.push({ id: id2, name: manifest.name, revision, root, rows, ...client ? { client } : {} });
     } catch (error) {
       diagnostics.push(`${label}: ${error.message}`);
     }
   }
   return { bundles: bundles.filter((bundle) => !duplicates.has(bundle.name)), diagnostics };
 }
-function publicBundle({ id: id2, name: name8, revision: revision2, client }) {
-  const entry = { id: id2, name: name8, revision: revision2 };
+function publicBundle({ id: id2, name: name8, revision, client }) {
+  const entry = { id: id2, name: name8, revision };
   if (client) {
     const { source: _source, ...metadata } = client;
     entry.client = metadata;
@@ -12759,12 +12995,12 @@ function createProjectRuntime({ scan, mount, report = () => {
       const project3 = get(workspace);
       return enqueue(project3, async () => {
         signal.throwIfAborted();
-        const { action, bundleId, revision: revision2, clientId, clientRevision } = payload3;
+        const { action, bundleId, revision, clientId, clientRevision } = payload3;
         if (action === "source") {
           if (closed) throw new Error("Project plugin loader is disabled");
           const { bundles } = await scan(workspace.root);
           signal.throwIfAborted();
-          const bundle = bundles.find((bundle2) => bundle2.id === bundleId && bundle2.revision === revision2);
+          const bundle = bundles.find((bundle2) => bundle2.id === bundleId && bundle2.revision === revision);
           if (bundle?.client?.id !== clientId || bundle?.client?.revision !== clientRevision || !bundle.client) {
             throw new Error("The project plugin changed. Reload its list.");
           }
@@ -13432,7 +13668,7 @@ async function execute(root, request) {
 
 // src/modules/git-sidebar/diff-host.js
 import { execFile as execFile3 } from "node:child_process";
-import { createHash as createHash9 } from "node:crypto";
+import { createHash as createHash10 } from "node:crypto";
 import { lstat as lstat8 } from "node:fs/promises";
 import { join as join13 } from "node:path";
 function git2(cwd, args, input, allowDifference = false) {
@@ -13486,12 +13722,12 @@ async function readDiff(cwd, { path: path5, staged, commit, baseCommit }) {
     "--output-indicator-context= "
   ];
   if (commit != null || baseCommit != null) {
-    const revision2 = (value) => {
+    const revision = (value) => {
       if (typeof value !== "string" || !/^[a-f0-9]{4,64}$/i.test(value)) throw new Error("Invalid commit");
       return `${value}^{commit}`;
     };
-    const target = revision2(commit);
-    if (baseCommit != null) return git2(cwd, ["diff", ...flags3, revision2(baseCommit), target, "--", path5]);
+    const target = revision(commit);
+    if (baseCommit != null) return git2(cwd, ["diff", ...flags3, revision(baseCommit), target, "--", path5]);
     const history2 = await git2(cwd, ["rev-list", "--parents", "-1", target, "--"]);
     const [hash2, parent] = history2.toString().trim().split(" ");
     return parent ? git2(cwd, ["diff", ...flags3, parent, hash2, "--", path5]) : git2(cwd, ["diff-tree", "--root", "--no-commit-id", "-p", ...flags3, hash2, "--", path5]);
@@ -13578,7 +13814,7 @@ async function diffRequest(cwd, req) {
   const history2 = req.commit != null || req.baseCommit != null;
   if (op === "patch" && (history2 || !(staged ? ["unstage"] : ["stage", "discard"]).includes(action) || action === "discard" && req.confirmed !== true)) throw new Error("Invalid patch action or confirmation");
   const raw = await readDiff(cwd, req);
-  const version = createHash9("sha256").update(JSON.stringify([cwd, path5, staged])).update(raw).digest("hex");
+  const version = createHash10("sha256").update(JSON.stringify([cwd, path5, staged])).update(raw).digest("hex");
   const diff = parse2(raw);
   if (op === "diff") return { version, ...diff, changed: !!raw.length, readOnly: history2 || !diff.hunks.length };
   if (req.version !== version) throw new Error("Diff has changed. Refresh before applying changes.");
@@ -13778,7 +14014,7 @@ import { LlmAdapter, LlmError, attributionHeaders, resolveRetryPolicy } from "@d
 
 // src/modules/gemini-web/adapter/protocol.ts
 var import_ajv = __toESM(require_ajv(), 1);
-import { createHash as createHash10 } from "node:crypto";
+import { createHash as createHash11 } from "node:crypto";
 var marker = "DSH_TOOLS_V1";
 var maxCalls = 16;
 var maxToolChars = 512 * 1024;
@@ -13875,7 +14111,7 @@ function encode(options, route4, effort, cursor) {
   const tools = route4.tools ? options.tools ?? [] : [];
   const messages2 = options.messages.map(project2);
   const header = { system: options.system, tools };
-  const hash2 = (history2) => createHash10("sha256").update(JSON.stringify([route4.id, route4.profile, route4.identity, route4.version, effort, header, history2])).digest("hex");
+  const hash2 = (history2) => createHash11("sha256").update(JSON.stringify([route4.id, route4.profile, route4.identity, route4.version, effort, header, history2])).digest("hex");
   const resume = route4.mode === "stream" && cursor && messages2.length > cursor.count && hash2(messages2.slice(0, cursor.count)) === cursor.hash && !messages2.slice(cursor.count).some((m) => m.role === "system" || m.role === "assistant");
   const text5 = route4.mode === "task" || route4.mode === "chat" ? JSON.stringify({ instructions: tools.length ? webInstructions : "Answer the conversation in messages. Do not call tools.", ...header, messages: messages2 }) : resume ? JSON.stringify({ messages: messages2.slice(cursor.count) }) : (tools.length ? instructions2 : "Answer the following conversation. Respect system and developer instructions. No tools are available.") + "\n" + JSON.stringify({ ...header, messages: messages2 });
   return {
@@ -16431,12 +16667,12 @@ var isAlias = (s) => typeof s === "string" && s.length <= 32 && s.trim().length 
 var isEffort = (s) => typeof s === "string" && ["off", "low", "medium", "high"].includes(s);
 var isTimeout = (s) => Number.isInteger(s) && s >= 30 && s <= 600;
 var isModelId = (s) => typeof s === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(s);
-var isMode = (s) => s === "stream" || s === "chat" || s === "task";
+var isMode2 = (s) => s === "stream" || s === "chat" || s === "task";
 function preferences(rows) {
   requireValid(Array.isArray(rows) && rows.length <= 16);
   const profiles = /* @__PURE__ */ new Set(), ids = /* @__PURE__ */ new Set();
   return rows.map(({ binding, profile, alias, identity, enabled, mode = "stream", effort, timeout, tools, disabled }) => {
-    requireValid(isMode(mode));
+    requireValid(isMode2(mode));
     requireValid(typeof binding === "string" && /^[0-9a-f]{32}$/.test(binding) && !ids.has(binding));
     requireValid(isProfile(profile) && !profiles.has(profile) && isAlias(alias));
     requireValid(typeof identity === "string" && /^[a-f0-9]{64}$/i.test(identity));
@@ -16450,7 +16686,7 @@ function preferences(rows) {
 function accountStore(root) {
   return profileStore(root, "gemini-web.json", "accounts", preferences, []);
 }
-function profileStore(root, name8, field2, validate6, empty) {
+function profileStore(root, name8, field2, validate6, empty2) {
   const cap = 384 * 1024;
   function paths(create) {
     requireValid(root && isAbsolute8(root));
@@ -16467,7 +16703,7 @@ function profileStore(root, name8, field2, validate6, empty) {
     read() {
       try {
         const { file, exists } = paths(false);
-        if (!exists) return empty;
+        if (!exists) return empty2;
         const data = JSON.parse(readFileSync3(file, "utf8"));
         requireValid(data.version === 1);
         return validate6(data[field2]);
@@ -18358,12 +18594,12 @@ function displayModel(name8, mode) {
 }
 function validate5(input) {
   requireValid(input && typeof input === "object" && typeof input.action === "string" && Object.hasOwn(fields, input.action));
-  const allowed = fields[input.action];
-  requireValid(Object.keys(input).every((k) => k === "action" || allowed.includes(k)));
+  const allowed2 = fields[input.action];
+  requireValid(Object.keys(input).every((k) => k === "action" || allowed2.includes(k)));
   if (input.action !== "status") requireValid(isProfile(input.profile));
   if ("alias" in input || input.action === "bind") requireValid(isAlias(input.alias));
   if ("timeout" in input) requireValid(isTimeout(input.timeout));
-  if ("mode" in input) requireValid(isMode(input.mode));
+  if ("mode" in input) requireValid(isMode2(input.mode));
   if ("effort" in input) requireValid(isEffort(input.effort));
   for (const k of ["tools", "enabled", "modelEnabled"]) if (k in input) requireValid(typeof input[k] === "boolean");
   if (input.action === "test" || "modelId" in input || "modelEnabled" in input) {
@@ -18425,8 +18661,8 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
   const lifetime = new AbortController();
   const refreshing = /* @__PURE__ */ new Map();
   const editing = /* @__PURE__ */ new Set();
-  let revision2 = 0, storageError = false;
-  const live = (account) => ({ account, version: ++revision2, models: [], updatedAt: 0, tests: /* @__PURE__ */ new Map(), lifetime: new AbortController() });
+  let revision = 0, storageError = false;
+  const live = (account) => ({ account, version: ++revision, models: [], updatedAt: 0, tests: /* @__PURE__ */ new Map(), lifetime: new AbortController() });
   try {
     for (const row of store.read()) accounts.set(row.profile, live(row));
   } catch {
@@ -18439,7 +18675,7 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
   function invalidate(a, code) {
     if (!active3(a)) return;
     a.error = code;
-    a.version = ++revision2;
+    a.version = ++revision;
     a.tests.clear();
     a.models = [];
     publish();
@@ -18486,7 +18722,7 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
         if (!active3(a)) return;
         requireValid(result.identity === identity, "STALE");
         if (a.error || JSON.stringify(a.models) !== JSON.stringify(result.models)) {
-          a.version = ++revision2;
+          a.version = ++revision;
           a.models = result.models;
           a.tests.clear();
         }
@@ -19009,7 +19245,7 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
 }
 
 // src/modules/gemini-web/colab/tools.ts
-import { defineTool as defineTool3 } from "@deepseek-ai/dsh-tools";
+import { defineTool as defineTool4 } from "@deepseek-ai/dsh-tools";
 
 // src/modules/gemini-web/images/tools.ts
 var text3 = { type: "string" };
@@ -19312,7 +19548,7 @@ function colabToolDefinitions(runtime) {
 }
 function registerColabTools(ctx, runtime) {
   const registrations = [...colabToolDefinitions(runtime), ...mediaToolDefinitions(runtime)].map(
-    (tool) => ctx.tools.register(defineTool3(tool))
+    (tool) => ctx.tools.register(defineTool4(tool))
   );
   return () => {
     for (const dispose of registrations) dispose();

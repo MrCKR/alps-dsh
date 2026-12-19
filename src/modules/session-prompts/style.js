@@ -2,7 +2,7 @@ export const css = `
 .alps-session-prompts {
   --sp-fg: var(--dsw-alias-label-primary);
   --sp-muted: var(--dsw-alias-label-secondary);
-  --sp-accent: var(--dsw-alias-brand-primary);
+  --sp-accent: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
   --sp-border: var(--dsw-alias-border-l1);
   --sp-control: var(--dsw-alias-bg-base);
   --sp-hover: color-mix(in srgb, var(--sp-fg) 7%, transparent);
@@ -27,11 +27,33 @@ export const css = `
 .alps-session-prompts .sp-link { color: var(--sp-accent); }
 .alps-session-prompts .sp-danger { color: var(--dsw-alias-state-error-primary); }
 .alps-session-prompts .sp-saved { color: var(--dsw-alias-state-warn-primary); cursor: default; }
-.alps-session-prompts .sp-rule { padding-block: 7px; border-top: 1px solid var(--sp-border); }
+.alps-session-prompts .sp-controls { padding-inline: 4px; }
+.alps-session-prompts .sp-controls button { font-weight: 400; font-size: 12px; min-height: 26px; padding-inline: 2px; }
+.alps-session-prompts .sp-controls .sp-auto { gap: 9px; }
+.alps-session-prompts .sp-auto span { display: flex; width: 30px; flex: none; padding: 3px; border-radius: 12px; background: var(--sp-muted); }
+.alps-session-prompts .sp-auto span::after { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--sp-control); }
+.alps-session-prompts .sp-auto[aria-checked=true] span { background: var(--sp-accent); justify-content: flex-end; }
+.alps-session-prompts .sp-rule { padding-block: 9px; border-top: 1px solid var(--sp-border); }
+.alps-session-prompts .sp-rule:last-child { padding-bottom: 0; }
+.alps-session-prompts .sp-tag { display: inline-flex; gap: 3px; align-items: center; font-size: 12px; line-height: 20px; padding-inline: 7px; border-radius: 5px; color: var(--tag); background: color-mix(in srgb,var(--tag) 13%,transparent); }
+.alps-session-prompts .sp-system { --tag: color-mix(in srgb, var(--sp-accent) 58%, var(--dsw-alias-state-error-primary)); }
+.alps-session-prompts .sp-prefix { --tag: var(--sp-accent); }
+.alps-session-prompts .sp-ai { --tag: var(--dsw-alias-state-success-primary, var(--sp-fg)); font-weight: 600; }
+.alps-session-prompts .sp-ai svg { width: 12px; height: 12px; }
+.alps-session-prompts .sp-actions { display: flex; gap: 2px; }
+.alps-session-prompts .sp-actions button { padding-inline: 5px; }
+.alps-session-prompts .sp-remove:hover { color: var(--dsw-alias-state-error-primary); }
+@media (hover:hover) and (pointer:fine) {
+  .alps-session-prompts .sp-rule:not(:hover):not(:focus-within) .sp-actions { opacity: 0; }
+}
+.alps-session-prompts button.sp-body { display: block; width: 100%; text-align: start; padding: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; user-select: text; }
+.alps-session-prompts .sp-body[aria-expanded=false] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.alps-session-prompts.sp-tool .sp-fold { flex: 0 1 auto; max-width: 100%; }
+.alps-session-prompts.sp-tool button:not(.sp-fold) { flex: none; }
+.alps-session-prompts.sp-tool .sp-row { flex-wrap: nowrap; }
 .alps-session-prompts .sp-fold { flex: 1; justify-content: flex-start; padding-inline-start: 0; white-space: nowrap; }
 .alps-session-prompts .sp-fold span { color: var(--sp-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .alps-session-prompts .sp-text { white-space: pre-wrap; margin: 4px 0; max-height: 12em; overflow: auto; user-select: text; }
-.alps-session-prompts .sp-rule .sp-text { margin-inline-start: 19px; color: var(--sp-muted); }
 .alps-session-prompts .sp-gap, .alps-session-prompts .sp-choice { margin-top: 9px; }
 .alps-session-prompts .sp-choice { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px; padding: 3px; border-radius: 9px; background: var(--sp-control); }
 .alps-session-prompts .sp-choice button { color: var(--sp-muted); }
@@ -54,7 +76,6 @@ export const css = `
 @container alps-prompts (max-width: 225px) {
   .alps-session-prompts button { font-size: 12px; padding-inline: 3px; }
   .alps-session-prompts .sp-fold { flex-basis: 100%; white-space: normal; }
-  .alps-session-prompts .sp-rule .sp-muted { margin-inline-start: auto; }
   .alps-session-prompts .sp-choice svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -15,10 +15,40 @@ async function post(body, signal) {
   return result
 }
 
-// A controller owns exactly one mounted session. Never take a session id from an editable draft.
+// One active controller per session, shared by its panel and any mounted tool receipts.
+// References are acquired in effects, never while React is rendering an abandoned view.
+export function createModelPool(request = post) {
+  const sessions = new Map()
+  return {
+    acquire(sessionId) {
+      let item = sessions.get(sessionId)
+      if (!item) {
+        const model = createPanelModel(sessionId, request)
+        item = { model, refs: 0, dispose: model.mount() }
+        sessions.set(sessionId, item)
+      }
+      item.refs++
+      return { model: item.model, release() {
+        if (--item.refs === 0 && sessions.get(sessionId) === item) {
+          sessions.delete(sessionId)
+          item.dispose()
+        }
+      } }
+    },
+    dispose() {
+      for (const item of sessions.values()) item.dispose()
+      sessions.clear()
+    },
+  }
+}
+
+// Never take a session id from an editable draft.
 export function createPanelModel(sessionId, request = post) {
   let state = { data: null, draft: null, busy: null, error: null }
   let active = null
+  let reading = null
+  let needsRefresh = false
+  let lastSeq = -1
   let mounted = false
   const listeners = new Set()
   function publish(patch) {
@@ -37,9 +67,47 @@ export function createPanelModel(sessionId, request = post) {
     active = null
   }
 
+  function reconcile(data, conflict = false) {
+    const { draft } = state
+    const previous = state.data?.rules.find(rule => rule.id === draft?.id)
+    const current = data.rules.find(rule => rule.id === draft?.id)
+    const changed = previous && (previous.text !== current?.text || previous.position !== current?.position
+      || previous.author !== current?.author)
+    // A favorite is copied into a draft. Dropping the favorite doesn't drop the user's text.
+    const keep = data.favorites.some(f => f.id === draft?.favoriteId)
+    publish({ data, draft: draft && { ...draft, id: changed ? undefined : draft.id,
+      favoriteId: keep ? draft.favoriteId : '' },
+      error: changed ? { key: 'copyConflict' } : conflict ? { key: 'conflict' } : state.error })
+  }
+
+  // Tool completions can race with typing or an AI suggestion. Read without disabling
+  // the editor, coalesce bursts and reconcile against the latest draft at completion.
+  async function refresh() {
+    if (!mounted || !needsRefresh || reading || (active && state.busy !== 'suggest')) return
+    const controller = new AbortController()
+    reading = controller
+    needsRefresh = false
+    try {
+      const result = await request({ sessionId, action: 'get' }, controller.signal)
+      if (!controller.signal.aborted && result.revision !== state.data?.revision) reconcile(result)
+    } catch {
+      if (!controller.signal.aborted) publish({ error: { key: 'failed' } })
+    } finally {
+      if (controller === reading) {
+        reading = null
+        void refresh()
+      }
+    }
+  }
+
   async function run(action, fields = {}) {
     if (!mounted || active || (action !== 'get' && !state.data)) return
-    const { data, draft } = state
+    const { data } = state
+    if (action !== 'suggest' && reading) {
+      reading.abort()
+      reading = null
+      needsRefresh = true
+    }
     const controller = new AbortController()
     active = controller
     const write = action !== 'get' && action !== 'suggest'
@@ -49,17 +117,9 @@ export function createPanelModel(sessionId, request = post) {
     try {
       const result = await request(body, controller.signal)
       if (controller.signal.aborted) return
-      if (action === 'suggest') publish({ draft: { ...draft, suggestion: result.text } })
+      if (action === 'suggest') publish({ draft: { ...state.draft, suggestion: result.text } })
       else if (action === 'saveRule') publish({ data: result, draft: null })
-      else {
-        // Global favorites are copied into the draft. Removing a favorite never removes the copy.
-        const invalid = draft?.favoriteId && !result.favorites.some(f => f.id === draft.favoriteId)
-        const previous = data?.rules.find(r => r.id === draft?.id)
-        const current = result.rules.find(r => r.id === draft?.id)
-        const changed = previous && (previous.text !== current?.text || previous.position !== current?.position)
-        publish({ data: result, draft: draft && { ...draft, favoriteId: invalid ? '' : draft.favoriteId,
-          id: changed ? undefined : draft.id }, error: changed ? { key: 'copyConflict' } : null })
-      }
+      else reconcile(result)
     } catch (error) {
       if (controller.signal.aborted) return
       if (write && error.status === 409) {
@@ -67,14 +127,7 @@ export function createPanelModel(sessionId, request = post) {
         try {
           const fresh = await request({ sessionId, action: 'get' }, controller.signal)
           if (controller.signal.aborted) return
-          const current = fresh.rules.find(r => r.id === draft?.id)
-          const previous = data.rules.find(r => r.id === draft?.id)
-          const changed = previous && (previous.text !== current?.text || previous.position !== current?.position)
-          publish({
-            data: fresh,
-            draft: draft && { ...draft, favoriteId: '', id: changed ? undefined : draft.id },
-            error: { key: changed ? 'copyConflict' : 'conflict' },
-          })
+          reconcile(fresh, true)
         } catch {
           if (!controller.signal.aborted) publish({ error: { key: 'failed' } })
         }
@@ -83,6 +136,7 @@ export function createPanelModel(sessionId, request = post) {
       if (active === controller) {
         active = null
         publish({ busy: null })
+        void refresh()
       }
     }
   }
@@ -93,9 +147,15 @@ export function createPanelModel(sessionId, request = post) {
     mount() {
       mounted = true
       void run('get')
-      return () => { mounted = false; abort() }
+      return () => { mounted = false; abort(); reading?.abort(); reading = null }
     },
     reload: () => run('get'),
+    toolChanged(seq) {
+      if (!Number.isSafeInteger(seq) || seq <= lastSeq) return
+      lastSeq = seq
+      needsRefresh = true
+      return refresh()
+    },
     open(rule) {
       if (state.busy || !state.data) return
       publish({ draft: {
@@ -135,7 +195,11 @@ export function createPanelModel(sessionId, request = post) {
       if (action === 'suggest') return run(action, { text, position: draft.position })
       if (action === 'saveRule') return run(action, { text, position: draft.position, ...(draft.id ? { id: draft.id } : {}) })
     },
-    deleteRule: id => run('deleteRule', { id }),
-    deleteFavorite: id => run('deleteFavorite', { id }),
+    setMode: mode => run('setMode', { mode }),
+    undo: id => id && state.data?.undo?.id === id ? run('undo', { id }) : undefined,
+    deleteRule: (id, revision = state.data?.revision) =>
+      revision === state.data?.revision ? run('deleteRule', { id }) : publish({ error: { key: 'conflict' } }),
+    deleteFavorite: (id, revision = state.data?.revision) =>
+      revision === state.data?.revision ? run('deleteFavorite', { id }) : publish({ error: { key: 'conflict' } }),
   }
 }

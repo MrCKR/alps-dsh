@@ -2,6 +2,7 @@ import { route } from './contract.js'
 import { registerInjection } from './injection.js'
 import { openStore } from './store.js'
 import { suggest } from './suggest.js'
+import { registerRuleTool } from './rule-tool.js'
 
 export const name = 'my-dsh/session-prompts'
 export const inject = ['connection', 'sessionController', 'profileContext', 'systemPrompt', 'llm']
@@ -34,6 +35,7 @@ function respond(value, status = 200) {
 export function apply(ctx) {
   const store = openStore(ctx.profileContext.dir)
   registerInjection(ctx, store)
+  ctx.inject(['tools', 'agents', 'userQuestions'], scope => registerRuleTool(scope, store))
   ctx.effect(() => {
     const lifetime = new AbortController()
     const dispose = ctx.connection.fetch.register({
@@ -46,7 +48,7 @@ export function apply(ctx) {
           const current = store.snapshot(cmd.sessionId)
           // Displaying the card must not resume a cold session.
           if (cmd.action === 'get') return respond(current)
-          if (!['suggest', 'saveRule', 'deleteRule', 'addFavorite', 'deleteFavorite'].includes(cmd.action)) {
+          if (!['suggest', 'saveRule', 'deleteRule', 'addFavorite', 'deleteFavorite', 'setMode', 'undo'].includes(cmd.action)) {
             throw new Error('Unknown action')
           }
           const { agent } = await ctx.sessionController.resolveAgent(cmd.sessionId)

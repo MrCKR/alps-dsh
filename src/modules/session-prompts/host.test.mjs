@@ -36,7 +36,7 @@ test('favorites are global copies, edits and deletion remain session-local acros
   const restored = openStore(dir)
   assert.deepEqual(restored.snapshot('A').rules, [])
   assert.deepEqual(restored.snapshot('B').favorites, [])
-  assert.deepEqual(restored.rules('B'), [{ id: rule.id, position: 'prefix', text: 'edited' }])
+  assert.deepEqual(restored.rules('B'), [{ id: rule.id, position: 'prefix', text: 'edited', author: 'user', locked: true }])
   await save(restored, 'B', { action: 'deleteRule', id: rule.id })
   assert.deepEqual(openStore(dir).rules('B'), [])
 })
@@ -59,6 +59,7 @@ test('stale, invalid and aborted writes cannot overwrite accepted data', async t
 function harness() {
   const events = new Map(), cleanups = []
   const ctx = {
+    inject() {},
     on(name, handler) { events.set(name, handler); cleanups.push(() => events.delete(name)) },
     effect(setup) { cleanups.push(setup()) },
     systemPrompt: { section(value) { ctx.section = value; return () => { ctx.section = null } } },
