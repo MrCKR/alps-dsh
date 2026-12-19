@@ -363,7 +363,7 @@ export function DshMcpSettings({ t, disabled }) {
         h('label', { className: 'dmcp-field' },
           t('dshMcp.publicUrl'),
           h('input', {
-            type: 'url', disabled: locked, placeholder: 'https://dsh-mcp.alpsckr.top',
+            type: 'url', disabled: locked, placeholder: 'https://dsh-mcp.example.com',
             value: draft.publicUrl, onChange: e => setDraft(p => ({ ...p, publicUrl: e.target.value })),
           }),
         ),

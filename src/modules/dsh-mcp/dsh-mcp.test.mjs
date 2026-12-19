@@ -194,7 +194,7 @@ test('custom name, suffix, custom instructions, OAuth 2.1 + two-phase MCP claim 
     instanceName: '公司电脑',
     endpointPath: 'office',
     customInstructions: '这是公司电脑，当用户说使用公司电脑时使用本 MCP。',
-    publicUrl: 'https://dsh-mcp.alpsckr.top',
+    publicUrl: 'https://dsh-mcp.example.com',
     passthroughAllow: ['global_todo_list'],
     groups: { sessions: true, filesRead: true, filesWrite: true, commands: true, passthrough: true },
   })
@@ -218,10 +218,10 @@ test('custom name, suffix, custom instructions, OAuth 2.1 + two-phase MCP claim 
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }),
   })
   assert.equal(unauth.status, 401)
-  assert.match(unauth.headers.get('www-authenticate') || '', /https:\/\/dsh-mcp\.alpsckr\.top\/\.well-known\/oauth-protected-resource\/office/)
+  assert.match(unauth.headers.get('www-authenticate') || '', /https:\/\/dsh-mcp\.example\.com\/\.well-known\/oauth-protected-resource\/office/)
 
   const prm = await (await fetch(`${base}/.well-known/oauth-protected-resource/office`)).json()
-  assert.equal(prm.resource, 'https://dsh-mcp.alpsckr.top/office')
+  assert.equal(prm.resource, 'https://dsh-mcp.example.com/office')
 
   // 2. OAuth DCR + PKCE + pairing code + CSP allows https callback redirects.
   const client = await (await fetch(`${base}/oauth/register`, {
@@ -413,7 +413,7 @@ test('runtime management actions save V2 settings, pair, deactivate, and dispose
       endpointPath: 'home',
       customInstructions: '这是家里电脑。',
       port: 17871,
-      publicUrl: 'https://dsh-mcp.alpsckr.top/',
+      publicUrl: 'https://dsh-mcp.example.com/',
       tunnelEnabled: true,
       tunnelName: 'dsh-mcp',
     },
@@ -421,7 +421,7 @@ test('runtime management actions save V2 settings, pair, deactivate, and dispose
   assert.equal(saved.running, true)
   assert.equal(saved.settings.instanceName, '家里电脑')
   assert.equal(saved.settings.endpointPath, '/home')
-  assert.equal(saved.mcpUrl, 'https://dsh-mcp.alpsckr.top/home')
+  assert.equal(saved.mcpUrl, 'https://dsh-mcp.example.com/home')
   assert.equal(tunnelSynced.tunnelName, 'dsh-mcp')
 
   const paired = await runtime.handleAction({ action: 'pair' })

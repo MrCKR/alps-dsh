@@ -2733,7 +2733,7 @@ function DshMcpSettings({ t, disabled }) {
           h3("input", {
             type: "url",
             disabled: locked,
-            placeholder: "https://dsh-mcp.alpsckr.top",
+            placeholder: "https://dsh-mcp.example.com",
             value: draft.publicUrl,
             onChange: (e) => setDraft((p) => ({ ...p, publicUrl: e.target.value }))
           })
