@@ -716,10 +716,28 @@ var zh2 = {
   "dshMcp.pairButton": "\u751F\u6210\u4E00\u6B21\u6027\u914D\u5BF9\u7801",
   "dshMcp.revokeButton": "\u540A\u9500\u5168\u90E8\u6388\u6743",
   "dshMcp.pairingHint": "\u5728 Gemini\u300C\u8BBE\u7F6E \u2192 \u5173\u8054\u5E94\u7528 \u2192 \u81EA\u5B9A\u4E49\u300D\u586B\u5165\u4E0A\u65B9\u5730\u5740\uFF0C\u8DF3\u8F6C\u5230\u6388\u6743\u9875\u540E\u8F93\u5165\u6B64\u914D\u5BF9\u7801\uFF0810 \u5206\u949F\u5185\u5355\u6B21\u6709\u6548\uFF09\u3002",
-  "dshMcp.connTitle": "\u8FDE\u63A5\u4E0E Cloudflare Tunnel",
+  "dshMcp.connTitle": "\u516C\u7F51\u7A7F\u900F\u4E0E\u8FDE\u63A5\uFF08Cloudflare Tunnel\uFF09",
+  "dshMcp.tunnelMode": "\u7A7F\u900F\u6A21\u5F0F",
+  "dshMcp.mode.none": "\u4EC5\u672C\u673A / \u81EA\u884C\u53CD\u4EE3",
+  "dshMcp.mode.named": "\u5DF2\u6709\u57DF\u540D\uFF08Cloudflare \u547D\u540D\u96A7\u9053 \xB7 \u6C38\u4E45\u56FA\u5B9A\uFF09",
+  "dshMcp.mode.quick": "\u514D\u57DF\u540D\u5FEB\u901F\u4F53\u9A8C\uFF08Cloudflare Quick Tunnel \xB7 \u96F6\u8D26\u53F7\u96F6\u57DF\u540D\uFF09",
+  "dshMcp.cfInstalled": "cloudflared \u5DF2\u5B89\u88C5",
+  "dshMcp.cfMissing": "\u5C1A\u672A\u5B89\u88C5 cloudflared",
+  "dshMcp.cfInstallBtn": "\u4E00\u952E\u5B89\u88C5 cloudflared",
+  "dshMcp.cfInstalling": "\u6B63\u5728\u5B89\u88C5 cloudflared\u2026",
+  "dshMcp.cfInstalledOk": "cloudflared \u5B89\u88C5\u5B8C\u6210\u3002",
+  "dshMcp.quickNote": "\u65E0\u9700\u57DF\u540D\u3001\u65E0\u9700 Cloudflare \u8D26\u53F7\uFF0C\u586B\u5199\u4E0A\u65B9\u8DEF\u5F84\u540E\u7F00\u5E76\u4FDD\u5B58\u5373\u53EF\u81EA\u52A8\u5206\u914D\u514D\u8D39\u4E34\u65F6 HTTPS \u516C\u7F51\u5730\u5740\uFF08\u6BCF\u6B21\u91CD\u542F\u96A7\u9053\u5730\u5740\u4F1A\u53D8\u5316\uFF0C\u9700\u5728 Gemini \u91CD\u65B0\u5173\u8054\uFF09\u3002",
+  "dshMcp.quickStarting": "\u6B63\u5728\u5411 Cloudflare \u7533\u8BF7\u4E34\u65F6\u516C\u7F51 HTTPS \u5730\u5740\u2026",
+  "dshMcp.wizardTitle": "\u4E00\u952E\u767B\u5F55\u5E76\u5EFA\u96A7\u9053\uFF08\u514D\u6572\u547D\u4EE4\uFF09",
+  "dshMcp.cfLoggedIn": "\u5DF2\u767B\u5F55 Cloudflare",
+  "dshMcp.cfLoginBtn": "1. \u767B\u5F55 Cloudflare",
+  "dshMcp.cfLoginWaiting": "\u8BF7\u5728\u5F39\u51FA\u7684\u6D4F\u89C8\u5668\u9875\u9762\u9009\u62E9\u57DF\u540D\u5E76\u70B9\u51FB Authorize\uFF08\u5982\u672A\u81EA\u52A8\u6253\u5F00\u53EF\u590D\u5236\u4E0B\u65B9\u94FE\u63A5\uFF09\uFF1A",
+  "dshMcp.wizardHostname": "\u8981\u7ED1\u5B9A\u7684\u57DF\u540D\uFF08\u5982 dsh-mcp.example.com\uFF09",
+  "dshMcp.wizardTunnelName": "\u96A7\u9053\u540D\uFF08\u5982 dsh-mcp\uFF09",
+  "dshMcp.wizardSetupBtn": "2. \u4E00\u952E\u521B\u5EFA\u96A7\u9053\u5E76\u7ED1\u5B9A DNS",
+  "dshMcp.wizardDone": "\u96A7\u9053\u4E0E DNS \u5DF2\u521B\u5EFA\u5E76\u542F\u52A8\uFF01",
   "dshMcp.publicUrl": "\u516C\u7F51\u57FA\u7840\u5730\u5740\uFF08\u4E0D\u542B\u540E\u7F00\uFF09",
   "dshMcp.port": "\u672C\u673A\u7AEF\u53E3\uFF08\u4EC5 127.0.0.1\uFF09",
-  "dshMcp.tunnelEnabled": "\u7531\u672C\u6A21\u5757\u6258\u7BA1\u542F\u52A8 cloudflared \u96A7\u9053",
   "dshMcp.tunnelName": "Tunnel \u540D\u79F0\u6216 ID",
   "dshMcp.tunnelBin": "cloudflared \u8DEF\u5F84",
   "dshMcp.tunnelStatus": "\u96A7\u9053\u72B6\u6001\uFF1A{status}",
@@ -767,10 +785,28 @@ var en2 = {
   "dshMcp.pairButton": "Generate Pairing Code",
   "dshMcp.revokeButton": "Revoke All Tokens",
   "dshMcp.pairingHint": "Paste the URL above into Gemini Settings \u2192 Connected Apps \u2192 Custom, then enter this single-use code on the approval page (valid 10 min).",
-  "dshMcp.connTitle": "Connection & Cloudflare Tunnel",
+  "dshMcp.connTitle": "Public Tunnel & Connection (Cloudflare Tunnel)",
+  "dshMcp.tunnelMode": "Tunnel mode",
+  "dshMcp.mode.none": "Local only / custom reverse proxy",
+  "dshMcp.mode.named": "Own domain (Cloudflare Named Tunnel \xB7 permanent)",
+  "dshMcp.mode.quick": "No domain quick try (Cloudflare Quick Tunnel \xB7 zero account)",
+  "dshMcp.cfInstalled": "cloudflared installed",
+  "dshMcp.cfMissing": "cloudflared not installed",
+  "dshMcp.cfInstallBtn": "Install cloudflared",
+  "dshMcp.cfInstalling": "Installing cloudflared\u2026",
+  "dshMcp.cfInstalledOk": "cloudflared installed.",
+  "dshMcp.quickNote": "No domain or Cloudflare account needed. Enter a path suffix above and save to get a free temporary HTTPS URL (changes on restart).",
+  "dshMcp.quickStarting": "Requesting a temporary public HTTPS URL from Cloudflare\u2026",
+  "dshMcp.wizardTitle": "One-click Login & Tunnel Setup (no CLI needed)",
+  "dshMcp.cfLoggedIn": "Signed in to Cloudflare",
+  "dshMcp.cfLoginBtn": "1. Sign in to Cloudflare",
+  "dshMcp.cfLoginWaiting": "Choose your domain and click Authorize in the opened browser tab (or copy the link below):",
+  "dshMcp.wizardHostname": "Hostname to bind (e.g. dsh-mcp.example.com)",
+  "dshMcp.wizardTunnelName": "Tunnel name (e.g. dsh-mcp)",
+  "dshMcp.wizardSetupBtn": "2. Create Tunnel & Bind DNS",
+  "dshMcp.wizardDone": "Tunnel and DNS configured and running!",
   "dshMcp.publicUrl": "Public base HTTPS URL (without suffix)",
   "dshMcp.port": "Local port (127.0.0.1 only)",
-  "dshMcp.tunnelEnabled": "Manage cloudflared tunnel process automatically",
   "dshMcp.tunnelName": "Tunnel name or ID",
   "dshMcp.tunnelBin": "cloudflared executable",
   "dshMcp.tunnelStatus": "Tunnel status: {status}",
@@ -2309,6 +2345,7 @@ var DEFAULT_GROUPS = Object.freeze({
   commands: false,
   passthrough: true
 });
+var TUNNEL_MODES = Object.freeze(["none", "named", "quick"]);
 var DEFAULT_SETTINGS = Object.freeze({
   instanceName: DEFAULT_INSTANCE_NAME,
   endpointPath: DEFAULT_ENDPOINT_PATH,
@@ -2317,6 +2354,7 @@ var DEFAULT_SETTINGS = Object.freeze({
   publicUrl: "",
   groups: DEFAULT_GROUPS,
   passthroughAllow: Object.freeze([]),
+  tunnelMode: "none",
   tunnelEnabled: false,
   tunnelName: "",
   tunnelBin: "cloudflared"
@@ -2331,7 +2369,7 @@ var CORE_NATIVE_TOOL_SET = /* @__PURE__ */ new Set([
 ]);
 
 // src/modules/dsh-mcp/client/settings.css
-var settings_default2 = ".dmcp-panel {\n  margin: 0 0 18px;\n  padding: 14px 16px;\n  border-radius: 10px;\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.22));\n  background: var(--dsw-alias-bg-layer-1, rgba(128, 128, 128, 0.05));\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  font-size: 13px;\n}\n\n.dmcp-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n\n.dmcp-grow {\n  flex: 1 1 200px;\n  min-width: 0;\n}\n\n.dmcp-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 2px 9px;\n  border-radius: 999px;\n  font-size: 12px;\n  font-weight: 600;\n  background: var(--dsw-alias-bg-layer-2, rgba(128, 128, 128, 0.14));\n}\n\n.dmcp-badge.dmcp-ok {\n  color: var(--dsw-alias-state-success-primary, #16a34a);\n}\n\n.dmcp-badge.dmcp-err {\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n}\n\n.dmcp-section {\n  border-top: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  padding-top: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.dmcp-title {\n  font-weight: 600;\n  font-size: 13px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.dmcp-muted {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  line-height: 1.45;\n  word-break: break-all;\n}\n\n.dmcp-error {\n  padding: 8px 10px;\n  border-radius: 8px;\n  font-size: 12px;\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n  background: rgba(220, 38, 38, 0.08);\n  border: 1px solid rgba(220, 38, 38, 0.25);\n}\n\n.dmcp-notice {\n  font-size: 12px;\n  color: var(--dsw-alias-state-success-primary, #16a34a);\n}\n\n.dmcp-codebox {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 10px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-base, rgba(0, 0, 0, 0.06));\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.2));\n  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\n  font-size: 12px;\n  word-break: break-all;\n}\n\n.dmcp-pairing {\n  font-size: 20px;\n  font-weight: 700;\n  letter-spacing: 3px;\n  color: var(--dsw-alias-state-business-primary, #2563eb);\n}\n\n.dmcp-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));\n  gap: 10px;\n}\n\n.dmcp-field {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.dmcp-field input,\n.dmcp-field textarea {\n  width: 100%;\n  box-sizing: border-box;\n  padding: 6px 9px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  font-family: inherit;\n}\n\n.dmcp-field textarea {\n  min-height: 58px;\n  resize: vertical;\n  font-size: 12.5px;\n}\n\n.dmcp-check {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  font-size: 12.5px;\n  line-height: 1.4;\n  cursor: pointer;\n}\n\n.dmcp-btn {\n  padding: 5px 11px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.dmcp-btn:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n.dmcp-btn.dmcp-primary {\n  background: var(--dsw-alias-state-business-primary, #2563eb);\n  border-color: transparent;\n  color: #fff;\n}\n\n.dmcp-btn.dmcp-danger {\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n  border-color: rgba(220, 38, 38, 0.35);\n}\n\n.dmcp-tool-list {\n  max-height: 220px;\n  overflow: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 8px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-base);\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.2));\n}\n\n.dmcp-audit-item {\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-base);\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  font-size: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.dmcp-lock-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 12px 16px;\n  border-radius: 14px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.28));\n  background: var(--dsw-alias-bg-layer-1, rgba(128, 128, 128, 0.08));\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n}\n\n.dmcp-lock-copy {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n}\n\n.dmcp-lock-title {\n  font-weight: 600;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n.dmcp-lock-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 999px;\n  flex: none;\n  background: var(--dsw-alias-label-secondary, #888);\n}\n\n.dmcp-lock-dot.active {\n  background: var(--dsw-alias-state-business-primary, #2563eb);\n}\n";
+var settings_default2 = ".dmcp-panel {\n  margin: 0 0 18px;\n  padding: 14px 16px;\n  border-radius: 10px;\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.22));\n  background: var(--dsw-alias-bg-layer-1, rgba(128, 128, 128, 0.05));\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  font-size: 13px;\n}\n\n.dmcp-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n\n.dmcp-grow {\n  flex: 1 1 200px;\n  min-width: 0;\n}\n\n.dmcp-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 2px 9px;\n  border-radius: 999px;\n  font-size: 12px;\n  font-weight: 600;\n  background: var(--dsw-alias-bg-layer-2, rgba(128, 128, 128, 0.14));\n}\n\n.dmcp-badge.dmcp-ok {\n  color: var(--dsw-alias-state-success-primary, #16a34a);\n}\n\n.dmcp-badge.dmcp-err {\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n}\n\n.dmcp-section {\n  border-top: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  padding-top: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.dmcp-title {\n  font-weight: 600;\n  font-size: 13px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.dmcp-muted {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  line-height: 1.45;\n  word-break: break-all;\n}\n\n.dmcp-error {\n  padding: 8px 10px;\n  border-radius: 8px;\n  font-size: 12px;\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n  background: rgba(220, 38, 38, 0.08);\n  border: 1px solid rgba(220, 38, 38, 0.25);\n}\n\n.dmcp-notice {\n  font-size: 12px;\n  color: var(--dsw-alias-state-success-primary, #16a34a);\n}\n\n.dmcp-codebox {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 10px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-base, rgba(0, 0, 0, 0.06));\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.2));\n  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\n  font-size: 12px;\n  word-break: break-all;\n}\n\n.dmcp-pairing {\n  font-size: 20px;\n  font-weight: 700;\n  letter-spacing: 3px;\n  color: var(--dsw-alias-state-business-primary, #2563eb);\n}\n\n.dmcp-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));\n  gap: 10px;\n}\n\n.dmcp-field {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.dmcp-field input,\n.dmcp-field select,\n.dmcp-field textarea {\n  width: 100%;\n  box-sizing: border-box;\n  padding: 6px 9px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  font-family: inherit;\n}\n\n.dmcp-wizard {\n  padding: 10px 12px;\n  border-radius: 8px;\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.22));\n  background: var(--dsw-alias-bg-base);\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.dmcp-field textarea {\n  min-height: 58px;\n  resize: vertical;\n  font-size: 12.5px;\n}\n\n.dmcp-check {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  font-size: 12.5px;\n  line-height: 1.4;\n  cursor: pointer;\n}\n\n.dmcp-btn {\n  padding: 5px 11px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.dmcp-btn:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n.dmcp-btn.dmcp-primary {\n  background: var(--dsw-alias-state-business-primary, #2563eb);\n  border-color: transparent;\n  color: #fff;\n}\n\n.dmcp-btn.dmcp-danger {\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n  border-color: rgba(220, 38, 38, 0.35);\n}\n\n.dmcp-tool-list {\n  max-height: 220px;\n  overflow: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 8px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-base);\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.2));\n}\n\n.dmcp-audit-item {\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-base);\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  font-size: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.dmcp-lock-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 12px 16px;\n  border-radius: 14px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.28));\n  background: var(--dsw-alias-bg-layer-1, rgba(128, 128, 128, 0.08));\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n}\n\n.dmcp-lock-copy {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n}\n\n.dmcp-lock-title {\n  font-weight: 600;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n.dmcp-lock-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 999px;\n  flex: none;\n  background: var(--dsw-alias-label-secondary, #888);\n}\n\n.dmcp-lock-dot.active {\n  background: var(--dsw-alias-state-business-primary, #2563eb);\n}\n";
 
 // src/modules/dsh-mcp/client/index.js
 var inject2 = ["slots", "locale"];
@@ -2485,9 +2523,12 @@ function DshMcpSettings({ t, disabled }) {
   const [pairingCode, setPairingCode] = import_react3.default.useState("");
   const [copiedKey, setCopiedKey] = import_react3.default.useState("");
   const [toolFilter, setToolFilter] = import_react3.default.useState("");
+  const [wizardHost, setWizardHost] = import_react3.default.useState("");
+  const [wizardTunnel, setWizardTunnel] = import_react3.default.useState("dsh-mcp");
   const syncDraft = (data) => {
     setState(data);
     applyRegistrySnapshot(data);
+    const tunnelMode = data.settings.tunnelMode || (data.settings.tunnelEnabled ? "named" : "none");
     setDraft({
       instanceName: data.settings.instanceName || DEFAULT_INSTANCE_NAME,
       endpointPath: data.settings.endpointPath || "",
@@ -2496,7 +2537,7 @@ function DshMcpSettings({ t, disabled }) {
       publicUrl: data.settings.publicUrl,
       groups: { ...data.settings.groups },
       passthroughAllow: [...data.settings.passthroughAllow || []],
-      tunnelEnabled: Boolean(data.settings.tunnelEnabled),
+      tunnelMode,
       tunnelName: data.settings.tunnelName || "",
       tunnelBin: data.settings.tunnelBin || "cloudflared"
     });
@@ -2522,6 +2563,20 @@ function DshMcpSettings({ t, disabled }) {
   import_react3.default.useEffect(() => {
     void run({ action: "status" });
   }, []);
+  const waitingAsync = Boolean(
+    state && (state.settings?.tunnelMode === "quick" && state.tunnel?.status === "starting" || state.tunnel?.loginState === "waiting")
+  );
+  import_react3.default.useEffect(() => {
+    if (!waitingAsync) return void 0;
+    const timer = setInterval(() => {
+      void callManagement({ action: "status" }).then((data) => {
+        applyRegistrySnapshot(data);
+        setState(data);
+      }).catch(() => {
+      });
+    }, 2e3);
+    return () => clearInterval(timer);
+  }, [waitingAsync]);
   const flashCopy = (key2, text) => copyText(text, () => {
     setCopiedKey(key2);
     setTimeout(() => setCopiedKey((cur) => cur === key2 ? "" : cur), 1800);
@@ -2544,7 +2599,8 @@ function DshMcpSettings({ t, disabled }) {
       publicUrl: draft.publicUrl,
       groups: draft.groups,
       passthroughAllow: draft.passthroughAllow,
-      tunnelEnabled: draft.tunnelEnabled,
+      tunnelMode: draft.tunnelMode,
+      tunnelEnabled: draft.tunnelMode !== "none",
       tunnelName: draft.tunnelName,
       tunnelBin: draft.tunnelBin
     }
@@ -2580,7 +2636,7 @@ function DshMcpSettings({ t, disabled }) {
         { className: `dmcp-badge ${state.running ? "dmcp-ok" : "dmcp-err"}` },
         state.running ? t("dshMcp.statusRunning") : t("dshMcp.statusStopped")
       ),
-      state.settings.tunnelEnabled && h3(
+      state.settings.tunnelMode !== "none" && h3(
         "span",
         { className: "dmcp-badge" },
         t("dshMcp.tunnelStatus", { status: state.tunnel?.status || "stopped" })
@@ -2592,10 +2648,10 @@ function DshMcpSettings({ t, disabled }) {
         onClick: () => run({ action: "status" }, { keepDraft: true })
       }, t("dshMcp.refresh"))
     ),
-    (error || state.error || state.tunnel?.error) && h3(
+    (error || state.error || state.tunnel?.error || state.tunnel?.loginError) && h3(
       "div",
       { className: "dmcp-error", role: "alert" },
-      error || state.error || state.tunnel?.error
+      error || state.error || state.tunnel?.error || state.tunnel?.loginError
     ),
     notice && h3("div", { className: "dmcp-notice", role: "status" }, notice),
     h3(
@@ -2611,7 +2667,11 @@ function DshMcpSettings({ t, disabled }) {
           className: "dmcp-btn",
           onClick: () => flashCopy("mcpUrl", state.mcpUrl)
         }, copiedKey === "mcpUrl" ? t("dshMcp.copied") : t("dshMcp.copy"))
-      ) : h3("div", { className: "dmcp-muted" }, t("dshMcp.endpointRequired")),
+      ) : h3(
+        "div",
+        { className: "dmcp-muted" },
+        state.settings.tunnelMode === "quick" && state.tunnel?.status === "starting" ? t("dshMcp.quickStarting") : t("dshMcp.endpointRequired")
+      ),
       state.localUrl && h3("span", { className: "dmcp-muted" }, `${t("dshMcp.localUrl")}: ${state.localUrl}`)
     ),
     h3(
@@ -2729,14 +2789,12 @@ function DshMcpSettings({ t, disabled }) {
         h3(
           "label",
           { className: "dmcp-field" },
-          t("dshMcp.publicUrl"),
-          h3("input", {
-            type: "url",
+          t("dshMcp.tunnelMode"),
+          h3("select", {
             disabled: locked,
-            placeholder: "https://dsh-mcp.example.com",
-            value: draft.publicUrl,
-            onChange: (e) => setDraft((p) => ({ ...p, publicUrl: e.target.value }))
-          })
+            value: draft.tunnelMode,
+            onChange: (e) => setDraft((p) => ({ ...p, tunnelMode: e.target.value }))
+          }, ...TUNNEL_MODES.map((mode) => h3("option", { key: mode, value: mode }, t(`dshMcp.mode.${mode}`))))
         ),
         h3(
           "label",
@@ -2752,21 +2810,116 @@ function DshMcpSettings({ t, disabled }) {
           })
         )
       ),
-      h3(
-        "label",
-        { className: "dmcp-check" },
-        h3("input", {
-          type: "checkbox",
+      draft.tunnelMode !== "none" && h3(
+        "div",
+        { className: "dmcp-row" },
+        h3(
+          "span",
+          { className: `dmcp-badge ${state.tunnel?.installed ? "dmcp-ok" : "dmcp-err"}` },
+          state.tunnel?.installed ? t("dshMcp.cfInstalled") : t("dshMcp.cfMissing")
+        ),
+        !state.tunnel?.installed && h3("button", {
+          type: "button",
+          className: "dmcp-btn dmcp-primary",
           disabled: locked,
-          checked: draft.tunnelEnabled,
-          onChange: (e) => setDraft((p) => ({ ...p, tunnelEnabled: e.target.checked }))
-        }),
-        t("dshMcp.tunnelEnabled")
+          onClick: () => run({ action: "installCloudflared" }, { keepDraft: true, successNotice: t("dshMcp.cfInstalledOk") })
+        }, state.tunnel?.installing ? t("dshMcp.cfInstalling") : t("dshMcp.cfInstallBtn"))
       ),
-      draft.tunnelEnabled && h3(
+      draft.tunnelMode === "quick" && h3("div", { className: "dmcp-muted" }, t("dshMcp.quickNote")),
+      draft.tunnelMode === "named" && h3(
+        "div",
+        { className: "dmcp-wizard" },
+        h3(
+          "div",
+          { className: "dmcp-row" },
+          h3("span", { className: "dmcp-title dmcp-grow" }, t("dshMcp.wizardTitle")),
+          state.tunnel?.loggedIn && h3("span", { className: "dmcp-badge dmcp-ok" }, t("dshMcp.cfLoggedIn"))
+        ),
+        h3(
+          "div",
+          { className: "dmcp-row" },
+          h3("button", {
+            type: "button",
+            className: "dmcp-btn",
+            disabled: locked || !state.tunnel?.installed,
+            onClick: () => run({ action: "loginCloudflared" }, { keepDraft: true })
+          }, t("dshMcp.cfLoginBtn"))
+        ),
+        state.tunnel?.loginState === "waiting" && h3(
+          "div",
+          { className: "dmcp-field" },
+          h3("span", { className: "dmcp-muted" }, t("dshMcp.cfLoginWaiting")),
+          state.tunnel?.loginUrl && h3(
+            "div",
+            { className: "dmcp-codebox" },
+            h3("span", { className: "dmcp-grow" }, state.tunnel.loginUrl),
+            h3("button", {
+              type: "button",
+              className: "dmcp-btn",
+              onClick: () => flashCopy("loginUrl", state.tunnel.loginUrl)
+            }, copiedKey === "loginUrl" ? t("dshMcp.copied") : t("dshMcp.copy"))
+          )
+        ),
+        h3(
+          "div",
+          { className: "dmcp-grid" },
+          h3(
+            "label",
+            { className: "dmcp-field" },
+            t("dshMcp.wizardHostname"),
+            h3("input", {
+              type: "text",
+              disabled: locked,
+              placeholder: "dsh-mcp.example.com",
+              value: wizardHost,
+              onChange: (e) => setWizardHost(e.target.value)
+            })
+          ),
+          h3(
+            "label",
+            { className: "dmcp-field" },
+            t("dshMcp.wizardTunnelName"),
+            h3("input", {
+              type: "text",
+              disabled: locked,
+              placeholder: "dsh-mcp",
+              value: wizardTunnel,
+              onChange: (e) => setWizardTunnel(e.target.value)
+            })
+          )
+        ),
+        h3(
+          "div",
+          { className: "dmcp-row" },
+          h3("button", {
+            type: "button",
+            className: "dmcp-btn dmcp-primary",
+            disabled: locked || !state.tunnel?.installed || !state.tunnel?.loggedIn || !wizardHost.trim(),
+            onClick: () => run({
+              action: "setupNamedTunnel",
+              hostname: wizardHost.trim(),
+              tunnelName: wizardTunnel.trim() || "dsh-mcp",
+              endpointPath: draft.endpointPath
+            }, { successNotice: t("dshMcp.wizardDone") })
+          }, t("dshMcp.wizardSetupBtn"))
+        )
+      ),
+      draft.tunnelMode !== "quick" && h3(
         "div",
         { className: "dmcp-grid" },
         h3(
+          "label",
+          { className: "dmcp-field" },
+          t("dshMcp.publicUrl"),
+          h3("input", {
+            type: "url",
+            disabled: locked,
+            placeholder: "https://dsh-mcp.example.com",
+            value: draft.publicUrl,
+            onChange: (e) => setDraft((p) => ({ ...p, publicUrl: e.target.value }))
+          })
+        ),
+        draft.tunnelMode === "named" && h3(
           "label",
           { className: "dmcp-field" },
           t("dshMcp.tunnelName"),
@@ -2777,19 +2930,19 @@ function DshMcpSettings({ t, disabled }) {
             value: draft.tunnelName,
             onChange: (e) => setDraft((p) => ({ ...p, tunnelName: e.target.value }))
           })
-        ),
-        h3(
-          "label",
-          { className: "dmcp-field" },
-          t("dshMcp.tunnelBin"),
-          h3("input", {
-            type: "text",
-            disabled: locked,
-            placeholder: "cloudflared",
-            value: draft.tunnelBin,
-            onChange: (e) => setDraft((p) => ({ ...p, tunnelBin: e.target.value }))
-          })
         )
+      ),
+      draft.tunnelMode !== "none" && h3(
+        "label",
+        { className: "dmcp-field" },
+        t("dshMcp.tunnelBin"),
+        h3("input", {
+          type: "text",
+          disabled: locked,
+          placeholder: "cloudflared",
+          value: draft.tunnelBin,
+          onChange: (e) => setDraft((p) => ({ ...p, tunnelBin: e.target.value }))
+        })
       )
     ),
     h3(

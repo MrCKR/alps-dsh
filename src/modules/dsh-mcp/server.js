@@ -65,7 +65,7 @@ function buildServerInstructions(settings) {
   return parts.join('\n\n')
 }
 
-export async function listenDshMcp({ ctx, store, port, onActivateSession }) {
+export async function listenDshMcp({ ctx, store, port, onActivateSession, getDynamicOrigin }) {
   const mcpSessions = new Map()
   const inFlight = new Set()
 
@@ -160,7 +160,7 @@ export async function listenDshMcp({ ctx, store, port, onActivateSession }) {
     }
 
     try {
-      const handledOAuth = await handleOAuthRequest({ req, res, url, readBody, store })
+      const handledOAuth = await handleOAuthRequest({ req, res, url, readBody, store, getDynamicOrigin })
       if (handledOAuth) return
     } catch (error) {
       sendJson(res, error?.status || 500, { error: 'server_error', error_description: 'OAuth handler failed.' })
@@ -176,7 +176,7 @@ export async function listenDshMcp({ ctx, store, port, onActivateSession }) {
     const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
     const auth = store.verifyAccessToken(bearer)
     if (!auth) {
-      const origin = resolvePublicOrigin(req, settings)
+      const origin = resolvePublicOrigin(req, settings, getDynamicOrigin?.() || '')
       sendJson(res, 401, { error: 'unauthorized', error_description: 'Valid Bearer token required.' }, {
         'WWW-Authenticate': `Bearer realm="alps-dsh-mcp", resource_metadata="${origin}/.well-known/oauth-protected-resource${endpointPath}"`,
       })

@@ -47,7 +47,8 @@ function isValidRedirectUri(uri) {
   return false
 }
 
-export function resolvePublicOrigin(req, settings) {
+export function resolvePublicOrigin(req, settings, dynamicOrigin = '') {
+  if (settings.tunnelMode === 'quick' && dynamicOrigin) return dynamicOrigin.replace(/\/+$/, '')
   if (settings.publicUrl) return settings.publicUrl.replace(/\/+$/, '')
   const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim()
   const host = String(req.headers['x-forwarded-host'] || req.headers.host || `127.0.0.1:${settings.port}`).split(',')[0].trim()
@@ -134,9 +135,9 @@ export function authorizationServerMetadata(origin) {
   }
 }
 
-export async function handleOAuthRequest({ req, res, url, readBody, store }) {
+export async function handleOAuthRequest({ req, res, url, readBody, store, getDynamicOrigin }) {
   const settings = store.getSettings()
-  const origin = resolvePublicOrigin(req, settings)
+  const origin = resolvePublicOrigin(req, settings, getDynamicOrigin?.() || '')
   const endpointPath = settings.endpointPath
   const pathname = url.pathname
 

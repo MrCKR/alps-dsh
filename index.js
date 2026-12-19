@@ -19632,6 +19632,7 @@ var DEFAULT_GROUPS = Object.freeze({
   commands: false,
   passthrough: true
 });
+var TUNNEL_MODES = Object.freeze(["none", "named", "quick"]);
 var DEFAULT_SETTINGS = Object.freeze({
   instanceName: DEFAULT_INSTANCE_NAME,
   endpointPath: DEFAULT_ENDPOINT_PATH,
@@ -19640,6 +19641,7 @@ var DEFAULT_SETTINGS = Object.freeze({
   publicUrl: "",
   groups: DEFAULT_GROUPS,
   passthroughAllow: Object.freeze([]),
+  tunnelMode: "none",
   tunnelEnabled: false,
   tunnelName: "",
   tunnelBin: "cloudflared"
@@ -19710,6 +19712,26 @@ function normalizePublicUrl(value) {
     throw new Error("\u516C\u7F51\u5730\u5740\u4E0D\u80FD\u5305\u542B\u8BA4\u8BC1\u4FE1\u606F\u3001\u67E5\u8BE2\u53C2\u6570\u6216\u951A\u70B9\u3002");
   }
   return parsed.origin + parsed.pathname.replace(/\/+$/, "");
+}
+function normalizeTunnelMode(value, legacyEnabled = false) {
+  if (typeof value === "string" && TUNNEL_MODES.includes(value)) return value;
+  return legacyEnabled ? "named" : "none";
+}
+function normalizeHostname(value) {
+  if (typeof value !== "string") throw new Error("\u8BF7\u586B\u5199\u8981\u7ED1\u5B9A\u7684\u57DF\u540D\uFF0C\u4F8B\u5982 dsh-mcp.example.com\u3002");
+  let host3 = value.trim();
+  if (/^https?:\/\//i.test(host3)) {
+    try {
+      host3 = new URL(host3).hostname;
+    } catch {
+      throw new Error("\u57DF\u540D\u683C\u5F0F\u65E0\u6548\u3002");
+    }
+  }
+  host3 = host3.replace(/\/.*$/, "").replace(/\.$/, "").toLowerCase();
+  if (!host3 || host3.length > 253 || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(host3)) {
+    throw new Error("\u57DF\u540D\u683C\u5F0F\u65E0\u6548\uFF0C\u8BF7\u586B\u5199\u5B8C\u6574\u5B50\u57DF\u540D\uFF08\u5982 dsh-mcp.example.com\uFF09\u3002");
+  }
+  return host3;
 }
 function validatePort(value) {
   const port = Number(value);
@@ -19786,6 +19808,8 @@ function normalizeTunnelBin(value) {
 }
 function validateSettings(raw, current = DEFAULT_SETTINGS, { allowEmptyEndpoint = false } = {}) {
   const merged = { ...current, ...raw && typeof raw === "object" ? raw : {} };
+  const hasExplicitMode = raw && typeof raw === "object" && typeof raw.tunnelMode === "string";
+  const tunnelMode = hasExplicitMode ? normalizeTunnelMode(raw.tunnelMode) : raw && typeof raw === "object" && typeof raw.tunnelEnabled === "boolean" ? raw.tunnelEnabled ? "named" : "none" : normalizeTunnelMode(merged.tunnelMode, Boolean(merged.tunnelEnabled));
   return {
     instanceName: normalizeInstanceName(merged.instanceName),
     endpointPath: normalizeEndpointPath(merged.endpointPath, { allowEmpty: allowEmptyEndpoint }),
@@ -19794,7 +19818,8 @@ function validateSettings(raw, current = DEFAULT_SETTINGS, { allowEmptyEndpoint 
     publicUrl: normalizePublicUrl(merged.publicUrl ?? ""),
     groups: normalizeGroups(merged.groups),
     passthroughAllow: normalizeStringList(merged.passthroughAllow, { max: 128 }),
-    tunnelEnabled: Boolean(merged.tunnelEnabled),
+    tunnelMode,
+    tunnelEnabled: tunnelMode !== "none",
     tunnelName: normalizeTunnelName(merged.tunnelName ?? ""),
     tunnelBin: normalizeTunnelBin(merged.tunnelBin ?? "cloudflared")
   };
@@ -20185,7 +20210,8 @@ function isValidRedirectUri(uri) {
   if (parsed.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname)) return true;
   return false;
 }
-function resolvePublicOrigin(req, settings) {
+function resolvePublicOrigin(req, settings, dynamicOrigin = "") {
+  if (settings.tunnelMode === "quick" && dynamicOrigin) return dynamicOrigin.replace(/\/+$/, "");
   if (settings.publicUrl) return settings.publicUrl.replace(/\/+$/, "");
   const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0].trim();
   const host3 = String(req.headers["x-forwarded-host"] || req.headers.host || `127.0.0.1:${settings.port}`).split(",")[0].trim();
@@ -20265,9 +20291,9 @@ function authorizationServerMetadata(origin) {
     scopes_supported: [MCP_SCOPE]
   };
 }
-async function handleOAuthRequest({ req, res, url, readBody: readBody2, store }) {
+async function handleOAuthRequest({ req, res, url, readBody: readBody2, store, getDynamicOrigin }) {
   const settings = store.getSettings();
-  const origin = resolvePublicOrigin(req, settings);
+  const origin = resolvePublicOrigin(req, settings, getDynamicOrigin?.() || "");
   const endpointPath = settings.endpointPath;
   const pathname = url.pathname;
   if (req.method === "GET" && endpointPath && (pathname === "/.well-known/oauth-protected-resource" || pathname === `/.well-known/oauth-protected-resource${endpointPath}`)) {
@@ -21631,7 +21657,7 @@ function buildServerInstructions(settings) {
   );
   return parts2.join("\n\n");
 }
-async function listenDshMcp({ ctx, store, port, onActivateSession }) {
+async function listenDshMcp({ ctx, store, port, onActivateSession, getDynamicOrigin }) {
   const mcpSessions = /* @__PURE__ */ new Map();
   const inFlight = /* @__PURE__ */ new Set();
   async function dispatchRpc(message, { auth, sessionId, signal }) {
@@ -21712,7 +21738,7 @@ async function listenDshMcp({ ctx, store, port, onActivateSession }) {
       return;
     }
     try {
-      const handledOAuth = await handleOAuthRequest({ req, res, url, readBody, store });
+      const handledOAuth = await handleOAuthRequest({ req, res, url, readBody, store, getDynamicOrigin });
       if (handledOAuth) return;
     } catch (error) {
       sendJson2(res, error?.status || 500, { error: "server_error", error_description: "OAuth handler failed." });
@@ -21726,7 +21752,7 @@ async function listenDshMcp({ ctx, store, port, onActivateSession }) {
     const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
     const auth = store.verifyAccessToken(bearer);
     if (!auth) {
-      const origin = resolvePublicOrigin(req, settings);
+      const origin = resolvePublicOrigin(req, settings, getDynamicOrigin?.() || "");
       sendJson2(res, 401, { error: "unauthorized", error_description: "Valid Bearer token required." }, {
         "WWW-Authenticate": `Bearer realm="alps-dsh-mcp", resource_metadata="${origin}/.well-known/oauth-protected-resource${endpointPath}"`
       });
@@ -21833,14 +21859,22 @@ async function listenDshMcp({ ctx, store, port, onActivateSession }) {
 }
 
 // src/modules/dsh-mcp/tunnel.js
-import { spawn as spawn3 } from "node:child_process";
+import { execFile as execFile5, spawn as spawn3, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir as homedir5 } from "node:os";
 import { join as join19 } from "node:path";
-function resolveCloudflaredBin(configured) {
+import { promisify as promisify3 } from "node:util";
+var execFileAsync = promisify3(execFile5);
+var QUICK_URL_RE = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/i;
+var LOGIN_URL_RE = /https:\/\/dash\.cloudflare\.com\/argotunnel[^\s"'<>]+/i;
+var UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+function certPemPath() {
+  return join19(homedir5(), ".cloudflared", "cert.pem");
+}
+function detectCloudflared(configured = "cloudflared") {
   const candidate = (configured || "cloudflared").trim();
   if (candidate !== "cloudflared") {
-    return existsSync(candidate) ? candidate : candidate;
+    return { installed: existsSync(candidate), path: candidate };
   }
   if (process.platform === "win32") {
     const common = [
@@ -21849,12 +21883,25 @@ function resolveCloudflaredBin(configured) {
       join19(process.env.LOCALAPPDATA || "", "Microsoft", "WinGet", "Links", "cloudflared.exe")
     ];
     for (const file of common) {
-      if (file && existsSync(file)) return file;
+      if (file && existsSync(file)) return { installed: true, path: file };
     }
   }
-  return "cloudflared";
+  const probe = spawnSync(process.platform === "win32" ? "where" : "which", ["cloudflared"], {
+    windowsHide: true,
+    encoding: "utf8",
+    timeout: 4e3
+  });
+  if (probe.status === 0 && probe.stdout) {
+    const first = probe.stdout.trim().split(/\r?\n/)[0]?.trim();
+    if (first) return { installed: true, path: first };
+  }
+  return { installed: false, path: candidate };
 }
 function buildTunnelArgs(settings) {
+  const mode = settings.tunnelMode || (settings.tunnelEnabled ? "named" : "none");
+  if (mode === "quick") {
+    return ["tunnel", "--no-autoupdate", "--url", `http://127.0.0.1:${settings.port}`];
+  }
   const credFile = join19(homedir5(), ".cloudflared", `${settings.tunnelName}.json`);
   const args = ["tunnel", "--no-autoupdate"];
   if (existsSync(credFile)) {
@@ -21865,11 +21912,29 @@ function buildTunnelArgs(settings) {
 }
 function createTunnelManager() {
   let child = null;
+  let loginChild = null;
   let status2 = "stopped";
   let lastError = "";
+  let quickUrl = "";
   let activeKey = "";
+  let activeMode = "none";
+  let configuredBin = "cloudflared";
+  let loginState = "idle";
+  let loginUrl = "";
+  let loginError = "";
+  let installing = false;
+  function stopLogin() {
+    if (!loginChild) return;
+    const current = loginChild;
+    loginChild = null;
+    try {
+      current.kill();
+    } catch {
+    }
+  }
   function stop2() {
     activeKey = "";
+    quickUrl = "";
     if (!child) {
       status2 = "stopped";
       return;
@@ -21882,20 +21947,34 @@ function createTunnelManager() {
     } catch {
     }
   }
+  function dispose() {
+    stop2();
+    stopLogin();
+  }
   function sync(settings) {
-    if (!settings.tunnelEnabled || !settings.tunnelName) {
+    configuredBin = settings.tunnelBin || "cloudflared";
+    const mode = settings.tunnelMode || (settings.tunnelEnabled ? "named" : "none");
+    activeMode = mode;
+    if (mode === "none") {
       stop2();
       lastError = "";
       return;
     }
-    const key = `${settings.tunnelBin}|${settings.tunnelName}|${settings.port}`;
+    if (mode === "named" && !settings.tunnelName) {
+      stop2();
+      lastError = "";
+      return;
+    }
+    const key = `${mode}|${configuredBin}|${mode === "named" ? settings.tunnelName : "quick"}|${settings.port}`;
     if (child && activeKey === key) return;
     stop2();
     activeKey = key;
     status2 = "starting";
     lastError = "";
-    const bin = resolveCloudflaredBin(settings.tunnelBin);
-    const args = buildTunnelArgs(settings);
+    quickUrl = "";
+    const detected = detectCloudflared(configuredBin);
+    const bin = detected.path;
+    const args = buildTunnelArgs({ ...settings, tunnelMode: mode });
     let proc;
     try {
       proc = spawn3(bin, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
@@ -21908,9 +21987,19 @@ function createTunnelManager() {
     const onLog = (chunk) => {
       if (child !== proc) return;
       const text5 = chunk.toString("utf8");
+      if (mode === "quick") {
+        const match = text5.match(QUICK_URL_RE);
+        if (match) {
+          quickUrl = match[0];
+          status2 = "running";
+          lastError = "";
+        }
+      }
       if (/Registered tunnel connection/i.test(text5)) {
-        status2 = "running";
-        lastError = "";
+        if (mode !== "quick" || quickUrl) {
+          status2 = "running";
+          lastError = "";
+        }
       } else if (/\bERR\b/i.test(text5) && status2 !== "running") {
         lastError = text5.trim().split(/\r?\n/).slice(-1)[0].slice(0, 200);
       }
@@ -21921,21 +22010,174 @@ function createTunnelManager() {
       if (child !== proc) return;
       child = null;
       status2 = "error";
-      lastError = error.code === "ENOENT" ? "\u672A\u627E\u5230 cloudflared \u53EF\u6267\u884C\u6587\u4EF6\u3002" : error.message;
+      lastError = error.code === "ENOENT" ? "\u672A\u627E\u5230 cloudflared\uFF0C\u8BF7\u5148\u70B9\u51FB\u300C\u4E00\u952E\u5B89\u88C5 cloudflared\u300D\u3002" : error.message;
     });
     proc.on("exit", (code) => {
       if (child !== proc) return;
       child = null;
+      quickUrl = "";
       if (status2 !== "stopped") {
         status2 = "error";
         if (!lastError) lastError = `cloudflared \u5DF2\u9000\u51FA\uFF08code=${code ?? "unknown"}\uFF09\u3002`;
       }
     });
   }
+  async function install3(binHint = configuredBin) {
+    const before = detectCloudflared(binHint);
+    if (before.installed) return before;
+    if (installing) throw new Error("\u6B63\u5728\u5B89\u88C5 cloudflared\uFF0C\u8BF7\u7A0D\u5019\u3002");
+    installing = true;
+    try {
+      if (process.platform === "win32") {
+        await execFileAsync("winget", [
+          "install",
+          "--id",
+          "Cloudflare.cloudflared",
+          "-e",
+          "--accept-package-agreements",
+          "--accept-source-agreements",
+          "--silent"
+        ], { windowsHide: true, timeout: 18e4 });
+      } else if (process.platform === "darwin") {
+        await execFileAsync("brew", ["install", "cloudflared"], { timeout: 18e4 });
+      } else {
+        throw new Error("\u5F53\u524D\u7CFB\u7EDF\u8BF7\u4F7F\u7528\u7CFB\u7EDF\u5305\u7BA1\u7406\u5668\u5B89\u88C5 cloudflared\u3002");
+      }
+      const after = detectCloudflared(binHint);
+      if (!after.installed) {
+        throw new Error("\u5B89\u88C5\u547D\u4EE4\u5DF2\u5B8C\u6210\uFF0C\u4F46\u672A\u68C0\u6D4B\u5230 cloudflared\uFF0C\u8BF7\u91CD\u542F DSH \u6216\u624B\u52A8\u586B\u5199\u8DEF\u5F84\u3002");
+      }
+      return after;
+    } catch (error) {
+      const msg = error?.code === "ENOENT" ? "\u672A\u68C0\u6D4B\u5230 winget / brew\uFF0C\u8BF7\u624B\u52A8\u5B89\u88C5 Cloudflare.cloudflared\u3002" : error instanceof Error ? error.message : String(error);
+      throw new Error(`\u5B89\u88C5 cloudflared \u5931\u8D25\uFF1A${msg.slice(0, 200)}`);
+    } finally {
+      installing = false;
+    }
+  }
+  function startLogin(binHint = configuredBin) {
+    const detected = detectCloudflared(binHint);
+    if (!detected.installed) throw new Error("\u8BF7\u5148\u70B9\u51FB\u300C\u4E00\u952E\u5B89\u88C5 cloudflared\u300D\u3002");
+    if (loginChild && loginState === "waiting") {
+      return { loginState, loginUrl };
+    }
+    stopLogin();
+    loginState = "waiting";
+    loginUrl = "";
+    loginError = "";
+    const proc = spawn3(detected.path, ["tunnel", "--no-autoupdate", "login"], {
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"]
+    });
+    loginChild = proc;
+    const onLog = (chunk) => {
+      if (loginChild !== proc) return;
+      const text5 = chunk.toString("utf8");
+      const match = text5.match(LOGIN_URL_RE);
+      if (match) loginUrl = match[0];
+    };
+    proc.stdout?.on("data", onLog);
+    proc.stderr?.on("data", onLog);
+    proc.on("error", (error) => {
+      if (loginChild !== proc) return;
+      loginChild = null;
+      loginState = "error";
+      loginError = error.message;
+    });
+    proc.on("exit", (code) => {
+      if (loginChild !== proc) return;
+      loginChild = null;
+      if (code === 0 && existsSync(certPemPath())) {
+        loginState = "done";
+        loginError = "";
+      } else {
+        loginState = "error";
+        loginError = "\u767B\u5F55\u672A\u5B8C\u6210\u6216\u88AB\u53D6\u6D88\uFF0C\u8BF7\u91CD\u8BD5\u3002";
+      }
+    });
+    return { loginState, loginUrl };
+  }
+  async function setupNamed({ binHint = configuredBin, tunnelName, hostname }) {
+    const detected = detectCloudflared(binHint);
+    if (!detected.installed) throw new Error("\u8BF7\u5148\u70B9\u51FB\u300C\u4E00\u952E\u5B89\u88C5 cloudflared\u300D\u3002");
+    if (!existsSync(certPemPath())) throw new Error("\u8BF7\u5148\u70B9\u51FB\u300C1. \u767B\u5F55 Cloudflare\u300D\u5E76\u5728\u6D4F\u89C8\u5668\u4E2D\u6388\u6743\u57DF\u540D\u3002");
+    const cleanName = String(tunnelName ?? "").trim() || "dsh-mcp";
+    if (!/^[a-zA-Z0-9._-]{1,128}$/.test(cleanName)) {
+      throw new Error("\u96A7\u9053\u540D\u79F0\u53EA\u80FD\u5305\u542B\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u70B9\u3001\u4E0B\u5212\u7EBF\u548C\u8FDE\u5B57\u7B26\u3002");
+    }
+    const cleanHost = normalizeHostname(hostname);
+    let tunnelId = "";
+    try {
+      const { stdout, stderr } = await execFileAsync(detected.path, [
+        "tunnel",
+        "--no-autoupdate",
+        "create",
+        cleanName
+      ], { windowsHide: true, timeout: 3e4 });
+      const match = `${stdout}
+${stderr}`.match(UUID_RE);
+      if (match) tunnelId = match[0];
+    } catch (error) {
+      const combined2 = `${error?.stdout || ""}
+${error?.stderr || ""}
+${error?.message || ""}`;
+      if (!/already exists/i.test(combined2)) {
+        throw new Error(`\u521B\u5EFA\u96A7\u9053\u5931\u8D25\uFF1A${combined2.trim().slice(0, 200)}`);
+      }
+    }
+    if (!tunnelId) {
+      const { stdout } = await execFileAsync(detected.path, [
+        "tunnel",
+        "--no-autoupdate",
+        "list",
+        "--output",
+        "json"
+      ], { windowsHide: true, timeout: 3e4 });
+      const items = JSON.parse(stdout || "[]");
+      const hit = Array.isArray(items) ? items.find((t) => t?.name === cleanName && !t.deleted_at) : null;
+      if (!hit?.id) throw new Error(`\u96A7\u9053 "${cleanName}" \u5DF2\u5B58\u5728\uFF0C\u4F46\u672A\u80FD\u8BFB\u53D6\u5176 ID\u3002`);
+      tunnelId = hit.id;
+    }
+    await execFileAsync(detected.path, [
+      "tunnel",
+      "--no-autoupdate",
+      "route",
+      "dns",
+      "--overwrite-dns",
+      tunnelId,
+      cleanHost
+    ], { windowsHide: true, timeout: 3e4 });
+    return {
+      tunnelId,
+      tunnelName: cleanName,
+      hostname: cleanHost,
+      publicUrl: `https://${cleanHost}`
+    };
+  }
   return {
     sync,
     stop: stop2,
-    snapshot: () => ({ status: status2, error: lastError })
+    dispose,
+    install: install3,
+    startLogin,
+    setupNamed,
+    snapshot: () => {
+      const detected = detectCloudflared(configuredBin);
+      const loggedIn = existsSync(certPemPath());
+      return {
+        mode: activeMode,
+        status: status2,
+        error: lastError,
+        quickUrl,
+        installed: detected.installed,
+        binPath: detected.path,
+        installing,
+        loggedIn,
+        loginState: loggedIn && loginState === "waiting" ? "done" : loginState,
+        loginUrl,
+        loginError
+      };
+    }
   };
 }
 
@@ -22026,7 +22268,8 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
         ctx,
         store,
         port: settings.port,
-        onActivateSession: (agent) => guardMcpAgent(agent)
+        onActivateSession: (agent) => guardMcpAgent(agent),
+        getDynamicOrigin: () => tunnel.snapshot().quickUrl || ""
       });
       listenError = "";
       tunnel.sync(settings);
@@ -22037,7 +22280,8 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
   }
   async function buildStatus() {
     const settings = store.getSettings();
-    const effectiveOrigin = settings.publicUrl || `http://127.0.0.1:${listener?.port ?? settings.port}`;
+    const tunnelSnap = tunnel.snapshot();
+    const effectiveOrigin = settings.tunnelMode === "quick" ? tunnelSnap.quickUrl || "" : settings.publicUrl || `http://127.0.0.1:${listener?.port ?? settings.port}`;
     const workspaces = await getWorkspaces(ctx);
     const allNative = await discoverAllNativeTools(ctx, store);
     const extraNative = allNative.filter((t) => !CORE_NATIVE_TOOL_SET.has(t.name));
@@ -22046,11 +22290,11 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
       running: Boolean(listener) && !disposed,
       port: listener?.port ?? settings.port,
       localUrl: settings.endpointPath ? `http://127.0.0.1:${listener?.port ?? settings.port}${settings.endpointPath}` : "",
-      mcpUrl: settings.endpointPath ? `${effectiveOrigin}${settings.endpointPath}` : "",
+      mcpUrl: settings.endpointPath && effectiveOrigin ? `${effectiveOrigin}${settings.endpointPath}` : "",
       error: listenError,
       auth: store.authSummary(),
       mcpSessions: store.sessionsSummary(),
-      tunnel: tunnel.snapshot(),
+      tunnel: tunnelSnap,
       workspaces: workspaces.map((w) => w.path),
       nativeTools: extraNative.map((t) => ({ name: t.name, description: t.description, host: t.host })),
       audit: store.getAuditLog()
@@ -22077,6 +22321,34 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
       await runSerial(() => store.releaseActiveSession());
       return buildStatus();
     }
+    if (action === "installCloudflared") {
+      await runSerial(() => tunnel.install(store.getSettings().tunnelBin));
+      return buildStatus();
+    }
+    if (action === "loginCloudflared") {
+      tunnel.startLogin(store.getSettings().tunnelBin);
+      return buildStatus();
+    }
+    if (action === "setupNamedTunnel") {
+      await runSerial(async () => {
+        const current = store.getSettings();
+        const result = await tunnel.setupNamed({
+          binHint: current.tunnelBin,
+          tunnelName: body3.tunnelName,
+          hostname: body3.hostname
+        });
+        await store.updateSettings({
+          ...current,
+          ...body3.endpointPath ? { endpointPath: body3.endpointPath } : {},
+          tunnelMode: "named",
+          tunnelEnabled: true,
+          tunnelName: result.tunnelId,
+          publicUrl: result.publicUrl
+        });
+        await ensureListening();
+      });
+      return buildStatus();
+    }
     if (action === "revokeAll") {
       await runSerial(() => store.revokeAll());
       return buildStatus();
@@ -22093,7 +22365,8 @@ function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = createTunnel
   }
   async function dispose() {
     disposed = true;
-    tunnel.stop();
+    if (typeof tunnel.dispose === "function") tunnel.dispose();
+    else tunnel.stop();
     for (const off of guardDisposers) {
       try {
         off();

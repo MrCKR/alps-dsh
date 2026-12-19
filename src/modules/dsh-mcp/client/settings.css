@@ -111,6 +111,7 @@
 }
 
 .dmcp-field input,
+.dmcp-field select,
 .dmcp-field textarea {
   width: 100%;
   box-sizing: border-box;
@@ -121,6 +122,16 @@
   color: var(--dsw-alias-label-primary);
   font-size: 13px;
   font-family: inherit;
+}
+
+.dmcp-wizard {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.22));
+  background: var(--dsw-alias-bg-base);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .dmcp-field textarea {

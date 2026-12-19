@@ -28,6 +28,8 @@ export const DEFAULT_GROUPS = Object.freeze({
   passthrough: true,
 })
 
+export const TUNNEL_MODES = Object.freeze(['none', 'named', 'quick'])
+
 export const DEFAULT_SETTINGS = Object.freeze({
   instanceName: DEFAULT_INSTANCE_NAME,
   endpointPath: DEFAULT_ENDPOINT_PATH,
@@ -36,6 +38,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   publicUrl: '',
   groups: DEFAULT_GROUPS,
   passthroughAllow: Object.freeze([]),
+  tunnelMode: 'none',
   tunnelEnabled: false,
   tunnelName: '',
   tunnelBin: 'cloudflared',
@@ -113,6 +116,24 @@ export function normalizePublicUrl(value) {
     throw new Error('公网地址不能包含认证信息、查询参数或锚点。')
   }
   return parsed.origin + parsed.pathname.replace(/\/+$/, '')
+}
+
+export function normalizeTunnelMode(value, legacyEnabled = false) {
+  if (typeof value === 'string' && TUNNEL_MODES.includes(value)) return value
+  return legacyEnabled ? 'named' : 'none'
+}
+
+export function normalizeHostname(value) {
+  if (typeof value !== 'string') throw new Error('请填写要绑定的域名，例如 dsh-mcp.example.com。')
+  let host = value.trim()
+  if (/^https?:\/\//i.test(host)) {
+    try { host = new URL(host).hostname } catch { throw new Error('域名格式无效。') }
+  }
+  host = host.replace(/\/.*$/, '').replace(/\.$/, '').toLowerCase()
+  if (!host || host.length > 253 || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(host)) {
+    throw new Error('域名格式无效，请填写完整子域名（如 dsh-mcp.example.com）。')
+  }
+  return host
 }
 
 export function validatePort(value) {

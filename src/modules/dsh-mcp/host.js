@@ -101,6 +101,7 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
         store,
         port: settings.port,
         onActivateSession: agent => guardMcpAgent(agent),
+        getDynamicOrigin: () => tunnel.snapshot().quickUrl || '',
       })
       listenError = ''
       tunnel.sync(settings)
@@ -114,7 +115,10 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
 
   async function buildStatus() {
     const settings = store.getSettings()
-    const effectiveOrigin = settings.publicUrl || `http://127.0.0.1:${listener?.port ?? settings.port}`
+    const tunnelSnap = tunnel.snapshot()
+    const effectiveOrigin = settings.tunnelMode === 'quick'
+      ? (tunnelSnap.quickUrl || '')
+      : (settings.publicUrl || `http://127.0.0.1:${listener?.port ?? settings.port}`)
     const workspaces = await getWorkspaces(ctx)
     const allNative = await discoverAllNativeTools(ctx, store)
     const extraNative = allNative.filter(t => !CORE_NATIVE_TOOL_SET.has(t.name))
@@ -123,11 +127,11 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
       running: Boolean(listener) && !disposed,
       port: listener?.port ?? settings.port,
       localUrl: settings.endpointPath ? `http://127.0.0.1:${listener?.port ?? settings.port}${settings.endpointPath}` : '',
-      mcpUrl: settings.endpointPath ? `${effectiveOrigin}${settings.endpointPath}` : '',
+      mcpUrl: settings.endpointPath && effectiveOrigin ? `${effectiveOrigin}${settings.endpointPath}` : '',
       error: listenError,
       auth: store.authSummary(),
       mcpSessions: store.sessionsSummary(),
-      tunnel: tunnel.snapshot(),
+      tunnel: tunnelSnap,
       workspaces: workspaces.map(w => w.path),
       nativeTools: extraNative.map(t => ({ name: t.name, description: t.description, host: t.host })),
       audit: store.getAuditLog(),
@@ -155,6 +159,34 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
       await runSerial(() => store.releaseActiveSession())
       return buildStatus()
     }
+    if (action === 'installCloudflared') {
+      await runSerial(() => tunnel.install(store.getSettings().tunnelBin))
+      return buildStatus()
+    }
+    if (action === 'loginCloudflared') {
+      tunnel.startLogin(store.getSettings().tunnelBin)
+      return buildStatus()
+    }
+    if (action === 'setupNamedTunnel') {
+      await runSerial(async () => {
+        const current = store.getSettings()
+        const result = await tunnel.setupNamed({
+          binHint: current.tunnelBin,
+          tunnelName: body.tunnelName,
+          hostname: body.hostname,
+        })
+        await store.updateSettings({
+          ...current,
+          ...(body.endpointPath ? { endpointPath: body.endpointPath } : {}),
+          tunnelMode: 'named',
+          tunnelEnabled: true,
+          tunnelName: result.tunnelId,
+          publicUrl: result.publicUrl,
+        })
+        await ensureListening()
+      })
+      return buildStatus()
+    }
     if (action === 'revokeAll') {
       await runSerial(() => store.revokeAll())
       return buildStatus()
@@ -173,7 +205,8 @@ export function createDshMcpRuntime(ctx, { listen = listenDshMcp, tunnel = creat
 
   async function dispose() {
     disposed = true
-    tunnel.stop()
+    if (typeof tunnel.dispose === 'function') tunnel.dispose()
+    else tunnel.stop()
     for (const off of guardDisposers) {
       try { off() } catch {}
     }

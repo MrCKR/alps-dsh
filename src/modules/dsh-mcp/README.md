@@ -7,7 +7,10 @@
 ## 核心工作流（两阶段 + 专属只读占位会话）
 
 1. **实例标识与必填后缀**：支持自定义机器名称（如「公司电脑」「家里电脑」）、**必填路径后缀**（默认无后缀，必须填写如 `office` → `/office`、`home` → `/home`，未填写时不对外监听）以及一段给 AI 的识别说明（同步写入 MCP `initialize.instructions` 和入口工具说明）。
-2. **未激活 MCP 占位会话前**：
+2. **两种内置免费穿透模式（免敲命令）**：
+   - **已有域名（Cloudflare 命名隧道 · 永久固定）**：设置页内置「一键安装 `cloudflared` → 一键登录 Cloudflare → 一键创建隧道并绑定 DNS」向导，无需手动执行终端命令。
+   - **免域名快速体验（Cloudflare Quick Tunnel · 零账号零域名）**：切换模式并保存即可自动获取免费临时 `trycloudflare.com` 公网 HTTPS 地址并自动联动 OAuth 元数据（重启后临时地址会变化）。
+3. **未激活 MCP 占位会话前**：
    - 仅允许查询类工具（`dsh_mcp_status`、`dsh_list_workspaces`、`dsh_list_sessions`、`dsh_read_session`）与指挥已有普通会话的协作工具（`dsh_session_create`、`dsh_session_send`、`dsh_session_wait`）。
    - 禁止直接执行工作区文件读写、搜索或命令行工具。
 3. **激活并占位 MCP 专属会话（`dsh_mcp_activate`）**：

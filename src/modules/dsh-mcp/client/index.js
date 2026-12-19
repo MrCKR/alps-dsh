@@ -1,5 +1,5 @@
 import React from 'react'
-import { DEFAULT_INSTANCE_NAME, MANAGEMENT_ROUTE, TOOL_GROUPS } from '../contract.js'
+import { DEFAULT_INSTANCE_NAME, MANAGEMENT_ROUTE, TOOL_GROUPS, TUNNEL_MODES } from '../contract.js'
 import { SETTINGS_NS } from '../../../shared/modules.js'
 import CSS from './settings.css'
 
@@ -161,10 +161,13 @@ export function DshMcpSettings({ t, disabled }) {
   const [pairingCode, setPairingCode] = React.useState('')
   const [copiedKey, setCopiedKey] = React.useState('')
   const [toolFilter, setToolFilter] = React.useState('')
+  const [wizardHost, setWizardHost] = React.useState('')
+  const [wizardTunnel, setWizardTunnel] = React.useState('dsh-mcp')
 
   const syncDraft = data => {
     setState(data)
     applyRegistrySnapshot(data)
+    const tunnelMode = data.settings.tunnelMode || (data.settings.tunnelEnabled ? 'named' : 'none')
     setDraft({
       instanceName: data.settings.instanceName || DEFAULT_INSTANCE_NAME,
       endpointPath: data.settings.endpointPath || '',
@@ -173,7 +176,7 @@ export function DshMcpSettings({ t, disabled }) {
       publicUrl: data.settings.publicUrl,
       groups: { ...data.settings.groups },
       passthroughAllow: [...(data.settings.passthroughAllow || [])],
-      tunnelEnabled: Boolean(data.settings.tunnelEnabled),
+      tunnelMode,
       tunnelName: data.settings.tunnelName || '',
       tunnelBin: data.settings.tunnelBin || 'cloudflared',
     })
@@ -202,6 +205,24 @@ export function DshMcpSettings({ t, disabled }) {
     void run({ action: 'status' })
   }, [])
 
+  // Auto-poll while Quick Tunnel is obtaining its temporary URL or while Cloudflare browser login is in progress.
+  const waitingAsync = Boolean(
+    state && (
+      (state.settings?.tunnelMode === 'quick' && state.tunnel?.status === 'starting')
+      || state.tunnel?.loginState === 'waiting'
+    ),
+  )
+  React.useEffect(() => {
+    if (!waitingAsync) return undefined
+    const timer = setInterval(() => {
+      void callManagement({ action: 'status' }).then(data => {
+        applyRegistrySnapshot(data)
+        setState(data)
+      }).catch(() => {})
+    }, 2000)
+    return () => clearInterval(timer)
+  }, [waitingAsync])
+
   const flashCopy = (key, text) => copyText(text, () => {
     setCopiedKey(key)
     setTimeout(() => setCopiedKey(cur => (cur === key ? '' : cur)), 1800)
@@ -226,7 +247,8 @@ export function DshMcpSettings({ t, disabled }) {
       publicUrl: draft.publicUrl,
       groups: draft.groups,
       passthroughAllow: draft.passthroughAllow,
-      tunnelEnabled: draft.tunnelEnabled,
+      tunnelMode: draft.tunnelMode,
+      tunnelEnabled: draft.tunnelMode !== 'none',
       tunnelName: draft.tunnelName,
       tunnelBin: draft.tunnelBin,
     },
@@ -262,15 +284,15 @@ export function DshMcpSettings({ t, disabled }) {
     h('div', { className: 'dmcp-row' },
       h('span', { className: `dmcp-badge ${state.running ? 'dmcp-ok' : 'dmcp-err'}` },
         state.running ? t('dshMcp.statusRunning') : t('dshMcp.statusStopped')),
-      state.settings.tunnelEnabled && h('span', { className: 'dmcp-badge' },
+      state.settings.tunnelMode !== 'none' && h('span', { className: 'dmcp-badge' },
         t('dshMcp.tunnelStatus', { status: state.tunnel?.status || 'stopped' })),
       h('button', {
         type: 'button', className: 'dmcp-btn', disabled: locked,
         onClick: () => run({ action: 'status' }, { keepDraft: true }),
       }, t('dshMcp.refresh')),
     ),
-    (error || state.error || state.tunnel?.error) && h('div', { className: 'dmcp-error', role: 'alert' },
-      error || state.error || state.tunnel?.error),
+    (error || state.error || state.tunnel?.error || state.tunnel?.loginError) && h('div', { className: 'dmcp-error', role: 'alert' },
+      error || state.error || state.tunnel?.error || state.tunnel?.loginError),
     notice && h('div', { className: 'dmcp-notice', role: 'status' }, notice),
 
     h('div', { className: 'dmcp-field' },
@@ -283,7 +305,10 @@ export function DshMcpSettings({ t, disabled }) {
             onClick: () => flashCopy('mcpUrl', state.mcpUrl),
           }, copiedKey === 'mcpUrl' ? t('dshMcp.copied') : t('dshMcp.copy')),
         )
-        : h('div', { className: 'dmcp-muted' }, t('dshMcp.endpointRequired')),
+        : h('div', { className: 'dmcp-muted' },
+          state.settings.tunnelMode === 'quick' && state.tunnel?.status === 'starting'
+            ? t('dshMcp.quickStarting')
+            : t('dshMcp.endpointRequired')),
       state.localUrl && h('span', { className: 'dmcp-muted' }, `${t('dshMcp.localUrl')}: ${state.localUrl}`),
     ),
 
@@ -361,11 +386,11 @@ export function DshMcpSettings({ t, disabled }) {
       h('div', { className: 'dmcp-title' }, t('dshMcp.connTitle')),
       h('div', { className: 'dmcp-grid' },
         h('label', { className: 'dmcp-field' },
-          t('dshMcp.publicUrl'),
-          h('input', {
-            type: 'url', disabled: locked, placeholder: 'https://dsh-mcp.example.com',
-            value: draft.publicUrl, onChange: e => setDraft(p => ({ ...p, publicUrl: e.target.value })),
-          }),
+          t('dshMcp.tunnelMode'),
+          h('select', {
+            disabled: locked, value: draft.tunnelMode,
+            onChange: e => setDraft(p => ({ ...p, tunnelMode: e.target.value })),
+          }, ...TUNNEL_MODES.map(mode => h('option', { key: mode, value: mode }, t(`dshMcp.mode.${mode}`)))),
         ),
         h('label', { className: 'dmcp-field' },
           t('dshMcp.port'),
@@ -375,28 +400,91 @@ export function DshMcpSettings({ t, disabled }) {
           }),
         ),
       ),
-      h('label', { className: 'dmcp-check' },
-        h('input', {
-          type: 'checkbox', disabled: locked, checked: draft.tunnelEnabled,
-          onChange: e => setDraft(p => ({ ...p, tunnelEnabled: e.target.checked })),
-        }),
-        t('dshMcp.tunnelEnabled'),
+
+      draft.tunnelMode !== 'none' && h('div', { className: 'dmcp-row' },
+        h('span', { className: `dmcp-badge ${state.tunnel?.installed ? 'dmcp-ok' : 'dmcp-err'}` },
+          state.tunnel?.installed ? t('dshMcp.cfInstalled') : t('dshMcp.cfMissing')),
+        !state.tunnel?.installed && h('button', {
+          type: 'button', className: 'dmcp-btn dmcp-primary', disabled: locked,
+          onClick: () => run({ action: 'installCloudflared' }, { keepDraft: true, successNotice: t('dshMcp.cfInstalledOk') }),
+        }, state.tunnel?.installing ? t('dshMcp.cfInstalling') : t('dshMcp.cfInstallBtn')),
       ),
-      draft.tunnelEnabled && h('div', { className: 'dmcp-grid' },
+
+      draft.tunnelMode === 'quick' && h('div', { className: 'dmcp-muted' }, t('dshMcp.quickNote')),
+
+      draft.tunnelMode === 'named' && h('div', { className: 'dmcp-wizard' },
+        h('div', { className: 'dmcp-row' },
+          h('span', { className: 'dmcp-title dmcp-grow' }, t('dshMcp.wizardTitle')),
+          state.tunnel?.loggedIn && h('span', { className: 'dmcp-badge dmcp-ok' }, t('dshMcp.cfLoggedIn')),
+        ),
+        h('div', { className: 'dmcp-row' },
+          h('button', {
+            type: 'button', className: 'dmcp-btn', disabled: locked || !state.tunnel?.installed,
+            onClick: () => run({ action: 'loginCloudflared' }, { keepDraft: true }),
+          }, t('dshMcp.cfLoginBtn')),
+        ),
+        state.tunnel?.loginState === 'waiting' && h('div', { className: 'dmcp-field' },
+          h('span', { className: 'dmcp-muted' }, t('dshMcp.cfLoginWaiting')),
+          state.tunnel?.loginUrl && h('div', { className: 'dmcp-codebox' },
+            h('span', { className: 'dmcp-grow' }, state.tunnel.loginUrl),
+            h('button', {
+              type: 'button', className: 'dmcp-btn',
+              onClick: () => flashCopy('loginUrl', state.tunnel.loginUrl),
+            }, copiedKey === 'loginUrl' ? t('dshMcp.copied') : t('dshMcp.copy')),
+          ),
+        ),
+        h('div', { className: 'dmcp-grid' },
+          h('label', { className: 'dmcp-field' },
+            t('dshMcp.wizardHostname'),
+            h('input', {
+              type: 'text', disabled: locked, placeholder: 'dsh-mcp.example.com',
+              value: wizardHost, onChange: e => setWizardHost(e.target.value),
+            }),
+          ),
+          h('label', { className: 'dmcp-field' },
+            t('dshMcp.wizardTunnelName'),
+            h('input', {
+              type: 'text', disabled: locked, placeholder: 'dsh-mcp',
+              value: wizardTunnel, onChange: e => setWizardTunnel(e.target.value),
+            }),
+          ),
+        ),
+        h('div', { className: 'dmcp-row' },
+          h('button', {
+            type: 'button', className: 'dmcp-btn dmcp-primary',
+            disabled: locked || !state.tunnel?.installed || !state.tunnel?.loggedIn || !wizardHost.trim(),
+            onClick: () => run({
+              action: 'setupNamedTunnel',
+              hostname: wizardHost.trim(),
+              tunnelName: wizardTunnel.trim() || 'dsh-mcp',
+              endpointPath: draft.endpointPath,
+            }, { successNotice: t('dshMcp.wizardDone') }),
+          }, t('dshMcp.wizardSetupBtn')),
+        ),
+      ),
+
+      draft.tunnelMode !== 'quick' && h('div', { className: 'dmcp-grid' },
         h('label', { className: 'dmcp-field' },
+          t('dshMcp.publicUrl'),
+          h('input', {
+            type: 'url', disabled: locked, placeholder: 'https://dsh-mcp.example.com',
+            value: draft.publicUrl, onChange: e => setDraft(p => ({ ...p, publicUrl: e.target.value })),
+          }),
+        ),
+        draft.tunnelMode === 'named' && h('label', { className: 'dmcp-field' },
           t('dshMcp.tunnelName'),
           h('input', {
             type: 'text', disabled: locked, placeholder: 'dsh-mcp',
             value: draft.tunnelName, onChange: e => setDraft(p => ({ ...p, tunnelName: e.target.value })),
           }),
         ),
-        h('label', { className: 'dmcp-field' },
-          t('dshMcp.tunnelBin'),
-          h('input', {
-            type: 'text', disabled: locked, placeholder: 'cloudflared',
-            value: draft.tunnelBin, onChange: e => setDraft(p => ({ ...p, tunnelBin: e.target.value })),
-          }),
-        ),
+      ),
+      draft.tunnelMode !== 'none' && h('label', { className: 'dmcp-field' },
+        t('dshMcp.tunnelBin'),
+        h('input', {
+          type: 'text', disabled: locked, placeholder: 'cloudflared',
+          value: draft.tunnelBin, onChange: e => setDraft(p => ({ ...p, tunnelBin: e.target.value })),
+        }),
       ),
     ),
 

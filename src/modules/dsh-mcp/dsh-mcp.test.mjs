@@ -8,6 +8,7 @@ import { createDshMcpRuntime } from './host.js'
 import { sanitizeToolInputSchema } from './schema.js'
 import { listenDshMcp } from './server.js'
 import { openDshMcpStore } from './store.js'
+import { buildTunnelArgs } from './tunnel.js'
 
 function pkcePair() {
   const verifier = randomBytes(32).toString('base64url')
@@ -435,4 +436,78 @@ test('runtime management actions save V2 settings, pair, deactivate, and dispose
   await runtime.dispose()
   assert.equal(closed, true)
   assert.equal(tunnelSynced, 'stopped')
+})
+
+test('Quick Tunnel dynamic origin, buildTunnelArgs, and one-click named tunnel wizard actions', async t => {
+  const f = await createFixture(t)
+  assert.deepEqual(
+    buildTunnelArgs({ tunnelMode: 'quick', port: 17870 }),
+    ['tunnel', '--no-autoupdate', '--url', 'http://127.0.0.1:17870'],
+  )
+
+  let installed = false
+  let loggedIn = false
+  let quickUrl = ''
+  const fakeTunnel = {
+    sync(s) {
+      quickUrl = s.tunnelMode === 'quick' ? 'https://demo-try.trycloudflare.com' : ''
+    },
+    stop() { quickUrl = '' },
+    dispose() { quickUrl = '' },
+    async install() { installed = true; return { installed: true, path: 'cloudflared' } },
+    startLogin() { loggedIn = true; return { loginState: 'done', loginUrl: '' } },
+    async setupNamed({ tunnelName, hostname }) {
+      return {
+        tunnelId: '11111111-2222-3333-4444-555555555555',
+        tunnelName,
+        hostname,
+        publicUrl: `https://${hostname}`,
+      }
+    },
+    snapshot: () => ({
+      mode: quickUrl ? 'quick' : 'named',
+      status: quickUrl ? 'running' : 'stopped',
+      error: '',
+      quickUrl,
+      installed,
+      binPath: 'cloudflared',
+      installing: false,
+      loggedIn,
+      loginState: loggedIn ? 'done' : 'idle',
+      loginUrl: '',
+      loginError: '',
+    }),
+  }
+
+  const runtime = createDshMcpRuntime(f.ctx, {
+    listen: async ({ ctx, store, onActivateSession, getDynamicOrigin }) =>
+      listenDshMcp({ ctx, store, port: 0, onActivateSession, getDynamicOrigin }),
+    tunnel: fakeTunnel,
+  })
+  t.after(() => runtime.dispose())
+  await runtime.start()
+
+  // Switch to Quick Tunnel (zero domain, zero account) -> mcpUrl & OAuth metadata use dynamic quickUrl!
+  const quickStatus = await runtime.handleAction({
+    action: 'save',
+    settings: { endpointPath: 'demo', tunnelMode: 'quick' },
+  })
+  assert.equal(quickStatus.mcpUrl, 'https://demo-try.trycloudflare.com/demo')
+  const prm = await (await fetch(`http://127.0.0.1:${quickStatus.port}/.well-known/oauth-protected-resource/demo`)).json()
+  assert.equal(prm.resource, 'https://demo-try.trycloudflare.com/demo')
+
+  // One-click install -> login -> setupNamedTunnel wizard flow.
+  const afterInstall = await runtime.handleAction({ action: 'installCloudflared' })
+  assert.equal(afterInstall.tunnel.installed, true)
+  const afterLogin = await runtime.handleAction({ action: 'loginCloudflared' })
+  assert.equal(afterLogin.tunnel.loggedIn, true)
+  const afterWizard = await runtime.handleAction({
+    action: 'setupNamedTunnel',
+    tunnelName: 'office-tun',
+    hostname: 'office.example.com',
+    endpointPath: 'office',
+  })
+  assert.equal(afterWizard.settings.tunnelMode, 'named')
+  assert.equal(afterWizard.settings.tunnelName, '11111111-2222-3333-4444-555555555555')
+  assert.equal(afterWizard.mcpUrl, 'https://office.example.com/office')
 })

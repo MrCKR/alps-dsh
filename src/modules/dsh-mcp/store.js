@@ -16,6 +16,7 @@ import {
   normalizeEndpointPath,
   normalizeInstanceName,
   normalizePublicUrl,
+  normalizeTunnelMode,
   validatePort,
 } from './contract.js'
 
@@ -85,6 +86,12 @@ function normalizeTunnelBin(value) {
 
 export function validateSettings(raw, current = DEFAULT_SETTINGS, { allowEmptyEndpoint = false } = {}) {
   const merged = { ...current, ...(raw && typeof raw === 'object' ? raw : {}) }
+  const hasExplicitMode = raw && typeof raw === 'object' && typeof raw.tunnelMode === 'string'
+  const tunnelMode = hasExplicitMode
+    ? normalizeTunnelMode(raw.tunnelMode)
+    : (raw && typeof raw === 'object' && typeof raw.tunnelEnabled === 'boolean')
+      ? (raw.tunnelEnabled ? 'named' : 'none')
+      : normalizeTunnelMode(merged.tunnelMode, Boolean(merged.tunnelEnabled))
   return {
     instanceName: normalizeInstanceName(merged.instanceName),
     endpointPath: normalizeEndpointPath(merged.endpointPath, { allowEmpty: allowEmptyEndpoint }),
@@ -93,7 +100,8 @@ export function validateSettings(raw, current = DEFAULT_SETTINGS, { allowEmptyEn
     publicUrl: normalizePublicUrl(merged.publicUrl ?? ''),
     groups: normalizeGroups(merged.groups),
     passthroughAllow: normalizeStringList(merged.passthroughAllow, { max: 128 }),
-    tunnelEnabled: Boolean(merged.tunnelEnabled),
+    tunnelMode,
+    tunnelEnabled: tunnelMode !== 'none',
     tunnelName: normalizeTunnelName(merged.tunnelName ?? ''),
     tunnelBin: normalizeTunnelBin(merged.tunnelBin ?? 'cloudflared'),
   }
