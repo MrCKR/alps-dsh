@@ -1,5 +1,5 @@
 export const MANAGEMENT_ROUTE = '/api/alps-dsh/dsh-mcp'
-export const DEFAULT_PORT = 17869
+export const DEFAULT_PORT = 17870
 export const SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(['2025-06-18', '2025-03-26', '2024-11-05'])
 export const PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
 export const MCP_SCOPE = 'mcp:tools'

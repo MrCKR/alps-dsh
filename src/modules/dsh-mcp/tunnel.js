@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 function resolveCloudflaredBin(configured) {
@@ -18,6 +19,16 @@ function resolveCloudflaredBin(configured) {
     }
   }
   return 'cloudflared'
+}
+
+export function buildTunnelArgs(settings) {
+  const credFile = join(homedir(), '.cloudflared', `${settings.tunnelName}.json`)
+  const args = ['tunnel', '--no-autoupdate']
+  if (existsSync(credFile)) {
+    args.push('--credentials-file', credFile)
+  }
+  args.push('run', '--url', `http://127.0.0.1:${settings.port}`, settings.tunnelName)
+  return args
 }
 
 export function createTunnelManager() {
@@ -56,7 +67,7 @@ export function createTunnelManager() {
     lastError = ''
 
     const bin = resolveCloudflaredBin(settings.tunnelBin)
-    const args = ['tunnel', 'run', '--url', `http://127.0.0.1:${settings.port}`, settings.tunnelName]
+    const args = buildTunnelArgs(settings)
     let proc
     try {
       proc = spawn(bin, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })

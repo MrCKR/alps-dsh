@@ -2263,7 +2263,7 @@ var import_react3 = __toESM(require("react"), 1);
 
 // src/modules/dsh-mcp/contract.js
 var MANAGEMENT_ROUTE = "/api/alps-dsh/dsh-mcp";
-var DEFAULT_PORT = 17869;
+var DEFAULT_PORT = 17870;
 var SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(["2025-06-18", "2025-03-26", "2024-11-05"]);
 var PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
 var MAX_REQUEST_BYTES = 2 * 1024 * 1024;

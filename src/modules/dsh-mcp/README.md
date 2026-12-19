@@ -2,7 +2,7 @@
 
 在「设置 → alps-dsh → DSH 远端 MCP 服务」启停，`dshMcpEnabled` 默认关闭。
 
-启用后在仅本机回环地址 `127.0.0.1:17869`（端口可改）启动标准 **MCP Streamable HTTP** 服务（`/mcp`），并内置 **OAuth 2.1 + PKCE（S256）+ RFC 7591 动态客户端注册（DCR）**，配合免费 **Cloudflare Tunnel** 将自有域名暴露给 `gemini.google.com` 等支持自定义 MCP 的网页/移动端客户端。
+启用后在仅本机回环地址 `127.0.0.1:17870`（端口可改）启动标准 **MCP Streamable HTTP** 服务（`/mcp`），并内置 **OAuth 2.1 + PKCE（S256）+ RFC 7591 动态客户端注册（DCR）**，配合免费 **Cloudflare Tunnel** 将自有域名暴露给 `gemini.google.com` 等支持自定义 MCP 的网页/移动端客户端。
 
 ## 安全与鉴权
 
@@ -30,7 +30,7 @@
    cloudflared tunnel create dsh-mcp
    cloudflared tunnel route dns dsh-mcp dsh-mcp.<你的域名>
    ```
-4. 在 DSH 设置页填写公网地址 `https://dsh-mcp.<你的域名>` 并保存（可开启模块托管 `cloudflared`，或独立运行 `cloudflared tunnel run --url http://127.0.0.1:17869 dsh-mcp`）。
+4. 在 DSH 设置页填写公网地址 `https://dsh-mcp.<你的域名>` 并保存（可开启模块托管 `cloudflared`，或独立运行 `cloudflared tunnel run --url http://127.0.0.1:17870 dsh-mcp`）。
 5. 在 `gemini.google.com` →「设置 → 已关联的应用 → 添加自定义应用」填入 `https://dsh-mcp.<你的域名>/mcp`，在 DSH 点「生成一次性配对码」并在授权页确认即可。
 
 ## 独立测试命令

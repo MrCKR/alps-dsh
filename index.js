@@ -19606,7 +19606,7 @@ __export(host_exports8, {
 
 // src/modules/dsh-mcp/contract.js
 var MANAGEMENT_ROUTE = "/api/alps-dsh/dsh-mcp";
-var DEFAULT_PORT = 17869;
+var DEFAULT_PORT = 17870;
 var SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(["2025-06-18", "2025-03-26", "2024-11-05"]);
 var PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
 var MCP_SCOPE = "mcp:tools";
@@ -21501,6 +21501,7 @@ async function listenDshMcp({ ctx, store, port }) {
 // src/modules/dsh-mcp/tunnel.js
 import { spawn as spawn3 } from "node:child_process";
 import { existsSync } from "node:fs";
+import { homedir as homedir5 } from "node:os";
 import { join as join19 } from "node:path";
 function resolveCloudflaredBin(configured) {
   const candidate = (configured || "cloudflared").trim();
@@ -21518,6 +21519,15 @@ function resolveCloudflaredBin(configured) {
     }
   }
   return "cloudflared";
+}
+function buildTunnelArgs(settings) {
+  const credFile = join19(homedir5(), ".cloudflared", `${settings.tunnelName}.json`);
+  const args = ["tunnel", "--no-autoupdate"];
+  if (existsSync(credFile)) {
+    args.push("--credentials-file", credFile);
+  }
+  args.push("run", "--url", `http://127.0.0.1:${settings.port}`, settings.tunnelName);
+  return args;
 }
 function createTunnelManager() {
   let child = null;
@@ -21551,7 +21561,7 @@ function createTunnelManager() {
     status2 = "starting";
     lastError = "";
     const bin = resolveCloudflaredBin(settings.tunnelBin);
-    const args = ["tunnel", "run", "--url", `http://127.0.0.1:${settings.port}`, settings.tunnelName];
+    const args = buildTunnelArgs(settings);
     let proc;
     try {
       proc = spawn3(bin, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
