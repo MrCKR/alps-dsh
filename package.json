@@ -29,6 +29,7 @@
     "icon.svg",
     "README.md",
     "src/modules/gemini-web/README.md",
+    "src/modules/wecom-bot/README.md",
     "THIRD_PARTY_NOTICES.md",
     "third-party/rewind/LICENSE",
     "third-party/rewind/LICENSE.DSH",

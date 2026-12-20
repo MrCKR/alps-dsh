@@ -76,6 +76,21 @@ test('Gemini Web settings appear only after the opt-in is accepted', async () =>
   assert.equal(panels().length, 0)
 })
 
+test('WeCom Bot settings appear only after the opt-in is accepted', async () => {
+  const saved = []
+  const f = pageFixture(ready(false), async (key, value) => { saved.push([key, value]); return true })
+  const panels = () => elements(f.render(), item => item.props.key === 'wecomBotSettings')
+  const button = switches(f.render()).find(item => item.props['aria-label'] === 'module.wecomBot.title')
+  assert.equal(button.props['aria-checked'], false)
+  await button.props.onClick()
+  assert.deepEqual(saved, [['wecomBotEnabled', true]])
+  assert.equal(panels().length, 0)
+  f.setSnapshot({ ...ready(false), value: { wecomBotEnabled: true } })
+  assert.equal(panels().length, 1)
+  f.setSnapshot(ready(false))
+  assert.equal(panels().length, 0)
+})
+
 test('Godot Web settings show the prior value and save new choices under the new key', async () => {
   const definition = MODULES.find(module => module.id === 'godotWeb')
   const saved = []

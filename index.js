@@ -9,8 +9,8 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 var __export = (target, all) => {
-  for (var name9 in all)
-    __defProp(target, name9, { get: all[name9], enumerable: true });
+  for (var name10 in all)
+    __defProp(target, name10, { get: all[name10], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -191,9 +191,9 @@ var require_scope = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code();
     var ValueError = class extends Error {
-      constructor(name9) {
-        super(`CodeGen: "code" for ${name9} not defined`);
-        this.value = name9.value;
+      constructor(name10) {
+        super(`CodeGen: "code" for ${name10} not defined`);
+        this.value = name10.value;
       }
     };
     var UsedValueState;
@@ -260,8 +260,8 @@ var require_scope = __commonJS({
         var _a;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
-        const name9 = this.toName(nameOrPrefix);
-        const { prefix } = name9;
+        const name10 = this.toName(nameOrPrefix);
+        const { prefix } = name10;
         const valueKey = (_a = value.key) !== null && _a !== void 0 ? _a : value.ref;
         let vs = this._values[prefix];
         if (vs) {
@@ -271,12 +271,12 @@ var require_scope = __commonJS({
         } else {
           vs = this._values[prefix] = /* @__PURE__ */ new Map();
         }
-        vs.set(valueKey, name9);
+        vs.set(valueKey, name10);
         const s = this._scope[prefix] || (this._scope[prefix] = []);
         const itemIndex = s.length;
         s[itemIndex] = value.ref;
-        name9.setValue(value, { property: prefix, itemIndex });
-        return name9;
+        name10.setValue(value, { property: prefix, itemIndex });
+        return name10;
       }
       getValue(prefix, keyOrRef) {
         const vs = this._values[prefix];
@@ -285,17 +285,17 @@ var require_scope = __commonJS({
         return vs.get(keyOrRef);
       }
       scopeRefs(scopeName, values = this._values) {
-        return this._reduceValues(values, (name9) => {
-          if (name9.scopePath === void 0)
-            throw new Error(`CodeGen: name "${name9}" has no value`);
-          return (0, code_1._)`${scopeName}${name9.scopePath}`;
+        return this._reduceValues(values, (name10) => {
+          if (name10.scopePath === void 0)
+            throw new Error(`CodeGen: name "${name10}" has no value`);
+          return (0, code_1._)`${scopeName}${name10.scopePath}`;
         });
       }
       scopeCode(values = this._values, usedValues, getCode) {
-        return this._reduceValues(values, (name9) => {
-          if (name9.value === void 0)
-            throw new Error(`CodeGen: name "${name9}" has no value`);
-          return name9.value.code;
+        return this._reduceValues(values, (name10) => {
+          if (name10.value === void 0)
+            throw new Error(`CodeGen: name "${name10}" has no value`);
+          return name10.value.code;
         }, usedValues, getCode);
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
@@ -305,20 +305,20 @@ var require_scope = __commonJS({
           if (!vs)
             continue;
           const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          vs.forEach((name9) => {
-            if (nameSet.has(name9))
+          vs.forEach((name10) => {
+            if (nameSet.has(name10))
               return;
-            nameSet.set(name9, UsedValueState.Started);
-            let c = valueCode(name9);
+            nameSet.set(name10, UsedValueState.Started);
+            let c = valueCode(name10);
             if (c) {
               const def = this.opts.es5 ? exports.varKinds.var : exports.varKinds.const;
-              code = (0, code_1._)`${code}${def} ${name9} = ${c};${this.opts._n}`;
-            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name9)) {
+              code = (0, code_1._)`${code}${def} ${name10} = ${c};${this.opts._n}`;
+            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name10)) {
               code = (0, code_1._)`${code}${c}${this.opts._n}`;
             } else {
-              throw new ValueError(name9);
+              throw new ValueError(name10);
             }
-            nameSet.set(name9, UsedValueState.Completed);
+            nameSet.set(name10, UsedValueState.Completed);
           });
         }
         return code;
@@ -395,10 +395,10 @@ var require_codegen = __commonJS({
       }
     };
     var Def = class extends Node {
-      constructor(varKind, name9, rhs) {
+      constructor(varKind, name10, rhs) {
         super();
         this.varKind = varKind;
-        this.name = name9;
+        this.name = name10;
         this.rhs = rhs;
       }
       render({ es5, _n }) {
@@ -618,17 +618,17 @@ var require_codegen = __commonJS({
       }
     };
     var ForRange = class extends For {
-      constructor(varKind, name9, from, to) {
+      constructor(varKind, name10, from, to) {
         super();
         this.varKind = varKind;
-        this.name = name9;
+        this.name = name10;
         this.from = from;
         this.to = to;
       }
       render(opts) {
         const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-        const { name: name9, from, to } = this;
-        return `for(${varKind} ${name9}=${from}; ${name9}<${to}; ${name9}++)` + super.render(opts);
+        const { name: name10, from, to } = this;
+        return `for(${varKind} ${name10}=${from}; ${name10}<${to}; ${name10}++)` + super.render(opts);
       }
       get names() {
         const names = addExprNames(super.names, this.from);
@@ -636,11 +636,11 @@ var require_codegen = __commonJS({
       }
     };
     var ForIter = class extends For {
-      constructor(loop, varKind, name9, iterable) {
+      constructor(loop, varKind, name10, iterable) {
         super();
         this.loop = loop;
         this.varKind = varKind;
-        this.name = name9;
+        this.name = name10;
         this.iterable = iterable;
       }
       render(opts) {
@@ -657,9 +657,9 @@ var require_codegen = __commonJS({
       }
     };
     var Func = class extends BlockNode {
-      constructor(name9, args, async) {
+      constructor(name10, args, async) {
         super();
-        this.name = name9;
+        this.name = name10;
         this.args = args;
         this.async = async;
       }
@@ -746,10 +746,10 @@ var require_codegen = __commonJS({
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
-        const name9 = this._extScope.value(prefixOrName, value);
-        const vs = this._values[name9.prefix] || (this._values[name9.prefix] = /* @__PURE__ */ new Set());
-        vs.add(name9);
-        return name9;
+        const name10 = this._extScope.value(prefixOrName, value);
+        const vs = this._values[name10.prefix] || (this._values[name10.prefix] = /* @__PURE__ */ new Set());
+        vs.add(name10);
+        return name10;
       }
       getScopeValue(prefix, keyOrRef) {
         return this._extScope.getValue(prefix, keyOrRef);
@@ -763,11 +763,11 @@ var require_codegen = __commonJS({
         return this._extScope.scopeCode(this._values);
       }
       _def(varKind, nameOrPrefix, rhs, constant) {
-        const name9 = this._scope.toName(nameOrPrefix);
+        const name10 = this._scope.toName(nameOrPrefix);
         if (rhs !== void 0 && constant)
-          this._constants[name9.str] = rhs;
-        this._leafNode(new Def(varKind, name9, rhs));
-        return name9;
+          this._constants[name10.str] = rhs;
+        this._leafNode(new Def(varKind, name10, rhs));
+        return name10;
       }
       // `const` declaration (`var` in es5 mode)
       const(nameOrPrefix, rhs, _constant) {
@@ -848,20 +848,20 @@ var require_codegen = __commonJS({
       }
       // `for` statement for a range of values
       forRange(nameOrPrefix, from, to, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
-        const name9 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForRange(varKind, name9, from, to), () => forBody(name9));
+        const name10 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForRange(varKind, name10, from, to), () => forBody(name10));
       }
       // `for-of` statement (in es5 mode replace with a normal for loop)
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
-        const name9 = this._scope.toName(nameOrPrefix);
+        const name10 = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
           const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
           return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name9, (0, code_1._)`${arr}[${i}]`);
-            forBody(name9);
+            this.var(name10, (0, code_1._)`${arr}[${i}]`);
+            forBody(name10);
           });
         }
-        return this._for(new ForIter("of", varKind, name9, iterable), () => forBody(name9));
+        return this._for(new ForIter("of", varKind, name10, iterable), () => forBody(name10));
       }
       // `for-in` statement.
       // With option `ownProperties` replaced with a `for-of` loop for object keys
@@ -869,8 +869,8 @@ var require_codegen = __commonJS({
         if (this.opts.ownProperties) {
           return this.forOf(nameOrPrefix, (0, code_1._)`Object.keys(${obj})`, forBody);
         }
-        const name9 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForIter("in", varKind, name9, obj), () => forBody(name9));
+        const name10 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForIter("in", varKind, name10, obj), () => forBody(name10));
       }
       // end `for` loop
       endFor() {
@@ -935,8 +935,8 @@ var require_codegen = __commonJS({
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
-      func(name9, args = code_1.nil, async, funcBody) {
-        this._blockNode(new Func(name9, args, async));
+      func(name10, args = code_1.nil, async, funcBody) {
+        this._blockNode(new Func(name10, args, async));
         if (funcBody)
           this.code(funcBody).endFunc();
         return this;
@@ -3650,10 +3650,10 @@ var require_schemes = __commonJS({
         "urn:uuid"
       ]
     );
-    function isValidSchemeName(name9) {
+    function isValidSchemeName(name10) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name9
+        name10
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -4668,10 +4668,10 @@ var require_core = __commonJS({
         return this;
       }
       // Add format
-      addFormat(name9, format2) {
+      addFormat(name10, format2) {
         if (typeof format2 == "string")
           format2 = new RegExp(format2);
-        this.formats[name9] = format2;
+        this.formats[name10] = format2;
         return this;
       }
       errorsText(errors3 = this.errors, { separator = ", ", dataVar = "data" } = {}) {
@@ -4788,10 +4788,10 @@ var require_core = __commonJS({
           this.addSchema(optsSchemas[key], key);
     }
     function addInitialFormats() {
-      for (const name9 in this.opts.formats) {
-        const format2 = this.opts.formats[name9];
+      for (const name10 in this.opts.formats) {
+        const format2 = this.opts.formats[name10];
         if (format2)
-          this.addFormat(name9, format2);
+          this.addFormat(name10, format2);
       }
     }
     function addInitialKeywords(defs) {
@@ -7035,6 +7035,14 @@ var MODULES = Object.freeze([
     defaultEnabled: false,
     titleKey: "module.dshMcp.title",
     descriptionKey: "module.dshMcp.description"
+  }),
+  Object.freeze({
+    id: "wecomBot",
+    runtime: "both",
+    configKey: "wecomBotEnabled",
+    defaultEnabled: false,
+    titleKey: "module.wecomBot.title",
+    descriptionKey: "module.wecomBot.description"
   })
 ]);
 var RETIRED_CONFIG_KEYS = Object.freeze([
@@ -7076,11 +7084,11 @@ function recoveryFiles(profile) {
     const dir = await lstat(base);
     if (!dir.isDirectory() || dir.isSymbolicLink()) throw new Error("Unsafe recovery directory");
     const path5 = join(base, `work-${key}.json`);
-    const stat3 = await lstat(path5).catch((error) => {
+    const stat4 = await lstat(path5).catch((error) => {
       if (error.code !== "ENOENT") throw error;
     });
-    if (stat3 && (!stat3.isFile() || stat3.isSymbolicLink() || stat3.nlink !== 1 || stat3.size > maxBytes)) throw new Error("Unsafe recovery file");
-    return { path: path5, exists: Boolean(stat3) };
+    if (stat4 && (!stat4.isFile() || stat4.isSymbolicLink() || stat4.nlink !== 1 || stat4.size > maxBytes)) throw new Error("Unsafe recovery file");
+    return { path: path5, exists: Boolean(stat4) };
   }
   function serialize(operation) {
     const next = pending.then(operation);
@@ -7133,7 +7141,7 @@ import { performance as performance2 } from "node:perf_hooks";
 
 // src/modules/work-recovery/subagents.js
 var validId2 = (id2) => typeof id2 === "string" && id2.trim() !== "";
-var service = (ctx, name9) => typeof ctx.get === "function" ? ctx.get(name9) : ctx[name9];
+var service = (ctx, name10) => typeof ctx.get === "function" ? ctx.get(name10) : ctx[name10];
 function describeSubagent(ctx, agent) {
   const session = agent.session;
   const header = session.header;
@@ -7238,8 +7246,8 @@ function assess(events, item2, afterRestart) {
   if (end2 && end2.kind !== "interrupted" && !shutdown) {
     return skip(end2.kind === "completed" ? "\u539F\u8F6E\u6B21\u5DF2\u7ECF\u7ED3\u675F" : "\u5DF2\u53D6\u6D88\u6216\u5DF2\u505C\u6B62");
   }
-  if (approvals.size || [...calls.values()].some((name9) => ["ask_user_question", "exit_plan_mode"].includes(name9))) return hold("pending", "\u9700\u672C\u4EBA\u5904\u7406\u5BA1\u6279\u6216\u95EE\u9898");
-  if (unsafe || [...calls.values()].some((name9) => !safeReads.has(name9))) return uncertain("\u5DE5\u5177\u6267\u884C\u7ED3\u679C\u5F85\u6838\u5B9E\uFF0C\u907F\u514D\u91CD\u590D\u64CD\u4F5C");
+  if (approvals.size || [...calls.values()].some((name10) => ["ask_user_question", "exit_plan_mode"].includes(name10))) return hold("pending", "\u9700\u672C\u4EBA\u5904\u7406\u5BA1\u6279\u6216\u95EE\u9898");
+  if (unsafe || [...calls.values()].some((name10) => !safeReads.has(name10))) return uncertain("\u5DE5\u5177\u6267\u884C\u7ED3\u679C\u5F85\u6838\u5B9E\uFF0C\u907F\u514D\u91CD\u590D\u64CD\u4F5C");
   if (!message && !item2.queued) return uncertain("\u6CA1\u6709\u627E\u5230\u5DF2\u63D0\u4EA4\u7684\u539F\u59CB\u8BF7\u6C42");
   if (afterRestart && !end2 && !item2.queued && !events.some((event) => event.type === "turn/start" && event.seq === item2.start)) return uncertain("\u65E0\u6CD5\u786E\u8BA4\u539F\u8F6E\u6B21\u8FB9\u754C");
   return null;
@@ -7718,32 +7726,32 @@ async function resolveTargetWorkspace(ctx, agent, requestedCwd, { createIfMissin
   }
   return { workspace, cwd: workspace?.path ?? canonical };
 }
-function checkPermission(ctx, source, name9) {
+function checkPermission(ctx, source, name10) {
   const service2 = ctx.permissionPresets;
   const current = service2.current(source);
-  if (current === "custom" || current === "auto" || name9 === "auto" || name9 === "custom") {
+  if (current === "custom" || current === "auto" || name10 === "auto" || name10 === "custom") {
     throw new Error("Select a regular DSH permission preset before delegating work");
   }
   const from = service2.resolve(current);
-  const to = service2.resolve(name9);
+  const to = service2.resolve(name10);
   const level = levels.indexOf(to.sandbox);
   if (level < 0 || level > levels.indexOf(from.sandbox) || from.approval === "ask" && to.approval === "never" && level === levels.indexOf(from.sandbox)) {
-    throw new Error(`Cannot delegate from ${current} to ${name9}. Choose inherit or a more restricted permission.`);
+    throw new Error(`Cannot delegate from ${current} to ${name10}. Choose inherit or a more restricted permission.`);
   }
-  return name9;
+  return name10;
 }
 function permissionFor(ctx, agent, choice = "default") {
   if (!PERMISSIONS.includes(choice)) throw new Error("Invalid permission");
   const service2 = ctx.permissionPresets;
   if (!agent) {
-    const name10 = choice === "default" || choice === "inherit" ? service2.defaultPreset : choice;
-    if (name10 === "auto" || name10 === "custom" || !levels.includes(service2.resolve(name10)?.sandbox)) {
+    const name11 = choice === "default" || choice === "inherit" ? service2.defaultPreset : choice;
+    if (name11 === "auto" || name11 === "custom" || !levels.includes(service2.resolve(name11)?.sandbox)) {
       throw new Error("Select a regular DSH permission preset before delegating work");
     }
-    return name10;
+    return name11;
   }
-  const name9 = choice === "default" ? service2.defaultPreset : choice === "inherit" ? service2.current(agent.session) : choice;
-  return checkPermission(ctx, agent.session, name9);
+  const name10 = choice === "default" ? service2.defaultPreset : choice === "inherit" ? service2.current(agent.session) : choice;
+  return checkPermission(ctx, agent.session, name10);
 }
 async function resolveTarget(ctx, agent, target, signal) {
   checkSourceAgent(ctx, agent);
@@ -8005,9 +8013,9 @@ function checkedPath(root, create) {
   const directory2 = lstatSync(dir, { throwIfNoEntry: false });
   if (directory2 && (!directory2.isDirectory() || directory2.isSymbolicLink())) throw new Error("Unsafe tree directory");
   const file = join2(dir, FILE);
-  const stat3 = lstatSync(file, { throwIfNoEntry: false });
-  if (stat3 && (!stat3.isFile() || stat3.isSymbolicLink() || stat3.nlink !== 1 || stat3.size > MAX_BYTES)) throw new Error("Unsafe tree data");
-  return { file, exists: Boolean(stat3) };
+  const stat4 = lstatSync(file, { throwIfNoEntry: false });
+  if (stat4 && (!stat4.isFile() || stat4.isSymbolicLink() || stat4.nlink !== 1 || stat4.size > MAX_BYTES)) throw new Error("Unsafe tree data");
+  return { file, exists: Boolean(stat4) };
 }
 function insert(rows, id2, source, depth) {
   if (!validId3(id2) || !validId3(source) || id2 === source || rows.has(id2) || !Number.isSafeInteger(depth) || depth < 1 || depth > 2) return false;
@@ -8378,8 +8386,8 @@ function createTreeHost(ctx, enabled) {
     importing = false;
     observed.clear();
   });
-  const reply5 = (body3, status2 = 200) => Response.json(body3, { status: status2, headers: { "cache-control": "no-store" } });
-  const unavailable = () => reply5({ error: "Session tree unavailable" }, 503);
+  const reply6 = (body3, status2 = 200) => Response.json(body3, { status: status2, headers: { "cache-control": "no-store" } });
+  const unavailable = () => reply6({ error: "Session tree unavailable" }, 503);
   async function checkMembers(signal) {
     const { items } = await ctx.sessionController.list({}, signal);
     const ordinary = new Set(items.filter((row) => row.origin !== "subagent").map((row) => row.sessionId));
@@ -8407,18 +8415,18 @@ function createTreeHost(ctx, enabled) {
     return { session_id: id2, ...from && { previous_parent_id: from }, ...parent && { parent_id: parent }, depth };
   }
   async function fetch2(request) {
-    if (request.method !== "POST") return reply5({ error: "Expected POST" }, 405);
-    if (!localRequest(request)) return reply5({ error: "Local client required" }, 403);
+    if (request.method !== "POST") return reply6({ error: "Expected POST" }, 405);
+    if (!localRequest(request)) return reply6({ error: "Local client required" }, 403);
     if (!active3()) return unavailable();
     if (!request.body || request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
-      return reply5({ error: "JSON required" }, 415);
+      return reply6({ error: "JSON required" }, 415);
     }
     const signal = AbortSignal.any([request.signal, lifetime.signal]);
     let data;
     try {
       data = await parseRequest(request, signal);
     } catch {
-      return signal.aborted ? unavailable() : reply5({ error: "Invalid session tree request" }, 400);
+      return signal.aborted ? unavailable() : reply6({ error: "Invalid session tree request" }, 400);
     }
     try {
       await baseline;
@@ -8448,7 +8456,7 @@ function createTreeHost(ctx, enabled) {
         });
       }
       if (!active3() || signal.aborted) return unavailable();
-      return reply5(snapshot(ctx.workspaceRegistry, store, data.sessionIds));
+      return reply6(snapshot(ctx.workspaceRegistry, store, data.sessionIds));
     } catch {
       return unavailable();
     }
@@ -8809,7 +8817,7 @@ ${args.message}` }, exec2).then((receipt2) => ({ ...receipt2, message_id: id2, t
     }
     return delivery;
   }
-  async function execute2(name9, args, invocation) {
+  async function execute2(name10, args, invocation) {
     const sourceId = invocation.agent?.id ? void 0 : "mcp";
     const exec2 = {
       agent: invocation.agent,
@@ -8818,24 +8826,24 @@ ${args.message}` }, exec2).then((receipt2) => ({ ...receipt2, message_id: id2, t
       signal: AbortSignal.any([invocation.signal, lifetime.signal])
     };
     function guard() {
-      if (disposed || !enabled() || managementTools.has(name9) && !settings.canCreate()) throw new Error("Session collaboration is disabled");
+      if (disposed || !enabled() || managementTools.has(name10) && !settings.canCreate()) throw new Error("Session collaboration is disabled");
       exec2.signal.throwIfAborted();
       if (!sourceOf(exec2) || !exec2.callId) throw new Error("An originating agent session and call ID are required");
     }
     guard();
-    if (name9 === "session_list") return listSessions(ctx, args, exec2, parents);
-    if (name9 === "session_configure") return configureSession(ctx, args, exec2, guard);
-    if (name9 === "session_archive") return archiveSession(ctx, args, exec2, guard);
-    if (name9 === "session_unarchive") return unarchiveSession(ctx, args, exec2, guard);
-    if (name9 === "session_move") {
+    if (name10 === "session_list") return listSessions(ctx, args, exec2, parents);
+    if (name10 === "session_configure") return configureSession(ctx, args, exec2, guard);
+    if (name10 === "session_archive") return archiveSession(ctx, args, exec2, guard);
+    if (name10 === "session_unarchive") return unarchiveSession(ctx, args, exec2, guard);
+    if (name10 === "session_move") {
       const tree = settings.tree?.();
       if (!tree) throw new Error("Session tree unavailable");
       if (exec2.agent?.session?.header?.origin === "subagent") throw new Error("Expected an ordinary session");
       return tree.move(args, exec2.agent?.id ?? null, exec2.signal, guard);
     }
-    if (name9 === "session_wait") return wait9(args, exec2);
-    if (name9 === "session_send_message") return send3(args, exec2, guard);
-    if (name9 !== "session_create") throw new Error("Unknown session operation");
+    if (name10 === "session_wait") return wait9(args, exec2);
+    if (name10 === "session_send_message") return send3(args, exec2, guard);
+    if (name10 !== "session_create") throw new Error("Unknown session operation");
     const source = sourceOf(exec2);
     const key = JSON.stringify([source, exec2.callId]);
     if (creations.has(key)) return creations.get(key).promise;
@@ -9189,9 +9197,9 @@ function revert(rules, undo) {
 function readProfile(dir, file) {
   const folder = lstatSync2(dir, { throwIfNoEntry: false });
   if (folder && (!folder.isDirectory() || folder.isSymbolicLink())) throw new Error("Unsafe prompts directory");
-  const stat3 = lstatSync2(file, { throwIfNoEntry: false });
-  if (!stat3) return { sessions: /* @__PURE__ */ new Map(), favorites: [] };
-  if (!stat3.isFile() || stat3.isSymbolicLink() || stat3.nlink !== 1 || stat3.size > MAX_BYTES3) throw new Error("Unsafe prompts file");
+  const stat4 = lstatSync2(file, { throwIfNoEntry: false });
+  if (!stat4) return { sessions: /* @__PURE__ */ new Map(), favorites: [] };
+  if (!stat4.isFile() || stat4.isSymbolicLink() || stat4.nlink !== 1 || stat4.size > MAX_BYTES3) throw new Error("Unsafe prompts file");
   const data = JSON.parse(readFileSync2(file, "utf8"));
   if (![1, 2].includes(data?.version) || !Array.isArray(data.sessions)) throw new Error("Unknown prompts format");
   const sessions = /* @__PURE__ */ new Map();
@@ -9997,7 +10005,7 @@ function trimHistory(state) {
     undo.previousChanges = trimChanges(undo.previousCheckpoints, undo.previousChanges || []);
   }
 }
-async function collectGarbage(root, { apply: apply10 = false, locked = false, targetBytes = 2 * 1024 ** 3, retentionMs = 30 * 864e5, maxRewriteBytes = Infinity } = {}) {
+async function collectGarbage(root, { apply: apply11 = false, locked = false, targetBytes = 2 * 1024 ** 3, retentionMs = 30 * 864e5, maxRewriteBytes = Infinity } = {}) {
   await mkdir4(root, { recursive: true, mode: 448 });
   const release = locked ? async () => {
   } : await lease(join5(root, "collection.lock"));
@@ -10007,14 +10015,14 @@ async function collectGarbage(root, { apply: apply10 = false, locked = false, ta
       const file = join5(root, "owners", entry.name), owner = await read(file, null);
       if (Number.isInteger(owner?.pid) && alive(owner.pid)) {
         if (owner.protocol !== 2 || owner.busy) return { busy: true, reclaimedBytes: 0 };
-      } else if (apply10) await unlink5(file).catch(() => {
+      } else if (apply11) await unlink5(file).catch(() => {
       });
     }
     const pinned = /* @__PURE__ */ new Set();
     for (const entry of await list(join5(root, "pins"))) {
       const file = join5(root, "pins", entry.name), pin = await read(file, null);
       if (pin?.expires > Date.now() && alive(pin.pid)) pinned.add(pin.sessionId);
-      else if (apply10) await unlink5(file).catch(() => {
+      else if (apply11) await unlink5(file).catch(() => {
       });
     }
     const states = [];
@@ -10084,7 +10092,7 @@ async function collectGarbage(root, { apply: apply10 = false, locked = false, ta
       row.bytes = nextBytes;
       row.refs = next2;
     }
-    if (apply10) {
+    if (apply11) {
       for (const row of states) if (row.changed) {
         row.state.revision++;
         await atomic(row.file, row.state, { reserveBytes: 0 });
@@ -10103,15 +10111,15 @@ async function collectGarbage(root, { apply: apply10 = false, locked = false, ta
     }
     const liveContentBytes = Object.values(next).reduce((sum, e) => sum + e.length, 0);
     let reclaimedBytes = 0, rewrittenBytes = 0, rewriteDeferred = false;
-    for (const [name9, size] of loose) {
-      if (counts.has(name9)) continue;
-      if (apply10) {
-        await unlink5(join5(root, "blobs", name9));
+    for (const [name10, size] of loose) {
+      if (counts.has(name10)) continue;
+      if (apply11) {
+        await unlink5(join5(root, "blobs", name10));
         mutated = true;
       }
       reclaimedBytes += size;
     }
-    if (apply10) {
+    if (apply11) {
       if (Object.keys(next).length !== Object.keys(index).length) {
         await atomic(join5(root, "blob-index.json"), next, { reserveBytes: 0 });
         mutated = true;
@@ -10647,8 +10655,8 @@ var Files = class {
     while (parent !== root) {
       const directory2 = parent;
       try {
-        const stat3 = await pendingRead(pending, "stat:" + directory2, () => lstat4(directory2));
-        if (!stat3.isDirectory() || stat3.isSymbolicLink()) throw Error(`\u6062\u590D\u8DEF\u5F84\u7684\u7236\u76EE\u5F55\u5DF2\u6539\u53D8\uFF1A${path5}`);
+        const stat4 = await pendingRead(pending, "stat:" + directory2, () => lstat4(directory2));
+        if (!stat4.isDirectory() || stat4.isSymbolicLink()) throw Error(`\u6062\u590D\u8DEF\u5F84\u7684\u7236\u76EE\u5F55\u5DF2\u6539\u53D8\uFF1A${path5}`);
       } catch (e) {
         if (e.code !== "ENOENT") throw e;
       }
@@ -11792,18 +11800,18 @@ async function install(ctx, config = {}) {
   const engine = new RewindEngine(ctx, config.storageDir || join9(process.env.DSH_HOME || join9(homedir(), ".dsh"), "rewind-plus", "v1"), config);
   const commands = /* @__PURE__ */ new Set();
   ctx.inject(["commands"], (scope3) => {
-    for (const [name9, description] of [["rewind", "\u6253\u5F00\u56DE\u9000\u5217\u8868"], ["undo", "\u64A4\u9500\u4E0A\u4E00\u6B21\u64A4\u56DE"]]) {
+    for (const [name10, description] of [["rewind", "\u6253\u5F00\u56DE\u9000\u5217\u8868"], ["undo", "\u64A4\u9500\u4E0A\u4E00\u6B21\u64A4\u56DE"]]) {
       try {
         scope3.effect(() => {
-          const off = scope3.commands.register({ name: name9, description, handler: () => ({ kind: "error", text: "\u8BF7\u5728 DSH \u5BF9\u8BDD\u8F93\u5165\u6846\u4F7F\u7528\u6B64\u547D\u4EE4\uFF0C\u5E76\u5728\u754C\u9762\u4E2D\u786E\u8BA4\u64CD\u4F5C\u3002" }) });
-          commands.add(name9);
+          const off = scope3.commands.register({ name: name10, description, handler: () => ({ kind: "error", text: "\u8BF7\u5728 DSH \u5BF9\u8BDD\u8F93\u5165\u6846\u4F7F\u7528\u6B64\u547D\u4EE4\uFF0C\u5E76\u5728\u754C\u9762\u4E2D\u786E\u8BA4\u64CD\u4F5C\u3002" }) });
+          commands.add(name10);
           return () => {
-            commands.delete(name9);
+            commands.delete(name10);
             off();
           };
         });
       } catch (error) {
-        scope3.logger.warn(`/${name9} unavailable: ${error.message}`);
+        scope3.logger.warn(`/${name10} unavailable: ${error.message}`);
       }
     }
   });
@@ -11968,18 +11976,18 @@ function mountGodotWeb(ctx, directory2) {
   const ready = (async () => {
     const manifest = JSON.parse(await readFile4(new URL("manifest.json", directory2), "utf8"));
     const files = Object.entries(godotWebFiles);
-    if (!manifest || Object.keys(manifest).length !== files.length || files.some(([name9]) => !/^[a-f0-9]{64}$/.test(manifest[name9]))) {
+    if (!manifest || Object.keys(manifest).length !== files.length || files.some(([name10]) => !/^[a-f0-9]{64}$/.test(manifest[name10]))) {
       throw new Error("Invalid Godot Web manifest");
     }
-    const version = sha256(files.map(([name9]) => `${name9}:${manifest[name9]}`).join("\n")).slice(0, 24);
-    const assets = await Promise.all(files.map(async ([name9, type]) => ({ name: name9, type, bytes: await readPinnedAsset(new URL(name9, directory2), manifest[name9]) })));
+    const version = sha256(files.map(([name10]) => `${name10}:${manifest[name10]}`).join("\n")).slice(0, 24);
+    const assets = await Promise.all(files.map(async ([name10, type]) => ({ name: name10, type, bytes: await readPinnedAsset(new URL(name10, directory2), manifest[name10]) })));
     if (closed) return null;
-    for (const { name: name9, type, bytes } of assets) {
-      const path5 = `${godotWebBase}/${version}/${name9}`;
+    for (const { name: name10, type, bytes } of assets) {
+      const path5 = `${godotWebBase}/${version}/${name10}`;
       register(path5, async (request) => {
         if (closed || new URL(request.url).search) return new Response(null, { status: 404 });
         const headers = { "content-type": type, "content-length": String(bytes.length), "x-content-type-options": "nosniff", "cache-control": "private, max-age=86400, immutable" };
-        if (name9 === "index.html") headers["content-security-policy"] = "frame-ancestors 'self'; object-src 'none'; base-uri 'none'";
+        if (name10 === "index.html") headers["content-security-policy"] = "frame-ancestors 'self'; object-src 'none'; base-uri 'none'";
         return new Response(request.method === "HEAD" ? null : bytes, { headers });
       });
     }
@@ -12870,9 +12878,9 @@ async function checkPath(root, path5, kind) {
   const parts2 = relative2(root, path5).split(sep2);
   for (const [index, part] of parts2.entries()) {
     cursor = join11(cursor, part);
-    const stat3 = await lstat5(cursor);
+    const stat4 = await lstat5(cursor);
     const final = index === parts2.length - 1;
-    if (stat3.isSymbolicLink() || !(final && kind === "file" ? stat3.isFile() : stat3.isDirectory())) {
+    if (stat4.isSymbolicLink() || !(final && kind === "file" ? stat4.isFile() : stat4.isDirectory())) {
       throw new Error("Plugin paths must use regular files and directories");
     }
   }
@@ -13005,8 +13013,8 @@ async function discoverBundles(project3, { parse: parse4, compatible = () => voi
   }
   return { bundles: bundles.filter((bundle) => !duplicates.has(bundle.name)), diagnostics };
 }
-function publicBundle({ id: id2, name: name9, revision, client }) {
-  const entry = { id: id2, name: name9, revision };
+function publicBundle({ id: id2, name: name10, revision, client }) {
+  const entry = { id: id2, name: name10, revision };
   if (client) {
     const { source: _source, ...metadata } = client;
     entry.client = metadata;
@@ -13275,17 +13283,17 @@ async function parseRequest2(request, signal) {
   return data;
 }
 async function handleRequest(ctx, runtime, request, lifetime) {
-  const reply5 = (body3, status2 = 200) => Response.json(body3, { status: status2, headers: { "cache-control": "no-store" } });
+  const reply6 = (body3, status2 = 200) => Response.json(body3, { status: status2, headers: { "cache-control": "no-store" } });
   const site = request.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin" && site !== "none") return reply5({ error: "Expected the DSH application origin" }, 403);
+  if (site && site !== "same-origin" && site !== "none") return reply6({ error: "Expected the DSH application origin" }, 403);
   const signal = AbortSignal.any([lifetime, request.signal]);
   try {
     const payload3 = await parseRequest2(request, signal);
     const workspace = await resolveWorkspace(ctx, payload3.sessionId);
-    if (!workspace) return reply5({ status: "unavailable", bundles: [] }, payload3.action === "list" ? 200 : 404);
-    return reply5(await runtime.request(workspace, payload3, signal));
+    if (!workspace) return reply6({ status: "unavailable", bundles: [] }, payload3.action === "list" ? 200 : 404);
+    return reply6(await runtime.request(workspace, payload3, signal));
   } catch (error) {
-    return reply5({ error: error instanceof Error ? error.message : String(error) }, 400);
+    return reply6({ error: error instanceof Error ? error.message : String(error) }, 400);
   }
 }
 function apply4(ctx) {
@@ -13740,10 +13748,10 @@ async function changeFiles(dir, gitDir, { op, paths, side }) {
     }
     tracked.add(file);
   }
-  const apply10 = (...args) => run(dir, ["--literal-pathspecs", ...args, "--pathspec-from-file=-", "--pathspec-file-nul"], { input: [...tracked].join("\0") + "\0" });
-  if (op === "unstage") return apply10("reset", "-q");
+  const apply11 = (...args) => run(dir, ["--literal-pathspecs", ...args, "--pathspec-from-file=-", "--pathspec-file-nul"], { input: [...tracked].join("\0") + "\0" });
+  if (op === "unstage") return apply11("reset", "-q");
   if (op === "discard") {
-    const result = tracked.size ? await apply10("restore", "--worktree") : { output: "" };
+    const result = tracked.size ? await apply11("restore", "--worktree") : { output: "" };
     for (const file of untracked) await unlink8(file);
     return result;
   }
@@ -13751,8 +13759,8 @@ async function changeFiles(dir, gitDir, { op, paths, side }) {
     const result = await run(dir, ["--literal-pathspecs", "rm", "-f", "--pathspec-from-file=-", "--pathspec-file-nul"], { input: deleted.join("\0") + "\0" });
     if (!tracked.size) return result;
   }
-  if (op === "resolve") await apply10("restore", "--worktree", `--${side}`);
-  return apply10("add", "-A");
+  if (op === "resolve") await apply11("restore", "--worktree", `--${side}`);
+  return apply11("add", "-A");
 }
 async function endpoint(root, base, url) {
   text2(url);
@@ -13798,7 +13806,7 @@ ${pushed.output}`.trim() };
 async function execute(root, request) {
   check(request && typeof request === "object" && !Array.isArray(request));
   root = await realpath7(root);
-  const { op, repo = ".", name: name9, from, message, url } = request;
+  const { op, repo = ".", name: name10, from, message, url } = request;
   if (op === "discover") return discover(root);
   if (op === "init" || op === "clone") {
     const target = await directory(root, repo, true);
@@ -13836,21 +13844,21 @@ async function execute(root, request) {
     case "sync":
       return transfer(root, dir, request);
     case "createBranch":
-      return run(dir, ["switch", "-c", ref(name9), ...from ? [ref(from)] : []]);
+      return run(dir, ["switch", "-c", ref(name10), ...from ? [ref(from)] : []]);
     case "checkout": {
       const { branches, remoteBranches, tags } = await refs(dir);
-      ref(name9);
-      if (branches.includes(name9)) return run(dir, ["switch", name9]);
-      if (remoteBranches.includes(name9)) return run(dir, ["switch", "--track", name9]);
-      check(tags.includes(name9) || /^[a-f0-9]{7,64}$/i.test(name9), "\u65E0\u6548\u5206\u652F\u6216\u63D0\u4EA4");
-      return run(dir, ["switch", "--detach", name9]);
+      ref(name10);
+      if (branches.includes(name10)) return run(dir, ["switch", name10]);
+      if (remoteBranches.includes(name10)) return run(dir, ["switch", "--track", name10]);
+      check(tags.includes(name10) || /^[a-f0-9]{7,64}$/i.test(name10), "\u65E0\u6548\u5206\u652F\u6216\u63D0\u4EA4");
+      return run(dir, ["switch", "--detach", name10]);
     }
     case "merge":
-      return run(dir, ["merge", "--no-edit", ref(name9)]);
+      return run(dir, ["merge", "--no-edit", ref(name10)]);
     case "abortMerge":
       return run(dir, ["merge", "--abort"]);
     case "deleteBranch":
-      return run(dir, ["branch", "-d", "--", ref(name9)]);
+      return run(dir, ["branch", "-d", "--", ref(name10)]);
     case "stash":
       return run(dir, ["stash", "push", ...request.includeUntracked === true ? ["-u"] : [], ...message ? ["-m", text2(message)] : []]);
     case "stashApply":
@@ -13860,16 +13868,16 @@ async function execute(root, request) {
       return run(dir, ["stash", op.slice(5).toLowerCase(), request.ref]);
     }
     case "createTag":
-      return run(dir, ["tag", ...message ? ["-a", "-m", text2(message)] : [], "--", ref(name9), ...from ? [ref(from)] : []]);
+      return run(dir, ["tag", ...message ? ["-a", "-m", text2(message)] : [], "--", ref(name10), ...from ? [ref(from)] : []]);
     case "deleteTag":
-      return run(dir, ["tag", "-d", "--", ref(name9)]);
+      return run(dir, ["tag", "-d", "--", ref(name10)]);
     case "addRemote":
     case "setRemote": {
       const target = await endpoint(root, root, url);
-      return run(dir, ["remote", op === "addRemote" ? "add" : "set-url", remoteName(name9), target.url]);
+      return run(dir, ["remote", op === "addRemote" ? "add" : "set-url", remoteName(name10), target.url]);
     }
     case "removeRemote":
-      return run(dir, ["remote", "remove", remoteName(name9)]);
+      return run(dir, ["remote", "remove", remoteName(name10)]);
     default:
       throw new Error("\u4E0D\u652F\u6301\u7684 Git \u64CD\u4F5C");
   }
@@ -13905,10 +13913,10 @@ async function regularFile(cwd, path5) {
   try {
     for (const part of path5.split("/")) {
       current = join13(current, part);
-      const stat3 = await lstat8(current);
-      if (stat3.isSymbolicLink()) throw new Error("Symlink paths are not supported");
-      if (stat3.isDirectory()) continue;
-      if (!stat3.isFile() || current !== join13(cwd, path5)) throw new Error("Expected a file");
+      const stat4 = await lstat8(current);
+      if (stat4.isSymbolicLink()) throw new Error("Symlink paths are not supported");
+      if (stat4.isDirectory()) continue;
+      if (!stat4.isFile() || current !== join13(cwd, path5)) throw new Error("Expected a file");
       return true;
     }
     throw new Error("Expected a file, not a directory");
@@ -14284,8 +14292,8 @@ function parseCalls(text5, tools, messages2) {
   return lines.map((line) => {
     const match = /^([A-Za-z0-9_-]{1,96})[ \t]+(\S+)[ \t]+(\{.*\})[ \t]*$/.exec(line);
     if (!match) invalid2();
-    const [, id2, name9, raw] = match;
-    const definitions2 = tools.filter((tool) => tool.name === name9);
+    const [, id2, name10, raw] = match;
+    const definitions2 = tools.filter((tool) => tool.name === name10);
     if (ids.has(id2) || definitions2.length !== 1) invalid2();
     ids.add(id2);
     try {
@@ -14298,7 +14306,7 @@ function parseCalls(text5, tools, messages2) {
     } catch {
       invalid2();
     }
-    return { type: "tool-call", id: id2, name: name9, arguments: raw };
+    return { type: "tool-call", id: id2, name: name10, arguments: raw };
   });
 }
 function project2(message) {
@@ -14594,9 +14602,9 @@ async function globalPage() {
     try {
       const base = await realpath8(root);
       const target = join14("@jackwener", "opencli");
-      const checked2 = async (name9) => {
-        const path5 = await realpath8(join14(base, target, name9));
-        if (relative3(base, path5) !== target + sep3 + name9) throw new BridgeError("OFFLINE", "OpenCLI \u7684\u5B89\u88C5\u8DEF\u5F84\u4E0D\u53D7\u4FE1\u4EFB\u3002");
+      const checked2 = async (name10) => {
+        const path5 = await realpath8(join14(base, target, name10));
+        if (relative3(base, path5) !== target + sep3 + name10) throw new BridgeError("OFFLINE", "OpenCLI \u7684\u5B89\u88C5\u8DEF\u5F84\u4E0D\u53D7\u4FE1\u4EFB\u3002");
         return path5;
       };
       const pkg = JSON.parse(await readFile6(await checked2("package.json"), "utf8"));
@@ -14826,10 +14834,10 @@ async function install2(key, attribution2, web = false, image = false) {
     const models = /* @__PURE__ */ new Map();
     for (const row of rows) {
       const id2 = row[0], num = row[17] ?? row[9];
-      const name9 = [row[19], row[12], row[11], row[1]].find((x) => typeof x === "string" && /^[\p{L}\d][\p{L}\d ._+()-]{0,47}$/u.test(x) && x.split(" ").length <= 5);
-      if (typeof id2 !== "string" || !/^[0-9a-f]{16}$/i.test(id2) || !name9 || !Number.isSafeInteger(num) || num <= 0) continue;
+      const name10 = [row[19], row[12], row[11], row[1]].find((x) => typeof x === "string" && /^[\p{L}\d][\p{L}\d ._+()-]{0,47}$/u.test(x) && x.split(" ").length <= 5);
+      if (typeof id2 !== "string" || !/^[0-9a-f]{16}$/i.test(id2) || !name10 || !Number.isSafeInteger(num) || num <= 0) continue;
       if (models.has(id2)) fail2("PROTOCOL");
-      models.set(id2, { id: id2, name: name9, num, capacity });
+      models.set(id2, { id: id2, name: name10, num, capacity });
     }
     if (!models.size) fail2("PROTOCOL");
     return [...models.values()];
@@ -15181,12 +15189,12 @@ var modelId = /^[0-9a-f]{16}$/i;
 async function makeImage(page, key, input) {
   const { mode, model, ratio, images, signal } = input;
   const format2 = input.format ?? "image";
-  const task = mode === "task", name9 = task ? "Neon" : "Hydrogen";
+  const task = mode === "task", name10 = task ? "Neon" : "Hydrogen";
   const text5 = input.prompt.trim().replace(/\r?\n/g, " ");
   const goal = images.length ? "Edit the attached images in order and return one image" : "Generate and return one image";
   const formatHint = format2 === "gif" ? " as an animated GIF" : "";
   const prompt = task && text5 ? `${goal}${formatHint}${ratio === "auto" ? "" : ` at aspect ratio ${ratio}`}. ${text5}` : text5;
-  if (!prompt || !["chat", "task"].includes(mode) || !["image", "gif"].includes(format2) || !modelId.test(model.id) || model.name.replace(/^(?:Gemini\s+)?\d+(?:\.\d+)?\s+/i, "") !== name9 || !["auto", "1:1", "16:9", "9:16", "4:3", "3:4"].includes(ratio)) throw new BridgeError("UNSUPPORTED");
+  if (!prompt || !["chat", "task"].includes(mode) || !["image", "gif"].includes(format2) || !modelId.test(model.id) || model.name.replace(/^(?:Gemini\s+)?\d+(?:\.\d+)?\s+/i, "") !== name10 || !["auto", "1:1", "16:9", "9:16", "4:3", "3:4"].includes(ratio)) throw new BridgeError("UNSUPPORTED");
   if (images.length > 4 || images.length && !task || images.some((i) => !i.data.length || !/^image\/(png|jpeg|webp)$/.test(i.mediaType))) throw new BridgeError("UPLOAD");
   const target = page.getActivePage();
   function active3() {
@@ -15230,7 +15238,7 @@ async function makeImage(page, key, input) {
     if (!v.empty || v.queries || v.responses || v.busy || !(v.path === "/app" || !task && v.path === "/image")) throw new BridgeError("STALE");
   }
   const modeOK = (v) => !task && v.path === "/image" && v.selected && !v.segments.length || v.segments.filter((s) => s.pressed).length === 1 && v.segments.some((s) => s.mode === mode && s.pressed);
-  const configured = (v) => task ? modeOK(v) && v.model === name9 && !v.selected : v.selected && v.matched && v.formatMatched !== false && (!v.model || v.model === name9) && (!v.segments.length || modeOK(v));
+  const configured = (v) => task ? modeOK(v) && v.model === name10 && !v.selected : v.selected && v.matched && v.formatMatched !== false && (!v.model || v.model === name10) && (!v.segments.length || modeOK(v));
   const modelSelector = (id2) => `${mediaCss.option}[data-mode-id="${id2}"]`;
   let previous;
   async function prepare2() {
@@ -15251,7 +15259,7 @@ async function makeImage(page, key, input) {
     if (current[0].id !== model.id) {
       previous = current[0].id;
       await click2(modelSelector(model.id));
-      v = await until2((v2) => !v2.options.length && v2.model === name9);
+      v = await until2((v2) => !v2.options.length && v2.model === name10);
       fresh(v);
       await click2(mediaCss.picker);
       v = await until2((v2) => !!v2.options.length);
@@ -15260,7 +15268,7 @@ async function makeImage(page, key, input) {
     }
     await verify();
     await page.pressKey("Escape");
-    v = await until2((v2) => !v2.options.length && v2.model === name9);
+    v = await until2((v2) => !v2.options.length && v2.model === name10);
     fresh(v);
     if (!modeOK(v)) throw new BridgeError("STALE");
     if (task) return;
@@ -15352,7 +15360,7 @@ async function makeImage(page, key, input) {
   async function restore2() {
     if (!previous || signal.aborted) return;
     let v = await read4();
-    if (v.model !== name9 || v.busy || v.draft || v.queries > 1 || v.responses > 1) return;
+    if (v.model !== name10 || v.busy || v.draft || v.queries > 1 || v.responses > 1) return;
     if (!v.options.length) {
       await click2(mediaCss.picker);
       v = await until2((x) => !!x.options.length, 1500);
@@ -16289,16 +16297,16 @@ async function disconnectColab(page, signal, runtimeId, targetUrl = "https://col
   for (let attempt = 0; attempt < 4; attempt++) {
     signal.throwIfAborted();
     if (attempt === 0 && await inspectGate(page, signal)) throw new BridgeError("UNAVAILABLE");
-    const reply5 = await page.evaluate(disconnectColabDOM, runtimeId);
-    if (reply5?.error === "AUTH") throw new BridgeError("AUTH");
-    if (reply5?.error) throw new BridgeError("UNAVAILABLE");
-    if (reply5?.ok) {
+    const reply6 = await page.evaluate(disconnectColabDOM, runtimeId);
+    if (reply6?.error === "AUTH") throw new BridgeError("AUTH");
+    if (reply6?.error) throw new BridgeError("UNAVAILABLE");
+    if (reply6?.ok) {
       await wait6(350, void 0, { signal });
       const confirm = await page.evaluate(disconnectColabDOM, runtimeId);
-      if (confirm?.step === "confirmed" || reply5.step === "confirmed") return true;
+      if (confirm?.step === "confirmed" || reply6.step === "confirmed") return true;
       return true;
     }
-    if (reply5?.step === "none") return false;
+    if (reply6?.step === "none") return false;
     await wait6(350, void 0, { signal });
   }
   return false;
@@ -16401,13 +16409,13 @@ async function launchColab(page, signal, input) {
   while (true) {
     const blocker = await inspectGate(page, signal);
     if (blocker) return result("blocked", blocker);
-    const reply5 = await page.evaluate(injectAndRunColabDOM, input);
-    if (reply5?.error === "AUTH") throw new BridgeError("AUTH");
-    if (reply5?.ok) {
+    const reply6 = await page.evaluate(injectAndRunColabDOM, input);
+    if (reply6?.error === "AUTH") throw new BridgeError("AUTH");
+    if (reply6?.ok) {
       await wait6(800, void 0, { signal });
       return result("pending", await inspectGate(page, signal));
     }
-    if (reply5?.error && reply5.error !== "LOADING") throw new BridgeError("UNAVAILABLE");
+    if (reply6?.error && reply6.error !== "LOADING") throw new BridgeError("UNAVAILABLE");
     if (Date.now() >= until2) return result("blocked", "editor");
     await wait6(350, void 0, { signal });
   }
@@ -16493,9 +16501,9 @@ async function until(s, ready, limit2 = 12e3) {
   } while (Date.now() < end2);
   throw new BridgeError("TIMEOUT");
 }
-function labelMatch(name9, label) {
-  const short = name9.replace(/^(?:Gemini\s+)?\d+(?:\.\d+)?\s+/i, "");
-  return [name9, short, ...name9 === "Auto" ? ["\u81EA\u52A8", "\u81EA\u52D5"] : []].some((x) => x.toLowerCase() === label.toLowerCase());
+function labelMatch(name10, label) {
+  const short = name10.replace(/^(?:Gemini\s+)?\d+(?:\.\d+)?\s+/i, "");
+  return [name10, short, ...name10 === "Auto" ? ["\u81EA\u52A8", "\u81EA\u52D5"] : []].some((x) => x.toLowerCase() === label.toLowerCase());
 }
 function clean(v) {
   if (v.draft) throw new BridgeError("DRAFT");
@@ -16650,9 +16658,9 @@ function createBridge(driver = opencli) {
     function evaluate(fn, data) {
       return race(signal, async () => {
         if (!target || !page || page.getActivePage() !== target) throw new BridgeError("STALE");
-        const reply5 = await page.evaluate(fn, key, data, web, image2);
+        const reply6 = await page.evaluate(fn, key, data, web, image2);
         if (page.getActivePage() !== target) throw new BridgeError("STALE");
-        return checked(reply5);
+        return checked(reply6);
       });
     }
     async function init(headers) {
@@ -16681,7 +16689,7 @@ function createBridge(driver = opencli) {
       const info = await evaluate(install2, attribution(headers));
       if (!/^[a-f0-9]{64}$/.test(info.identity) || !Array.isArray(info.models) || !info.models.length) throw new BridgeError("PROTOCOL");
       const identity = info.identity;
-      return { identity, hint: `Google \xB7 ${identity.slice(0, 8)}`, models: info.models.map(({ id: id2, name: name9, num, capacity }) => ({ id: id2, name: name9, num, capacity })) };
+      return { identity, hint: `Google \xB7 ${identity.slice(0, 8)}`, models: info.models.map(({ id: id2, name: name10, num, capacity }) => ({ id: id2, name: name10, num, capacity })) };
     }
     return {
       signal,
@@ -16895,7 +16903,7 @@ function preferences(rows) {
 function accountStore(root) {
   return profileStore(root, "gemini-web.json", "accounts", preferences, []);
 }
-function profileStore(root, name9, field2, validate6, empty2) {
+function profileStore(root, name10, field2, validate6, empty2) {
   const cap = 384 * 1024;
   function paths(create) {
     requireValid(root && isAbsolute9(root));
@@ -16903,10 +16911,10 @@ function profileStore(root, name9, field2, validate6, empty2) {
     if (create) mkdirSync2(dir, { recursive: true, mode: 448 });
     const folder = lstatSync3(dir, { throwIfNoEntry: false });
     if (folder) requireValid(folder.isDirectory() && !folder.isSymbolicLink());
-    const file = join15(dir, name9);
-    const stat3 = lstatSync3(file, { throwIfNoEntry: false });
-    if (stat3) requireValid(stat3.isFile() && !stat3.isSymbolicLink() && stat3.nlink === 1 && stat3.size <= cap);
-    return { file, exists: !!stat3 };
+    const file = join15(dir, name10);
+    const stat4 = lstatSync3(file, { throwIfNoEntry: false });
+    if (stat4) requireValid(stat4.isFile() && !stat4.isSymbolicLink() && stat4.nlink === 1 && stat4.size <= cap);
+    return { file, exists: !!stat4 };
   }
   return {
     read() {
@@ -17289,16 +17297,16 @@ async function parseMultipartBody(req, res, type, requireImages) {
   }
   const images = [];
   const fields2 = /* @__PURE__ */ Object.create(null);
-  for (const [name9, part] of form) {
-    if (name9 === "image" || name9 === "image[]") {
+  for (const [name10, part] of form) {
+    if (name10 === "image" || name10 === "image[]") {
       if (typeof part === "string" || images.length >= 4) throw new Invalid("Upload 1\u20134 image files, not URLs.");
       if (part.size > 10 * MiB) throw new Invalid("Each image must be at most 10 MiB.", 413);
       const data = Buffer.from(await part.arrayBuffer());
       if (!matches(data, part.type)) throw new Invalid("Upload PNG, JPEG or WebP files with matching media types.");
       images.push({ data, mediaType: part.type });
     } else {
-      if (typeof part !== "string" || Object.hasOwn(fields2, name9)) throw new Invalid("Unexpected file or duplicate field.");
-      fields2[name9] = part;
+      if (typeof part !== "string" || Object.hasOwn(fields2, name10)) throw new Invalid("Unexpected file or duplicate field.");
+      fields2[name10] = part;
     }
   }
   if (requireImages && !images.length) throw new Invalid("Upload 1\u20134 image files.");
@@ -18735,7 +18743,7 @@ function createColab(owner, { store, key, listen = listenColab }) {
     const mountDrive = typeof fields2.mountDrive === "boolean" ? fields2.mountDrive : true;
     const downloadOutput = typeof fields2.downloadOutput === "boolean" ? fields2.downloadOutput : false;
     const runId = `colab-${Date.now()}`;
-    const name9 = safeName(fields2.name, `Colab ${gpu} Run`);
+    const name10 = safeName(fields2.name, `Colab ${gpu} Run`);
     const fullCode = buildLaunchScript({
       kind,
       code: rawCode,
@@ -18745,11 +18753,11 @@ function createColab(owner, { store, key, listen = listenColab }) {
       mountDrive,
       downloadOutput,
       runId,
-      runName: name9
+      runName: name10
     });
     const launched = await owner.launch(settings.profile, {
       runId,
-      name: name9,
+      name: name10,
       ...notebookUrl ? { notebookUrl } : {},
       gpu,
       highRam,
@@ -18760,7 +18768,7 @@ function createColab(owner, { store, key, listen = listenColab }) {
     if (earlyHeartbeat) {
       runs.set(runId, { ...earlyHeartbeat, notebookUrl: link });
     } else {
-      const { run: run3 } = mergeRun("browser", { id: runId, name: name9, gpu, burnRatePerHour: 0 }, launched.startedAt);
+      const { run: run3 } = mergeRun("browser", { id: runId, name: name10, gpu, burnRatePerHour: 0 }, launched.startedAt);
       runs.set(runId, { ...run3, status: launched.status, blocker: launched.blocker, notebookUrl: link });
     }
     error = void 0;
@@ -18798,8 +18806,8 @@ var fields = {
   test: ["profile", "modelId", "mode"],
   update: ["profile", "alias", "enabled", "mode", "tools", "timeout", "effort", "modelId", "modelEnabled"]
 };
-function displayModel(name9, mode) {
-  return mode === "stream" ? name9 : `${name9} \xB7 ${mode === "chat" ? "Web Chat" : "Spark"}`;
+function displayModel(name10, mode) {
+  return mode === "stream" ? name10 : `${name10} \xB7 ${mode === "chat" ? "Web Chat" : "Spark"}`;
 }
 function validate5(input) {
   requireValid(input && typeof input === "object" && typeof input.action === "string" && Object.hasOwn(fields, input.action));
@@ -18984,8 +18992,8 @@ function createRuntime2({ bridge, store, headers, changed, images, imageIO, vide
     try {
       release = await acquire(a.account.profile, signal);
       signal.throwIfAborted();
-      const name9 = mode === "task" ? "4 Neon" : "4 Hydrogen";
-      const model = a.models.find((m) => m.name === name9 && !a.account.disabled.includes(m.id));
+      const name10 = mode === "task" ? "4 Neon" : "4 Hydrogen";
+      const model = a.models.find((m) => m.name === name10 && !a.account.disabled.includes(m.id));
       requireValid(model && active3(a), "UNAVAILABLE");
       progress?.("opening");
       await (imageIO?.check ?? checkReferences)(request.images);
@@ -21005,23 +21013,23 @@ async function discoverAllNativeTools(ctx, store, standaloneKey) {
 function allowedPostActivationNames(settings, nativeMap) {
   const names = [];
   if (settings.groups.filesRead) {
-    for (const name9 of NATIVE_READ_TOOLS) {
-      if (nativeMap.has(name9)) names.push(name9);
+    for (const name10 of NATIVE_READ_TOOLS) {
+      if (nativeMap.has(name10)) names.push(name10);
     }
   }
   if (settings.groups.filesWrite) {
-    for (const name9 of NATIVE_WRITE_TOOLS) {
-      if (nativeMap.has(name9)) names.push(name9);
+    for (const name10 of NATIVE_WRITE_TOOLS) {
+      if (nativeMap.has(name10)) names.push(name10);
     }
   }
   if (settings.groups.commands) {
-    for (const name9 of NATIVE_COMMAND_TOOLS) {
-      if (nativeMap.has(name9)) names.push(name9);
+    for (const name10 of NATIVE_COMMAND_TOOLS) {
+      if (nativeMap.has(name10)) names.push(name10);
     }
   }
   if (settings.groups.passthrough) {
-    for (const name9 of settings.passthroughAllow) {
-      if (!CORE_NATIVE_TOOL_SET.has(name9) && nativeMap.has(name9)) names.push(name9);
+    for (const name10 of settings.passthroughAllow) {
+      if (!CORE_NATIVE_TOOL_SET.has(name10) && nativeMap.has(name10)) names.push(name10);
     }
   }
   return names;
@@ -21068,31 +21076,31 @@ async function listExposedTools(ctx, store, hooks = {}) {
     }
   ];
   if (settings.groups.sessions) {
-    for (const name9 of NATIVE_SESSION_TOOLS) {
-      const native = nativeMap.get(name9);
+    for (const name10 of NATIVE_SESSION_TOOLS) {
+      const native = nativeMap.get(name10);
       if (!native) continue;
-      const description = name9 === "session_list" ? `${prefix} ${native.description}` : name9 === "session_search" ? `[Requires dsh_mcp_activate] ${native.description}` : native.description;
+      const description = name10 === "session_list" ? `${prefix} ${native.description}` : name10 === "session_search" ? `[Requires dsh_mcp_activate] ${native.description}` : native.description;
       list2.push({
-        name: name9,
+        name: name10,
         description,
         inputSchema: native.inputSchema
       });
     }
   }
-  for (const name9 of allowedPostActivationNames(settings, nativeMap)) {
-    const native = nativeMap.get(name9);
+  for (const name10 of allowedPostActivationNames(settings, nativeMap)) {
+    const native = nativeMap.get(name10);
     if (!native) continue;
     list2.push({
-      name: name9,
-      description: `[Requires dsh_mcp_activate] ${native.description || `DSH native tool: ${name9}`}`,
+      name: name10,
+      description: `[Requires dsh_mcp_activate] ${native.description || `DSH native tool: ${name10}`}`,
       inputSchema: native.inputSchema
     });
   }
   return list2;
 }
-function extractBatchOutcome(name9, batch) {
+function extractBatchOutcome(name10, batch) {
   const first = batch?.results?.[0] ?? batch?.outcomes?.[0];
-  if (!first) throw new Error(`\u5DE5\u5177 "${name9}" \u672A\u8FD4\u56DE\u7ED3\u679C\u3002`);
+  if (!first) throw new Error(`\u5DE5\u5177 "${name10}" \u672A\u8FD4\u56DE\u7ED3\u679C\u3002`);
   const result = first.result ?? first;
   const blocks = result.content ?? [];
   const text5 = Array.isArray(blocks) ? blocks.filter((b) => b?.type === "text").map((b) => b.text).join("\n") || JSON.stringify(blocks) : typeof result === "string" ? result : JSON.stringify(result);
@@ -21115,31 +21123,31 @@ async function resolveActiveMcpAgent(ctx, store, hooks = {}) {
   await hooks.onActivateSession?.(agent);
   return agent;
 }
-async function executeDefinitionStandalone(ctx, definition, { name: name9, args, agent, signal, toolContext }) {
+async function executeDefinitionStandalone(ctx, definition, { name: name10, args, agent, signal, toolContext }) {
   const pipelineCtx = toolContext ?? ctx;
   const toolsService = getService(pipelineCtx, "tools") ?? getService(ctx, "tools");
   const callId = `dsh-mcp-${randomUUID17()}`;
   const callBlock = {
     type: "tool-call",
     id: callId,
-    name: name9,
+    name: name10,
     arguments: JSON.stringify(args ?? {})
   };
   if (typeof pipelineCtx.waterfall === "function" && typeof toolsService?.checkGuards === "function" && typeof definition?.output?.render === "function") {
     const pipeline2 = new ToolExecutionPipeline(pipelineCtx, {
-      get: (requested) => requested === name9 ? definition : void 0
+      get: (requested) => requested === name10 ? definition : void 0
     });
     const batch = await executeToolBatch({
       calls: [callBlock],
       ...agent ? { agent } : {},
       signal
     }, pipeline2);
-    return extractBatchOutcome(name9, batch);
+    return extractBatchOutcome(name10, batch);
   }
   if (typeof definition?.execute === "function") {
     const raw = await definition.execute(args, {
       callId,
-      name: name9,
+      name: name10,
       arguments: args,
       ...agent ? { agent } : {},
       signal,
@@ -21162,11 +21170,11 @@ async function executeDefinitionStandalone(ctx, definition, { name: name9, args,
       ...agent ? { agent } : {},
       signal
     });
-    return extractBatchOutcome(name9, batch);
+    return extractBatchOutcome(name10, batch);
   }
-  throw new Error(`\u5DE5\u5177 "${name9}" \u5F53\u524D\u4E0D\u53EF\u6267\u884C\u3002`);
+  throw new Error(`\u5DE5\u5177 "${name10}" \u5F53\u524D\u4E0D\u53EF\u6267\u884C\u3002`);
 }
-async function executeMirroredTool(ctx, store, agent, { name: name9, args, signal }) {
+async function executeMirroredTool(ctx, store, agent, { name: name10, args, signal }) {
   const session = agent.session;
   const settings = store.getSettings();
   const toolsService = getService(ctx, "tools");
@@ -21175,7 +21183,7 @@ async function executeMirroredTool(ctx, store, agent, { name: name9, args, signa
   const callBlock = {
     type: "tool-call",
     id: callId,
-    name: name9,
+    name: name10,
     arguments: JSON.stringify(args ?? {})
   };
   return enqueueOnSession(session, async () => {
@@ -21201,7 +21209,7 @@ async function executeMirroredTool(ctx, store, agent, { name: name9, args, signa
         signal,
         log: { turn, step }
       });
-      const outcome = extractBatchOutcome(name9, batch);
+      const outcome = extractBatchOutcome(name10, batch);
       appendSafe(session, "step/end", { turn, step });
       appendSafe(session, "turn/end", { turn, reason: { kind: "completed" } });
       await store.touchMcpSession(agent.id);
@@ -21251,9 +21259,9 @@ function recordStandaloneReceipt(outcome) {
   } catch {
   }
 }
-function prepareSessionToolArgs(store, name9, args) {
+function prepareSessionToolArgs(store, name10, args) {
   const targetId = typeof args.session_id === "string" ? args.session_id.trim() : "";
-  if (name9 === "session_send_message" && args.reply_to === void 0) {
+  if (name10 === "session_send_message" && args.reply_to === void 0) {
     if (targetId && store.isMcpSession(targetId)) {
       throw new Error("\u8BE5\u4F1A\u8BDD\u4E3A\u8FDC\u7AEF MCP \u4E13\u5C5E\u53EA\u8BFB\u5360\u4F4D\u4F1A\u8BDD\uFF0C\u4E0D\u80FD\u4F5C\u4E3A\u666E\u901A\u4F1A\u8BDD\u53D1\u9001\u5BF9\u8BDD\u6D88\u606F\uFF1B\u8BF7\u4F7F\u7528 dsh_mcp_activate \u6FC0\u6D3B\u5B83\u3002");
     }
@@ -21263,28 +21271,28 @@ function prepareSessionToolArgs(store, name9, args) {
       notify_on_complete: false
     };
   }
-  if (name9 === "session_configure") {
+  if (name10 === "session_configure") {
     if (targetId && store.isMcpSession(targetId)) {
       throw new Error("\u8BE5\u4F1A\u8BDD\u4E3A\u8FDC\u7AEF MCP \u4E13\u5C5E\u53EA\u8BFB\u5360\u4F4D\u4F1A\u8BDD\uFF0C\u4E0D\u652F\u6301\u4F5C\u4E3A\u666E\u901A\u4F1A\u8BDD\u4FEE\u6539\u914D\u7F6E\u3002");
     }
     return args;
   }
-  if (name9 === "session_archive" && targetId && targetId === store.getActiveSessionId()) {
+  if (name10 === "session_archive" && targetId && targetId === store.getActiveSessionId()) {
     throw new Error("\u4E0D\u80FD\u5F52\u6863\u5F53\u524D\u6B63\u5728\u5360\u4F4D\u7684 MCP \u4F1A\u8BDD\uFF0C\u8BF7\u5148\u8C03\u7528 dsh_mcp_deactivate \u91CA\u653E\u5360\u4F4D\u3002");
   }
-  if (name9 === "session_create" && args.message !== void 0) {
+  if (name10 === "session_create" && args.message !== void 0) {
     return { ...args, notify_on_complete: false };
   }
   return args;
 }
-async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
+async function callExposedTool(ctx, store, name10, rawArgs, signal, hooks = {}) {
   const started = Date.now();
   const settings = store.getSettings();
   const args = rawArgs && typeof rawArgs === "object" ? rawArgs : {};
   const standaloneKey = hooks.getToolScope?.();
   try {
     let outcome;
-    if (name9 === "dsh_mcp_status") {
+    if (name10 === "dsh_mcp_status") {
       const summary = store.sessionsSummary();
       const workspaces = await getWorkspaces(ctx);
       const result = {
@@ -21297,7 +21305,7 @@ async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
         groups: settings.groups
       };
       outcome = { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], isError: false };
-    } else if (name9 === "dsh_mcp_activate") {
+    } else if (name10 === "dsh_mcp_activate") {
       const controller = getService(ctx, "sessionController");
       if (!controller?.resolveAgent) throw new Error("\u5F53\u524D DSH \u73AF\u5883\u4E0D\u652F\u6301\u4F1A\u8BDD\u7BA1\u7406\u3002");
       const requestedId = typeof args.session_id === "string" ? args.session_id.trim() : "";
@@ -21370,7 +21378,7 @@ async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
         unlocked_tools: ["dsh_mcp_note", ...sessionTools, ...allowedPostActivationNames(settings, nativeMap)]
       };
       outcome = { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], isError: false };
-    } else if (name9 === "dsh_mcp_deactivate") {
+    } else if (name10 === "dsh_mcp_deactivate") {
       const prevId = store.getActiveSessionId();
       if (prevId) {
         const controller = getService(ctx, "sessionController");
@@ -21384,7 +21392,7 @@ async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
         content: [{ type: "text", text: JSON.stringify({ deactivated: true, previous_session_id: prevId }, null, 2) }],
         isError: false
       };
-    } else if (name9 === "dsh_mcp_note") {
+    } else if (name10 === "dsh_mcp_note") {
       const text5 = String(args.text ?? "").trim();
       if (!text5) throw new Error("text \u4E0D\u80FD\u4E3A\u7A7A\u3002");
       const agent = await resolveActiveMcpAgent(ctx, store, hooks);
@@ -21395,13 +21403,13 @@ async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
         isError: false
       };
     } else {
-      if (BLOCKED_NATIVE_TOOLS.has(name9)) {
-        throw new Error(`\u5DE5\u5177 "${name9}" \u5C5E\u4E8E\u5185\u90E8\u53D7\u9650\u5DE5\u5177\uFF0C\u7981\u6B62\u901A\u8FC7\u8FDC\u7AEF MCP \u8C03\u7528\u3002`);
+      if (BLOCKED_NATIVE_TOOLS.has(name10)) {
+        throw new Error(`\u5DE5\u5177 "${name10}" \u5C5E\u4E8E\u5185\u90E8\u53D7\u9650\u5DE5\u5177\uFF0C\u7981\u6B62\u901A\u8FC7\u8FDC\u7AEF MCP \u8C03\u7528\u3002`);
       }
-      const isSessionTool = NATIVE_SESSION_TOOLS.includes(name9);
-      const isRead = NATIVE_READ_TOOLS.includes(name9);
-      const isWrite = NATIVE_WRITE_TOOLS.includes(name9);
-      const isCmd = NATIVE_COMMAND_TOOLS.includes(name9);
+      const isSessionTool = NATIVE_SESSION_TOOLS.includes(name10);
+      const isRead = NATIVE_READ_TOOLS.includes(name10);
+      const isWrite = NATIVE_WRITE_TOOLS.includes(name10);
+      const isCmd = NATIVE_COMMAND_TOOLS.includes(name10);
       if (isSessionTool) {
         if (!settings.groups.sessions) throw new Error("\u4F1A\u8BDD\u534F\u4F5C\u4E0E\u4F1A\u8BDD\u67E5\u8BE2\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
       } else if (isRead) {
@@ -21410,29 +21418,29 @@ async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
         if (!settings.groups.filesWrite) throw new Error("\u539F\u751F\u6587\u4EF6\u5199\u5165\u4E0E\u7F16\u8F91\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
       } else if (isCmd) {
         if (!settings.groups.commands) throw new Error("\u539F\u751F\u547D\u4EE4\u884C\u4E0E\u540E\u53F0\u4EFB\u52A1\u5DE5\u5177\u7EC4\u672A\u542F\u7528\u3002");
-      } else if (!settings.groups.passthrough || !settings.passthroughAllow.includes(name9)) {
-        throw new Error(`\u5DE5\u5177 "${name9}" \u672A\u5728 DSH \u8FDC\u7AEF MCP \u767D\u540D\u5355\u4E2D\u542F\u7528\u3002`);
+      } else if (!settings.groups.passthrough || !settings.passthroughAllow.includes(name10)) {
+        throw new Error(`\u5DE5\u5177 "${name10}" \u672A\u5728 DSH \u8FDC\u7AEF MCP \u767D\u540D\u5355\u4E2D\u542F\u7528\u3002`);
       }
       const activeId = store.getActiveSessionId();
-      if (!activeId && (!isSessionTool || name9 === "session_search")) {
+      if (!activeId && (!isSessionTool || name10 === "session_search")) {
         throw new Error("\u5C1A\u672A\u6FC0\u6D3B MCP \u5360\u4F4D\u4F1A\u8BDD\uFF1A\u5728\u8C03\u7528\u5DE5\u4F5C\u533A/\u6587\u4EF6/\u547D\u4EE4\u884C\u5DE5\u5177\u524D\uFF0C\u5FC5\u987B\u5148\u8C03\u7528 dsh_mcp_activate\uFF08\u4F20\u5165 cwd \u521B\u5EFA\u4E13\u5C5E\u53EA\u8BFB MCP \u4F1A\u8BDD\uFF0C\u6216\u4F20\u5165\u5DF2\u6709 MCP \u4F1A\u8BDD\u7684 session_id \u91CD\u65B0\u6FC0\u6D3B\uFF09\u3002\u672A\u6FC0\u6D3B\u524D\u4EC5\u53EF\u4F7F\u7528 session_* \u4F1A\u8BDD\u67E5\u8BE2\u4E0E\u534F\u4F5C\u6307\u6325\u5DE5\u5177\u3002");
       }
       const activeAgent = activeId ? await resolveActiveMcpAgent(ctx, store, hooks) : null;
       const nativeList = await discoverAllNativeTools(ctx, store, standaloneKey);
-      const nativeEntry = nativeList.find((t) => t.name === name9);
+      const nativeEntry = nativeList.find((t) => t.name === name10);
       if (!nativeEntry) {
         throw new Error(
-          isSessionTool ? `\u5F53\u524D\u672A\u6CE8\u518C\u4F1A\u8BDD\u5DE5\u5177 "${name9}"\uFF08\u8BF7\u786E\u8BA4\u201C\u8BBE\u7F6E \u2192 alps-dsh \u2192 \u4F1A\u8BDD\u534F\u4F5C\u201D\u5DF2\u5F00\u542F\uFF09\u3002` : `\u5F53\u524D DSH \u73AF\u5883\u672A\u6CE8\u518C\u5DE5\u5177 "${name9}"\u3002`
+          isSessionTool ? `\u5F53\u524D\u672A\u6CE8\u518C\u4F1A\u8BDD\u5DE5\u5177 "${name10}"\uFF08\u8BF7\u786E\u8BA4\u201C\u8BBE\u7F6E \u2192 alps-dsh \u2192 \u4F1A\u8BDD\u534F\u4F5C\u201D\u5DF2\u5F00\u542F\uFF09\u3002` : `\u5F53\u524D DSH \u73AF\u5883\u672A\u6CE8\u518C\u5DE5\u5177 "${name10}"\u3002`
         );
       }
-      const effectiveArgs = isSessionTool ? prepareSessionToolArgs(store, name9, args) : args;
-      const useStandaloneWait = name9 === "session_wait" && Array.isArray(effectiveArgs.message_ids) && effectiveArgs.message_ids.length > 0 && effectiveArgs.message_ids.every((id2) => standaloneMessageIds.has(id2));
+      const effectiveArgs = isSessionTool ? prepareSessionToolArgs(store, name10, args) : args;
+      const useStandaloneWait = name10 === "session_wait" && Array.isArray(effectiveArgs.message_ids) && effectiveArgs.message_ids.length > 0 && effectiveArgs.message_ids.every((id2) => standaloneMessageIds.has(id2));
       if (!activeAgent || useStandaloneWait) {
         let queryAgent;
-        if (QUERY_SESSION_TOOLS.includes(name9)) {
+        if (QUERY_SESSION_TOOLS.includes(name10)) {
           const targetSessionId = typeof effectiveArgs.session_id === "string" ? effectiveArgs.session_id.trim() : "";
           if (!targetSessionId) {
-            throw new Error(`\u672A\u6FC0\u6D3B MCP \u5360\u4F4D\u4F1A\u8BDD\u524D\u8C03\u7528 "${name9}" \u987B\u663E\u5F0F\u63D0\u4F9B session_id\uFF0C\u6216\u5148\u8C03\u7528 dsh_mcp_activate\u3002`);
+            throw new Error(`\u672A\u6FC0\u6D3B MCP \u5360\u4F4D\u4F1A\u8BDD\u524D\u8C03\u7528 "${name10}" \u987B\u663E\u5F0F\u63D0\u4F9B session_id\uFF0C\u6216\u5148\u8C03\u7528 dsh_mcp_activate\u3002`);
           }
           const controller = getService(ctx, "sessionController");
           const resolved = await controller?.resolveAgent?.(targetSessionId);
@@ -21440,28 +21448,28 @@ async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
           queryAgent = resolved.agent;
         }
         outcome = await executeDefinitionStandalone(ctx, nativeEntry.definition, {
-          name: name9,
+          name: name10,
           args: effectiveArgs,
           agent: queryAgent,
           signal,
           toolContext: hooks.getToolContext?.()
         });
-        if (name9 === "session_send_message" || name9 === "session_create") {
+        if (name10 === "session_send_message" || name10 === "session_create") {
           recordStandaloneReceipt(outcome);
         }
       } else {
         outcome = await executeMirroredTool(ctx, store, activeAgent, {
-          name: name9,
+          name: name10,
           args: effectiveArgs,
           signal
         });
       }
-      if (name9 === "session_list") {
+      if (name10 === "session_list") {
         outcome = enrichSessionListOutcome(outcome, store);
       }
     }
     store.recordAudit({
-      tool: name9,
+      tool: name10,
       ok: !outcome.isError,
       durationMs: Date.now() - started,
       summary: summarizeArgs(args),
@@ -21471,7 +21479,7 @@ async function callExposedTool(ctx, store, name9, rawArgs, signal, hooks = {}) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     store.recordAudit({
-      tool: name9,
+      tool: name10,
       ok: false,
       durationMs: Date.now() - started,
       summary: summarizeArgs(args),
@@ -22413,6 +22421,1915 @@ function apply8(ctx) {
   }, "dsh-mcp: local MCP server, session lock and owner route");
 }
 
+// src/modules/wecom-bot/host.js
+var host_exports9 = {};
+__export(host_exports9, {
+  apply: () => apply9,
+  createWecomBotRuntime: () => createWecomBotRuntime,
+  inject: () => inject9,
+  name: () => name9
+});
+
+// src/modules/wecom-bot/contract.js
+var MANAGEMENT_ROUTE2 = "/alps-dsh/wecom-bot/manage";
+var DEFAULT_WS_URL = "wss://openws.work.weixin.qq.com";
+var PERMISSIONS2 = Object.freeze(["default", "read-only", "workspace-write", "danger-full-access"]);
+var DELIVERY_MODES2 = Object.freeze(["steer", "queue"]);
+var ACCESS_MODES = Object.freeze(["owner", "allowlist", "all"]);
+var MAX_WECOM_STREAM_BYTES = 19e3;
+var MAX_ACTIVITY_ENTRIES = 30;
+var DEFAULT_SETTINGS2 = Object.freeze({
+  botId: "",
+  wsUrl: DEFAULT_WS_URL,
+  defaultCwd: "",
+  permission: "default",
+  deliveryMode: "steer",
+  accessMode: "owner",
+  ownerUserId: "",
+  allowedUsers: [],
+  welcomeText: "\u5DF2\u8FDE\u63A5\u672C\u5730 DSH \u667A\u80FD\u52A9\u624B\u3002\u76F4\u63A5\u53D1\u6D88\u606F\u5373\u53EF\u5BF9\u8BDD\uFF0C\u53D1\u9001 /help \u67E5\u770B\u547D\u4EE4\u3002",
+  showToolProgress: true
+});
+function normalizeBotId(value) {
+  if (typeof value !== "string") return "";
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (trimmed.length > 128 || /[\s\0]/.test(trimmed)) {
+    throw new Error("Bot ID \u683C\u5F0F\u65E0\u6548\uFF08\u4E0D\u80FD\u5305\u542B\u7A7A\u767D\u5B57\u7B26\uFF09\u3002");
+  }
+  return trimmed;
+}
+function normalizeWsUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return DEFAULT_WS_URL;
+  const trimmed = value.trim();
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error("\u957F\u8FDE\u63A5\u5730\u5740\u5FC5\u987B\u662F\u6709\u6548\u7684 ws:// \u6216 wss:// URL\u3002");
+  }
+  if (parsed.protocol !== "wss:" && parsed.protocol !== "ws:") {
+    throw new Error("\u957F\u8FDE\u63A5\u5730\u5740\u534F\u8BAE\u5FC5\u987B\u662F wss:// \u6216 ws://\u3002");
+  }
+  return parsed.toString().replace(/\/$/, "") === `${parsed.protocol}//${parsed.host}` ? `${parsed.protocol}//${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}${parsed.search}` : trimmed;
+}
+function normalizeAllowedUsers(input) {
+  const rawList = Array.isArray(input) ? input : typeof input === "string" ? input.split(/[\n,;，；\s]+/) : [];
+  const seen = /* @__PURE__ */ new Set();
+  const result = [];
+  for (const item2 of rawList) {
+    if (typeof item2 !== "string") continue;
+    const trimmed = item2.trim();
+    if (!trimmed || trimmed.includes("\0") || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    result.push(trimmed);
+    if (result.length >= 200) break;
+  }
+  return result;
+}
+function normalizeCwd(value) {
+  if (typeof value !== "string") return "";
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (trimmed.includes("\0") || trimmed.length > 520) {
+    throw new Error("\u9ED8\u8BA4\u5DE5\u4F5C\u533A\u8DEF\u5F84\u65E0\u6548\u3002");
+  }
+  return trimmed;
+}
+function normalizeWelcomeText(value) {
+  if (typeof value !== "string") return DEFAULT_SETTINGS2.welcomeText;
+  const trimmed = value.trim();
+  return trimmed.slice(0, 1e3);
+}
+function maskSecret(secret) {
+  if (typeof secret !== "string" || !secret) return "";
+  if (secret.length <= 6) return "\u2022\u2022\u2022\u2022\u2022\u2022";
+  return `\u2022\u2022\u2022\u2022\u2022\u2022${secret.slice(-4)}`;
+}
+function truncateUtf8(text5, maxBytes2 = MAX_WECOM_STREAM_BYTES, suffix = "\n\n\u2026(\u5185\u5BB9\u8FC7\u957F\u5DF2\u622A\u65AD)") {
+  const str = String(text5 ?? "");
+  if (Buffer.byteLength(str, "utf8") <= maxBytes2) return str;
+  const suffixBytes = Buffer.byteLength(suffix, "utf8");
+  const useSuffix = maxBytes2 > suffixBytes;
+  const budget = useSuffix ? maxBytes2 - suffixBytes : Math.max(0, maxBytes2);
+  let bytes = 0;
+  let out = "";
+  for (const ch of str) {
+    const chBytes = Buffer.byteLength(ch, "utf8");
+    if (bytes + chBytes > budget) break;
+    out += ch;
+    bytes += chBytes;
+  }
+  return useSuffix ? out + suffix : out;
+}
+function splitUtf8Chunks(text5, maxBytes2 = MAX_WECOM_STREAM_BYTES) {
+  const str = String(text5 ?? "");
+  if (!str) return [""];
+  if (Buffer.byteLength(str, "utf8") <= maxBytes2) return [str];
+  const chunks = [];
+  let current = "";
+  let currentBytes = 0;
+  for (const ch of str) {
+    const chBytes = Buffer.byteLength(ch, "utf8");
+    if (current && currentBytes + chBytes > maxBytes2) {
+      chunks.push(current);
+      current = ch;
+      currentBytes = chBytes;
+    } else {
+      current += ch;
+      currentBytes += chBytes;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+// src/modules/wecom-bot/bridge.js
+import { randomBytes as randomBytes5 } from "node:crypto";
+import { mkdir as mkdir7, realpath as realpath11, stat as stat3, writeFile as writeFile4 } from "node:fs/promises";
+import { isAbsolute as isAbsolute13, join as join19 } from "node:path";
+
+// src/modules/wecom-bot/ws-client.js
+import { createDecipheriv, randomBytes as randomBytes4 } from "node:crypto";
+var WsCmd = Object.freeze({
+  SUBSCRIBE: "aibot_subscribe",
+  HEARTBEAT: "ping",
+  RESPONSE: "aibot_respond_msg",
+  RESPONSE_WELCOME: "aibot_respond_welcome_msg",
+  RESPONSE_UPDATE: "aibot_respond_update_msg",
+  SEND_MSG: "aibot_send_msg",
+  CALLBACK: "aibot_msg_callback",
+  EVENT_CALLBACK: "aibot_event_callback"
+});
+function generateReqId(prefix = "req") {
+  return `${prefix}_${Date.now()}_${randomBytes4(4).toString("hex")}`;
+}
+function decryptWecomMedia(encryptedBuffer, aesKey) {
+  const input = Buffer.isBuffer(encryptedBuffer) ? encryptedBuffer : Buffer.from(encryptedBuffer ?? []);
+  if (!input.length) throw new Error("decryptWecomMedia: empty payload");
+  if (typeof aesKey !== "string" || !aesKey.trim()) return input;
+  const trimmed = aesKey.trim();
+  const paddedBase64 = trimmed.length % 4 === 0 ? trimmed : trimmed.padEnd(trimmed.length + (4 - trimmed.length % 4), "=");
+  const key = Buffer.from(paddedBase64, "base64");
+  if (key.length !== 32) {
+    throw new Error(`decryptWecomMedia: invalid AES key length (${key.length}, expected 32)`);
+  }
+  const iv = key.subarray(0, 16);
+  const decipher = createDecipheriv("aes-256-cbc", key, iv);
+  decipher.setAutoPadding(false);
+  const decrypted = Buffer.concat([decipher.update(input), decipher.final()]);
+  if (!decrypted.length) throw new Error("decryptWecomMedia: empty decrypted payload");
+  const padLen = decrypted[decrypted.length - 1];
+  if (padLen < 1 || padLen > 32 || padLen > decrypted.length) {
+    throw new Error(`decryptWecomMedia: invalid PKCS#7 padding (${padLen})`);
+  }
+  for (let i = decrypted.length - padLen; i < decrypted.length; i++) {
+    if (decrypted[i] !== padLen) {
+      throw new Error("decryptWecomMedia: corrupted PKCS#7 padding bytes");
+    }
+  }
+  return decrypted.subarray(0, decrypted.length - padLen);
+}
+function detectImageMediaType2(buffer) {
+  if (!buffer || buffer.length < 12) return null;
+  if (buffer[0] === 137 && buffer[1] === 80 && buffer[2] === 78 && buffer[3] === 71) return "image/png";
+  if (buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255) return "image/jpeg";
+  if (buffer[0] === 71 && buffer[1] === 73 && buffer[2] === 70 && buffer[3] === 56) return "image/gif";
+  if (buffer[0] === 82 && buffer[1] === 73 && buffer[2] === 70 && buffer[3] === 70 && buffer[8] === 87 && buffer[9] === 69 && buffer[10] === 66 && buffer[11] === 80) {
+    return "image/webp";
+  }
+  return null;
+}
+function parseContentDispositionFilename(header) {
+  if (typeof header !== "string" || !header) return "";
+  const utf8Match = header.match(/filename\*=UTF-8''([^;\s]+)/i);
+  if (utf8Match) {
+    try {
+      return decodeURIComponent(utf8Match[1]);
+    } catch {
+    }
+  }
+  const plainMatch = header.match(/filename="?([^";\r\n]+)"?/i);
+  if (plainMatch) {
+    try {
+      return decodeURIComponent(plainMatch[1].trim());
+    } catch {
+      return plainMatch[1].trim();
+    }
+  }
+  return "";
+}
+async function downloadAndDecryptMedia(url, aesKey, {
+  fetchImpl = globalThis.fetch,
+  maxBytes: maxBytes2 = 20 * 1024 * 1024,
+  timeoutMs = 2e4
+} = {}) {
+  if (typeof fetchImpl !== "function") throw new Error("fetch is unavailable in this runtime");
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error("Media download timed out")), timeoutMs);
+  try {
+    const response = await fetchImpl(url, { signal: controller.signal });
+    if (!response.ok) throw new Error(`Media download failed (HTTP ${response.status})`);
+    const contentLength = Number(response.headers?.get?.("content-length") || 0);
+    if (contentLength > maxBytes2) throw new Error(`Media exceeds limit (${contentLength} > ${maxBytes2} bytes)`);
+    const arrayBuffer = await response.arrayBuffer();
+    if (arrayBuffer.byteLength > maxBytes2) throw new Error(`Media exceeds limit (${arrayBuffer.byteLength} > ${maxBytes2} bytes)`);
+    const raw = Buffer.from(arrayBuffer);
+    const buffer = aesKey ? decryptWecomMedia(raw, aesKey) : raw;
+    const filename = parseContentDispositionFilename(response.headers?.get?.("content-disposition") || "");
+    return { buffer, filename, mediaType: detectImageMediaType2(buffer) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function attachSocket(ws, handlers) {
+  if (typeof ws.addEventListener === "function") {
+    const onOpen2 = () => handlers.open();
+    const onMessage2 = async (event) => {
+      try {
+        let text5 = "";
+        const data = event?.data;
+        if (typeof data === "string") text5 = data;
+        else if (data instanceof ArrayBuffer || ArrayBuffer.isView(data)) text5 = Buffer.from(data).toString("utf8");
+        else if (data && typeof data.text === "function") text5 = await data.text();
+        else text5 = String(data ?? "");
+        handlers.message(text5);
+      } catch (err) {
+        handlers.error(err instanceof Error ? err : new Error(String(err)));
+      }
+    };
+    const onClose2 = (event) => handlers.close(event?.code ?? 1e3, String(event?.reason ?? ""));
+    const onError2 = (event) => handlers.error(event?.error instanceof Error ? event.error : new Error(event?.message || "WebSocket error"));
+    ws.addEventListener("open", onOpen2);
+    ws.addEventListener("message", onMessage2);
+    ws.addEventListener("close", onClose2);
+    ws.addEventListener("error", onError2);
+    return () => {
+      try {
+        ws.removeEventListener?.("open", onOpen2);
+        ws.removeEventListener?.("message", onMessage2);
+        ws.removeEventListener?.("close", onClose2);
+        ws.removeEventListener?.("error", onError2);
+      } catch {
+      }
+    };
+  }
+  const onOpen = () => handlers.open();
+  const onMessage = (data) => handlers.message(Buffer.isBuffer(data) ? data.toString("utf8") : String(data ?? ""));
+  const onClose = (code, reason) => handlers.close(code ?? 1e3, Buffer.isBuffer(reason) ? reason.toString("utf8") : String(reason ?? ""));
+  const onError = (err) => handlers.error(err instanceof Error ? err : new Error(String(err)));
+  ws.on("open", onOpen);
+  ws.on("message", onMessage);
+  ws.on("close", onClose);
+  ws.on("error", onError);
+  return () => {
+    try {
+      ws.removeAllListeners?.();
+    } catch {
+    }
+  };
+}
+function closeSocket(ws) {
+  if (!ws) return;
+  try {
+    if (typeof ws.terminate === "function") ws.terminate();
+    else ws.close();
+  } catch {
+  }
+}
+function createWecomWsClient({
+  WebSocketImpl = globalThis.WebSocket,
+  heartbeatIntervalMs = 3e4,
+  reconnectBaseDelayMs = 1e3,
+  reconnectMaxDelayMs = 3e4,
+  maxReconnectAttempts = -1,
+  maxAuthFailureAttempts = 3,
+  replyAckTimeoutMs = 5e3,
+  maxReplyQueueSize = 200,
+  logger,
+  onMessage,
+  onEvent,
+  onStatusChange
+} = {}) {
+  let ws = null;
+  let detachSocket = null;
+  let heartbeatTimer = null;
+  let reconnectTimer = null;
+  let manualClose = true;
+  let lastCloseWasAuthFailure = false;
+  let missedPongCount = 0;
+  let reconnectAttempts = 0;
+  let authFailureAttempts = 0;
+  let pendingAckSeq = 0;
+  let botId = "";
+  let secret = "";
+  let wsUrl = DEFAULT_WS_URL;
+  let state = "unconfigured";
+  let lastError = "";
+  let connectedAt = null;
+  const replyQueues = /* @__PURE__ */ new Map();
+  const pendingAcks = /* @__PURE__ */ new Map();
+  function setStatus(nextState, errorMessage = lastError) {
+    const changed = state !== nextState || lastError !== errorMessage;
+    state = nextState;
+    lastError = errorMessage;
+    if (changed) onStatusChange?.(snapshot3());
+  }
+  function snapshot3() {
+    return {
+      state,
+      connected: Boolean(ws && ws.readyState === 1),
+      authenticated: state === "authenticated",
+      lastError,
+      connectedAt,
+      reconnectAttempts,
+      wsUrl
+    };
+  }
+  function stopHeartbeat() {
+    if (heartbeatTimer) {
+      clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
+    }
+  }
+  function startHeartbeat() {
+    stopHeartbeat();
+    heartbeatTimer = setInterval(() => {
+      if (missedPongCount >= 2) {
+        logger?.warn?.("[wecom-bot] Heartbeat timed out, reconnecting WebSocket");
+        stopHeartbeat();
+        const current = ws;
+        if (current) closeSocket(current);
+        return;
+      }
+      missedPongCount++;
+      try {
+        sendRaw({ cmd: WsCmd.HEARTBEAT, headers: { req_id: generateReqId(WsCmd.HEARTBEAT) } });
+      } catch (err) {
+        logger?.warn?.(`[wecom-bot] Heartbeat send failed: ${err.message}`);
+      }
+    }, heartbeatIntervalMs);
+    heartbeatTimer.unref?.();
+  }
+  function clearPendingReplies(reason) {
+    const rejected = /* @__PURE__ */ new Set();
+    for (const [reqId, pending] of pendingAcks) {
+      clearTimeout(pending.timer);
+      rejected.add(pending.reject);
+      pending.reject(new Error(`${reason} (req_id=${reqId})`));
+    }
+    pendingAcks.clear();
+    for (const [reqId, queue2] of replyQueues) {
+      for (const item2 of queue2) {
+        if (!rejected.has(item2.reject)) {
+          item2.reject(new Error(`${reason} (req_id=${reqId})`));
+        }
+      }
+    }
+    replyQueues.clear();
+  }
+  function sendRaw(frame) {
+    if (!ws || ws.readyState !== 1) {
+      throw new Error("\u4F01\u4E1A\u5FAE\u4FE1\u957F\u8FDE\u63A5\u5C1A\u672A\u5C31\u7EEA");
+    }
+    ws.send(JSON.stringify(frame));
+  }
+  function processReplyQueue(reqId) {
+    if (pendingAcks.has(reqId)) return;
+    const queue2 = replyQueues.get(reqId);
+    if (!queue2 || queue2.length === 0) {
+      replyQueues.delete(reqId);
+      return;
+    }
+    const head = queue2[0];
+    try {
+      sendRaw(head.frame);
+    } catch (err) {
+      queue2.shift();
+      head.reject(err);
+      queueMicrotask(() => processReplyQueue(reqId));
+      return;
+    }
+    const seq = ++pendingAckSeq;
+    const timer = setTimeout(() => {
+      const cur = pendingAcks.get(reqId);
+      if (!cur || cur.seq !== seq) return;
+      pendingAcks.delete(reqId);
+      queue2.shift();
+      head.reject(new Error(`WeCom reply ack timed out (${replyAckTimeoutMs}ms)`));
+      processReplyQueue(reqId);
+    }, replyAckTimeoutMs);
+    timer.unref?.();
+    pendingAcks.set(reqId, { resolve: head.resolve, reject: head.reject, timer, seq });
+  }
+  function handleReplyAck(reqId, frame) {
+    const pending = pendingAcks.get(reqId);
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    pendingAcks.delete(reqId);
+    const queue2 = replyQueues.get(reqId);
+    if (queue2) queue2.shift();
+    if (frame.errcode && frame.errcode !== 0) {
+      const error = Object.assign(
+        new Error(`WeCom reply error (${frame.errcode}): ${frame.errmsg || "unknown"}`),
+        { errcode: frame.errcode, errmsg: frame.errmsg }
+      );
+      pending.reject(error);
+    } else {
+      pending.resolve(frame);
+    }
+    processReplyQueue(reqId);
+  }
+  function scheduleReconnect() {
+    if (manualClose) return;
+    if (lastCloseWasAuthFailure) {
+      if (maxAuthFailureAttempts !== -1 && authFailureAttempts >= maxAuthFailureAttempts) {
+        setStatus("auth_failed", lastError || "\u4F01\u4E1A\u5FAE\u4FE1\u673A\u5668\u4EBA\u8BA4\u8BC1\u8FDE\u7EED\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5 Bot ID \u4E0E Secret\u3002");
+        return;
+      }
+      authFailureAttempts++;
+      const delay3 = Math.min(reconnectBaseDelayMs * 2 ** (authFailureAttempts - 1), reconnectMaxDelayMs);
+      setStatus("reconnecting", lastError || `\u8BA4\u8BC1\u5931\u8D25\uFF0C\u5C06\u5728 ${Math.round(delay3 / 1e3)}s \u540E\u91CD\u8BD5\u2026`);
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        if (!manualClose) openConnection();
+      }, delay3);
+      reconnectTimer.unref?.();
+      return;
+    }
+    if (maxReconnectAttempts !== -1 && reconnectAttempts >= maxReconnectAttempts) {
+      setStatus("error", lastError || "\u4F01\u4E1A\u5FAE\u4FE1\u957F\u8FDE\u63A5\u91CD\u8FDE\u6B21\u6570\u5DF2\u8FBE\u4E0A\u9650\u3002");
+      return;
+    }
+    reconnectAttempts++;
+    const delay2 = Math.min(reconnectBaseDelayMs * 2 ** Math.min(reconnectAttempts - 1, 6), reconnectMaxDelayMs);
+    setStatus("reconnecting", lastError);
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      if (!manualClose) openConnection();
+    }, delay2);
+    reconnectTimer.unref?.();
+  }
+  function handleFrame(frame) {
+    if (!frame || typeof frame !== "object") return;
+    const cmd = frame.cmd || "";
+    const reqId = String(frame.headers?.req_id || "");
+    if (cmd === WsCmd.CALLBACK) {
+      onMessage?.(frame);
+      return;
+    }
+    if (cmd === WsCmd.EVENT_CALLBACK) {
+      if (frame.body?.event?.eventtype === "disconnected_event") {
+        manualClose = true;
+        stopHeartbeat();
+        clearPendingReplies("WeCom server disconnected old connection");
+        connectedAt = null;
+        const old = ws;
+        detachSocket?.();
+        detachSocket = null;
+        ws = null;
+        closeSocket(old);
+        setStatus("kicked", "\u68C0\u6D4B\u5230\u540C\u4E00\u673A\u5668\u4EBA\u5728\u5176\u4ED6\u4F4D\u7F6E\u5EFA\u7ACB\u4E86\u65B0\u957F\u8FDE\u63A5\uFF0C\u5F53\u524D\u8FDE\u63A5\u5DF2\u81EA\u52A8\u4E0B\u7EBF\u3002");
+        onEvent?.(frame);
+        return;
+      }
+      onEvent?.(frame);
+      return;
+    }
+    if (reqId.startsWith(WsCmd.SUBSCRIBE)) {
+      if (frame.errcode !== 0) {
+        lastCloseWasAuthFailure = true;
+        const msg = `\u8BA4\u8BC1\u5931\u8D25 (${frame.errcode}): ${frame.errmsg || "\u8BF7\u68C0\u67E5 Bot ID \u4E0E Secret"}`;
+        setStatus("error", msg);
+        const old = ws;
+        if (old) closeSocket(old);
+        return;
+      }
+      reconnectAttempts = 0;
+      authFailureAttempts = 0;
+      missedPongCount = 0;
+      connectedAt = Date.now();
+      startHeartbeat();
+      setStatus("authenticated", "");
+      return;
+    }
+    if (reqId.startsWith(WsCmd.HEARTBEAT)) {
+      if (!frame.errcode || frame.errcode === 0) {
+        missedPongCount = 0;
+      }
+      return;
+    }
+    if (pendingAcks.has(reqId)) {
+      handleReplyAck(reqId, frame);
+    }
+  }
+  function openConnection() {
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    if (ws) {
+      const old = ws;
+      detachSocket?.();
+      detachSocket = null;
+      ws = null;
+      closeSocket(old);
+    }
+    if (!botId || !secret) {
+      manualClose = true;
+      connectedAt = null;
+      setStatus("unconfigured", "");
+      return;
+    }
+    if (typeof WebSocketImpl !== "function") {
+      manualClose = true;
+      setStatus("error", "\u5F53\u524D\u8FD0\u884C\u65F6\u4E0D\u652F\u6301\u539F\u751F WebSocket\u3002");
+      return;
+    }
+    setStatus(reconnectAttempts > 0 || authFailureAttempts > 0 ? "reconnecting" : "connecting", lastError);
+    let current;
+    try {
+      current = new WebSocketImpl(wsUrl);
+    } catch (err) {
+      setStatus("error", err instanceof Error ? err.message : String(err));
+      scheduleReconnect();
+      return;
+    }
+    ws = current;
+    detachSocket = attachSocket(current, {
+      open() {
+        if (ws !== current) return;
+        missedPongCount = 0;
+        lastCloseWasAuthFailure = false;
+        setStatus("authenticating", "");
+        try {
+          sendRaw({
+            cmd: WsCmd.SUBSCRIBE,
+            headers: { req_id: generateReqId(WsCmd.SUBSCRIBE) },
+            body: { bot_id: botId, secret }
+          });
+        } catch (err) {
+          setStatus("error", err instanceof Error ? err.message : String(err));
+          closeSocket(current);
+        }
+      },
+      message(rawText) {
+        if (ws !== current) return;
+        const sanitized = String(rawText ?? "").replace(/[\x00-\x08\x0B-\x0D\x0E-\x1F]/g, "");
+        if (!sanitized.trim()) return;
+        let parsed;
+        try {
+          parsed = JSON.parse(sanitized);
+        } catch {
+          return;
+        }
+        handleFrame(parsed);
+      },
+      close(code, reason) {
+        if (ws !== current) return;
+        detachSocket?.();
+        detachSocket = null;
+        ws = null;
+        connectedAt = null;
+        stopHeartbeat();
+        clearPendingReplies(`WebSocket closed (${reason || code})`);
+        if (manualClose) {
+          if (state !== "kicked" && state !== "unconfigured") setStatus("stopped", "");
+          return;
+        }
+        scheduleReconnect();
+      },
+      error(err) {
+        if (ws !== current) return;
+        if (!lastError) {
+          lastError = err instanceof Error ? err.message : String(err);
+          onStatusChange?.(snapshot3());
+        }
+      }
+    });
+  }
+  function configure({ botId: nextBotId, secret: nextSecret, wsUrl: nextWsUrl } = {}) {
+    botId = typeof nextBotId === "string" ? nextBotId.trim() : "";
+    secret = typeof nextSecret === "string" ? nextSecret.trim() : "";
+    wsUrl = typeof nextWsUrl === "string" && nextWsUrl.trim() ? nextWsUrl.trim() : DEFAULT_WS_URL;
+  }
+  function connect(credentials) {
+    if (credentials) configure(credentials);
+    reconnectAttempts = 0;
+    authFailureAttempts = 0;
+    lastCloseWasAuthFailure = false;
+    lastError = "";
+    if (!botId || !secret) {
+      disconnect("unconfigured");
+      return;
+    }
+    manualClose = false;
+    openConnection();
+  }
+  function disconnect(targetState = "stopped") {
+    manualClose = true;
+    stopHeartbeat();
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    clearPendingReplies("WebSocket manually closed");
+    connectedAt = null;
+    const old = ws;
+    detachSocket?.();
+    detachSocket = null;
+    ws = null;
+    closeSocket(old);
+    setStatus(targetState, "");
+  }
+  function sendReply(reqId, body3, cmd = WsCmd.RESPONSE) {
+    if (!reqId) return Promise.reject(new Error("Missing WeCom callback req_id"));
+    return new Promise((resolve4, reject3) => {
+      let queue2 = replyQueues.get(reqId);
+      if (!queue2) {
+        queue2 = [];
+        replyQueues.set(reqId, queue2);
+      }
+      if (queue2.length >= maxReplyQueueSize) {
+        reject3(new Error(`WeCom reply queue overflow for ${reqId}`));
+        return;
+      }
+      queue2.push({ frame: { cmd, headers: { req_id: reqId }, body: body3 }, resolve: resolve4, reject: reject3 });
+      processReplyQueue(reqId);
+    });
+  }
+  function hasPendingAck(reqId) {
+    return pendingAcks.has(reqId);
+  }
+  function replyStream(frame, streamId, content, finish = false) {
+    const reqId = frame?.headers?.req_id || "";
+    return sendReply(reqId, {
+      msgtype: "stream",
+      stream: { id: streamId, finish: Boolean(finish), content: String(content ?? "") }
+    }, WsCmd.RESPONSE);
+  }
+  function replyStreamNonBlocking(frame, streamId, content, finish = false) {
+    const reqId = frame?.headers?.req_id || "";
+    if (!finish && hasPendingAck(reqId)) return Promise.resolve("skipped");
+    return replyStream(frame, streamId, content, finish);
+  }
+  function replyWelcome(frame, text5) {
+    const reqId = frame?.headers?.req_id || "";
+    return sendReply(reqId, {
+      msgtype: "text",
+      text: { content: String(text5 ?? "") }
+    }, WsCmd.RESPONSE_WELCOME);
+  }
+  function sendMarkdown(chatid, content) {
+    if (!chatid) return Promise.reject(new Error("Missing WeCom target chatid"));
+    return sendReply(generateReqId(WsCmd.SEND_MSG), {
+      chatid,
+      msgtype: "markdown",
+      markdown: { content: String(content ?? "") }
+    }, WsCmd.SEND_MSG);
+  }
+  return {
+    configure,
+    connect,
+    disconnect,
+    snapshot: snapshot3,
+    sendReply,
+    hasPendingAck,
+    replyStream,
+    replyStreamNonBlocking,
+    replyWelcome,
+    sendMarkdown
+  };
+}
+
+// src/modules/wecom-bot/bridge.js
+var STREAM_THROTTLE_MS = 600;
+var STREAM_KEEPALIVE_MS = 15e3;
+var MAX_SEEN_MSG_IDS = 500;
+function getService2(ctx, key) {
+  if (!ctx) return void 0;
+  if (typeof ctx.get === "function") {
+    try {
+      const found = ctx.get(key);
+      if (found !== void 0) return found;
+    } catch {
+    }
+  }
+  return ctx[key];
+}
+function normalizePathKey2(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  const trimmed = value.trim().replace(/[\\/]+$/, "") || value.trim();
+  return process.platform === "win32" ? trimmed.replaceAll("/", "\\").toLowerCase() : trimmed;
+}
+function samePath2(a, b) {
+  if (!a || !b) return false;
+  return a === b || normalizePathKey2(a) === normalizePathKey2(b);
+}
+function sanitizeFilename(name10, fallback = "attachment.bin") {
+  const base = String(name10 || "").trim().replace(/[<>:"/\\|?*\x00-\x1F]+/g, "_").slice(0, 120);
+  return base || fallback;
+}
+function extensionForMediaType(mediaType) {
+  switch (mediaType) {
+    case "image/png":
+      return ".png";
+    case "image/jpeg":
+      return ".jpg";
+    case "image/gif":
+      return ".gif";
+    case "image/webp":
+      return ".webp";
+    default:
+      return ".bin";
+  }
+}
+function stripGroupLeadingMention(text5, chatType) {
+  const raw = String(text5 ?? "");
+  if (chatType !== "group") return raw.trim();
+  return raw.replace(/^(?:@\S+\s+)+/u, "").trim();
+}
+function formatQuoteSummary(quote) {
+  if (!quote || typeof quote !== "object") return "";
+  if (quote.msgtype === "text" && quote.text?.content) {
+    return quote.text.content.trim();
+  }
+  if (quote.msgtype === "voice" && quote.voice?.content) {
+    return `[\u8BED\u97F3] ${quote.voice.content.trim()}`;
+  }
+  if (quote.msgtype === "mixed" && Array.isArray(quote.mixed?.msg_item)) {
+    const parts2 = quote.mixed.msg_item.map((item2) => item2.msgtype === "text" ? item2.text?.content : item2.msgtype === "image" ? "[\u56FE\u7247]" : "").filter(Boolean);
+    return parts2.join(" ").trim();
+  }
+  if (quote.msgtype === "image") return "[\u5F15\u7528\u4E86\u4E00\u5F20\u56FE\u7247]";
+  if (quote.msgtype === "file") return "[\u5F15\u7528\u4E86\u4E00\u4E2A\u6587\u4EF6]";
+  return "";
+}
+function extractAssistantText(message) {
+  const content = message?.content;
+  if (typeof content === "string") return content.trim();
+  if (!Array.isArray(content)) return "";
+  const texts = [];
+  for (const block of content) {
+    if (block?.type === "text" && typeof block.text === "string" && block.text.trim()) {
+      texts.push(block.text.trim());
+    }
+  }
+  return texts.join("\n\n");
+}
+function listAvailableWorkspaces(ctx) {
+  const registry = getService2(ctx, "workspaceRegistry");
+  if (!registry || typeof registry.list !== "function") return [];
+  return registry.list().filter((ws) => ws && typeof ws.path === "string" && ws.path.trim()).map((ws) => ({
+    id: ws.id,
+    path: ws.path,
+    title: ws.title || ws.name || ws.path
+  }));
+}
+function createWecomBridge({
+  ctx,
+  store,
+  wsClient,
+  downloadMedia = downloadAndDecryptMedia,
+  logger
+}) {
+  const seenMsgIds = /* @__PURE__ */ new Set();
+  const trackersBySession = /* @__PURE__ */ new Map();
+  const disposers = /* @__PURE__ */ new Set();
+  const inflight = /* @__PURE__ */ new Set();
+  let lifetime = new AbortController();
+  let disposed = false;
+  function trackTask(promise) {
+    inflight.add(promise);
+    promise.finally(() => inflight.delete(promise));
+    return promise;
+  }
+  function rememberMsgId(msgId) {
+    if (!msgId) return false;
+    if (seenMsgIds.has(msgId)) return true;
+    seenMsgIds.add(msgId);
+    if (seenMsgIds.size > MAX_SEEN_MSG_IDS) {
+      const oldest = seenMsgIds.values().next().value;
+      if (oldest !== void 0) seenMsgIds.delete(oldest);
+    }
+    return false;
+  }
+  async function deliverFinalMarkdown(frame, streamId, chatTargetId, markdownText) {
+    const chunks = splitUtf8Chunks(markdownText || "\u2705 \u5DF2\u5B8C\u6210\u3002", MAX_WECOM_STREAM_BYTES);
+    const first = chunks[0] || "\u2705 \u5DF2\u5B8C\u6210\u3002";
+    let firstDelivered = false;
+    if (frame?.headers?.req_id && streamId) {
+      try {
+        await wsClient.replyStream(frame, streamId, first, true);
+        firstDelivered = true;
+      } catch (err) {
+        logger?.warn?.(`[wecom-bot] replyStream finish failed, falling back to sendMarkdown: ${err.message}`);
+      }
+    }
+    if (!firstDelivered && chatTargetId) {
+      await wsClient.sendMarkdown(chatTargetId, first);
+    }
+    for (let i = 1; i < chunks.length; i++) {
+      if (chatTargetId) {
+        await wsClient.sendMarkdown(chatTargetId, chunks[i]);
+      }
+    }
+  }
+  async function replyImmediate(frame, chatTargetId, markdownText) {
+    const streamId = generateReqId("stream");
+    await deliverFinalMarkdown(frame, streamId, chatTargetId, markdownText);
+  }
+  function createTurnTracker({ requestId, sessionId, chatKey, chatTargetId, frame, streamId }) {
+    const tracker = {
+      requestId,
+      sessionId,
+      chatKey,
+      chatTargetId,
+      frame,
+      streamId,
+      turn: null,
+      claimed: false,
+      done: false,
+      committedSteps: [],
+      liveDelta: "",
+      activeTools: /* @__PURE__ */ new Map(),
+      waitingApproval: false,
+      flushTimer: null,
+      keepaliveTimer: null,
+      lastSentText: "",
+      lastFlushAt: 0,
+      composeProgress() {
+        const parts2 = [...this.committedSteps.filter(Boolean)];
+        if (this.liveDelta.trim()) parts2.push(this.liveDelta.trim());
+        let body3 = parts2.join("\n\n");
+        const showTools = store.getSettings().showToolProgress;
+        if (this.waitingApproval) {
+          body3 = body3 ? `${body3}
+
+> \u26A0\uFE0F \u6B63\u5728\u7B49\u5F85\u7535\u8111\u7AEF DSH \u5BA1\u6279\u6216\u786E\u8BA4\u2026` : "\u26A0\uFE0F \u6B63\u5728\u7B49\u5F85\u7535\u8111\u7AEF DSH \u5BA1\u6279\u6216\u95EE\u9898\u786E\u8BA4\uFF0C\u8BF7\u5728 DSH \u7A97\u53E3\u67E5\u770B\u2026";
+        } else if (showTools && this.activeTools.size > 0) {
+          const names = [...new Set(this.activeTools.values())].slice(0, 4).map((n) => `\`${n}\``).join("\u3001");
+          body3 = body3 ? `${body3}
+
+> \u{1F527} \u6B63\u5728\u6267\u884C\u5DE5\u5177\uFF1A${names}\u2026` : `\u{1F527} \u6B63\u5728\u6267\u884C\u5DE5\u5177\uFF1A${names}\u2026`;
+        } else if (!body3) {
+          body3 = "\u23F3 \u6B63\u5728\u601D\u8003\u2026";
+        }
+        return truncateUtf8(body3, MAX_WECOM_STREAM_BYTES);
+      },
+      flushNow(forceKeepalive = false) {
+        if (this.done || disposed) return;
+        if (this.flushTimer) {
+          clearTimeout(this.flushTimer);
+          this.flushTimer = null;
+        }
+        const content = this.composeProgress();
+        if (!forceKeepalive && content === this.lastSentText) return;
+        this.lastSentText = content;
+        this.lastFlushAt = Date.now();
+        void wsClient.replyStreamNonBlocking(this.frame, this.streamId, content, false).catch(() => {
+        });
+      },
+      scheduleFlush() {
+        if (this.done || disposed || this.flushTimer) return;
+        const elapsed = Date.now() - this.lastFlushAt;
+        if (elapsed >= STREAM_THROTTLE_MS) {
+          this.flushNow();
+          return;
+        }
+        this.flushTimer = setTimeout(() => {
+          this.flushTimer = null;
+          this.flushNow();
+        }, STREAM_THROTTLE_MS - elapsed);
+        this.flushTimer.unref?.();
+      },
+      supersede(newFrame, newStreamId) {
+        const oldFrame = this.frame;
+        const oldStreamId = this.streamId;
+        const snapshotText = this.composeProgress();
+        const handoffNote = snapshotText && snapshotText !== "\u23F3 \u6B63\u5728\u601D\u8003\u2026" ? truncateUtf8(`${snapshotText}
+
+*(\u21B3 \u5DF2\u6536\u5230\u8865\u5145\u6D88\u606F\uFF0C\u7ED3\u679C\u5C06\u5728\u6700\u65B0\u56DE\u590D\u4E2D\u7EE7\u7EED\u8F93\u51FA)*`, MAX_WECOM_STREAM_BYTES) : "\u21B3 \u5DF2\u5408\u5E76\u60A8\u7684\u8865\u5145\u6D88\u606F\uFF0C\u6B63\u5728\u4E0B\u65B9\u6700\u65B0\u56DE\u590D\u4E2D\u7EE7\u7EED\u5904\u7406\u2026";
+        void wsClient.replyStream(oldFrame, oldStreamId, handoffNote, true).catch(() => {
+        });
+        this.frame = newFrame;
+        this.streamId = newStreamId;
+        this.lastSentText = "";
+        this.flushNow(true);
+      },
+      cleanupTimers() {
+        if (this.flushTimer) {
+          clearTimeout(this.flushTimer);
+          this.flushTimer = null;
+        }
+        if (this.keepaliveTimer) {
+          clearInterval(this.keepaliveTimer);
+          this.keepaliveTimer = null;
+        }
+      },
+      async finish(reason) {
+        if (this.done) return;
+        this.done = true;
+        this.cleanupTimers();
+        removeTracker(this);
+        if (disposed) return;
+        const base = this.committedSteps.filter(Boolean).join("\n\n").trim() || this.liveDelta.trim();
+        const kind = reason?.kind || "completed";
+        let finalText = base;
+        if (kind === "aborted") {
+          finalText = base ? `${base}
+
+*(\u23F9\uFE0F \u5DF2\u505C\u6B62)*` : "\u23F9\uFE0F \u5DF2\u505C\u6B62\u5F53\u524D\u4EFB\u52A1\u3002";
+        } else if (kind === "interrupted") {
+          finalText = base ? `${base}
+
+*(\u26A1 \u4EFB\u52A1\u5DF2\u4E2D\u65AD)*` : "\u26A1 \u4EFB\u52A1\u5DF2\u4E2D\u65AD\u3002";
+        } else if (kind === "blocked") {
+          const note = "\u26A0\uFE0F \u4F1A\u8BDD\u5DF2\u6682\u505C\uFF1A\u7B49\u5F85\u7535\u8111\u7AEF DSH \u5BA1\u6279\u6216\u4EA4\u4E92\u786E\u8BA4\u3002";
+          finalText = base ? `${base}
+
+${note}` : note;
+        } else if (kind === "error") {
+          const errMsg = reason?.error?.message || "\u672A\u77E5\u6A21\u578B\u6216\u8FD0\u884C\u65F6\u9519\u8BEF";
+          finalText = base ? `${base}
+
+\u274C \u6267\u884C\u51FA\u9519\uFF1A${errMsg}` : `\u274C \u6267\u884C\u51FA\u9519\uFF1A${errMsg}`;
+        } else if (kind === "max-tokens") {
+          finalText = base ? `${base}
+
+*(\u26A0\uFE0F \u5DF2\u8FBE\u5230\u5355\u8F6E\u6700\u5927\u8F93\u51FA\u957F\u5EA6)*` : "\u26A0\uFE0F \u5DF2\u8FBE\u5230\u5355\u8F6E\u6700\u5927\u8F93\u51FA\u957F\u5EA6\u3002";
+        } else if (!finalText) {
+          finalText = "\u2705 \u5DF2\u5B8C\u6210\u3002";
+        }
+        store.recordActivity("reply", `\u5DF2\u56DE\u590D ${this.chatKey}\uFF08${kind}\uFF09`);
+        try {
+          await deliverFinalMarkdown(this.frame, this.streamId, this.chatTargetId, finalText);
+        } catch (err) {
+          logger?.warn?.(`[wecom-bot] Failed to deliver final reply for ${this.chatKey}: ${err.message}`);
+        }
+      }
+    };
+    tracker.keepaliveTimer = setInterval(() => {
+      if (tracker.done || disposed) return;
+      if (Date.now() - tracker.lastFlushAt >= STREAM_KEEPALIVE_MS - 1e3) {
+        tracker.flushNow(true);
+      }
+    }, STREAM_KEEPALIVE_MS);
+    tracker.keepaliveTimer.unref?.();
+    let list2 = trackersBySession.get(sessionId);
+    if (!list2) {
+      list2 = [];
+      trackersBySession.set(sessionId, list2);
+    }
+    list2.push(tracker);
+    return tracker;
+  }
+  function removeTracker(tracker) {
+    tracker.cleanupTimers();
+    const list2 = trackersBySession.get(tracker.sessionId);
+    if (!list2) return;
+    const idx = list2.indexOf(tracker);
+    if (idx !== -1) list2.splice(idx, 1);
+    if (list2.length === 0) trackersBySession.delete(tracker.sessionId);
+  }
+  function findRunningTracker(sessionId, turn) {
+    const list2 = trackersBySession.get(sessionId);
+    if (!list2 || !list2.length) return null;
+    if (typeof turn === "number") {
+      const exact = list2.find((t) => !t.done && t.turn === turn);
+      if (exact) return exact;
+    }
+    return list2.find((t) => !t.done && t.claimed) ?? list2.find((t) => !t.done) ?? null;
+  }
+  function onSessionEvent(session, event) {
+    if (disposed || !session?.id || !event?.type) return;
+    const list2 = trackersBySession.get(session.id);
+    if (!list2 || !list2.length) return;
+    if (event.type === "user/message") {
+      const rpcId = event.data?.source?.rpcId;
+      const matched = rpcId ? list2.find((t) => !t.done && t.requestId === rpcId) : list2.find((t) => !t.done && !t.claimed);
+      if (matched) {
+        matched.claimed = true;
+        const lastTurn = getService2(ctx, "agents")?.turnBoundaryOf?.(session)?.lastTurn;
+        if (typeof lastTurn === "number") matched.turn = lastTurn;
+      }
+      return;
+    }
+    if (event.type === "turn/start") {
+      const turn = event.data?.turn;
+      const target = list2.find((t) => !t.done && (t.turn === turn || t.turn === null));
+      if (target) {
+        target.turn = turn ?? target.turn;
+        target.claimed = true;
+      }
+      return;
+    }
+    if (event.type === "tool/call") {
+      const tracker = findRunningTracker(session.id, event.data?.turn);
+      if (!tracker) return;
+      const toolName = String(event.data?.name || "tool");
+      if (event.data?.callId) tracker.activeTools.set(event.data.callId, toolName);
+      if (toolName === "ask_user_question" || toolName === "exit_plan_mode") {
+        tracker.waitingApproval = true;
+      }
+      tracker.scheduleFlush();
+      return;
+    }
+    if (event.type === "tool/result") {
+      const tracker = findRunningTracker(session.id, event.data?.turn);
+      if (!tracker) return;
+      const callId = event.data?.message?.source?.callId ?? event.data?.message?.toolCallId;
+      if (callId) tracker.activeTools.delete(callId);
+      tracker.waitingApproval = false;
+      tracker.scheduleFlush();
+      return;
+    }
+    if (event.type === "approval/asked") {
+      const tracker = findRunningTracker(session.id, void 0);
+      if (!tracker) return;
+      tracker.waitingApproval = true;
+      tracker.flushNow();
+      return;
+    }
+    if (event.type === "approval/decided") {
+      const tracker = findRunningTracker(session.id, void 0);
+      if (!tracker) return;
+      tracker.waitingApproval = false;
+      tracker.scheduleFlush();
+      return;
+    }
+    if (event.type === "assistant/message") {
+      const tracker = findRunningTracker(session.id, event.data?.turn);
+      if (!tracker) return;
+      const stepText = extractAssistantText(event.data?.message);
+      tracker.liveDelta = "";
+      if (stepText) {
+        tracker.committedSteps.push(stepText);
+      }
+      tracker.scheduleFlush();
+      return;
+    }
+    if (event.type === "turn/end") {
+      const tracker = findRunningTracker(session.id, event.data?.turn);
+      if (!tracker) return;
+      trackTask(tracker.finish(event.data?.reason));
+    }
+  }
+  function onAssistantStream(payload3) {
+    if (disposed) return;
+    const sessionId = payload3?.agent?.id;
+    const frame = payload3?.frame;
+    if (!sessionId || !frame) return;
+    const tracker = findRunningTracker(sessionId, frame.turn);
+    if (!tracker) return;
+    if (frame.type === "start") {
+      tracker.liveDelta = "";
+      return;
+    }
+    if (frame.type === "chunk" && frame.chunk?.type === "text-delta" && typeof frame.chunk.text === "string") {
+      tracker.liveDelta += frame.chunk.text;
+      tracker.scheduleFlush();
+      return;
+    }
+    if (frame.type === "end" && frame.outcome?.kind === "abandoned") {
+      tracker.liveDelta = "";
+    }
+  }
+  async function resolveWorkspaceTarget(preferredCwd) {
+    const workspaces = listAvailableWorkspaces(ctx);
+    const configured = preferredCwd || store.getSettings().defaultCwd || workspaces[0]?.path || process.cwd();
+    const raw = String(configured).trim();
+    const canonical = await realpath11(raw).catch(() => raw);
+    const registry = getService2(ctx, "workspaceRegistry");
+    let matched = registry?.list?.()?.find?.((ws) => samePath2(ws.path, raw) || samePath2(ws.path, canonical));
+    if (!matched && isAbsolute13(canonical) && typeof registry?.create === "function") {
+      try {
+        const info = await stat3(canonical);
+        if (info.isDirectory()) {
+          matched = await registry.create(canonical);
+        }
+      } catch {
+      }
+    }
+    return {
+      workspace: matched || null,
+      cwd: matched?.path || canonical
+    };
+  }
+  function applySessionPermission(session) {
+    const presets = getService2(ctx, "permissionPresets");
+    if (!presets || !session) return;
+    const desired = store.getSettings().permission;
+    const targetName = desired === "default" ? presets.defaultPreset : desired;
+    if (!targetName || targetName === "auto" || targetName === "custom") return;
+    try {
+      if (presets.current?.(session) !== targetName) {
+        presets.set?.(session, targetName);
+      }
+    } catch {
+    }
+  }
+  async function ensureChatSession(chatInfo, { forceNew = false, customCwd = "" } = {}) {
+    const controller = getService2(ctx, "sessionController");
+    if (!controller) throw new Error("DSH sessionController \u670D\u52A1\u5C1A\u672A\u5C31\u7EEA\u3002");
+    const registry = getService2(ctx, "workspaceRegistry");
+    const archivedIds = new Set(registry?.archivedSessionIds ?? []);
+    const existing = store.getBinding(chatInfo.chatKey);
+    if (!forceNew && existing?.sessionId && !archivedIds.has(existing.sessionId)) {
+      const resolved2 = await controller.resolveAgent(existing.sessionId).catch(() => null);
+      if (resolved2?.agent) {
+        if (resolved2.agent.status === "idle") {
+          applySessionPermission(resolved2.agent.session);
+        }
+        return {
+          sessionId: existing.sessionId,
+          agent: resolved2.agent,
+          cwd: existing.cwd || resolved2.agent.session?.header?.cwd || "",
+          title: existing.title || "",
+          created: false
+        };
+      }
+    }
+    const { workspace, cwd } = await resolveWorkspaceTarget(customCwd || existing?.cwd || "");
+    const created = await controller.create(workspace?.id ? { workspaceId: workspace.id } : { cwd });
+    const sessionId = created.sessionId;
+    const resolved = await controller.resolveAgent(sessionId);
+    if (!resolved?.agent) {
+      throw new Error(resolved?.error?.message || "\u65E0\u6CD5\u6FC0\u6D3B\u65B0\u5EFA\u7684 DSH \u4F1A\u8BDD\u3002");
+    }
+    applySessionPermission(resolved.agent.session);
+    const title = chatInfo.chatType === "group" ? `[\u4F01\u5FAE\u7FA4\u804A] ${chatInfo.userId}` : `[\u4F01\u5FAE] ${chatInfo.userId}`;
+    await controller.rename?.({ sessionId, title }).catch(() => {
+    });
+    await store.setBinding(chatInfo.chatKey, {
+      chatType: chatInfo.chatType,
+      chatTargetId: chatInfo.chatTargetId,
+      lastUserId: chatInfo.userId,
+      sessionId,
+      cwd,
+      title,
+      updatedAt: Date.now()
+    });
+    return { sessionId, agent: resolved.agent, cwd, title, created: true };
+  }
+  async function saveIncomingMedia(mediaInfo, kind, index = 0) {
+    const { url, aeskey } = mediaInfo || {};
+    if (!url) return null;
+    const downloaded = await downloadMedia(url, aeskey);
+    const day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    const dir = join19(store.inboxDir, day);
+    await mkdir7(dir, { recursive: true });
+    const ext = downloaded.mediaType ? extensionForMediaType(downloaded.mediaType) : "";
+    const rawName = downloaded.filename || `${kind}-${Date.now()}-${index + 1}${ext || ".bin"}`;
+    const safeName2 = sanitizeFilename(rawName, `${kind}${ext || ".bin"}`);
+    const savedPath = join19(dir, `${Date.now()}-${randomBytes5(3).toString("hex")}-${safeName2}`);
+    await writeFile4(savedPath, downloaded.buffer);
+    let imageBlock = null;
+    if (downloaded.mediaType) {
+      const attachments = getService2(ctx, "attachments");
+      if (typeof attachments?.saveImage === "function") {
+        try {
+          const ref2 = await attachments.saveImage({
+            data: new Uint8Array(downloaded.buffer),
+            mediaType: downloaded.mediaType,
+            name: safeName2
+          });
+          if (ref2?.attachmentId) {
+            imageBlock = { type: "image", attachment: ref2 };
+          }
+        } catch (err) {
+          logger?.warn?.(`[wecom-bot] attachments.saveImage fallback to file path: ${err.message}`);
+        }
+      }
+    }
+    return {
+      savedPath,
+      filename: safeName2,
+      mediaType: downloaded.mediaType,
+      bytes: downloaded.buffer.length,
+      imageBlock
+    };
+  }
+  async function buildPromptParts(body3, chatType) {
+    const textSegments = [];
+    const imageBlocks = [];
+    let hasMedia = false;
+    const quoteText = formatQuoteSummary(body3.quote);
+    if (quoteText) {
+      textSegments.push(`> \u5F15\u7528\u6D88\u606F\uFF1A${quoteText.replace(/\n/g, "\n> ")}`);
+    }
+    if (body3.msgtype === "text") {
+      const cleaned = stripGroupLeadingMention(body3.text?.content || "", chatType);
+      if (cleaned) textSegments.push(cleaned);
+    } else if (body3.msgtype === "voice") {
+      const transcript2 = String(body3.voice?.content || "").trim();
+      textSegments.push(transcript2 ? `[\u4F01\u4E1A\u5FAE\u4FE1\u8BED\u97F3\u8F6C\u6587\u5B57]
+${transcript2}` : "[\u4F01\u4E1A\u5FAE\u4FE1\u6536\u5230\u4E00\u6BB5\u7A7A\u767D\u8BED\u97F3\u6D88\u606F]");
+    } else if (body3.msgtype === "image") {
+      hasMedia = true;
+      const saved = await saveIncomingMedia(body3.image, "image", 0);
+      if (saved) {
+        if (saved.imageBlock) imageBlocks.push(saved.imageBlock);
+        textSegments.push(`[\u4F01\u4E1A\u5FAE\u4FE1\u6536\u5230\u56FE\u7247: ${saved.filename}\uFF0C\u672C\u5730\u8DEF\u5F84: ${saved.savedPath}]`);
+      }
+    } else if (body3.msgtype === "file") {
+      hasMedia = true;
+      const saved = await saveIncomingMedia(body3.file, "file", 0);
+      if (saved) {
+        textSegments.push(`[\u4F01\u4E1A\u5FAE\u4FE1\u6536\u5230\u6587\u4EF6: ${saved.filename} (${saved.bytes} bytes)\uFF0C\u5DF2\u89E3\u5BC6\u4FDD\u5B58\u81F3\u672C\u5730\u8DEF\u5F84: ${saved.savedPath}]`);
+      }
+    } else if (body3.msgtype === "mixed" && Array.isArray(body3.mixed?.msg_item)) {
+      let imgIdx = 0;
+      for (const item2 of body3.mixed.msg_item) {
+        if (item2.msgtype === "text" && item2.text?.content) {
+          const piece = imgIdx === 0 && textSegments.length === 0 ? stripGroupLeadingMention(item2.text.content, chatType) : item2.text.content.trim();
+          if (piece) textSegments.push(piece);
+        } else if (item2.msgtype === "image" && item2.image?.url) {
+          hasMedia = true;
+          const saved = await saveIncomingMedia(item2.image, "image", imgIdx++);
+          if (saved) {
+            if (saved.imageBlock) imageBlocks.push(saved.imageBlock);
+            textSegments.push(`[\u9644\u56FE ${imgIdx}: ${saved.savedPath}]`);
+          }
+        }
+      }
+    } else if (body3.msgtype === "video") {
+      hasMedia = true;
+      textSegments.push("[\u4F01\u4E1A\u5FAE\u4FE1\u6536\u5230\u89C6\u9891\u6D88\u606F\uFF1B\u5F53\u524D\u6682\u4E0D\u76F4\u63A5\u5185\u8054\u89E3\u6790\u89C6\u9891\u6D41\uFF0C\u8BF7\u53D1\u9001\u6587\u5B57\u3001\u56FE\u7247\u6216\u6587\u4EF6]");
+    }
+    const combinedText = textSegments.join("\n\n").trim();
+    const parts2 = [
+      ...imageBlocks,
+      ...combinedText ? [{ type: "text", text: combinedText }] : []
+    ];
+    return { parts: parts2, plainText: combinedText, hasMedia };
+  }
+  async function tryHandleSlashCommand(rawText, chatInfo, frame) {
+    if (!rawText.startsWith("/")) return false;
+    const match = rawText.match(/^\/([a-zA-Z]+)(?:\s+([\s\S]*))?$/);
+    if (!match) return false;
+    const cmd = match[1].toLowerCase();
+    const arg = (match[2] || "").trim();
+    if (cmd === "help") {
+      await replyImmediate(frame, chatInfo.chatTargetId, [
+        "### DSH \u4F01\u4E1A\u5FAE\u4FE1\u673A\u5668\u4EBA\u547D\u4EE4",
+        "- `/new`\uFF08\u6216 `/reset`\uFF09\uFF1A\u4E3A\u5F53\u524D\u804A\u5929\u5F00\u542F\u4E00\u4E2A\u65B0\u7684 DSH \u4F1A\u8BDD",
+        "- `/stop`\uFF1A\u505C\u6B62\u5F53\u524D\u6B63\u5728\u8FD0\u884C\u7684\u4EFB\u52A1\u8F6E\u6B21",
+        "- `/status`\uFF1A\u67E5\u770B\u5F53\u524D\u7ED1\u5B9A\u7684 DSH \u4F1A\u8BDD\u3001\u5DE5\u4F5C\u533A\u3001\u6A21\u578B\u4E0E\u72B6\u6001",
+        "- `/cwd`\uFF1A\u5217\u51FA\u53EF\u7528\u5DE5\u4F5C\u533A\uFF1B`/cwd <\u7EDD\u5BF9\u8DEF\u5F84>` \u5207\u6362\u5DE5\u4F5C\u533A\u5E76\u65B0\u5EFA\u4F1A\u8BDD",
+        "- `/help`\uFF1A\u663E\u793A\u672C\u5E2E\u52A9\u8BF4\u660E"
+      ].join("\n"));
+      return true;
+    }
+    if (cmd === "status") {
+      const binding = store.getBinding(chatInfo.chatKey);
+      const wsSnap = wsClient.snapshot();
+      if (!binding?.sessionId) {
+        const { cwd } = await resolveWorkspaceTarget("");
+        await replyImmediate(frame, chatInfo.chatTargetId, [
+          "### \u5F53\u524D\u72B6\u6001",
+          `- **\u957F\u8FDE\u63A5**\uFF1A${wsSnap.authenticated ? "\u5DF2\u8FDE\u63A5\u5E76\u8BA4\u8BC1" : wsSnap.state}`,
+          "- **\u7ED1\u5B9A\u4F1A\u8BDD**\uFF1A\u5C1A\u672A\u521B\u5EFA\uFF08\u53D1\u9001\u7B2C\u4E00\u6761\u4EFB\u52A1\u6D88\u606F\u65F6\u81EA\u52A8\u521B\u5EFA\uFF09",
+          `- **\u9ED8\u8BA4\u5DE5\u4F5C\u533A**\uFF1A\`${cwd}\``,
+          `- **\u6295\u9012\u6A21\u5F0F**\uFF1A\`${store.getSettings().deliveryMode}\``
+        ].join("\n"));
+        return true;
+      }
+      const controller = getService2(ctx, "sessionController");
+      const state = await controller?.state?.({ sessionId: binding.sessionId }, lifetime.signal).catch(() => null);
+      const liveAgent = getService2(ctx, "agents")?.get?.(binding.sessionId);
+      const model = liveAgent?.model?.current?.();
+      const preset = liveAgent?.session ? getService2(ctx, "permissionPresets")?.current?.(liveAgent.session) : store.getSettings().permission;
+      await replyImmediate(frame, chatInfo.chatTargetId, [
+        "### \u5F53\u524D\u4F1A\u8BDD\u72B6\u6001",
+        `- **\u4F1A\u8BDD\u6807\u9898**\uFF1A${binding.title || "\u672A\u547D\u540D\u4F1A\u8BDD"}`,
+        `- **\u8FD0\u884C\u72B6\u6001**\uFF1A${state?.running ? "\u{1F7E2} \u6B63\u5728\u8FD0\u884C" : "\u26AA \u7A7A\u95F2"}`,
+        ...state?.pendingInput?.length ? [`- **\u7B49\u5F85\u786E\u8BA4**\uFF1A\u26A0\uFE0F ${state.pendingInput.join(", ")}`] : [],
+        `- **\u5DE5\u4F5C\u533A**\uFF1A\`${binding.cwd || liveAgent?.session?.header?.cwd || "\u672A\u77E5"}\``,
+        `- **\u6743\u9650\u9884\u8BBE**\uFF1A\`${preset || "default"}\``,
+        ...model ? [`- **\u5F53\u524D\u6A21\u578B**\uFF1A\`${model.provider}/${model.model}\``] : [],
+        `- **\u7D2F\u8BA1\u6D88\u606F\u6570**\uFF1A${binding.messageCount || 0}`
+      ].join("\n"));
+      return true;
+    }
+    if (cmd === "stop") {
+      const binding = store.getBinding(chatInfo.chatKey);
+      const controller = getService2(ctx, "sessionController");
+      if (!binding?.sessionId || !controller?.cancel) {
+        await replyImmediate(frame, chatInfo.chatTargetId, "\u5F53\u524D\u6CA1\u6709\u7ED1\u5B9A\u6B63\u5728\u8FD0\u884C\u7684 DSH \u4F1A\u8BDD\u3002");
+        return true;
+      }
+      try {
+        controller.cancel({ sessionId: binding.sessionId });
+        store.recordActivity("command", `${chatInfo.chatKey} \u6267\u884C /stop`);
+        await replyImmediate(frame, chatInfo.chatTargetId, "\u23F9\uFE0F \u5DF2\u53D1\u9001\u505C\u6B62\u4FE1\u53F7\uFF0C\u6B63\u5728\u4E2D\u6B62\u5F53\u524D\u8F6E\u6B21\u3002");
+      } catch (err) {
+        await replyImmediate(frame, chatInfo.chatTargetId, `\u505C\u6B62\u5931\u8D25\uFF1A${err.message}`);
+      }
+      return true;
+    }
+    if (cmd === "new" || cmd === "reset") {
+      const created = await ensureChatSession(chatInfo, { forceNew: true });
+      store.recordActivity("command", `${chatInfo.chatKey} \u65B0\u5EFA\u4F1A\u8BDD -> ${created.cwd}`);
+      await replyImmediate(frame, chatInfo.chatTargetId, [
+        "\u2705 **\u5DF2\u5F00\u542F\u65B0\u7684 DSH \u4F1A\u8BDD**",
+        `- **\u5DE5\u4F5C\u533A**\uFF1A\`${created.cwd}\``,
+        `- **\u4F1A\u8BDD\u6807\u9898**\uFF1A${created.title}`
+      ].join("\n"));
+      return true;
+    }
+    if (cmd === "cwd") {
+      if (!arg) {
+        const binding = store.getBinding(chatInfo.chatKey);
+        const workspaces = listAvailableWorkspaces(ctx);
+        const currentCwd = binding?.cwd || store.getSettings().defaultCwd || workspaces[0]?.path || process.cwd();
+        const lines = [
+          `### \u5F53\u524D\u5DE5\u4F5C\u533A
+\`${currentCwd}\``,
+          "",
+          "### DSH \u5DF2\u6CE8\u518C\u5DE5\u4F5C\u533A",
+          ...workspaces.length ? workspaces.map((w) => `- \`${w.path}\``) : ["- *(\u6682\u65E0\u5DF2\u6CE8\u518C\u5DE5\u4F5C\u533A)*"],
+          "",
+          "\u53D1\u9001 `/cwd <\u76EE\u5F55\u7EDD\u5BF9\u8DEF\u5F84>` \u53EF\u5207\u6362\u5E76\u5F00\u542F\u65B0\u4F1A\u8BDD\u3002"
+        ];
+        await replyImmediate(frame, chatInfo.chatTargetId, lines.join("\n"));
+        return true;
+      }
+      if (!isAbsolute13(arg) && !arg.startsWith("/")) {
+        await replyImmediate(frame, chatInfo.chatTargetId, "\u274C \u8BF7\u63D0\u4F9B\u5B8C\u6574\u7684\u76EE\u5F55**\u7EDD\u5BF9\u8DEF\u5F84**\uFF0C\u4F8B\u5982 `/cwd D:\\workspace\\alps-dsh`\u3002");
+        return true;
+      }
+      const info = await stat3(arg).catch(() => null);
+      if (!info || !info.isDirectory()) {
+        await replyImmediate(frame, chatInfo.chatTargetId, `\u274C \u76EE\u5F55\u4E0D\u5B58\u5728\u6216\u65E0\u6CD5\u8BBF\u95EE\uFF1A\`${arg}\``);
+        return true;
+      }
+      const created = await ensureChatSession(chatInfo, { forceNew: true, customCwd: arg });
+      store.recordActivity("command", `${chatInfo.chatKey} \u5207\u6362\u5DE5\u4F5C\u533A -> ${created.cwd}`);
+      await replyImmediate(frame, chatInfo.chatTargetId, [
+        "\u2705 **\u5DF2\u5207\u6362\u5DE5\u4F5C\u533A\u5E76\u5F00\u542F\u65B0\u4F1A\u8BDD**",
+        `- **\u5DE5\u4F5C\u533A**\uFF1A\`${created.cwd}\``
+      ].join("\n"));
+      return true;
+    }
+    return false;
+  }
+  async function handleIncomingMessage(frame) {
+    if (disposed) return;
+    const body3 = frame?.body;
+    if (!body3 || rememberMsgId(body3.msgid)) return;
+    const userId = String(body3.from?.userid || "").trim();
+    const chatType = body3.chattype === "group" ? "group" : "single";
+    const chatId = chatType === "group" ? String(body3.chatid || "").trim() : "";
+    const chatTargetId = chatType === "group" ? chatId : userId;
+    if (!userId || !chatTargetId) return;
+    const chatKey = chatType === "group" ? `group:${chatId}` : `single:${userId}`;
+    const chatInfo = { userId, chatType, chatId, chatTargetId, chatKey };
+    const access = store.checkSenderAccess(userId);
+    if (!access.allowed) {
+      store.recordActivity("denied", `\u5DF2\u62D2\u7EDD\u672A\u6388\u6743\u53D1\u9001\u8005\u6D88\u606F (${chatType})`);
+      await replyImmediate(frame, chatTargetId, `\u{1F512} ${access.reason || "\u65E0\u6743\u8BBF\u95EE\u6B64\u672C\u5730 DSH \u673A\u5668\u4EBA\u3002"}`).catch(() => {
+      });
+      return;
+    }
+    if (body3.msgtype === "text" && !body3.quote) {
+      const quickText = stripGroupLeadingMention(body3.text?.content || "", chatType);
+      if (quickText.startsWith("/")) {
+        const handled = await tryHandleSlashCommand(quickText, chatInfo, frame);
+        if (handled) return;
+      }
+    }
+    const streamId = generateReqId("stream");
+    await wsClient.replyStream(frame, streamId, "\u23F3 \u6B63\u5728\u601D\u8003\u2026", false).catch(() => {
+    });
+    try {
+      const { parts: parts2 } = await buildPromptParts(body3, chatType);
+      if (parts2.length === 0) {
+        await deliverFinalMarkdown(frame, streamId, chatTargetId, "\u672A\u8BC6\u522B\u5230\u6709\u6548\u6D88\u606F\u5185\u5BB9\uFF0C\u8BF7\u53D1\u9001\u6587\u5B57\u3001\u8BED\u97F3\u3001\u56FE\u7247\u6216\u6587\u4EF6\u3002");
+        return;
+      }
+      const { sessionId, title } = await ensureChatSession(chatInfo);
+      const controller = getService2(ctx, "sessionController");
+      const deliveryMode = store.getSettings().deliveryMode === "queue" ? "queue" : "steer";
+      const requestId = `wecom-${body3.msgid || Date.now()}-${randomBytes5(4).toString("hex")}`;
+      const existingRunning = findRunningTracker(sessionId, void 0);
+      let ownedTracker = null;
+      if (existingRunning && existingRunning.claimed && deliveryMode === "steer") {
+        existingRunning.supersede(frame, streamId);
+      } else {
+        ownedTracker = createTurnTracker({
+          requestId,
+          sessionId,
+          chatKey,
+          chatTargetId,
+          frame,
+          streamId
+        });
+      }
+      store.recordActivity("message", `\u6536\u5230 ${chatType === "group" ? "\u7FA4\u804A" : "\u5355\u804A"}\u6D88\u606F -> ${title || sessionId.slice(0, 8)}`);
+      await store.touchBinding(chatKey, { lastUserId: userId, title });
+      try {
+        const receipt2 = await controller.prompt({
+          requestId,
+          sessionId,
+          mode: deliveryMode,
+          content: parts2
+        }, lifetime.signal);
+        if (!receipt2?.accepted) {
+          throw new Error("DSH \u4F1A\u8BDD\u62D2\u7EDD\u4E86\u8BE5\u6D88\u606F\u6295\u9012\u3002");
+        }
+      } catch (promptErr) {
+        if (ownedTracker) removeTracker(ownedTracker);
+        throw promptErr;
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      store.recordActivity("error", `\u5904\u7406\u6D88\u606F\u5931\u8D25\uFF1A${message}`);
+      await deliverFinalMarkdown(frame, streamId, chatTargetId, `\u274C \u5904\u7406\u6D88\u606F\u5931\u8D25\uFF1A${message}`).catch(() => {
+      });
+    }
+  }
+  async function handleIncomingEvent(frame) {
+    if (disposed) return;
+    const body3 = frame?.body;
+    if (!body3 || rememberMsgId(body3.msgid)) return;
+    const eventType = body3.event?.eventtype;
+    if (eventType === "enter_chat") {
+      const welcome = store.getSettings().welcomeText;
+      if (!welcome) return;
+      const userId = String(body3.from?.userid || "").trim();
+      const settings = store.getSettings();
+      const canWelcome = settings.accessMode === "all" || !settings.ownerUserId || userId === settings.ownerUserId || settings.allowedUsers.includes(userId);
+      if (canWelcome) {
+        await wsClient.replyWelcome(frame, welcome).catch(() => {
+        });
+      }
+    }
+  }
+  function mountListeners() {
+    if (typeof ctx?.on === "function") {
+      const offSession = ctx.on("session/event", onSessionEvent);
+      if (typeof offSession === "function") disposers.add(offSession);
+      const offStream = ctx.on("agent/assistant-stream", onAssistantStream);
+      if (typeof offStream === "function") disposers.add(offStream);
+    }
+  }
+  function activeTurnCount() {
+    let count = 0;
+    for (const list2 of trackersBySession.values()) {
+      count += list2.filter((t) => !t.done).length;
+    }
+    return count;
+  }
+  async function dispose() {
+    disposed = true;
+    lifetime.abort(new Error("wecom-bot module disposed"));
+    for (const off of disposers) {
+      try {
+        off();
+      } catch {
+      }
+    }
+    disposers.clear();
+    for (const list2 of trackersBySession.values()) {
+      for (const tracker of list2) {
+        tracker.done = true;
+        tracker.cleanupTimers();
+      }
+    }
+    trackersBySession.clear();
+    await Promise.allSettled([...inflight]);
+  }
+  mountListeners();
+  return {
+    handleIncomingMessage: (frame) => trackTask(handleIncomingMessage(frame)),
+    handleIncomingEvent: (frame) => trackTask(handleIncomingEvent(frame)),
+    ensureChatSession,
+    activeTurnCount,
+    whenIdle: () => Promise.allSettled([...inflight]),
+    dispose
+  };
+}
+
+// src/modules/wecom-bot/store.js
+import { randomBytes as randomBytes6 } from "node:crypto";
+import { readFileSync as readFileSync5 } from "node:fs";
+import { mkdir as mkdir8, rename as rename7, unlink as unlink10, writeFile as writeFile5 } from "node:fs/promises";
+import { dirname as dirname7, join as join20 } from "node:path";
+var MAX_BINDINGS = 100;
+function validateWecomBotSettings(raw, current = DEFAULT_SETTINGS2) {
+  const merged = { ...current, ...raw && typeof raw === "object" ? raw : {} };
+  const permission = PERMISSIONS2.includes(merged.permission) ? merged.permission : DEFAULT_SETTINGS2.permission;
+  const deliveryMode = DELIVERY_MODES2.includes(merged.deliveryMode) ? merged.deliveryMode : DEFAULT_SETTINGS2.deliveryMode;
+  const accessMode = ACCESS_MODES.includes(merged.accessMode) ? merged.accessMode : DEFAULT_SETTINGS2.accessMode;
+  const ownerUserId = typeof merged.ownerUserId === "string" ? merged.ownerUserId.trim().slice(0, 128) : "";
+  return {
+    botId: normalizeBotId(merged.botId),
+    wsUrl: normalizeWsUrl(merged.wsUrl),
+    defaultCwd: normalizeCwd(merged.defaultCwd),
+    permission,
+    deliveryMode,
+    accessMode,
+    ownerUserId,
+    allowedUsers: normalizeAllowedUsers(merged.allowedUsers),
+    welcomeText: normalizeWelcomeText(merged.welcomeText),
+    showToolProgress: typeof merged.showToolProgress === "boolean" ? merged.showToolProgress : DEFAULT_SETTINGS2.showToolProgress
+  };
+}
+async function atomicWriteJson2(filePath, data) {
+  await mkdir8(dirname7(filePath), { recursive: true });
+  const tempPath = `${filePath}.${randomBytes6(6).toString("hex")}.tmp`;
+  const payload3 = JSON.stringify(data, null, 2) + "\n";
+  try {
+    await writeFile5(tempPath, payload3, { encoding: "utf8", mode: 384 });
+    await rename7(tempPath, filePath);
+  } catch (error) {
+    await unlink10(tempPath).catch(() => {
+    });
+    throw error;
+  }
+}
+function openWecomBotStore(profileDir) {
+  const filePath = join20(profileDir, "alps-dsh-wecom-bot.json");
+  const inboxDir = join20(profileDir, "alps-dsh-wecom-inbox");
+  let settings = { ...DEFAULT_SETTINGS2 };
+  let secret = "";
+  let bindings = /* @__PURE__ */ new Map();
+  const activity = [];
+  let writeQueue = Promise.resolve();
+  try {
+    const parsed = JSON.parse(readFileSync5(filePath, "utf8"));
+    if (parsed && typeof parsed === "object") {
+      settings = validateWecomBotSettings(parsed.settings, DEFAULT_SETTINGS2);
+      if (typeof parsed.secret === "string") secret = parsed.secret.trim();
+      if (Array.isArray(parsed.bindings)) {
+        for (const item2 of parsed.bindings) {
+          if (item2?.chatKey && item2?.sessionId) {
+            bindings.set(String(item2.chatKey), {
+              chatKey: String(item2.chatKey),
+              chatType: item2.chatType === "group" ? "group" : "single",
+              chatTargetId: String(item2.chatTargetId || ""),
+              lastUserId: String(item2.lastUserId || ""),
+              sessionId: String(item2.sessionId),
+              cwd: String(item2.cwd || ""),
+              title: String(item2.title || ""),
+              updatedAt: Number(item2.updatedAt) || Date.now(),
+              messageCount: Number(item2.messageCount) || 0
+            });
+          }
+        }
+      }
+    }
+  } catch {
+  }
+  function snapshotToDisk() {
+    const sortedBindings = [...bindings.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, MAX_BINDINGS);
+    bindings = new Map(sortedBindings.map((item2) => [item2.chatKey, item2]));
+    return {
+      version: 1,
+      settings,
+      secret,
+      bindings: sortedBindings
+    };
+  }
+  function persist() {
+    const data = snapshotToDisk();
+    const next = writeQueue.then(() => atomicWriteJson2(filePath, data));
+    writeQueue = next.catch(() => {
+    });
+    return next;
+  }
+  function recordActivity(kind, summary) {
+    activity.unshift({
+      time: Date.now(),
+      kind: String(kind),
+      summary: String(summary).slice(0, 300)
+    });
+    if (activity.length > MAX_ACTIVITY_ENTRIES) activity.length = MAX_ACTIVITY_ENTRIES;
+  }
+  function getSettings() {
+    return { ...settings, allowedUsers: [...settings.allowedUsers] };
+  }
+  function getPublicSettings() {
+    return {
+      ...getSettings(),
+      hasSecret: Boolean(secret),
+      secretHint: maskSecret(secret)
+    };
+  }
+  function getCredentials() {
+    return {
+      botId: settings.botId,
+      secret,
+      wsUrl: settings.wsUrl
+    };
+  }
+  async function updateSettings(patch, { secret: nextSecret, clearSecret = false } = {}) {
+    const next = validateWecomBotSettings(patch, settings);
+    let updatedSecret = secret;
+    if (clearSecret) {
+      updatedSecret = "";
+    } else if (typeof nextSecret === "string" && nextSecret.trim()) {
+      const trimmed = nextSecret.trim();
+      if (trimmed.length > 256 || /[\s\0]/.test(trimmed)) {
+        throw new Error("Secret \u683C\u5F0F\u65E0\u6548\uFF08\u4E0D\u80FD\u5305\u542B\u7A7A\u767D\u5B57\u7B26\uFF09\u3002");
+      }
+      updatedSecret = trimmed;
+    }
+    settings = next;
+    secret = updatedSecret;
+    await persist();
+    return getPublicSettings();
+  }
+  function checkSenderAccess(userId) {
+    const uid = typeof userId === "string" ? userId.trim() : "";
+    if (!uid) return { allowed: false, autoBoundOwner: false, reason: "\u65E0\u6CD5\u8BC6\u522B\u53D1\u9001\u8005\u8EAB\u4EFD\u3002" };
+    if (settings.accessMode === "all") {
+      return { allowed: true, autoBoundOwner: false };
+    }
+    if (settings.accessMode === "owner") {
+      if (!settings.ownerUserId) {
+        settings = { ...settings, ownerUserId: uid };
+        recordActivity("auth", "\u9996\u6B21\u6536\u5230\u6D88\u606F\uFF0C\u5DF2\u81EA\u52A8\u7ED1\u5B9A\u7BA1\u7406\u5458\u8D26\u53F7");
+        void persist();
+        return { allowed: true, autoBoundOwner: true };
+      }
+      if (uid === settings.ownerUserId || settings.allowedUsers.includes(uid)) {
+        return { allowed: true, autoBoundOwner: false };
+      }
+      return { allowed: false, autoBoundOwner: false, reason: "\u5F53\u524D\u673A\u5668\u4EBA\u4EC5\u9650\u7BA1\u7406\u5458\u6216\u767D\u540D\u5355\u6210\u5458\u4F7F\u7528\u3002" };
+    }
+    if (uid === settings.ownerUserId || settings.allowedUsers.includes(uid)) {
+      return { allowed: true, autoBoundOwner: false };
+    }
+    return { allowed: false, autoBoundOwner: false, reason: "\u60A8\u4E0D\u5728\u8BE5\u673A\u5668\u4EBA\u7684\u5141\u8BB8\u8BBF\u95EE\u540D\u5355\u4E2D\u3002" };
+  }
+  async function resetOwner() {
+    settings = { ...settings, ownerUserId: "" };
+    recordActivity("auth", "\u5DF2\u91CD\u7F6E\u7BA1\u7406\u5458\u7ED1\u5B9A\uFF0C\u4E0B\u4E00\u4F4D\u53D1\u6D88\u606F\u8005\u5C06\u81EA\u52A8\u7ED1\u5B9A\u4E3A\u7BA1\u7406\u5458");
+    await persist();
+  }
+  function getBinding(chatKey) {
+    const hit = bindings.get(chatKey);
+    return hit ? { ...hit } : null;
+  }
+  function listBindings() {
+    return [...bindings.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  }
+  async function setBinding(chatKey, record) {
+    const existing = bindings.get(chatKey);
+    const entry = {
+      chatKey,
+      chatType: record.chatType === "group" ? "group" : existing?.chatType ?? "single",
+      chatTargetId: String(record.chatTargetId ?? existing?.chatTargetId ?? ""),
+      lastUserId: String(record.lastUserId ?? existing?.lastUserId ?? ""),
+      sessionId: String(record.sessionId),
+      cwd: String(record.cwd ?? existing?.cwd ?? ""),
+      title: String(record.title ?? existing?.title ?? ""),
+      updatedAt: Number(record.updatedAt) || Date.now(),
+      messageCount: Number(record.messageCount ?? existing?.messageCount ?? 0)
+    };
+    bindings.set(chatKey, entry);
+    await persist();
+    return { ...entry };
+  }
+  async function touchBinding(chatKey, { lastUserId, title } = {}) {
+    const existing = bindings.get(chatKey);
+    if (!existing) return null;
+    const updated = {
+      ...existing,
+      ...lastUserId ? { lastUserId: String(lastUserId) } : {},
+      ...title ? { title: String(title) } : {},
+      updatedAt: Date.now(),
+      messageCount: (existing.messageCount || 0) + 1
+    };
+    bindings.set(chatKey, updated);
+    await persist();
+    return { ...updated };
+  }
+  async function removeBinding(chatKey) {
+    const deleted = bindings.delete(chatKey);
+    if (deleted) await persist();
+    return deleted;
+  }
+  async function clearBindings() {
+    bindings.clear();
+    await persist();
+  }
+  return {
+    filePath,
+    inboxDir,
+    getSettings,
+    getPublicSettings,
+    getCredentials,
+    updateSettings,
+    checkSenderAccess,
+    resetOwner,
+    getBinding,
+    listBindings,
+    setBinding,
+    touchBinding,
+    removeBinding,
+    clearBindings,
+    recordActivity,
+    getActivity: () => [...activity],
+    clearActivity: () => {
+      activity.length = 0;
+    },
+    settled: () => writeQueue
+  };
+}
+
+// src/modules/wecom-bot/host.js
+var name9 = "my-dsh/wecom-bot";
+var inject9 = ["connection", "profileContext"];
+function reply5(value, status2 = 200) {
+  return Response.json(value, { status: status2, headers: { "cache-control": "no-store" } });
+}
+async function parseOwnerRequest2(request) {
+  if (request.method !== "POST") throw Object.assign(new Error("Invalid method"), { status: 405 });
+  const url = new URL(request.url);
+  const host3 = request.headers.get("host") || url.host;
+  const origin = request.headers.get("origin");
+  const site = request.headers.get("sec-fetch-site");
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host3) || origin && origin !== `${url.protocol}//${host3}` || site && !["same-origin", "none"].includes(site) || !request.body || !/^application\/json(?:;|$)/i.test(request.headers.get("content-type") ?? "")) {
+    throw Object.assign(new Error("Forbidden"), { status: 403 });
+  }
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request.body) {
+    size += chunk.byteLength;
+    if (size > 64 * 1024) throw Object.assign(new Error("Request too large"), { status: 413 });
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+function createWecomBotRuntime(ctx, {
+  WebSocketImpl,
+  downloadMedia
+} = {}) {
+  const profileDir = getService2(ctx, "profileContext").dir;
+  const store = openWecomBotStore(profileDir);
+  let disposed = false;
+  let serial = Promise.resolve();
+  let bridge = null;
+  function runSerial(fn) {
+    const next = serial.then(fn);
+    serial = next.catch(() => {
+    });
+    return next;
+  }
+  const wsClient = createWecomWsClient({
+    ...WebSocketImpl ? { WebSocketImpl } : {},
+    logger: ctx.logger,
+    onMessage: (frame) => {
+      if (!disposed && bridge) void bridge.handleIncomingMessage(frame);
+    },
+    onEvent: (frame) => {
+      if (!disposed && bridge) void bridge.handleIncomingEvent(frame);
+    },
+    onStatusChange: (snap) => {
+      if (snap.state === "authenticated") {
+        store.recordActivity("ws", "\u4F01\u4E1A\u5FAE\u4FE1\u957F\u8FDE\u63A5\u5DF2\u5EFA\u7ACB\u5E76\u8BA4\u8BC1\u6210\u529F");
+      } else if (snap.state === "kicked") {
+        store.recordActivity("ws", snap.lastError || "\u957F\u8FDE\u63A5\u88AB\u65B0\u8FDE\u63A5\u9876\u4E0B\u7EBF");
+      } else if (snap.state === "auth_failed") {
+        store.recordActivity("error", snap.lastError || "\u4F01\u4E1A\u5FAE\u4FE1\u673A\u5668\u4EBA\u8BA4\u8BC1\u5931\u8D25");
+      }
+    }
+  });
+  bridge = createWecomBridge({
+    ctx,
+    store,
+    wsClient,
+    ...downloadMedia ? { downloadMedia } : {},
+    logger: ctx.logger
+  });
+  function syncConnection() {
+    if (disposed) return;
+    const creds = store.getCredentials();
+    if (!creds.botId || !creds.secret) {
+      wsClient.disconnect("unconfigured");
+      return;
+    }
+    wsClient.connect(creds);
+  }
+  function buildStatus() {
+    const workspaces = listAvailableWorkspaces(ctx);
+    return {
+      settings: store.getPublicSettings(),
+      connection: wsClient.snapshot(),
+      activeTurns: bridge.activeTurnCount(),
+      bindings: store.listBindings().map((item2) => ({
+        chatKey: item2.chatKey,
+        chatType: item2.chatType,
+        sessionId: item2.sessionId,
+        cwd: item2.cwd,
+        title: item2.title,
+        updatedAt: item2.updatedAt,
+        messageCount: item2.messageCount
+      })),
+      workspaces: workspaces.map((w) => w.path),
+      activity: store.getActivity()
+    };
+  }
+  async function handleAction(body3) {
+    const action = body3?.action;
+    if (action === "status") {
+      return buildStatus();
+    }
+    if (action === "save") {
+      await runSerial(async () => {
+        const prevCreds = store.getCredentials();
+        await store.updateSettings(body3.settings, {
+          secret: body3.secret,
+          clearSecret: Boolean(body3.clearSecret)
+        });
+        const nextCreds = store.getCredentials();
+        const credsChanged = prevCreds.botId !== nextCreds.botId || prevCreds.secret !== nextCreds.secret || prevCreds.wsUrl !== nextCreds.wsUrl;
+        const snap = wsClient.snapshot();
+        if (credsChanged || !snap.authenticated) {
+          syncConnection();
+        }
+      });
+      return buildStatus();
+    }
+    if (action === "reconnect") {
+      await runSerial(async () => {
+        syncConnection();
+      });
+      return buildStatus();
+    }
+    if (action === "disconnect") {
+      await runSerial(async () => {
+        wsClient.disconnect("stopped");
+      });
+      return buildStatus();
+    }
+    if (action === "resetOwner") {
+      await runSerial(() => store.resetOwner());
+      return buildStatus();
+    }
+    if (action === "unbindChat") {
+      if (typeof body3.chatKey === "string" && body3.chatKey) {
+        await runSerial(() => store.removeBinding(body3.chatKey));
+      }
+      return buildStatus();
+    }
+    if (action === "clearBindings") {
+      await runSerial(() => store.clearBindings());
+      return buildStatus();
+    }
+    if (action === "clearActivity") {
+      store.clearActivity();
+      return buildStatus();
+    }
+    throw new Error("Unknown action");
+  }
+  function start2() {
+    syncConnection();
+  }
+  async function dispose() {
+    disposed = true;
+    wsClient.disconnect("stopped");
+    await bridge.dispose();
+    await runSerial(() => store.settled());
+    await store.settled();
+  }
+  return {
+    start: start2,
+    dispose,
+    handleAction,
+    buildStatus,
+    store,
+    wsClient,
+    bridge
+  };
+}
+function apply9(ctx) {
+  const runtime = createWecomBotRuntime(ctx);
+  runtime.start();
+  ctx.effect(() => {
+    const disposeRoute = ctx.connection.fetch.register({
+      path: MANAGEMENT_ROUTE2,
+      methods: ["POST"],
+      requestBody: "streaming",
+      async fetch(request) {
+        try {
+          const body3 = await parseOwnerRequest2(request);
+          return reply5(await runtime.handleAction(body3));
+        } catch (error) {
+          const status2 = [403, 405, 413].includes(error?.status) ? error.status : 400;
+          return reply5({ error: error instanceof Error ? error.message : "\u64CD\u4F5C\u5931\u8D25\u3002" }, status2);
+        }
+      }
+    });
+    return async () => {
+      await Promise.all([disposeRoute(), runtime.dispose()]);
+    };
+  }, "wecom-bot: WebSocket long-connection bridge and owner route");
+}
+
 // src/host/index.js
 var Config = z.object({
   ...Object.fromEntries(SWITCHES.flatMap((module) => {
@@ -22424,10 +24341,10 @@ var Config = z.object({
   // Accept retired preferences so existing profiles and rollbacks keep their saved values.
   ...Object.fromEntries(RETIRED_CONFIG_KEYS.map((key) => [key, z.boolean().volatile()]))
 });
-function apply9(ctx, config) {
+function apply10(ctx, config) {
   const webDirectory = new URL("./godot-web.local/", import.meta.url);
   const recovery = createRecoveryBridge();
-  const implementations = { fileOpen: host_exports5, gitSidebar: host_exports6, geminiWeb: host_exports7, dshMcp: host_exports8, sessionPrompts: host_exports, workRecovery: recoveryPlugin(recovery, config), rewind: host_exports2, uiPrototype: host_exports3, projectPlugins: host_exports4, godotWeb: { name: "my-dsh/godot-web", inject: ["connection"], apply(scope3) {
+  const implementations = { fileOpen: host_exports5, gitSidebar: host_exports6, geminiWeb: host_exports7, dshMcp: host_exports8, wecomBot: host_exports9, sessionPrompts: host_exports, workRecovery: recoveryPlugin(recovery, config), rewind: host_exports2, uiPrototype: host_exports3, projectPlugins: host_exports4, godotWeb: { name: "my-dsh/godot-web", inject: ["connection"], apply(scope3) {
     scope3.effect(() => mountGodotWeb(scope3, webDirectory), "godot-web: web export");
   } } };
   const definitions2 = MODULES.filter((module) => Object.hasOwn(implementations, module.id));
@@ -22460,5 +24377,5 @@ function apply9(ctx, config) {
 }
 export {
   Config,
-  apply9 as apply
+  apply10 as apply
 };

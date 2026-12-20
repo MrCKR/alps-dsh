@@ -9,6 +9,7 @@ alps-dsh 是对 DeepSeek Harness 的个人改造集合：**一个安装包、一
 - [模块清单](src/shared/modules.js)是模块 ID、运行侧和默认开关的唯一登记处；[模块目录](src/modules/)保存独立的实现、测试与说明。
 - [架构说明](docs/ARCHITECTURE.md)说明设置、生命周期和新增模块流程；[用户说明](docs/DETAIL.md)说明现有功能与运行边界。
 - [Gemini Web](src/modules/gemini-web/README.md) 可通过 OpenCLI 连接已登录的 Chrome，在 DSH 原生模型菜单中选择账号和模型。默认关闭。
+- [企业微信对话机器人](src/modules/wecom-bot/README.md) 通过企业微信智能机器人 WebSocket 长连接与本机 DSH 会话实时双向对话并流式回复。默认关闭。
 - [项目级插件](docs/PROJECT-PLUGINS.md)说明如何把工作区自己的 DSH Bundle 交给 alps-dsh 加载。
 - [固定版回退引擎](third-party/rewind/UPSTREAM.md)参与构建并随正式包授权分发；根目录的 `vendor/`、`.tmp/` 和 `debug.log` 不参与发布。
 

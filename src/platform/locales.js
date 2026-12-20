@@ -1,9 +1,11 @@
 import { zh as geminiZh, en as geminiEn } from '../modules/gemini-web/client/locales.js'
 import { zh as dshMcpZh, en as dshMcpEn } from '../modules/dsh-mcp/client/locales.js'
+import { zh as wecomBotZh, en as wecomBotEn } from '../modules/wecom-bot/client/locales.js'
 
 export const zh = {
   ...geminiZh,
   ...dshMcpZh,
+  ...wecomBotZh,
   'module.sessionPrompts.title': '会话规则',
   'module.sessionPrompts.description': '在会话面板设置系统追加和消息前缀，支持全局收藏和 AI 生成、优化。',
   'module.fileOpen.title': '文件打开方式',
@@ -38,6 +40,7 @@ export const zh = {
 export const en = {
   ...geminiEn,
   ...dshMcpEn,
+  ...wecomBotEn,
   'module.sessionPrompts.title': 'Session rules',
   'module.sessionPrompts.description': 'Set system instructions and message prefixes per session, with global favorites and AI suggestions.',
   'module.fileOpen.title': 'Open files with',

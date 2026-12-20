@@ -13,6 +13,7 @@ import * as fileOpen from '../modules/file-open/host.js'
 import * as gitSidebar from '../modules/git-sidebar/host.js'
 import * as geminiWeb from '../modules/gemini-web/host.ts'
 import * as dshMcp from '../modules/dsh-mcp/host.js'
+import * as wecomBot from '../modules/wecom-bot/host.js'
 
 /** The same module catalogue drives Host validation and Client switch rows. */
 export const Config = z.object({
@@ -29,7 +30,7 @@ export const Config = z.object({
 export function apply(ctx, config) {
   const webDirectory = new URL('./godot-web.local/', import.meta.url)
   const recovery = createRecoveryBridge()
-  const implementations = { fileOpen, gitSidebar, geminiWeb, dshMcp, sessionPrompts, workRecovery: recoveryPlugin(recovery, config), rewind, uiPrototype, projectPlugins, godotWeb: { name: 'my-dsh/godot-web', inject: ['connection'], apply(scope) {
+  const implementations = { fileOpen, gitSidebar, geminiWeb, dshMcp, wecomBot, sessionPrompts, workRecovery: recoveryPlugin(recovery, config), rewind, uiPrototype, projectPlugins, godotWeb: { name: 'my-dsh/godot-web', inject: ['connection'], apply(scope) {
     scope.effect(() => mountGodotWeb(scope, webDirectory), 'godot-web: web export')
   } } }
   const definitions = MODULES.filter(module => Object.hasOwn(implementations, module.id))

@@ -2,6 +2,7 @@ import React from 'react'
 import { isModuleEnabled, MODULES, SETTINGS_ENTRY, SETTINGS_SECTION, SETTINGS_NS } from '../shared/modules.js'
 import { GeminiSettings } from '../modules/gemini-web/client/index.js'
 import { DshMcpSettings } from '../modules/dsh-mcp/client/index.js'
+import { WecomBotSettings } from '../modules/wecom-bot/client/index.js'
 import { setModuleEnabled } from './preferences.js'
 import CSS from './settings.css'
 
@@ -63,6 +64,9 @@ export function SettingsPage({ usePreferences, saveSwitch, t }) {
       }
       if (module.id === 'dshMcp' && checked) {
         return [row, h(DshMcpSettings, { key: 'dshMcpSettings', t, disabled: !ready || !snapshot.writable || busyKey === module.configKey })]
+      }
+      if (module.id === 'wecomBot' && checked) {
+        return [row, h(WecomBotSettings, { key: 'wecomBotSettings', t, disabled: !ready || !snapshot.writable || busyKey === module.configKey })]
       }
       return [row]
     }),

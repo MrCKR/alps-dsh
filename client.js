@@ -31,8 +31,8 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/client/index.js
 var index_exports = {};
 __export(index_exports, {
-  apply: () => apply13,
-  inject: () => inject13
+  apply: () => apply14,
+  inject: () => inject14
 });
 module.exports = __toCommonJS(index_exports);
 
@@ -137,6 +137,14 @@ var MODULES = Object.freeze([
     defaultEnabled: false,
     titleKey: "module.dshMcp.title",
     descriptionKey: "module.dshMcp.description"
+  }),
+  Object.freeze({
+    id: "wecomBot",
+    runtime: "both",
+    configKey: "wecomBotEnabled",
+    defaultEnabled: false,
+    titleKey: "module.wecomBot.title",
+    descriptionKey: "module.wecomBot.description"
   })
 ]);
 var RETIRED_CONFIG_KEYS = Object.freeze([
@@ -831,10 +839,127 @@ var en2 = {
   "dshMcp.noAudit": "No remote tool calls recorded yet."
 };
 
-// src/platform/locales.js
+// src/modules/wecom-bot/client/locales.js
 var zh3 = {
+  "module.wecomBot.title": "\u4F01\u4E1A\u5FAE\u4FE1\u5BF9\u8BDD\u673A\u5668\u4EBA",
+  "module.wecomBot.description": "\u901A\u8FC7\u4F01\u4E1A\u5FAE\u4FE1\u667A\u80FD\u673A\u5668\u4EBA WebSocket \u957F\u8FDE\u63A5\u5B9E\u65F6\u6536\u53D1\u6D88\u606F\u3001\u56FE\u7247\u4E0E\u6587\u4EF6\uFF0C\u65E0\u9700\u516C\u7F51 IP \u5373\u53EF\u5728\u4F01\u5FAE\u4E2D\u4E0E\u672C\u5730 DSH \u5BF9\u8BDD\u5E76\u6D41\u5F0F\u56DE\u590D\u3002",
+  "wecomBot.statusAuthenticated": "\u5DF2\u8FDE\u63A5\u5E76\u8BA4\u8BC1",
+  "wecomBot.statusConnecting": "\u6B63\u5728\u8FDE\u63A5\u2026",
+  "wecomBot.statusReconnecting": "\u65AD\u7EBF\u91CD\u8FDE\u4E2D\u2026",
+  "wecomBot.statusUnconfigured": "\u5F85\u914D\u7F6E\u51ED\u636E",
+  "wecomBot.statusKicked": "\u5DF2\u88AB\u65B0\u8FDE\u63A5\u9876\u4E0B\u7EBF",
+  "wecomBot.statusAuthFailed": "\u8BA4\u8BC1\u5931\u8D25",
+  "wecomBot.statusStopped": "\u672A\u8FDE\u63A5",
+  "wecomBot.activeTurns": "\u8FDB\u884C\u4E2D\u8F6E\u6B21\uFF1A{count}",
+  "wecomBot.refresh": "\u5237\u65B0",
+  "wecomBot.reconnect": "\u91CD\u65B0\u8FDE\u63A5",
+  "wecomBot.disconnect": "\u65AD\u5F00\u8FDE\u63A5",
+  "wecomBot.guideTitle": "\u914D\u7F6E\u6307\u5F15\uFF08\u65E0\u9700\u516C\u7F51 IP / \u5185\u7F51\u7A7F\u900F\uFF09",
+  "wecomBot.guideBody": "\u6253\u5F00\u4F01\u4E1A\u5FAE\u4FE1 \u2192 \u5DE5\u4F5C\u53F0 \u2192 \u667A\u80FD\u673A\u5668\u4EBA \u2192 \u521B\u5EFA\u6216\u7F16\u8F91\u673A\u5668\u4EBA \u2192 \u5F00\u542F\u300CAPI \u6A21\u5F0F\u300D\u5E76\u9009\u62E9\u300C\u4F7F\u7528\u957F\u8FDE\u63A5\u300D\uFF0C\u590D\u5236 Bot ID \u4E0E Secret \u586B\u5165\u4E0B\u65B9\u4FDD\u5B58\u5373\u53EF\u3002\u652F\u6301\u5355\u804A\u4E0E\u7FA4\u804A @\u673A\u5668\u4EBA\uFF0C\u5728\u804A\u5929\u4E2D\u53D1\u9001 /help \u53EF\u67E5\u770B\u659C\u6760\u547D\u4EE4\u3002",
+  "wecomBot.credentialsTitle": "\u673A\u5668\u4EBA\u957F\u8FDE\u63A5\u51ED\u636E",
+  "wecomBot.botId": "Bot ID",
+  "wecomBot.botIdPlaceholder": "\u7C98\u8D34\u667A\u80FD\u673A\u5668\u4EBA Bot ID",
+  "wecomBot.secret": "Secret",
+  "wecomBot.secretPlaceholder": "\u7C98\u8D34\u667A\u80FD\u673A\u5668\u4EBA Secret",
+  "wecomBot.secretSavedPlaceholder": "\u5DF2\u4FDD\u5B58\u5BC6\u94A5\uFF08{hint}\uFF09\uFF0C\u7559\u7A7A\u4FDD\u6301\u4E0D\u53D8",
+  "wecomBot.clearSecret": "\u6E05\u9664\u5DF2\u4FDD\u5B58\u5BC6\u94A5",
+  "wecomBot.wsUrl": "\u957F\u8FDE\u63A5\u5730\u5740\uFF08\u79C1\u6709\u5316\u90E8\u7F72\u53EF\u6539\uFF09",
+  "wecomBot.behaviorTitle": "\u4F1A\u8BDD\u4E0E\u8BBF\u95EE\u63A7\u5236",
+  "wecomBot.defaultCwd": "\u9ED8\u8BA4\u5DE5\u4F5C\u533A\u76EE\u5F55\uFF08\u7559\u7A7A\u81EA\u52A8\u53D6\u9996\u4E2A\u5DF2\u6CE8\u518C\u5DE5\u4F5C\u533A\uFF09",
+  "wecomBot.defaultCwdPlaceholder": "\u4F8B\u5982 D:\\workspace\\alps-dsh",
+  "wecomBot.permission": "\u65B0\u5EFA\u4F1A\u8BDD\u6743\u9650\u9884\u8BBE",
+  "wecomBot.permDefault": "\u8DDF\u968F DSH \u9ED8\u8BA4\u9884\u8BBE",
+  "wecomBot.permReadOnly": "\u53EA\u8BFB\uFF08read-only\uFF09",
+  "wecomBot.permWorkspaceWrite": "\u5DE5\u4F5C\u533A\u8BFB\u5199\uFF08workspace-write\uFF09",
+  "wecomBot.permFullAccess": "\u5B8C\u5168\u8BBF\u95EE\uFF08danger-full-access\uFF09",
+  "wecomBot.deliveryMode": "\u4F1A\u8BDD\u8FD0\u884C\u4E2D\u6536\u5230\u65B0\u6D88\u606F\u65F6",
+  "wecomBot.deliverySteer": "\u5408\u5E76\u8FDB\u5F53\u524D\u8F6E\u6B21\uFF08steer\uFF09",
+  "wecomBot.deliveryQueue": "\u6392\u961F\u5F00\u542F\u4E0B\u4E00\u8F6E\uFF08queue\uFF09",
+  "wecomBot.accessMode": "\u8C01\u53EF\u4EE5\u5728\u4F01\u5FAE\u4E2D\u8C03\u7528\u6B64\u673A\u5668\u4EBA",
+  "wecomBot.accessOwner": "\u7BA1\u7406\u5458\u81EA\u52A8\u7ED1\u5B9A\uFF08\u9996\u6B21\u53D1\u6D88\u606F\u8005\u81EA\u52A8\u6210\u4E3A\u7BA1\u7406\u5458\uFF09+ \u767D\u540D\u5355",
+  "wecomBot.accessAllowlist": "\u4EC5\u9650\u4E0B\u65B9\u7BA1\u7406\u5458\u4E0E\u767D\u540D\u5355 UserID",
+  "wecomBot.accessAll": "\u5141\u8BB8\u6240\u6709\u80FD\u8BBF\u95EE\u8BE5\u673A\u5668\u4EBA\u7684\u4F01\u5FAE\u6210\u5458",
+  "wecomBot.ownerUserId": "\u7BA1\u7406\u5458\u4F01\u5FAE UserID\uFF08\u7559\u7A7A\u5219\u7531\u4E0B\u4E00\u4F4D\u53D1\u6D88\u606F\u8005\u81EA\u52A8\u7ED1\u5B9A\uFF09",
+  "wecomBot.resetOwner": "\u91CD\u7F6E\u81EA\u52A8\u7ED1\u5B9A",
+  "wecomBot.allowedUsers": "\u989D\u5916\u5141\u8BB8\u7684\u767D\u540D\u5355 UserID\uFF08\u9017\u53F7\u6216\u7A7A\u683C\u5206\u9694\uFF09",
+  "wecomBot.welcomeText": "\u9996\u6B21\u8FDB\u5165\u5355\u804A\u6B22\u8FCE\u8BED\uFF08\u7559\u7A7A\u4E0D\u53D1\u9001\uFF09",
+  "wecomBot.showToolProgress": "\u5728\u4F01\u5FAE\u6D41\u5F0F\u56DE\u590D\u6C14\u6CE1\u4E2D\u5B9E\u65F6\u663E\u793A\u5DE5\u5177\u6267\u884C\u8FDB\u5EA6",
+  "wecomBot.saveBtn": "\u4FDD\u5B58\u5E76\u5E94\u7528",
+  "wecomBot.saved": "\u8BBE\u7F6E\u5DF2\u4FDD\u5B58\u5E76\u540C\u6B65\u957F\u8FDE\u63A5\u3002",
+  "wecomBot.bindingsTitle": "\u5DF2\u7ED1\u5B9A\u7684\u4F01\u5FAE\u804A\u5929\u4F1A\u8BDD\uFF08{count}\uFF09",
+  "wecomBot.bindingsEmpty": "\u6682\u672A\u521B\u5EFA\u4F1A\u8BDD\u7ED1\u5B9A\u3002\u5728\u4F01\u4E1A\u5FAE\u4FE1\u4E2D\u7ED9\u673A\u5668\u4EBA\u53D1\u4E00\u6761\u6D88\u606F\u5373\u53EF\u81EA\u52A8\u521B\u5EFA\u5E76\u5173\u8054\u672C\u5730 DSH \u4F1A\u8BDD\u3002",
+  "wecomBot.unbind": "\u89E3\u7ED1",
+  "wecomBot.clearBindings": "\u6E05\u7A7A\u5168\u90E8\u7ED1\u5B9A",
+  "wecomBot.chatSingle": "\u5355\u804A",
+  "wecomBot.chatGroup": "\u7FA4\u804A",
+  "wecomBot.msgCount": "{count} \u6761\u6D88\u606F",
+  "wecomBot.activityTitle": "\u6700\u8FD1\u8FD0\u884C\u8BB0\u5F55",
+  "wecomBot.activityEmpty": "\u6682\u65E0\u8BB0\u5F55\u3002",
+  "wecomBot.clearActivity": "\u6E05\u7A7A\u8BB0\u5F55"
+};
+var en3 = {
+  "module.wecomBot.title": "WeCom Chat Bot",
+  "module.wecomBot.description": "Connect a WeCom Smart Bot over WebSocket long-connection (no public IP needed) to chat with local DSH sessions and stream live replies.",
+  "wecomBot.statusAuthenticated": "Connected & Authenticated",
+  "wecomBot.statusConnecting": "Connecting\u2026",
+  "wecomBot.statusReconnecting": "Reconnecting\u2026",
+  "wecomBot.statusUnconfigured": "Credentials Needed",
+  "wecomBot.statusKicked": "Replaced by New Connection",
+  "wecomBot.statusAuthFailed": "Authentication Failed",
+  "wecomBot.statusStopped": "Disconnected",
+  "wecomBot.activeTurns": "Active turns: {count}",
+  "wecomBot.refresh": "Refresh",
+  "wecomBot.reconnect": "Reconnect",
+  "wecomBot.disconnect": "Disconnect",
+  "wecomBot.guideTitle": "Quick Setup (No Public IP or Tunnel Required)",
+  "wecomBot.guideBody": "In WeCom \u2192 Workspace \u2192 Smart Bot \u2192 Create/Edit Bot \u2192 Enable API Mode with Long Connection, then paste Bot ID and Secret below. Send /help in chat for commands.",
+  "wecomBot.credentialsTitle": "Bot Long-Connection Credentials",
+  "wecomBot.botId": "Bot ID",
+  "wecomBot.botIdPlaceholder": "Paste Smart Bot ID",
+  "wecomBot.secret": "Secret",
+  "wecomBot.secretPlaceholder": "Paste Smart Bot Secret",
+  "wecomBot.secretSavedPlaceholder": "Saved ({hint}); leave blank to keep",
+  "wecomBot.clearSecret": "Clear saved secret",
+  "wecomBot.wsUrl": "WebSocket URL",
+  "wecomBot.behaviorTitle": "Session & Access Control",
+  "wecomBot.defaultCwd": "Default Workspace Directory (blank uses first workspace)",
+  "wecomBot.defaultCwdPlaceholder": "e.g. D:\\workspace\\alps-dsh",
+  "wecomBot.permission": "Permission Preset for New Sessions",
+  "wecomBot.permDefault": "Follow DSH Default",
+  "wecomBot.permReadOnly": "Read-only",
+  "wecomBot.permWorkspaceWrite": "Workspace Write",
+  "wecomBot.permFullAccess": "Danger Full Access",
+  "wecomBot.deliveryMode": "Delivery Mode While Busy",
+  "wecomBot.deliverySteer": "Steer into active turn (steer)",
+  "wecomBot.deliveryQueue": "Queue for next turn (queue)",
+  "wecomBot.accessMode": "Who Can Talk to This Bot",
+  "wecomBot.accessOwner": "Auto-bind first sender as owner + allowlist",
+  "wecomBot.accessAllowlist": "Explicit owner & allowlist UserIDs only",
+  "wecomBot.accessAll": "Anyone who can message this WeCom bot",
+  "wecomBot.ownerUserId": "Owner WeCom UserID (blank auto-binds next sender)",
+  "wecomBot.resetOwner": "Reset Owner",
+  "wecomBot.allowedUsers": "Allowed WeCom UserIDs (comma or space separated)",
+  "wecomBot.welcomeText": "Welcome Message on Enter Chat (blank disables)",
+  "wecomBot.showToolProgress": "Show live tool execution progress inside streaming bubbles",
+  "wecomBot.saveBtn": "Save & Apply",
+  "wecomBot.saved": "Settings saved and WebSocket synced.",
+  "wecomBot.bindingsTitle": "Bound WeCom Chat Sessions ({count})",
+  "wecomBot.bindingsEmpty": "No chat bindings yet. Send a message to your bot in WeCom to automatically create a DSH session.",
+  "wecomBot.unbind": "Unbind",
+  "wecomBot.clearBindings": "Clear All",
+  "wecomBot.chatSingle": "Direct",
+  "wecomBot.chatGroup": "Group",
+  "wecomBot.msgCount": "{count} msgs",
+  "wecomBot.activityTitle": "Recent Activity",
+  "wecomBot.activityEmpty": "No activity yet.",
+  "wecomBot.clearActivity": "Clear"
+};
+
+// src/platform/locales.js
+var zh4 = {
   ...zh,
   ...zh2,
+  ...zh3,
   "module.sessionPrompts.title": "\u4F1A\u8BDD\u89C4\u5219",
   "module.sessionPrompts.description": "\u5728\u4F1A\u8BDD\u9762\u677F\u8BBE\u7F6E\u7CFB\u7EDF\u8FFD\u52A0\u548C\u6D88\u606F\u524D\u7F00\uFF0C\u652F\u6301\u5168\u5C40\u6536\u85CF\u548C AI \u751F\u6210\u3001\u4F18\u5316\u3002",
   "module.fileOpen.title": "\u6587\u4EF6\u6253\u5F00\u65B9\u5F0F",
@@ -865,9 +990,10 @@ var zh3 = {
   "module.godotWeb.title": "Godot Web \u7A0B\u5E8F",
   "module.godotWeb.description": "\u5C06\u672C\u673A\u517C\u5BB9\u7684 Godot Web \u5BFC\u51FA\u7528\u4F5C\u6574\u7A97\u80CC\u666F\uFF0C\u4E5F\u53EF\u6253\u5F00\u7A0B\u5E8F\u4E92\u52A8\u3002"
 };
-var en3 = {
+var en4 = {
   ...en,
   ...en2,
+  ...en3,
   "module.sessionPrompts.title": "Session rules",
   "module.sessionPrompts.description": "Set system instructions and message prefixes per session, with global favorites and AI suggestions.",
   "module.fileOpen.title": "Open files with",
@@ -900,7 +1026,7 @@ var en3 = {
 };
 
 // src/platform/SettingsPage.js
-var import_react4 = __toESM(require("react"), 1);
+var import_react5 = __toESM(require("react"), 1);
 
 // src/modules/gemini-web/client/index.js
 var client_exports = {};
@@ -3097,6 +3223,482 @@ function DshMcpSettings({ t, disabled }) {
   );
 }
 
+// src/modules/wecom-bot/client/index.js
+var client_exports3 = {};
+__export(client_exports3, {
+  WecomBotSettings: () => WecomBotSettings,
+  apply: () => apply3,
+  en: () => en3,
+  inject: () => inject3,
+  zh: () => zh3
+});
+var import_react4 = __toESM(require("react"), 1);
+
+// src/modules/wecom-bot/contract.js
+var MANAGEMENT_ROUTE2 = "/alps-dsh/wecom-bot/manage";
+var DEFAULT_WS_URL = "wss://openws.work.weixin.qq.com";
+var PERMISSIONS = Object.freeze(["default", "read-only", "workspace-write", "danger-full-access"]);
+var DELIVERY_MODES = Object.freeze(["steer", "queue"]);
+var ACCESS_MODES = Object.freeze(["owner", "allowlist", "all"]);
+var DEFAULT_SETTINGS2 = Object.freeze({
+  botId: "",
+  wsUrl: DEFAULT_WS_URL,
+  defaultCwd: "",
+  permission: "default",
+  deliveryMode: "steer",
+  accessMode: "owner",
+  ownerUserId: "",
+  allowedUsers: [],
+  welcomeText: "\u5DF2\u8FDE\u63A5\u672C\u5730 DSH \u667A\u80FD\u52A9\u624B\u3002\u76F4\u63A5\u53D1\u6D88\u606F\u5373\u53EF\u5BF9\u8BDD\uFF0C\u53D1\u9001 /help \u67E5\u770B\u547D\u4EE4\u3002",
+  showToolProgress: true
+});
+
+// src/modules/wecom-bot/client/settings.css
+var settings_default3 = ".wbot-panel {\n  margin: 0 0 18px;\n  padding: 14px 16px;\n  border-radius: 10px;\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.22));\n  background: var(--dsw-alias-bg-layer-1, rgba(128, 128, 128, 0.05));\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  font-size: 13px;\n}\n\n.wbot-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n\n.wbot-grow {\n  flex: 1 1 200px;\n  min-width: 0;\n}\n\n.wbot-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 3px 10px;\n  border-radius: 999px;\n  font-size: 12px;\n  font-weight: 600;\n  background: var(--dsw-alias-bg-layer-2, rgba(128, 128, 128, 0.14));\n  color: var(--dsw-alias-label-secondary);\n}\n\n.wbot-badge.wbot-ok {\n  color: var(--dsw-alias-state-success-primary, #16a34a);\n}\n\n.wbot-badge.wbot-warn {\n  color: var(--dsw-alias-state-warning-primary, #d97706);\n}\n\n.wbot-badge.wbot-err {\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n}\n\n.wbot-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: currentColor;\n  flex-shrink: 0;\n}\n\n.wbot-guide {\n  padding: 9px 11px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2, rgba(128, 128, 128, 0.08));\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.wbot-guide strong {\n  color: var(--dsw-alias-label-primary);\n}\n\n.wbot-section {\n  border-top: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  padding-top: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.wbot-title {\n  font-weight: 600;\n  font-size: 13px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.wbot-muted {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  line-height: 1.45;\n  word-break: break-all;\n}\n\n.wbot-error {\n  padding: 8px 10px;\n  border-radius: 8px;\n  font-size: 12px;\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n  background: rgba(220, 38, 38, 0.08);\n  border: 1px solid rgba(220, 38, 38, 0.25);\n}\n\n.wbot-notice {\n  font-size: 12px;\n  color: var(--dsw-alias-state-success-primary, #16a34a);\n}\n\n.wbot-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 10px;\n}\n\n.wbot-field {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.wbot-field input,\n.wbot-field select {\n  width: 100%;\n  box-sizing: border-box;\n  padding: 6px 9px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-base, transparent);\n  color: var(--dsw-alias-label-primary);\n  font-size: 12.5px;\n}\n\n.wbot-field input:focus,\n.wbot-field select:focus {\n  outline: none;\n  border-color: var(--dsw-alias-state-business-primary, #2563eb);\n}\n\n.wbot-check {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  font-size: 12.5px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n}\n\n.wbot-btn {\n  padding: 5px 11px;\n  border-radius: 7px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-layer-2, rgba(128, 128, 128, 0.1));\n  color: var(--dsw-alias-label-primary);\n  font-size: 12px;\n  cursor: pointer;\n  transition: background 120ms ease, opacity 120ms ease;\n}\n\n.wbot-btn:hover:not(:disabled) {\n  background: var(--dsw-alias-bg-layer-3, rgba(128, 128, 128, 0.18));\n}\n\n.wbot-btn:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n.wbot-btn.wbot-primary {\n  background: var(--dsw-alias-state-business-primary, #2563eb);\n  border-color: var(--dsw-alias-state-business-primary, #2563eb);\n  color: #ffffff;\n  font-weight: 600;\n}\n\n.wbot-btn.wbot-danger {\n  color: var(--dsw-alias-state-error-primary, #dc2626);\n}\n\n.wbot-list {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  max-height: 180px;\n  overflow-y: auto;\n}\n\n.wbot-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 7px 10px;\n  border-radius: 7px;\n  background: var(--dsw-alias-bg-base, rgba(128, 128, 128, 0.05));\n  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.16));\n  font-size: 12px;\n}\n\n.wbot-item-main {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n  flex: 1;\n}\n\n.wbot-item-title {\n  font-weight: 600;\n  color: var(--dsw-alias-label-primary);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .wbot-btn {\n    transition: none;\n  }\n}\n";
+
+// src/modules/wecom-bot/client/index.js
+var inject3 = [];
+var h4 = import_react4.default.createElement;
+async function callManagement2(body) {
+  const response = await fetch(MANAGEMENT_ROUTE2.slice(1), {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  return data;
+}
+function statusBadgeInfo(connection, t) {
+  const st = connection?.state || "unconfigured";
+  if (st === "authenticated") return { cls: "wbot-ok", label: t("wecomBot.statusAuthenticated") };
+  if (st === "connecting" || st === "authenticating") return { cls: "wbot-warn", label: t("wecomBot.statusConnecting") };
+  if (st === "reconnecting") return { cls: "wbot-warn", label: t("wecomBot.statusReconnecting") };
+  if (st === "unconfigured") return { cls: "", label: t("wecomBot.statusUnconfigured") };
+  if (st === "kicked") return { cls: "wbot-err", label: t("wecomBot.statusKicked") };
+  if (st === "auth_failed") return { cls: "wbot-err", label: t("wecomBot.statusAuthFailed") };
+  return { cls: st === "error" ? "wbot-err" : "", label: t("wecomBot.statusStopped") };
+}
+function formatTime(ts) {
+  if (!ts) return "";
+  try {
+    return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  } catch {
+    return "";
+  }
+}
+function apply3() {
+}
+function WecomBotSettings({ t, disabled }) {
+  const [state, setState] = import_react4.default.useState(null);
+  const [draft, setDraft] = import_react4.default.useState(null);
+  const [busy, setBusy] = import_react4.default.useState(false);
+  const [error, setError] = import_react4.default.useState("");
+  const [notice, setNotice] = import_react4.default.useState("");
+  const syncDraft = (data) => {
+    setState(data);
+    const s = data.settings || {};
+    setDraft({
+      botId: s.botId || "",
+      secret: "",
+      clearSecret: false,
+      wsUrl: s.wsUrl || DEFAULT_WS_URL,
+      defaultCwd: s.defaultCwd || "",
+      permission: s.permission || "default",
+      deliveryMode: s.deliveryMode || "steer",
+      accessMode: s.accessMode || "owner",
+      ownerUserId: s.ownerUserId || "",
+      allowedUsersText: Array.isArray(s.allowedUsers) ? s.allowedUsers.join(", ") : "",
+      welcomeText: s.welcomeText ?? "",
+      showToolProgress: s.showToolProgress !== false
+    });
+  };
+  const run = async (payload, { keepDraft = false, successNotice = "" } = {}) => {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const data = await callManagement2(payload);
+      if (keepDraft) setState(data);
+      else syncDraft(data);
+      if (successNotice) setNotice(successNotice);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  import_react4.default.useEffect(() => {
+    void run({ action: "status" });
+  }, []);
+  const isTransient = Boolean(
+    state?.connection && ["connecting", "authenticating", "reconnecting"].includes(state.connection.state) || (state?.activeTurns ?? 0) > 0
+  );
+  import_react4.default.useEffect(() => {
+    if (!isTransient) return void 0;
+    const timer = setInterval(() => {
+      void callManagement2({ action: "status" }).then((data) => {
+        setState(data);
+        setDraft((prev) => prev && !prev.ownerUserId && data.settings?.ownerUserId ? { ...prev, ownerUserId: data.settings.ownerUserId } : prev);
+      }).catch(() => {
+      });
+    }, 2e3);
+    return () => clearInterval(timer);
+  }, [isTransient]);
+  if (!state || !draft) {
+    return h4(
+      "div",
+      { className: "wbot-panel" },
+      h4("style", null, settings_default3),
+      error ? h4("div", { className: "wbot-error", role: "alert" }, error) : h4("div", { className: "wbot-muted" }, t("settings.loading"))
+    );
+  }
+  const locked = Boolean(disabled || busy);
+  const badge = statusBadgeInfo(state.connection, t);
+  const savedSettings = state.settings || {};
+  const bindings = state.bindings || [];
+  const activity = state.activity || [];
+  const workspaces = state.workspaces || [];
+  const save = () => run({
+    action: "save",
+    secret: draft.secret,
+    clearSecret: draft.clearSecret,
+    settings: {
+      botId: draft.botId,
+      wsUrl: draft.wsUrl,
+      defaultCwd: draft.defaultCwd,
+      permission: draft.permission,
+      deliveryMode: draft.deliveryMode,
+      accessMode: draft.accessMode,
+      ownerUserId: draft.ownerUserId,
+      allowedUsers: draft.allowedUsersText,
+      welcomeText: draft.welcomeText,
+      showToolProgress: draft.showToolProgress
+    }
+  }, { successNotice: t("wecomBot.saved") });
+  return h4(
+    "div",
+    { className: "wbot-panel" },
+    h4("style", null, settings_default3),
+    h4(
+      "div",
+      { className: "wbot-row" },
+      h4(
+        "span",
+        { className: `wbot-badge ${badge.cls}` },
+        h4("span", { className: "wbot-dot", "aria-hidden": "true" }),
+        badge.label
+      ),
+      state.activeTurns > 0 && h4(
+        "span",
+        { className: "wbot-muted" },
+        t("wecomBot.activeTurns", { count: state.activeTurns })
+      ),
+      h4("span", { className: "wbot-grow" }),
+      h4("button", {
+        type: "button",
+        className: "wbot-btn",
+        disabled: locked,
+        onClick: () => run({ action: "status" }, { keepDraft: true })
+      }, t("wecomBot.refresh")),
+      savedSettings.botId && savedSettings.hasSecret && h4("button", {
+        type: "button",
+        className: "wbot-btn",
+        disabled: locked,
+        onClick: () => run({ action: "reconnect" }, { keepDraft: true })
+      }, t("wecomBot.reconnect")),
+      state.connection?.connected && h4("button", {
+        type: "button",
+        className: "wbot-btn wbot-danger",
+        disabled: locked,
+        onClick: () => run({ action: "disconnect" }, { keepDraft: true })
+      }, t("wecomBot.disconnect"))
+    ),
+    (error || state.connection?.lastError) && h4(
+      "div",
+      { className: "wbot-error", role: "alert" },
+      error || state.connection.lastError
+    ),
+    notice && h4("div", { className: "wbot-notice", role: "status" }, notice),
+    h4(
+      "div",
+      { className: "wbot-guide" },
+      h4("strong", null, t("wecomBot.guideTitle")),
+      "\uFF1A",
+      t("wecomBot.guideBody")
+    ),
+    h4(
+      "div",
+      { className: "wbot-section" },
+      h4("div", { className: "wbot-title" }, t("wecomBot.credentialsTitle")),
+      h4(
+        "div",
+        { className: "wbot-grid" },
+        h4(
+          "label",
+          { className: "wbot-field" },
+          t("wecomBot.botId"),
+          h4("input", {
+            type: "text",
+            disabled: locked,
+            autoComplete: "off",
+            placeholder: t("wecomBot.botIdPlaceholder"),
+            value: draft.botId,
+            onChange: (e) => setDraft((prev) => ({ ...prev, botId: e.target.value }))
+          })
+        ),
+        h4(
+          "label",
+          { className: "wbot-field" },
+          t("wecomBot.secret"),
+          h4("input", {
+            type: "password",
+            disabled: locked,
+            autoComplete: "new-password",
+            placeholder: savedSettings.hasSecret && !draft.clearSecret ? t("wecomBot.secretSavedPlaceholder", { hint: savedSettings.secretHint || "\u2022\u2022\u2022\u2022\u2022\u2022" }) : t("wecomBot.secretPlaceholder"),
+            value: draft.secret,
+            onChange: (e) => setDraft((prev) => ({ ...prev, secret: e.target.value, clearSecret: false }))
+          })
+        )
+      ),
+      savedSettings.hasSecret && h4(
+        "label",
+        { className: "wbot-check" },
+        h4("input", {
+          type: "checkbox",
+          disabled: locked,
+          checked: Boolean(draft.clearSecret),
+          onChange: (e) => setDraft((prev) => ({ ...prev, clearSecret: e.target.checked, secret: "" }))
+        }),
+        t("wecomBot.clearSecret")
+      ),
+      h4(
+        "label",
+        { className: "wbot-field" },
+        t("wecomBot.wsUrl"),
+        h4("input", {
+          type: "text",
+          disabled: locked,
+          placeholder: DEFAULT_WS_URL,
+          value: draft.wsUrl,
+          onChange: (e) => setDraft((prev) => ({ ...prev, wsUrl: e.target.value }))
+        })
+      )
+    ),
+    h4(
+      "div",
+      { className: "wbot-section" },
+      h4("div", { className: "wbot-title" }, t("wecomBot.behaviorTitle")),
+      h4(
+        "div",
+        { className: "wbot-grid" },
+        h4(
+          "label",
+          { className: "wbot-field" },
+          t("wecomBot.defaultCwd"),
+          h4("input", {
+            type: "text",
+            disabled: locked,
+            list: "wbot-workspaces-list",
+            placeholder: workspaces[0] || t("wecomBot.defaultCwdPlaceholder"),
+            value: draft.defaultCwd,
+            onChange: (e) => setDraft((prev) => ({ ...prev, defaultCwd: e.target.value }))
+          }),
+          workspaces.length > 0 && h4(
+            "datalist",
+            { id: "wbot-workspaces-list" },
+            ...workspaces.map((ws) => h4("option", { key: ws, value: ws }))
+          )
+        ),
+        h4(
+          "label",
+          { className: "wbot-field" },
+          t("wecomBot.permission"),
+          h4(
+            "select",
+            {
+              disabled: locked,
+              value: draft.permission,
+              onChange: (e) => setDraft((prev) => ({ ...prev, permission: e.target.value }))
+            },
+            h4("option", { value: "default" }, t("wecomBot.permDefault")),
+            h4("option", { value: "read-only" }, t("wecomBot.permReadOnly")),
+            h4("option", { value: "workspace-write" }, t("wecomBot.permWorkspaceWrite")),
+            h4("option", { value: "danger-full-access" }, t("wecomBot.permFullAccess"))
+          )
+        ),
+        h4(
+          "label",
+          { className: "wbot-field" },
+          t("wecomBot.deliveryMode"),
+          h4(
+            "select",
+            {
+              disabled: locked,
+              value: draft.deliveryMode,
+              onChange: (e) => setDraft((prev) => ({ ...prev, deliveryMode: e.target.value }))
+            },
+            h4("option", { value: "steer" }, t("wecomBot.deliverySteer")),
+            h4("option", { value: "queue" }, t("wecomBot.deliveryQueue"))
+          )
+        ),
+        h4(
+          "label",
+          { className: "wbot-field" },
+          t("wecomBot.accessMode"),
+          h4(
+            "select",
+            {
+              disabled: locked,
+              value: draft.accessMode,
+              onChange: (e) => setDraft((prev) => ({ ...prev, accessMode: e.target.value }))
+            },
+            h4("option", { value: "owner" }, t("wecomBot.accessOwner")),
+            h4("option", { value: "allowlist" }, t("wecomBot.accessAllowlist")),
+            h4("option", { value: "all" }, t("wecomBot.accessAll"))
+          )
+        )
+      ),
+      draft.accessMode !== "all" && h4(
+        "div",
+        { className: "wbot-grid" },
+        h4(
+          "div",
+          { className: "wbot-field" },
+          h4(
+            "div",
+            { className: "wbot-row" },
+            h4("span", { className: "wbot-grow" }, t("wecomBot.ownerUserId")),
+            savedSettings.ownerUserId && h4("button", {
+              type: "button",
+              className: "wbot-btn",
+              disabled: locked,
+              onClick: () => run({ action: "resetOwner" })
+            }, t("wecomBot.resetOwner"))
+          ),
+          h4("input", {
+            type: "text",
+            disabled: locked,
+            value: draft.ownerUserId,
+            onChange: (e) => setDraft((prev) => ({ ...prev, ownerUserId: e.target.value }))
+          })
+        ),
+        h4(
+          "label",
+          { className: "wbot-field" },
+          t("wecomBot.allowedUsers"),
+          h4("input", {
+            type: "text",
+            disabled: locked,
+            value: draft.allowedUsersText,
+            onChange: (e) => setDraft((prev) => ({ ...prev, allowedUsersText: e.target.value }))
+          })
+        )
+      ),
+      h4(
+        "label",
+        { className: "wbot-field" },
+        t("wecomBot.welcomeText"),
+        h4("input", {
+          type: "text",
+          disabled: locked,
+          value: draft.welcomeText,
+          onChange: (e) => setDraft((prev) => ({ ...prev, welcomeText: e.target.value }))
+        })
+      ),
+      h4(
+        "label",
+        { className: "wbot-check" },
+        h4("input", {
+          type: "checkbox",
+          disabled: locked,
+          checked: Boolean(draft.showToolProgress),
+          onChange: (e) => setDraft((prev) => ({ ...prev, showToolProgress: e.target.checked }))
+        }),
+        t("wecomBot.showToolProgress")
+      ),
+      h4(
+        "div",
+        { className: "wbot-row" },
+        h4("button", {
+          type: "button",
+          className: "wbot-btn wbot-primary",
+          disabled: locked,
+          onClick: save
+        }, t("wecomBot.saveBtn"))
+      )
+    ),
+    h4(
+      "div",
+      { className: "wbot-section" },
+      h4(
+        "div",
+        { className: "wbot-row" },
+        h4("span", { className: "wbot-title wbot-grow" }, t("wecomBot.bindingsTitle", { count: bindings.length })),
+        bindings.length > 0 && h4("button", {
+          type: "button",
+          className: "wbot-btn wbot-danger",
+          disabled: locked,
+          onClick: () => run({ action: "clearBindings" }, { keepDraft: true })
+        }, t("wecomBot.clearBindings"))
+      ),
+      bindings.length === 0 ? h4("div", { className: "wbot-muted" }, t("wecomBot.bindingsEmpty")) : h4(
+        "div",
+        { className: "wbot-list" },
+        ...bindings.map((b) => h4(
+          "div",
+          { key: b.chatKey, className: "wbot-item" },
+          h4(
+            "div",
+            { className: "wbot-item-main" },
+            h4(
+              "div",
+              { className: "wbot-item-title" },
+              `[${b.chatType === "group" ? t("wecomBot.chatGroup") : t("wecomBot.chatSingle")}] ${b.title || b.sessionId.slice(0, 8)}`
+            ),
+            h4(
+              "div",
+              { className: "wbot-muted" },
+              `${b.cwd || "-"} \xB7 ${t("wecomBot.msgCount", { count: b.messageCount || 0 })}`
+            )
+          ),
+          h4("button", {
+            type: "button",
+            className: "wbot-btn",
+            disabled: locked,
+            onClick: () => run({ action: "unbindChat", chatKey: b.chatKey }, { keepDraft: true })
+          }, t("wecomBot.unbind"))
+        ))
+      )
+    ),
+    h4(
+      "div",
+      { className: "wbot-section" },
+      h4(
+        "div",
+        { className: "wbot-row" },
+        h4("span", { className: "wbot-title wbot-grow" }, t("wecomBot.activityTitle")),
+        activity.length > 0 && h4("button", {
+          type: "button",
+          className: "wbot-btn",
+          disabled: locked,
+          onClick: () => run({ action: "clearActivity" }, { keepDraft: true })
+        }, t("wecomBot.clearActivity"))
+      ),
+      activity.length === 0 ? h4("div", { className: "wbot-muted" }, t("wecomBot.activityEmpty")) : h4(
+        "div",
+        { className: "wbot-list" },
+        ...activity.slice(0, 12).map((item, idx) => h4(
+          "div",
+          { key: `${item.time}-${idx}`, className: "wbot-muted" },
+          `[${formatTime(item.time)}] ${item.summary}`
+        ))
+      )
+    )
+  );
+}
+
 // src/platform/preferences.js
 async function setModuleEnabled(form, key2, enabled) {
   if (!SWITCHES.some((module2) => module2.configKey === key2) || typeof enabled !== "boolean") {
@@ -3106,16 +3708,16 @@ async function setModuleEnabled(form, key2, enabled) {
 }
 
 // src/platform/settings.css
-var settings_default3 = ".mydsh-settings{box-sizing:border-box;max-width:780px;margin:0 auto;padding:28px 28px 48px;color:var(--dsw-alias-label-primary)}\n.mydsh-settings h1{margin:0 0 10px;font-size:22px;line-height:30px;font-weight:600}\n.mydsh-settings h2{margin:30px 0 4px;font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-tertiary)}\n.mydsh-description{margin:0;font-size:13px;line-height:21px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2)}\n.mydsh-module-option{padding-block:12px;padding-inline-start:20px}\n.mydsh-module-copy{min-width:0}\n.mydsh-module-title{font-size:14px;line-height:22px;font-weight:500}\n.mydsh-module-copy p{margin:4px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-switch{display:flex;align-items:center;flex:none;width:36px;height:22px;padding:2px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-3);cursor:pointer;transition:background 120ms ease}\n.mydsh-switch-thumb{display:block;width:18px;height:18px;border-radius:50%;background:var(--dsw-alias-switch-thumb);transform:translateX(0);transition:transform 120ms ease}\n.mydsh-switch[aria-checked=true]{background:var(--dsw-alias-state-business-primary)}\n.mydsh-switch[aria-checked=true] .mydsh-switch-thumb{transform:translateX(14px)}\n.mydsh-switch:disabled{opacity:.5;cursor:default}\n.mydsh-switch:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:3px}\n.mydsh-notice,.mydsh-error{margin:14px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module-copy .mydsh-error{color:var(--dsw-alias-state-error-primary)}\n@media(max-width:600px){.mydsh-settings{padding:20px 16px 32px}.mydsh-module{gap:16px}}\n@media(prefers-reduced-motion:reduce){.mydsh-switch,.mydsh-switch-thumb{transition:none}}\n";
+var settings_default4 = ".mydsh-settings{box-sizing:border-box;max-width:780px;margin:0 auto;padding:28px 28px 48px;color:var(--dsw-alias-label-primary)}\n.mydsh-settings h1{margin:0 0 10px;font-size:22px;line-height:30px;font-weight:600}\n.mydsh-settings h2{margin:30px 0 4px;font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-tertiary)}\n.mydsh-description{margin:0;font-size:13px;line-height:21px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2)}\n.mydsh-module-option{padding-block:12px;padding-inline-start:20px}\n.mydsh-module-copy{min-width:0}\n.mydsh-module-title{font-size:14px;line-height:22px;font-weight:500}\n.mydsh-module-copy p{margin:4px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-switch{display:flex;align-items:center;flex:none;width:36px;height:22px;padding:2px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-3);cursor:pointer;transition:background 120ms ease}\n.mydsh-switch-thumb{display:block;width:18px;height:18px;border-radius:50%;background:var(--dsw-alias-switch-thumb);transform:translateX(0);transition:transform 120ms ease}\n.mydsh-switch[aria-checked=true]{background:var(--dsw-alias-state-business-primary)}\n.mydsh-switch[aria-checked=true] .mydsh-switch-thumb{transform:translateX(14px)}\n.mydsh-switch:disabled{opacity:.5;cursor:default}\n.mydsh-switch:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:3px}\n.mydsh-notice,.mydsh-error{margin:14px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module-copy .mydsh-error{color:var(--dsw-alias-state-error-primary)}\n@media(max-width:600px){.mydsh-settings{padding:20px 16px 32px}.mydsh-module{gap:16px}}\n@media(prefers-reduced-motion:reduce){.mydsh-switch,.mydsh-switch-thumb{transition:none}}\n";
 
 // src/platform/SettingsPage.js
-var h4 = import_react4.default.createElement;
+var h5 = import_react5.default.createElement;
 function SettingsPage({ usePreferences, saveSwitch, t }) {
   const snapshot = usePreferences((value) => value);
-  const [busyKey, setBusyKey] = import_react4.default.useState(null);
-  const [noticeKey, setNoticeKey] = import_react4.default.useState(null);
-  const [error, setError] = import_react4.default.useState("");
-  const pending = import_react4.default.useRef(false);
+  const [busyKey, setBusyKey] = import_react5.default.useState(null);
+  const [noticeKey, setNoticeKey] = import_react5.default.useState(null);
+  const [error, setError] = import_react5.default.useState("");
+  const pending = import_react5.default.useRef(false);
   const ready = snapshot.status === "ready";
   const save = async (key2, enabled) => {
     if (pending.current || !ready || !snapshot.writable) return;
@@ -3133,35 +3735,35 @@ function SettingsPage({ usePreferences, saveSwitch, t }) {
       setBusyKey(null);
     }
   };
-  return h4(
+  return h5(
     "section",
     { className: "mydsh-settings" },
-    h4("style", null, settings_default3),
-    h4("h1", null, t("settings.title")),
-    h4("p", { className: "mydsh-description" }, t("settings.description")),
-    !ready ? h4(
+    h5("style", null, settings_default4),
+    h5("h1", null, t("settings.title")),
+    h5("p", { className: "mydsh-description" }, t("settings.description")),
+    !ready ? h5(
       "p",
       { role: "status", className: "mydsh-notice" },
       t(snapshot.status === "loading" ? "settings.loading" : "settings.unavailable")
     ) : null,
-    ready && !snapshot.writable ? h4("p", { className: "mydsh-notice" }, t("settings.readOnly")) : null,
-    h4("h2", null, t("settings.modules")),
+    ready && !snapshot.writable ? h5("p", { className: "mydsh-notice" }, t("settings.readOnly")) : null,
+    h5("h2", null, t("settings.modules")),
     ...MODULES.flatMap((module2) => {
       const checked = isModuleEnabled(snapshot, module2);
       const title = t(module2.titleKey);
       const descriptionId = "mydsh-description-" + module2.id;
-      const row = h4(
+      const row = h5(
         "div",
         { key: module2.id, className: "mydsh-module" },
-        h4(
+        h5(
           "div",
           { className: "mydsh-module-copy" },
-          h4("div", { className: "mydsh-module-title" }, title),
-          h4("p", { id: descriptionId }, t(module2.descriptionKey)),
-          busyKey === module2.configKey ? h4("p", { role: "status" }, t("settings.saving")) : null,
-          error && noticeKey === module2.configKey ? h4("p", { className: "mydsh-error", role: "alert" }, error) : null
+          h5("div", { className: "mydsh-module-title" }, title),
+          h5("p", { id: descriptionId }, t(module2.descriptionKey)),
+          busyKey === module2.configKey ? h5("p", { role: "status" }, t("settings.saving")) : null,
+          error && noticeKey === module2.configKey ? h5("p", { className: "mydsh-error", role: "alert" }, error) : null
         ),
-        h4("button", {
+        h5("button", {
           type: "button",
           role: "switch",
           className: "mydsh-switch",
@@ -3171,13 +3773,16 @@ function SettingsPage({ usePreferences, saveSwitch, t }) {
           "aria-busy": busyKey === module2.configKey,
           disabled: !ready || !snapshot.writable || busyKey !== null,
           onClick: () => save(module2.configKey, !checked)
-        }, h4("span", { className: "mydsh-switch-thumb" }))
+        }, h5("span", { className: "mydsh-switch-thumb" }))
       );
       if (module2.id === "geminiWeb" && checked) {
-        return [row, h4(GeminiSettings, { key: "geminiWebSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
+        return [row, h5(GeminiSettings, { key: "geminiWebSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
       }
       if (module2.id === "dshMcp" && checked) {
-        return [row, h4(DshMcpSettings, { key: "dshMcpSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
+        return [row, h5(DshMcpSettings, { key: "dshMcpSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
+      }
+      if (module2.id === "wecomBot" && checked) {
+        return [row, h5(WecomBotSettings, { key: "wecomBotSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
       }
       return [row];
     })
@@ -3254,27 +3859,27 @@ function createModuleManager(ctx, preferences2, definitions) {
 }
 
 // src/modules/rewind/client.js
-var client_exports3 = {};
-__export(client_exports3, {
+var client_exports4 = {};
+__export(client_exports4, {
   HEADER_ACTIONS: () => HEADER_ACTIONS,
-  apply: () => apply3,
+  apply: () => apply4,
   createInstallContext: () => createInstallContext,
-  inject: () => inject3,
+  inject: () => inject4,
   name: () => name
 });
 
 // third-party/rewind/src/client/index.jsx
-var import_react7 = __toESM(require("react"), 1);
+var import_react8 = __toESM(require("react"), 1);
 var import_react_dom2 = require("react-dom");
 
 // src/modules/rewind/primitives.jsx
-var import_react5 = __toESM(require("react"), 1);
+var import_react6 = __toESM(require("react"), 1);
 var import_react_dom = require("react-dom");
 function Button({ size = "md", variant = "default", className = "", children, ...props }) {
-  return /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", ...props, className: `my-dsh-rewind-button my-dsh-rewind-button--${size} my-dsh-rewind-button--${variant} ${className}` }, children);
+  return /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", ...props, className: `my-dsh-rewind-button my-dsh-rewind-button--${size} my-dsh-rewind-button--${variant} ${className}` }, children);
 }
 function Tooltip({ label, children }) {
-  return import_react5.default.isValidElement(children) ? import_react5.default.cloneElement(children, { title: children.props.title ?? label }) : /* @__PURE__ */ import_react5.default.createElement("span", { title: label }, children);
+  return import_react6.default.isValidElement(children) ? import_react6.default.cloneElement(children, { title: children.props.title ?? label }) : /* @__PURE__ */ import_react6.default.createElement("span", { title: label }, children);
 }
 var modalStack = [];
 var focusableSelector = 'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -3323,23 +3928,23 @@ function manageModalFocus(dialog, close, doc = document) {
   };
 }
 function Modal({ open, title, closeLabel = "\u5173\u95ED", onClose, footer, children }) {
-  const titleId = (0, import_react5.useId)(), dialogRef = (0, import_react5.useRef)(null), closeRef = (0, import_react5.useRef)(onClose);
+  const titleId = (0, import_react6.useId)(), dialogRef = (0, import_react6.useRef)(null), closeRef = (0, import_react6.useRef)(onClose);
   closeRef.current = onClose;
-  (0, import_react5.useLayoutEffect)(() => {
+  (0, import_react6.useLayoutEffect)(() => {
     if (!open || !dialogRef.current) return;
     return manageModalFocus(dialogRef.current, () => closeRef.current?.());
   }, [open]);
   if (!open || typeof document === "undefined") return null;
   return (0, import_react_dom.createPortal)(
-    /* @__PURE__ */ import_react5.default.createElement("div", { className: "my-dsh-rewind-backdrop", onClick: (event) => {
+    /* @__PURE__ */ import_react6.default.createElement("div", { className: "my-dsh-rewind-backdrop", onClick: (event) => {
       if (event.target === event.currentTarget) closeRef.current?.();
-    } }, /* @__PURE__ */ import_react5.default.createElement("section", { ref: dialogRef, className: "my-dsh-rewind-modal", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, tabIndex: -1 }, /* @__PURE__ */ import_react5.default.createElement("header", { className: "my-dsh-rewind-modal-header" }, /* @__PURE__ */ import_react5.default.createElement("h2", { id: titleId }, title), /* @__PURE__ */ import_react5.default.createElement(Button, { variant: "ghost", "aria-label": closeLabel, onClick: () => closeRef.current?.() }, "\xD7")), /* @__PURE__ */ import_react5.default.createElement("div", { className: "my-dsh-rewind-modal-body" }, children), footer && /* @__PURE__ */ import_react5.default.createElement("footer", { className: "my-dsh-rewind-modal-footer" }, footer))),
+    } }, /* @__PURE__ */ import_react6.default.createElement("section", { ref: dialogRef, className: "my-dsh-rewind-modal", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, tabIndex: -1 }, /* @__PURE__ */ import_react6.default.createElement("header", { className: "my-dsh-rewind-modal-header" }, /* @__PURE__ */ import_react6.default.createElement("h2", { id: titleId }, title), /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "ghost", "aria-label": closeLabel, onClick: () => closeRef.current?.() }, "\xD7")), /* @__PURE__ */ import_react6.default.createElement("div", { className: "my-dsh-rewind-modal-body" }, children), footer && /* @__PURE__ */ import_react6.default.createElement("footer", { className: "my-dsh-rewind-modal-footer" }, footer))),
     document.body
   );
 }
 
 // third-party/rewind/src/client/slot-decoration.mjs
-var import_react6 = require("react");
+var import_react7 = require("react");
 var decoration = Symbol.for("opencu.slot-decoration.v1");
 var componentDecoration = Symbol.for("opencu.slot-component-decoration.v1");
 var refreshEntry = Symbol.for("opencu.slot-refresh.v1");
@@ -3389,7 +3994,7 @@ function decorateSlotComponent(slots, name2, accepts, decorate) {
         let changed2 = false;
         for (const entry of entries) {
           let Decorated = function(props) {
-            return (0, import_react6.createElement)(state.active ? component : unwrapInactive(state.previous), props);
+            return (0, import_react7.createElement)(state.active ? component : unwrapInactive(state.previous), props);
           };
           if (!accepts(entry.options.key, entry) || entry.component?.[refreshEntry] || installed.has(entry)) continue;
           const previous = entry.component, component = decorate(entry);
@@ -3584,7 +4189,7 @@ function install(ctx) {
     return () => listeners.delete(fn);
   };
   installEntryPoints(ctx, { api, handlers, subscribe, states: states2 });
-  const useStateOf = (id2) => (0, import_react7.useSyncExternalStore)(subscribe, () => states2.get(id2) || EMPTY);
+  const useStateOf = (id2) => (0, import_react8.useSyncExternalStore)(subscribe, () => states2.get(id2) || EMPTY);
   const load = async (id2) => {
     try {
       update(id2, await api("state", { sessionId: id2 }));
@@ -3608,8 +4213,8 @@ function install(ctx) {
   ctx.slots.inject("conversation.view", () => decorateSlotComponent(ctx.slots, "conversation.view", () => true, (original) => {
     const Original = original.component;
     return function RewindView(props) {
-      const state = useStateOf(props.sessionId), useProjection = (0, import_react7.useMemo)(() => projectionAdapter(props, state), [props.useProjection, state]);
-      const transform = (0, import_react7.useMemo)(() => {
+      const state = useStateOf(props.sessionId), useProjection = (0, import_react8.useMemo)(() => projectionAdapter(props, state), [props.useProjection, state]);
+      const transform = (0, import_react8.useMemo)(() => {
         const cache = /* @__PURE__ */ new WeakMap();
         return (snapshot) => ({ ...snapshot, navigation: { ...snapshot.navigation, items: () => {
           const items = snapshot.navigation.items();
@@ -3618,14 +4223,14 @@ function install(ctx) {
         } } });
       }, [state]);
       const useChat = (selector) => props.useChat((snapshot) => selector(transform(snapshot)));
-      return /* @__PURE__ */ import_react7.default.createElement(Original, { ...props, useProjection, useChat });
+      return /* @__PURE__ */ import_react8.default.createElement(Original, { ...props, useProjection, useChat });
     };
   }));
   ctx.slots.inject("conversation.composer.dock", () => decorateSlotComponent(ctx.slots, "conversation.composer.dock", () => true, (original) => {
     const Original = original.component;
     return function RewindStats(props) {
-      const state = useStateOf(props.sessionId), useProjection = (0, import_react7.useMemo)(() => props.useProjection ? projectionAdapter(props, state) : void 0, [props.useProjection, state]);
-      return /* @__PURE__ */ import_react7.default.createElement(Original, { ...props, ...useProjection ? { useProjection } : {} });
+      const state = useStateOf(props.sessionId), useProjection = (0, import_react8.useMemo)(() => props.useProjection ? projectionAdapter(props, state) : void 0, [props.useProjection, state]);
+      return /* @__PURE__ */ import_react8.default.createElement(Original, { ...props, ...useProjection ? { useProjection } : {} });
     };
   }));
   ctx.slots.inject("conversation.chat.flow", () => decorateSlotComponent(ctx.slots, "conversation.chat.flow", () => true, (original) => {
@@ -3636,17 +4241,17 @@ function install(ctx) {
         return selector(visibleGroup(group, nodes, state));
       });
       const entries = ranges.length ? props.entries.filter((e) => e.kind !== "node" || !hiddenNode(nodes.get(e.key), state)) : props.entries;
-      return /* @__PURE__ */ import_react7.default.createElement(Original, { ...props, entries, useChatGroup });
+      return /* @__PURE__ */ import_react8.default.createElement(Original, { ...props, entries, useChatGroup });
     };
   }));
   function Controls2(props) {
-    const id2 = props.sessionId, state = useStateOf(id2), nodesRef = (0, import_react7.useRef)();
+    const id2 = props.sessionId, state = useStateOf(id2), nodesRef = (0, import_react8.useRef)();
     nodesRef.current = props.useChat((s) => s.nodes);
-    const [targets, setTargets] = (0, import_react7.useState)([]), [dialog, setDialog] = (0, import_react7.useState)(null), [plan, setPlan] = (0, import_react7.useState)(null), [error, setError] = (0, import_react7.useState)(""), [busy, setBusy] = (0, import_react7.useState)(false), [pendingDraft, setPendingDraft] = (0, import_react7.useState)(null);
-    (0, import_react7.useEffect)(() => {
+    const [targets, setTargets] = (0, import_react8.useState)([]), [dialog, setDialog] = (0, import_react8.useState)(null), [plan, setPlan] = (0, import_react8.useState)(null), [error, setError] = (0, import_react8.useState)(""), [busy, setBusy] = (0, import_react8.useState)(false), [pendingDraft, setPendingDraft] = (0, import_react8.useState)(null);
+    (0, import_react8.useEffect)(() => {
       setPendingDraft(state.pendingDraft?.draft || null);
     }, [state.pendingDraft]);
-    (0, import_react7.useEffect)(() => {
+    (0, import_react8.useEffect)(() => {
       void load(id2);
       let timer;
       const source = ctx.sessions.binding(id2).eventSource;
@@ -3670,7 +4275,7 @@ function install(ctx) {
         unsub();
       };
     }, [id2]);
-    (0, import_react7.useLayoutEffect)(() => {
+    (0, import_react8.useLayoutEffect)(() => {
       let queued = false, disposed = false;
       const scan = () => {
         queued = false;
@@ -3710,9 +4315,9 @@ function install(ctx) {
         setBusy(false);
       }
     };
-    const actionsRef = (0, import_react7.useRef)();
+    const actionsRef = (0, import_react8.useRef)();
     actionsRef.current = { inspect, blocked: () => !!dialog || busy };
-    (0, import_react7.useEffect)(() => {
+    (0, import_react8.useEffect)(() => {
       const handler = { inspect: (next) => actionsRef.current.inspect(next), blocked: () => actionsRef.current.blocked() };
       handlers.set(id2, handler);
       return () => {
@@ -3778,16 +4383,16 @@ function install(ctx) {
         setBusy(false);
       }
     };
-    const action = /* @__PURE__ */ import_react7.default.createElement(import_react7.default.Fragment, null, /* @__PURE__ */ import_react7.default.createElement("span", { "data-rewind-plus-status": true }, state.undoAvailable && /* @__PURE__ */ import_react7.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => inspect({ undo: true }) }, "\u64A4\u9500\u64A4\u56DE"), pendingDraft && /* @__PURE__ */ import_react7.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
+    const action = /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement("span", { "data-rewind-plus-status": true }, state.undoAvailable && /* @__PURE__ */ import_react8.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => inspect({ undo: true }) }, "\u64A4\u9500\u64A4\u56DE"), pendingDraft && /* @__PURE__ */ import_react8.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
       void restore(pendingDraft, input(id2).state.getSnapshot().draftRev).catch((e) => setError(e.message));
-    } }, "\u56DE\u586B\u64A4\u56DE\u5185\u5BB9"), state.warning && /* @__PURE__ */ import_react7.default.createElement("span", { role: "status", style: { fontSize: 12 } }, state.warning), state.error && /* @__PURE__ */ import_react7.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
+    } }, "\u56DE\u586B\u64A4\u56DE\u5185\u5BB9"), state.warning && /* @__PURE__ */ import_react8.default.createElement("span", { role: "status", style: { fontSize: 12 } }, state.warning), state.error && /* @__PURE__ */ import_react8.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
       void api("recover", { sessionId: id2 }).then((result) => update(id2, result.state)).catch(() => load(id2));
-    }, title: state.error }, "\u6062\u590D\u4E2D\u65AD\u64CD\u4F5C \xB7 \u91CD\u8BD5"), !dialog && error && /* @__PURE__ */ import_react7.default.createElement("span", { role: "alert" }, error)), targets.map(({ container: container2, seq }) => (0, import_react_dom2.createPortal)(/* @__PURE__ */ import_react7.default.createElement(Tooltip, { label: "\u64A4\u56DE\u5230\u53D1\u9001\u6B64\u6D88\u606F\u4E4B\u524D", side: "bottom" }, /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: container2.querySelector("button")?.className, "aria-label": "\u64A4\u56DE", "data-rewind-plus-action": true, onClick: () => inspect({ seq }) }, /* @__PURE__ */ import_react7.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.7", "aria-hidden": "true" }, /* @__PURE__ */ import_react7.default.createElement("path", { d: "M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12", transform: "translate(0 -2)" })))), container2, `${id2}:${seq}`)), /* @__PURE__ */ import_react7.default.createElement(Modal, { open: !!dialog, title: dialog?.undo ? "\u786E\u5B9A\u64A4\u9500\u4E0A\u6B21\u64A4\u56DE\uFF1F" : "\u786E\u5B9A\u64A4\u56DE\u5230\u8FD9\u6761\u6D88\u606F\u4E4B\u524D\uFF1F", closeLabel: "\u53D6\u6D88", onClose: () => {
+    }, title: state.error }, "\u6062\u590D\u4E2D\u65AD\u64CD\u4F5C \xB7 \u91CD\u8BD5"), !dialog && error && /* @__PURE__ */ import_react8.default.createElement("span", { role: "alert" }, error)), targets.map(({ container: container2, seq }) => (0, import_react_dom2.createPortal)(/* @__PURE__ */ import_react8.default.createElement(Tooltip, { label: "\u64A4\u56DE\u5230\u53D1\u9001\u6B64\u6D88\u606F\u4E4B\u524D", side: "bottom" }, /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", className: container2.querySelector("button")?.className, "aria-label": "\u64A4\u56DE", "data-rewind-plus-action": true, onClick: () => inspect({ seq }) }, /* @__PURE__ */ import_react8.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.7", "aria-hidden": "true" }, /* @__PURE__ */ import_react8.default.createElement("path", { d: "M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12", transform: "translate(0 -2)" })))), container2, `${id2}:${seq}`)), /* @__PURE__ */ import_react8.default.createElement(Modal, { open: !!dialog, title: dialog?.undo ? "\u786E\u5B9A\u64A4\u9500\u4E0A\u6B21\u64A4\u56DE\uFF1F" : "\u786E\u5B9A\u64A4\u56DE\u5230\u8FD9\u6761\u6D88\u606F\u4E4B\u524D\uFF1F", closeLabel: "\u53D6\u6D88", onClose: () => {
       if (!busy) setDialog(null);
-    }, footer: /* @__PURE__ */ import_react7.default.createElement(import_react7.default.Fragment, null, /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "ghost", disabled: busy, onClick: () => setDialog(null) }, "\u53D6\u6D88"), /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "primary", disabled: busy || !plan?.canApply, onClick: confirm }, busy ? "\u5904\u7406\u4E2D\u2026" : dialog?.undo ? "\u786E\u8BA4\u6062\u590D" : "\u786E\u8BA4\u64A4\u56DE")) }, plan?.reason && /* @__PURE__ */ import_react7.default.createElement("p", { role: "alert" }, plan.reason), plan && !plan.canApply && /* @__PURE__ */ import_react7.default.createElement(Button, { disabled: busy, onClick: () => inspect() }, "\u91CD\u65B0\u68C0\u67E5"), error && /* @__PURE__ */ import_react7.default.createElement("p", { role: "alert" }, error)));
+    }, footer: /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement(Button, { variant: "ghost", disabled: busy, onClick: () => setDialog(null) }, "\u53D6\u6D88"), /* @__PURE__ */ import_react8.default.createElement(Button, { variant: "primary", disabled: busy || !plan?.canApply, onClick: confirm }, busy ? "\u5904\u7406\u4E2D\u2026" : dialog?.undo ? "\u786E\u8BA4\u6062\u590D" : "\u786E\u8BA4\u64A4\u56DE")) }, plan?.reason && /* @__PURE__ */ import_react8.default.createElement("p", { role: "alert" }, plan.reason), plan && !plan.canApply && /* @__PURE__ */ import_react8.default.createElement(Button, { disabled: busy, onClick: () => inspect() }, "\u91CD\u65B0\u68C0\u67E5"), error && /* @__PURE__ */ import_react8.default.createElement("p", { role: "alert" }, error)));
     return action;
   }
-  ctx.slots.register({ name: "conversation.session.header.actions", id: "my-dsh-rewind-controls", order: 95 }, (props) => /* @__PURE__ */ import_react7.default.createElement(Controls2, { key: props.sessionId, ...props }));
+  ctx.slots.register({ name: "conversation.session.header.actions", id: "my-dsh-rewind-controls", order: 95 }, (props) => /* @__PURE__ */ import_react8.default.createElement(Controls2, { key: props.sessionId, ...props }));
 }
 
 // src/modules/rewind/styles.css
@@ -3795,7 +4400,7 @@ var styles_default = ".my-dsh-rewind-button {\n  appearance: none;\n  display: i
 
 // src/modules/rewind/client.js
 var name = "my-dsh-rewind-client";
-var inject3 = ["slots", "sessions", "conversation"];
+var inject4 = ["slots", "sessions", "conversation"];
 var HEADER_ACTIONS = "conversation.session.header.actions";
 function createInstallContext(ctx) {
   const slots = new Proxy(ctx.slots, {
@@ -3818,7 +4423,7 @@ function createInstallContext(ctx) {
     }
   });
 }
-function apply3(ctx) {
+function apply4(ctx) {
   ctx.effect(() => {
     const style = document.createElement("style");
     style.dataset.myDshRewind = "";
@@ -3832,10 +4437,10 @@ function apply3(ctx) {
 // src/modules/godot-web/index.js
 var godot_web_exports = {};
 __export(godot_web_exports, {
-  apply: () => apply4,
-  inject: () => inject4
+  apply: () => apply5,
+  inject: () => inject5
 });
-var import_react9 = __toESM(require("react"), 1);
+var import_react10 = __toESM(require("react"), 1);
 var import_react_dom3 = require("react-dom");
 
 // src/modules/godot-web/mount.js
@@ -3917,8 +4522,8 @@ function settingsPosition(anchor2, viewportWidth, maxWidth = 240) {
 }
 
 // src/modules/godot-web/web-frame.js
-var import_react8 = __toESM(require("react"), 1);
-var { createElement: h5, useRef: useRef3, useLayoutEffect: useLayoutEffect3 } = import_react8.default;
+var import_react9 = __toESM(require("react"), 1);
+var { createElement: h6, useRef: useRef3, useLayoutEffect: useLayoutEffect3 } = import_react9.default;
 function GodotWebFrame({ url, active, title, onReady, onExit }) {
   const frame = useRef3(null);
   useLayoutEffect3(() => {
@@ -3982,10 +4587,10 @@ function GodotWebFrame({ url, active, title, onReady, onExit }) {
       keyboardTarget?.removeEventListener("keydown", handleKey, true);
     };
   }, [active, onExit]);
-  return h5(
+  return h6(
     "div",
     { className: "alps-godot-web-stage" },
-    h5("iframe", {
+    h6("iframe", {
       ref: frame,
       src: url,
       title,
@@ -4037,11 +4642,11 @@ function writeWallpaperStrength(storage, strength) {
 var godot_web_default = "/* DSH 0.2.2\u20130.3.0: only the main Conversation in Hero or Chat opts in (with or without factory slot wrapper). */\n.alps-godot-seat, .alps-godot-scope { display: none; }\n@scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],\n        [data-phase='hero'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='hero'],\n        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]),\n        [data-phase='active'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))\n        to ([data-conversation-content]) {\n  .alps-godot-scope {\n    display: block; position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px;\n    visibility: hidden; pointer-events: none;\n  }\n}\n\n@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  /* AppFrame paints its theme ground below the positioned underlay. The\n     overlay, controls and columns keep their native order above it. These\n     paint-only rules never apply to a different view or an opaque modal. */\n  @scope (:has(> [data-shell-overlay]):not([data-rightbar-fullscreen]):has(> .alps-godot-seat[data-godot-wallpaper][open])) {\n    :scope { isolation: isolate; }\n\n    :scope > .alps-godot-seat[data-godot-wallpaper][open] {\n      display: block; position: absolute; inset: 0; z-index: -1;\n      width: auto; height: auto; max-width: none; max-height: none;\n      margin: 0; padding: 0; border: 0; overflow: clip;\n      background: transparent; pointer-events: none; -webkit-app-region: initial;\n    }\n    :scope > .alps-godot-seat > .alps-godot-web-stage {\n      opacity: clamp(0, var(--godot-strength, .55), 1);\n    }\n\n    /* These frames paint above the underlay. The opacity control blends the\n       program once against the shell's theme background. Drawer chrome and\n       independent panels have their own backgrounds. */\n    :scope > :has(> div > [data-slot='main']),\n    :scope > [data-rightbar-col],\n    :scope > [data-shell-bottom],\n    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope, > [data-slot-factory='conversation.content'] > [data-conversation-content] .alps-godot-scope),\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']),\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] > *,\n    :scope > [data-rightbar-col] [data-sidebar-right-panel='push'][data-sidebar-right-open]\n      [data-dockkit-host='dock'][data-dockkit-pane],\n    html[data-windows-titlebar] :scope::before {\n      background: transparent;\n    }\n  }\n}\n\n/* One iframe stays mounted when the dialog is promoted to the top layer. */\n.alps-godot-web-stage { position: absolute; inset: 0; }\n.alps-godot-web-stage > iframe {\n  position: absolute; inset: 0;\n  width: 100%; height: 100%;\n  border: 0; display: block;\n}\n.alps-godot-seat:not([data-godot-full]) .alps-godot-web-stage,\n.alps-godot-web-stage > iframe[data-active='false'] { pointer-events: none; }\n.alps-godot-entry-icon { display: none; }\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-label { display: none; }\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-icon { display: inline; }\n.alps-godot-entry[data-godot-compact] > .alps-godot-entry-trigger { width: 34px; padding-inline: 0; }\n.alps-godot-entry button:disabled { opacity: .55; cursor: default; }\n.alps-godot-seat[data-godot-full][open] {\n  display: block; position: fixed; inset: 0; margin: 0; border: 0; padding: 0;\n  width: 100%; height: 100%; max-width: none; max-height: none; overflow: clip;\n  background: #000; color: var(--dsw-alias-label-primary); outline: none;\n}\n.alps-godot-seat[data-godot-full]::backdrop { background: #000; }\n.alps-godot-exit {\n  position: absolute; inset-block-start: 12px; inset-inline-start: 50%;\n  translate: -50% 0; z-index: 1; padding: 7px 12px;\n  border: 1px solid var(--dsw-alias-border-l3); border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);\n  font: inherit; cursor: pointer; -webkit-app-region: no-drag;\n}\n.alps-godot-exit:hover { background: var(--dsw-alias-bg-layer-2); }\n.alps-godot-entry { display: inline-flex; gap: 4px; align-items: center; z-index: 0; white-space: nowrap; }\n.alps-godot-entry-hero { position: absolute; inset-block-start: 9px; inset-inline-end: 12px; }\n.alps-godot-entry button {\n  box-sizing: border-box; min-height: 28px; padding: 3px 8px; border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); font: inherit; font-size: 12px; cursor: pointer;\n  -webkit-app-region: no-drag;\n}\n.alps-godot-entry button:hover { background: var(--dsw-alias-bg-layer-2, #ecefed); }\n.alps-godot-settings {\n  position: fixed; inset: var(--godot-settings-top, 40px) var(--godot-settings-right, 12px) auto auto; margin: 0;\n  box-sizing: border-box; width: min(240px, calc(100vw - 16px)); padding: 12px; border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); box-shadow: 0 6px 22px #0003;\n  font-size: 13px; white-space: normal;\n  max-height: max(0px, calc(100dvh - var(--godot-settings-top, 40px) - 8px));\n  overflow-y: auto; overscroll-behavior: contain;\n}\n.alps-godot-entry-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }\n.alps-godot-settings .alps-godot-enter { width: 100%; margin-block-end: 10px; }\n.alps-godot-settings label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; }\n.alps-godot-settings input { grid-column: 1 / -1; width: 100%; margin: 0; }\n.alps-godot-strength-value { font-variant-numeric: tabular-nums; }\n.alps-godot-settings p { margin: 6px 0 0; }\n@media (pointer: coarse) { .alps-godot-entry button { min-height: 36px; } }\n";
 
 // src/modules/godot-web/index.js
-var { createElement: h6, useCallback, useId: useId2, useLayoutEffect: useLayoutEffect4, useMemo: useMemo2, useRef: useRef4, useState: useState2, useSyncExternalStore: useSyncExternalStore2 } = import_react9.default;
+var { createElement: h7, useCallback, useId: useId2, useLayoutEffect: useLayoutEffect4, useMemo: useMemo2, useRef: useRef4, useState: useState2, useSyncExternalStore: useSyncExternalStore2 } = import_react10.default;
 var INS = "alpsGodotWeb";
 var FRAME = "conversation.hero.frame";
 var HEADER = "conversation.session.header.utilities";
-var zh4 = {
+var zh5 = {
   background: "\u80CC\u666F",
   enter: "\u6253\u5F00\u7A0B\u5E8F",
   exit: "\u8FD4\u56DE\u804A\u5929",
@@ -4052,7 +4657,7 @@ var zh4 = {
   preferenceFailed: "\u672A\u80FD\u4FDD\u5B58\u80CC\u666F\u4E0D\u900F\u660E\u5EA6\u3002",
   retry: "\u91CD\u8BD5\u52A0\u8F7D"
 };
-var en4 = {
+var en5 = {
   background: "Background",
   enter: "Open program",
   exit: "Back to chat",
@@ -4111,10 +4716,10 @@ function Controls({ anchor: anchor2, t, hero }) {
     popover.current.hidePopover();
     anchor2.enter(opener.current);
   };
-  return h6(
+  return h7(
     "div",
     { className: `alps-godot-entry${hero ? " alps-godot-entry-hero" : ""}`, "data-godot-compact": anchor2.compact ? "" : void 0 },
-    h6(
+    h7(
       "button",
       {
         ref: opener,
@@ -4126,11 +4731,11 @@ function Controls({ anchor: anchor2, t, hero }) {
         "aria-expanded": isOpen,
         "aria-controls": popoverId
       },
-      h6("span", { className: "alps-godot-entry-label" }, t("background")),
-      h6("span", { className: "alps-godot-entry-icon", "aria-hidden": true }, "\u25A7"),
-      h6("span", { "aria-hidden": true }, "\u25BE")
+      h7("span", { className: "alps-godot-entry-label" }, t("background")),
+      h7("span", { className: "alps-godot-entry-icon", "aria-hidden": true }, "\u25A7"),
+      h7("span", { "aria-hidden": true }, "\u25BE")
     ),
-    h6(
+    h7(
       "div",
       {
         id: popoverId,
@@ -4141,19 +4746,19 @@ function Controls({ anchor: anchor2, t, hero }) {
         "data-window-drag-exclude": "",
         onToggle: (event) => setOpen(event.nativeEvent.newState === "open")
       },
-      h6("button", {
+      h7("button", {
         type: "button",
         className: "alps-godot-enter",
         onClick: enter,
         disabled: !anchor2.ready,
         title: t(anchor2.ready ? "enter" : anchor2.failed ? "unavailable" : "loading")
       }, t("enter")),
-      h6(
+      h7(
         "label",
         null,
-        h6("span", null, t("strength")),
-        h6("span", { className: "alps-godot-strength-value", "aria-hidden": true }, `${anchor2.strength}%`),
-        h6("input", {
+        h7("span", null, t("strength")),
+        h7("span", { className: "alps-godot-strength-value", "aria-hidden": true }, `${anchor2.strength}%`),
+        h7("input", {
           type: "range",
           min: 0,
           max: 100,
@@ -4163,9 +4768,9 @@ function Controls({ anchor: anchor2, t, hero }) {
           onChange: (event) => anchor2.change(Number(event.target.value))
         })
       ),
-      !anchor2.ready && h6("p", { role: "status" }, t(anchor2.failed ? "unavailable" : "loading")),
-      anchor2.failed && h6("button", { type: "button", onClick: anchor2.retry }, t("retry")),
-      anchor2.warning && h6("p", { role: "status" }, t("preferenceFailed"))
+      !anchor2.ready && h7("p", { role: "status" }, t(anchor2.failed ? "unavailable" : "loading")),
+      anchor2.failed && h7("button", { type: "button", onClick: anchor2.retry }, t("retry")),
+      anchor2.warning && h7("p", { role: "status" }, t("preferenceFailed"))
     )
   );
 }
@@ -4240,7 +4845,7 @@ function GodotWeb({ t, access, mount }) {
     if (eligible) return access.register(anchor2);
   }, [access, anchor2, eligible]);
   const wallpaper = frame && showsGodotWebWallpaper({ eligible, ready, compact, full, strength });
-  const game = h6(
+  const game = h7(
     "dialog",
     {
       ref: dialog,
@@ -4260,14 +4865,14 @@ function GodotWeb({ t, access, mount }) {
       onKeyDownCapture: full ? (event) => exitGodotWebOnEscape(event, exit) : void 0,
       style: { "--godot-strength": strength / 100 }
     },
-    url && h6(GodotWebFrame, { key: attempt, url, active: full, title: t("roomTitle"), onReady, onExit: exit }),
-    full && h6("button", { type: "button", className: "alps-godot-exit", onClick: exit }, t("exit"))
+    url && h7(GodotWebFrame, { key: attempt, url, active: full, title: t("roomTitle"), onReady, onExit: exit }),
+    full && h7("button", { type: "button", className: "alps-godot-exit", onClick: exit }, t("exit"))
   );
-  return h6(
-    import_react9.default.Fragment,
+  return h7(
+    import_react10.default.Fragment,
     null,
-    h6("style", null, godot_web_default),
-    h6("span", { ref: shellAnchor, hidden: true }),
+    h7("style", null, godot_web_default),
+    h7("span", { ref: shellAnchor, hidden: true }),
     frame ? (0, import_react_dom3.createPortal)(game, frame) : game
   );
 }
@@ -4299,43 +4904,43 @@ function ChatAnchor({ children, hero, t, access, mount }) {
       registration?.dispose();
     };
   }, [mount]);
-  return h6(
-    import_react9.default.Fragment,
+  return h7(
+    import_react10.default.Fragment,
     null,
-    h6("span", { ref: probe, className: "alps-godot-scope", "aria-hidden": true }),
+    h7("span", { ref: probe, className: "alps-godot-scope", "aria-hidden": true }),
     children,
-    hero && anchor2 && h6(Controls, { anchor: anchor2, t, hero: true })
+    hero && anchor2 && h7(Controls, { anchor: anchor2, t, hero: true })
   );
 }
-var inject4 = ["slots", "locale"];
-function apply4(ctx) {
+var inject5 = ["slots", "locale"];
+function apply5(ctx) {
   const access = createAccess();
   const mount = createGodotWebAnchors();
-  ctx.effect(() => ctx.locale.register(INS, { zh: zh4, en: en4 }), "godot-web: dictionary");
+  ctx.effect(() => ctx.locale.register(INS, { zh: zh5, en: en5 }), "godot-web: dictionary");
   ctx.slots.inject("shell.overlay", () => ctx.slots.register(
     { name: "shell.overlay", id: "alps-godot-web-runtime", locale: INS },
-    (props) => h6(GodotWeb, { ...props, access, mount })
+    (props) => h7(GodotWeb, { ...props, access, mount })
   ));
   ctx.slots.inject(FRAME, () => ctx.slots.register(
     { name: FRAME, id: "alps-godot-web", order: -60, locale: INS },
-    (props) => h6(ChatAnchor, { ...props, access, mount })
+    (props) => h7(ChatAnchor, { ...props, access, mount })
   ));
   ctx.slots.inject(HEADER, () => ctx.slots.register(
     { name: HEADER, id: "alps-godot-web-edit", order: 50, locale: INS },
     function HeaderEdit({ t }) {
       const anchor2 = useSyncExternalStore2(access.subscribe, access.snapshot, access.snapshot);
-      return anchor2 ? h6(Controls, { anchor: anchor2, t }) : null;
+      return anchor2 ? h7(Controls, { anchor: anchor2, t }) : null;
     }
   ));
 }
 
 // src/modules/input-history/client.js
-var client_exports4 = {};
-__export(client_exports4, {
-  apply: () => apply5,
-  inject: () => inject5
+var client_exports5 = {};
+__export(client_exports5, {
+  apply: () => apply6,
+  inject: () => inject6
 });
-var import_react10 = __toESM(require("react"), 1);
+var import_react11 = __toESM(require("react"), 1);
 
 // src/modules/input-history/history.js
 function sentMessages(chat) {
@@ -4388,14 +4993,14 @@ var SLOT2 = "conversation.composer.dock";
 var COMPOSER = "[data-composer-seat]";
 var EDITOR = '[data-composer-input][contenteditable="true"][data-phase="plain"]';
 function HistoryKeys({ useChat, useInput, inputActions, cursors }) {
-  const marker = (0, import_react10.useRef)(null);
-  const latest = (0, import_react10.useRef)(null);
+  const marker = (0, import_react11.useRef)(null);
+  const latest = (0, import_react11.useRef)(null);
   const chat = useChat((snapshot) => snapshot);
   const input = useInput((snapshot) => snapshot);
-  (0, import_react10.useLayoutEffect)(() => {
+  (0, import_react11.useLayoutEffect)(() => {
     latest.current = { chat, input };
   }, [chat, input]);
-  (0, import_react10.useLayoutEffect)(() => {
+  (0, import_react11.useLayoutEffect)(() => {
     const seat = marker.current?.closest(COMPOSER);
     if (!seat || typeof inputActions?.captureInsertion !== "function" || typeof inputActions.setDraft !== "function") return;
     let cursor = cursors.get(inputActions);
@@ -4434,31 +5039,31 @@ function HistoryKeys({ useChat, useInput, inputActions, cursors }) {
       seat.removeEventListener("beforeinput", onInput);
     };
   }, [inputActions, cursors]);
-  return import_react10.default.createElement("span", { ref: marker, hidden: true });
+  return import_react11.default.createElement("span", { ref: marker, hidden: true });
 }
 function ComposerHistory(props) {
   if (!props.sessionId || typeof props.useChat !== "function" || typeof props.useInput !== "function") return null;
-  return import_react10.default.createElement(HistoryKeys, { ...props, key: props.sessionId });
+  return import_react11.default.createElement(HistoryKeys, { ...props, key: props.sessionId });
 }
-var inject5 = ["slots"];
-function apply5(ctx) {
+var inject6 = ["slots"];
+function apply6(ctx) {
   const cursors = /* @__PURE__ */ new WeakMap();
   ctx.slots.inject(SLOT2, () => ctx.slots.register(
     { name: SLOT2, id: "alps-dsh-input-history" },
-    (props) => import_react10.default.createElement(ComposerHistory, { ...props, cursors })
+    (props) => import_react11.default.createElement(ComposerHistory, { ...props, cursors })
   ));
 }
 
 // src/modules/ui-prototype/client.js
-var client_exports5 = {};
-__export(client_exports5, {
-  apply: () => apply6,
-  inject: () => inject6
+var client_exports6 = {};
+__export(client_exports6, {
+  apply: () => apply7,
+  inject: () => inject7
 });
-var import_react12 = __toESM(require("react"), 1);
+var import_react13 = __toESM(require("react"), 1);
 
 // src/modules/ui-prototype/Editor.jsx
-var import_react11 = __toESM(require("react"), 1);
+var import_react12 = __toESM(require("react"), 1);
 
 // src/modules/ui-prototype/model.js
 var CANVAS_WIDTH = 800;
@@ -4841,9 +5446,9 @@ var integer = (value, min, max) => Math.min(max, Math.max(min, Math.round(value)
 var changed = (object, patch) => Object.keys(patch).some((key2) => object[key2] !== patch[key2]);
 var updateNode = (page, id2, patch) => ({ ...page, nodes: page.nodes.map((node) => node.id === id2 ? { ...node, ...patch } : node) });
 function InlineName({ label, value, onCommit, onEditState, ...props }) {
-  const draft = (0, import_react11.useRef)(null);
-  const [text, setText] = (0, import_react11.useState)(null);
-  return /* @__PURE__ */ import_react11.default.createElement(
+  const draft = (0, import_react12.useRef)(null);
+  const [text, setText] = (0, import_react12.useState)(null);
+  return /* @__PURE__ */ import_react12.default.createElement(
     "input",
     {
       ...props,
@@ -4883,7 +5488,7 @@ function containerName(node, label, page) {
 function Hierarchy({ page, parentId = "", selectedId, onSelect, label, depth = 0 }) {
   const children = childrenOf(page, parentId);
   if (!children.length) return null;
-  return /* @__PURE__ */ import_react11.default.createElement("ul", { className: "ap-editor__tree" }, children.map((node) => /* @__PURE__ */ import_react11.default.createElement("li", { key: node.id }, /* @__PURE__ */ import_react11.default.createElement(
+  return /* @__PURE__ */ import_react12.default.createElement("ul", { className: "ap-editor__tree" }, children.map((node) => /* @__PURE__ */ import_react12.default.createElement("li", { key: node.id }, /* @__PURE__ */ import_react12.default.createElement(
     "button",
     {
       type: "button",
@@ -4893,7 +5498,7 @@ function Hierarchy({ page, parentId = "", selectedId, onSelect, label, depth = 0
       onClick: () => onSelect(node.id)
     },
     containerName(node, label, page)
-  ), /* @__PURE__ */ import_react11.default.createElement(Hierarchy, { ...{ page, selectedId, onSelect, label }, parentId: node.id, depth: depth + 1 }))));
+  ), /* @__PURE__ */ import_react12.default.createElement(Hierarchy, { ...{ page, selectedId, onSelect, label }, parentId: node.id, depth: depth + 1 }))));
 }
 function viewportStyle(box, scroll) {
   if (!scroll) return { overflow: "clip" };
@@ -4908,13 +5513,13 @@ function viewportStyle(box, scroll) {
 }
 function InsertionMarker({ drop }) {
   if (!drop?.marker) return null;
-  return /* @__PURE__ */ import_react11.default.createElement("span", { className: "ap-editor__insertion", "data-free": drop.free, style: drop.marker, "aria-hidden": "true" });
+  return /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__insertion", "data-free": drop.free, style: drop.marker, "aria-hidden": "true" });
 }
 function SnapGuides({ guide, scale }) {
   if (!guide) return null;
   const { lines, bounds, stretch } = guide;
   const thickness = 1 / scale;
-  return /* @__PURE__ */ import_react11.default.createElement(import_react11.default.Fragment, null, lines.x >= 0 && lines.x <= bounds.width && /* @__PURE__ */ import_react11.default.createElement(
+  return /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, lines.x >= 0 && lines.x <= bounds.width && /* @__PURE__ */ import_react12.default.createElement(
     "span",
     {
       className: "ap-editor__snap-guide",
@@ -4926,7 +5531,7 @@ function SnapGuides({ guide, scale }) {
         width: thickness
       }
     }
-  ), lines.y >= 0 && lines.y <= bounds.height && /* @__PURE__ */ import_react11.default.createElement(
+  ), lines.y >= 0 && lines.y <= bounds.height && /* @__PURE__ */ import_react12.default.createElement(
     "span",
     {
       className: "ap-editor__snap-guide",
@@ -4938,7 +5543,7 @@ function SnapGuides({ guide, scale }) {
         height: thickness
       }
     }
-  ), stretch && /* @__PURE__ */ import_react11.default.createElement(
+  ), stretch && /* @__PURE__ */ import_react12.default.createElement(
     "span",
     {
       className: "ap-editor__snap-label",
@@ -4952,7 +5557,7 @@ var ANCHOR_PRESET_AXES = ["free", "start", "center", "end", "stretch"];
 var ANCHOR_NAMES_X = { start: "dockLeft", center: "dockCenterX", end: "dockRight", stretch: "dockStretchX" };
 var ANCHOR_NAMES_Y = { start: "dockTop", center: "dockCenterY", end: "dockBottom", stretch: "dockStretchY" };
 function AnchorGlyph({ x, y }) {
-  return /* @__PURE__ */ import_react11.default.createElement("span", { className: "ap-editor__anchor-glyph", "data-x": x ?? "free", "data-y": y ?? "free", "aria-hidden": "true" }, /* @__PURE__ */ import_react11.default.createElement("span", { className: "ap-editor__anchor-outline" }), /* @__PURE__ */ import_react11.default.createElement("span", { className: "ap-editor__anchor-shape" }), x === "stretch" && /* @__PURE__ */ import_react11.default.createElement("span", { className: "ap-editor__anchor-stretch-x" }), y === "stretch" && /* @__PURE__ */ import_react11.default.createElement("span", { className: "ap-editor__anchor-stretch-y" }), x !== "stretch" && y !== "stretch" && /* @__PURE__ */ import_react11.default.createElement("span", { className: "ap-editor__anchor-point" }));
+  return /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-glyph", "data-x": x ?? "free", "data-y": y ?? "free", "aria-hidden": "true" }, /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-outline" }), /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-shape" }), x === "stretch" && /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-stretch-x" }), y === "stretch" && /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-stretch-y" }), x !== "stretch" && y !== "stretch" && /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-point" }));
 }
 function DockPresets({ node, label, onPick }) {
   function onGridKey(event) {
@@ -4966,7 +5571,7 @@ function DockPresets({ node, label, onPick }) {
     event.stopPropagation();
     next?.focus();
   }
-  return /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__dock-grid", role: "group", "aria-label": label("dock"), onKeyDown: onGridKey }, ANCHOR_PRESET_AXES.flatMap((y, row) => ANCHOR_PRESET_AXES.map((x, column) => {
+  return /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__dock-grid", role: "group", "aria-label": label("dock"), onKeyDown: onGridKey }, ANCHOR_PRESET_AXES.flatMap((y, row) => ANCHOR_PRESET_AXES.map((x, column) => {
     const reset = x === "free" && y === "free";
     const combined = x !== "free" && y !== "free";
     const selected = reset ? !node.dockX && !node.dockY : (x === "free" || node.dockX === x) && (y === "free" || node.dockY === y);
@@ -4982,7 +5587,7 @@ function DockPresets({ node, label, onPick }) {
       if (y !== "free") axes.dockY = !combined && selected ? void 0 : y;
       onPick(axes);
     }
-    return /* @__PURE__ */ import_react11.default.createElement(
+    return /* @__PURE__ */ import_react12.default.createElement(
       "button",
       {
         key: `${x}:${y}`,
@@ -4997,7 +5602,7 @@ function DockPresets({ node, label, onPick }) {
         "data-axis-only": !reset && !combined,
         onClick: applyPreset
       },
-      /* @__PURE__ */ import_react11.default.createElement(AnchorGlyph, { x, y })
+      /* @__PURE__ */ import_react12.default.createElement(AnchorGlyph, { x, y })
     );
   })));
 }
@@ -5012,7 +5617,7 @@ function Dividers({ page, parentId, geometry, label, onSplit, onSplitKey }) {
     const after = geometry.containers.get(next.id);
     const style = vertical ? { top: (before.y + before.height + after.y) / 2, left: before.x, width: Math.min(before.width, after.width) } : { left: (before.x + before.width + after.x) / 2, top: before.y, height: Math.min(before.height, after.height) };
     const size = vertical ? "height" : "width";
-    return /* @__PURE__ */ import_react11.default.createElement(
+    return /* @__PURE__ */ import_react12.default.createElement(
       "div",
       {
         key: `${node.id}:${next.id}`,
@@ -5040,7 +5645,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
     const candidate = drop?.parentId === node.id;
     const handles = layoutOf(page, parentId).mode === "free" ? HANDLES : ["e", "se", "s"];
     const scrollable = preview && node.scroll === true;
-    return /* @__PURE__ */ import_react11.default.createElement(
+    return /* @__PURE__ */ import_react12.default.createElement(
       "div",
       {
         key: node.id,
@@ -5050,7 +5655,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
         "data-drop": candidate,
         style: { left: box.x, top: box.y, width: box.width, height: box.height }
       },
-      /* @__PURE__ */ import_react11.default.createElement(
+      /* @__PURE__ */ import_react12.default.createElement(
         "div",
         {
           className: "ap-editor__frame-viewport",
@@ -5067,10 +5672,10 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
             onNote(event, node.id);
           }
         },
-        /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: box.scrollWidth, height: box.scrollHeight } }, /* @__PURE__ */ import_react11.default.createElement(Containers, { ...{ page, geometry, selectedId, onSelect, onGesture, onSplit, onSplitKey, onNote, preview, drop, label }, parentId: node.id }), !preview && /* @__PURE__ */ import_react11.default.createElement(Dividers, { ...{ page, geometry, label, onSplit, onSplitKey }, parentId: node.id }), candidate && /* @__PURE__ */ import_react11.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === node.id && /* @__PURE__ */ import_react11.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
+        /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: box.scrollWidth, height: box.scrollHeight } }, /* @__PURE__ */ import_react12.default.createElement(Containers, { ...{ page, geometry, selectedId, onSelect, onGesture, onSplit, onSplitKey, onNote, preview, drop, label }, parentId: node.id }), !preview && /* @__PURE__ */ import_react12.default.createElement(Dividers, { ...{ page, geometry, label, onSplit, onSplitKey }, parentId: node.id }), candidate && /* @__PURE__ */ import_react12.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === node.id && /* @__PURE__ */ import_react12.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
       ),
-      node.note.trim() && /* @__PURE__ */ import_react11.default.createElement("span", { className: "ap-editor__frame-note", title: node.note }, node.note),
-      !preview && /* @__PURE__ */ import_react11.default.createElement(import_react11.default.Fragment, null, /* @__PURE__ */ import_react11.default.createElement(
+      node.note.trim() && /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__frame-note", title: node.note }, node.note),
+      !preview && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement(
         "button",
         {
           type: "button",
@@ -5088,7 +5693,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
           onPointerDown: (event) => onGesture(event, node)
         },
         "\u283F"
-      ), selected && node.sizing === "fixed" && handles.map((handle) => /* @__PURE__ */ import_react11.default.createElement(
+      ), selected && node.sizing === "fixed" && handles.map((handle) => /* @__PURE__ */ import_react12.default.createElement(
         "span",
         {
           key: handle,
@@ -5103,7 +5708,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
   });
 }
 function CompactButton({ label, danger, children, ...props }) {
-  return /* @__PURE__ */ import_react11.default.createElement(
+  return /* @__PURE__ */ import_react12.default.createElement(
     "button",
     {
       type: "button",
@@ -5116,19 +5721,19 @@ function CompactButton({ label, danger, children, ...props }) {
   );
 }
 function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditState, readOnly }) {
-  const [dropdown, setDropdown] = (0, import_react11.useState)(null);
-  const trigger = (0, import_react11.useRef)(null);
+  const [dropdown, setDropdown] = (0, import_react12.useState)(null);
+  const trigger = (0, import_react12.useRef)(null);
   function close(restoreFocus = false) {
     setDropdown(null);
     if (restoreFocus) trigger.current?.focus({ preventScroll: true });
   }
   const dropdownLabel = t(`uiPrototype.editor.${toolbar.dropdownAttention ? "draftsAttention" : "drafts"}`);
-  return /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__title-row", onKeyDown: (event) => {
+  return /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__title-row", onKeyDown: (event) => {
     if (event.key !== "Escape" || event.defaultPrevented || !dropdown) return;
     event.preventDefault();
     event.stopPropagation();
     close(true);
-  } }, /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__name-switch" }, title === void 0 ? /* @__PURE__ */ import_react11.default.createElement("strong", { className: "ap-editor__empty-title" }, t("title")) : /* @__PURE__ */ import_react11.default.createElement(
+  } }, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__name-switch" }, title === void 0 ? /* @__PURE__ */ import_react12.default.createElement("strong", { className: "ap-editor__empty-title" }, t("title")) : /* @__PURE__ */ import_react12.default.createElement(
     InlineName,
     {
       label: t("uiPrototype.editor.title"),
@@ -5138,7 +5743,7 @@ function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditStat
       onEditState,
       readOnly
     }
-  ), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react11.default.createElement(
+  ), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react12.default.createElement(
     "button",
     {
       type: "button",
@@ -5159,13 +5764,13 @@ function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditStat
       }
     },
     dropdownLabel
-  ))), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react11.default.createElement(CompactButton, { label: t("sharedNew"), onClick: toolbar.onNew, disabled: toolbar.newDisabled }, "+"), /* @__PURE__ */ import_react11.default.createElement(CompactButton, { label: t("sharedReference"), onClick: toolbar.onReference, disabled: toolbar.referenceDisabled }, "@"), /* @__PURE__ */ import_react11.default.createElement(CompactButton, { label: t("sharedDelete"), onClick: toolbar.onDelete, disabled: toolbar.deleteDisabled, danger: true }, "\xD7")), dropdown && /* @__PURE__ */ import_react11.default.createElement(CanvasPopup, { popup: dropdown, editor, onClose: close, title: t("uiPrototype.editor.drafts") }, /* @__PURE__ */ import_react11.default.createElement("div", { onClick: (event) => {
+  ))), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react12.default.createElement(CompactButton, { label: t("sharedNew"), onClick: toolbar.onNew, disabled: toolbar.newDisabled }, "+"), /* @__PURE__ */ import_react12.default.createElement(CompactButton, { label: t("sharedReference"), onClick: toolbar.onReference, disabled: toolbar.referenceDisabled }, "@"), /* @__PURE__ */ import_react12.default.createElement(CompactButton, { label: t("sharedDelete"), onClick: toolbar.onDelete, disabled: toolbar.deleteDisabled, danger: true }, "\xD7")), dropdown && /* @__PURE__ */ import_react12.default.createElement(CanvasPopup, { popup: dropdown, editor, onClose: close, title: t("uiPrototype.editor.drafts") }, /* @__PURE__ */ import_react12.default.createElement("div", { onClick: (event) => {
     const action = event.target.closest("[data-ap-close-dropdown]");
     if (action && !action.disabled) close(action.dataset.apCloseDropdown === "focus");
   } }, toolbar.dropdown)));
 }
 function WorkspaceStatus({ t, status }) {
-  const [copyResult, setCopyResult2] = (0, import_react11.useState)(null);
+  const [copyResult, setCopyResult2] = (0, import_react12.useState)(null);
   const label = (key2) => t(`uiPrototype.editor.${key2}`);
   if (!status) return null;
   async function copyReference(mention) {
@@ -5177,11 +5782,11 @@ function WorkspaceStatus({ t, status }) {
     }
   }
   const content = status.code ?? status.mention;
-  return /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__status", "data-kind": status.kind }, /* @__PURE__ */ import_react11.default.createElement("p", { title: status.text, role: status.kind === "error" ? "alert" : "status" }, status.text), content && /* @__PURE__ */ import_react11.default.createElement(import_react11.default.Fragment, null, /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react11.default.createElement("button", { type: "button", onClick: () => copyReference(content) }, label(status.code ? "copyHtml" : "copy")), copyResult?.mention === content && /* @__PURE__ */ import_react11.default.createElement("small", { role: "status" }, label(status.code ? `${copyResult.key}Html` : copyResult.key))), /* @__PURE__ */ import_react11.default.createElement("details", null, /* @__PURE__ */ import_react11.default.createElement("summary", null, label(status.code ? "showHtml" : "showReference")), status.code ? /* @__PURE__ */ import_react11.default.createElement("pre", null, /* @__PURE__ */ import_react11.default.createElement("code", null, content)) : /* @__PURE__ */ import_react11.default.createElement("code", null, content))));
+  return /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__status", "data-kind": status.kind }, /* @__PURE__ */ import_react12.default.createElement("p", { title: status.text, role: status.kind === "error" ? "alert" : "status" }, status.text), content && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", onClick: () => copyReference(content) }, label(status.code ? "copyHtml" : "copy")), copyResult?.mention === content && /* @__PURE__ */ import_react12.default.createElement("small", { role: "status" }, label(status.code ? `${copyResult.key}Html` : copyResult.key))), /* @__PURE__ */ import_react12.default.createElement("details", null, /* @__PURE__ */ import_react12.default.createElement("summary", null, label(status.code ? "showHtml" : "showReference")), status.code ? /* @__PURE__ */ import_react12.default.createElement("pre", null, /* @__PURE__ */ import_react12.default.createElement("code", null, content)) : /* @__PURE__ */ import_react12.default.createElement("code", null, content))));
 }
 function EmptyWorkspace({ t, toolbar, status }) {
-  const editor = (0, import_react11.useRef)(null);
-  return /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor", ref: editor }, /* @__PURE__ */ import_react11.default.createElement("style", null, styles_default2), /* @__PURE__ */ import_react11.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react11.default.createElement(WorkspaceToolbar, { ...{ t, toolbar, editor } })), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__feedback ap-editor__section" }, toolbar.messages(), /* @__PURE__ */ import_react11.default.createElement(WorkspaceStatus, { ...{ t, status } })));
+  const editor = (0, import_react12.useRef)(null);
+  return /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor", ref: editor }, /* @__PURE__ */ import_react12.default.createElement("style", null, styles_default2), /* @__PURE__ */ import_react12.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react12.default.createElement(WorkspaceToolbar, { ...{ t, toolbar, editor } })), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__feedback ap-editor__section" }, toolbar.messages(), /* @__PURE__ */ import_react12.default.createElement(WorkspaceStatus, { ...{ t, status } })));
 }
 function Editor({
   t,
@@ -5200,50 +5805,50 @@ function Editor({
   initialPageId
 }) {
   const label = (key2) => t(`uiPrototype.editor.${key2}`);
-  const [pageId, setPageId] = (0, import_react11.useState)(initialPageId ?? document2.pages[0].id);
-  const [selectedId, setSelectedId] = (0, import_react11.useState)("");
-  const [previewing, setPreview] = (0, import_react11.useState)(false);
+  const [pageId, setPageId] = (0, import_react12.useState)(initialPageId ?? document2.pages[0].id);
+  const [selectedId, setSelectedId] = (0, import_react12.useState)("");
+  const [previewing, setPreview] = (0, import_react12.useState)(false);
   const preview = previewing || readOnly;
-  const [available, setAvailable] = (0, import_react11.useState)({ width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
-  const [confirmation, setConfirmation] = (0, import_react11.useState)(null);
-  const [history, setHistory] = (0, import_react11.useState)({ past: [], future: [] });
-  const [gestureDraw, setGestureDraw] = (0, import_react11.useState)(null);
-  const [editingField, setEditingField] = (0, import_react11.useState)(false);
-  const [popup, setPopup] = (0, import_react11.useState)(null);
-  const editor = (0, import_react11.useRef)(null);
-  const commandButton = (0, import_react11.useRef)(null);
-  const workspace = (0, import_react11.useRef)(null);
-  const rootViewport = (0, import_react11.useRef)(null);
-  const activeGesture = (0, import_react11.useRef)(null);
-  const swallowClick = (0, import_react11.useRef)(false);
-  const previewToggle = (0, import_react11.useRef)(null);
-  const pageSwitcher = (0, import_react11.useRef)(null);
+  const [available, setAvailable] = (0, import_react12.useState)({ width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
+  const [confirmation, setConfirmation] = (0, import_react12.useState)(null);
+  const [history, setHistory] = (0, import_react12.useState)({ past: [], future: [] });
+  const [gestureDraw, setGestureDraw] = (0, import_react12.useState)(null);
+  const [editingField, setEditingField] = (0, import_react12.useState)(false);
+  const [popup, setPopup] = (0, import_react12.useState)(null);
+  const editor = (0, import_react12.useRef)(null);
+  const commandButton = (0, import_react12.useRef)(null);
+  const workspace = (0, import_react12.useRef)(null);
+  const rootViewport = (0, import_react12.useRef)(null);
+  const activeGesture = (0, import_react12.useRef)(null);
+  const swallowClick = (0, import_react12.useRef)(false);
+  const previewToggle = (0, import_react12.useRef)(null);
+  const pageSwitcher = (0, import_react12.useRef)(null);
   const page = document2.pages.find((item) => item.id === pageId) ?? document2.pages[0];
   const selected = page.nodes.find((node) => node.id === selectedId);
   const pageLayout = page.layout ?? DEFAULT_PAGE_LAYOUT;
-  const actualLayout = (0, import_react11.useMemo)(() => computeLayout(page), [page]);
+  const actualLayout = (0, import_react12.useMemo)(() => computeLayout(page), [page]);
   const drawnPage = gestureDraw?.page ?? page;
-  const geometry = (0, import_react11.useMemo)(() => computeLayout(drawnPage), [drawnPage]);
+  const geometry = (0, import_react12.useMemo)(() => computeLayout(drawnPage), [drawnPage]);
   const scale = Math.max(1e-3, Math.min(available.width / geometry.width, available.height / geometry.height));
   const interacting = Boolean(gestureDraw || popup?.kind === "note" || editingField);
-  (0, import_react11.useLayoutEffect)(() => {
+  (0, import_react12.useLayoutEffect)(() => {
     setInteracting?.(interacting);
     return () => setInteracting?.(false);
   }, [setInteracting, interacting]);
-  (0, import_react11.useLayoutEffect)(() => {
+  (0, import_react12.useLayoutEffect)(() => {
     endGesture();
     setHistory({ past: [], future: [] });
     setConfirmation(null);
     setPopup(null);
     setSelectedId("");
   }, [remoteEdit, setInteracting]);
-  (0, import_react11.useLayoutEffect)(() => {
+  (0, import_react12.useLayoutEffect)(() => {
     if (!readOnly) return;
     endGesture();
     setPopup(null);
     setConfirmation(null);
   }, [readOnly]);
-  (0, import_react11.useLayoutEffect)(() => {
+  (0, import_react12.useLayoutEffect)(() => {
     const element = workspace.current;
     const measure = () => {
       const width = element.clientWidth;
@@ -5350,12 +5955,12 @@ function Editor({
     const offset = 20 + childrenOf(page, parentId).length % 12 * 14;
     const { width, height } = parentBounds(parentId);
     const w = integer(width, MIN_NODE_SIZE, 240);
-    const h13 = integer(height, MIN_NODE_SIZE, 140);
+    const h14 = integer(height, MIN_NODE_SIZE, 140);
     const node = makeContainer(id2, parentId, {
       x: integer(offset, 0, Math.max(0, width - w)),
-      y: integer(offset, 0, Math.max(0, height - h13)),
+      y: integer(offset, 0, Math.max(0, height - h14)),
       w,
-      h: h13
+      h: h14
     });
     updatePage({ ...page, nodes: [...page.nodes, node] });
     select(id2);
@@ -5502,13 +6107,13 @@ function Editor({
     const widthLimit = left && free ? Math.min(MAX_NODE_SIZE, startX + box.width) : MAX_NODE_SIZE;
     const heightLimit = top && free ? Math.min(MAX_NODE_SIZE, startY + box.height) : MAX_NODE_SIZE;
     const w = horizontal ? integer(box.width + (left ? -dx : dx), MIN_NODE_SIZE, widthLimit) : node.w;
-    const h13 = vertical ? integer(box.height + (top ? -dy : dy), MIN_NODE_SIZE, heightLimit) : node.h;
-    if (!free) return { page: changed(node, { w, h: h13 }) ? updateNode(page, node.id, { w, h: h13 }) : page };
+    const h14 = vertical ? integer(box.height + (top ? -dy : dy), MIN_NODE_SIZE, heightLimit) : node.h;
+    if (!free) return { page: changed(node, { w, h: h14 }) ? updateNode(page, node.id, { w, h: h14 }) : page };
     const rect = {
       x: left ? Math.max(0, startX + box.width - w) : startX,
-      y: top ? Math.max(0, startY + box.height - h13) : startY,
+      y: top ? Math.max(0, startY + box.height - h14) : startY,
       w: horizontal ? w : box.width,
-      h: vertical ? h13 : box.height
+      h: vertical ? h14 : box.height
     };
     const snapped = snapInParent(rect, node.parentId, active, event, handle);
     const { x, y, w: width, h: height } = snapped.box;
@@ -5625,13 +6230,13 @@ function Editor({
       setGestureDraw({ page: next, drop: { guide, scale } });
     } else setGestureDraw({ drop: locateDrop(active, event) });
   }
-  function endGesture(event, apply14 = false) {
+  function endGesture(event, apply15 = false) {
     const active = activeGesture.current;
     if (!active || event && event.pointerId !== active.id) return;
     activeGesture.current = null;
     setGestureDraw(null);
     if (active.target.hasPointerCapture(active.id)) active.target.releasePointerCapture(active.id);
-    if (!apply14 || !active.moved) return;
+    if (!apply15 || !active.moved) return;
     swallowClick.current = true;
     if (active.kind === "split") {
       const delta = active.vertical ? event.clientY - active.clientY : event.clientX - active.clientX;
@@ -5721,7 +6326,7 @@ function Editor({
     closePopup(restoreFocus);
     action();
   };
-  return /* @__PURE__ */ import_react11.default.createElement(
+  return /* @__PURE__ */ import_react12.default.createElement(
     "div",
     {
       className: "ap-editor",
@@ -5737,8 +6342,8 @@ function Editor({
         event.preventDefault();
       }
     },
-    /* @__PURE__ */ import_react11.default.createElement("style", null, styles_default2),
-    /* @__PURE__ */ import_react11.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react11.default.createElement(
+    /* @__PURE__ */ import_react12.default.createElement("style", null, styles_default2),
+    /* @__PURE__ */ import_react12.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react12.default.createElement(
       WorkspaceToolbar,
       {
         ...{ t, toolbar, editor },
@@ -5750,7 +6355,7 @@ function Editor({
           if (title && title !== document2.title) save({ ...document2, title });
         }
       }
-    ), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__page-row" }, /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react11.default.createElement(
+    ), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__page-row" }, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react12.default.createElement(
       "select",
       {
         "aria-label": label("aspectRatio"),
@@ -5762,8 +6367,8 @@ function Editor({
           if (aspectRatio !== (page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO)) updatePage({ ...page, aspectRatio });
         }
       },
-      PAGE_ASPECT_RATIOS.map((ratio) => /* @__PURE__ */ import_react11.default.createElement("option", { key: ratio, value: ratio }, ratio))
-    )), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__name-switch" }, /* @__PURE__ */ import_react11.default.createElement(
+      PAGE_ASPECT_RATIOS.map((ratio) => /* @__PURE__ */ import_react12.default.createElement("option", { key: ratio, value: ratio }, ratio))
+    )), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__name-switch" }, /* @__PURE__ */ import_react12.default.createElement(
       InlineName,
       {
         key: page.id,
@@ -5777,7 +6382,7 @@ function Editor({
           if (name2 && name2 !== page.name) updatePage({ ...page, name: name2 });
         }
       }
-    ), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react11.default.createElement("select", { ref: pageSwitcher, "aria-label": label("switchPage"), title: label("switchPage"), value: page.id, onChange: (event) => navigate(event.target.value) }, document2.pages.map((item) => /* @__PURE__ */ import_react11.default.createElement("option", { key: item.id, value: item.id }, item.name))))), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react11.default.createElement(CompactButton, { label: label("addPage"), disabled: preview || document2.pages.length >= MAX_PAGES, onClick: addPage }, "+"), /* @__PURE__ */ import_react11.default.createElement(
+    ), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react12.default.createElement("select", { ref: pageSwitcher, "aria-label": label("switchPage"), title: label("switchPage"), value: page.id, onChange: (event) => navigate(event.target.value) }, document2.pages.map((item) => /* @__PURE__ */ import_react12.default.createElement("option", { key: item.id, value: item.id }, item.name))))), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react12.default.createElement(CompactButton, { label: label("addPage"), disabled: preview || document2.pages.length >= MAX_PAGES, onClick: addPage }, "+"), /* @__PURE__ */ import_react12.default.createElement(
       CompactButton,
       {
         label: label("referencePage"),
@@ -5785,7 +6390,7 @@ function Editor({
         onClick: () => onReferencePage?.(page)
       },
       "@"
-    ), /* @__PURE__ */ import_react11.default.createElement(
+    ), /* @__PURE__ */ import_react12.default.createElement(
       CompactButton,
       {
         label: label("deletePage"),
@@ -5794,7 +6399,7 @@ function Editor({
         onClick: () => setConfirmation({ pageId: page.id })
       },
       "\xD7"
-    ))), confirmation?.pageId === page.id && /* @__PURE__ */ import_react11.default.createElement(
+    ))), confirmation?.pageId === page.id && /* @__PURE__ */ import_react12.default.createElement(
       Confirm,
       {
         ...{ label },
@@ -5808,11 +6413,11 @@ function Editor({
           pageSwitcher.current?.focus();
         }
       }
-    ), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__feedback" }, toolbar.messages(page.id, (id2) => {
+    ), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__feedback" }, toolbar.messages(page.id, (id2) => {
       navigate(id2);
       pageSwitcher.current?.focus({ preventScroll: true });
     }))),
-    /* @__PURE__ */ import_react11.default.createElement("section", { className: "ap-editor__section ap-editor__drawing", "aria-label": label("canvas") }, /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__row" }, !preview && /* @__PURE__ */ import_react11.default.createElement(import_react11.default.Fragment, null, /* @__PURE__ */ import_react11.default.createElement("button", { type: "button", disabled: page.nodes.length >= MAX_NODES, onClick: () => addContainer() }, label("addContainer")), /* @__PURE__ */ import_react11.default.createElement(
+    /* @__PURE__ */ import_react12.default.createElement("section", { className: "ap-editor__section ap-editor__drawing", "aria-label": label("canvas") }, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__row" }, !preview && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", disabled: page.nodes.length >= MAX_NODES, onClick: () => addContainer() }, label("addContainer")), /* @__PURE__ */ import_react12.default.createElement(
       "button",
       {
         ref: commandButton,
@@ -5822,7 +6427,7 @@ function Editor({
         onClick: (event) => openPopup("menu", selected?.id ?? "", event)
       },
       label("canvasCommands")
-    ), /* @__PURE__ */ import_react11.default.createElement(
+    ), /* @__PURE__ */ import_react12.default.createElement(
       "button",
       {
         type: "button",
@@ -5831,7 +6436,7 @@ function Editor({
         onClick: () => deleteContainer(selected)
       },
       label("deleteContainer")
-    ), /* @__PURE__ */ import_react11.default.createElement("button", { type: "button", disabled: !history.past.length || !!gestureDraw, onClick: undo }, label("undo")), /* @__PURE__ */ import_react11.default.createElement("button", { type: "button", disabled: !history.future.length || !!gestureDraw, onClick: redo }, label("redo")), /* @__PURE__ */ import_react11.default.createElement(
+    ), /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", disabled: !history.past.length || !!gestureDraw, onClick: undo }, label("undo")), /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", disabled: !history.future.length || !!gestureDraw, onClick: redo }, label("redo")), /* @__PURE__ */ import_react12.default.createElement(
       "button",
       {
         type: "button",
@@ -5840,7 +6445,7 @@ function Editor({
         onClick: (event) => openPopup("hierarchy", "", event)
       },
       label("hierarchy")
-    )), !readOnly && /* @__PURE__ */ import_react11.default.createElement("button", { ref: previewToggle, type: "button", className: "ap-editor__push", onClick: togglePreview }, label(preview ? "edit" : "preview"))), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__workspace", ref: workspace, onContextMenu: onCanvasContext }, /* @__PURE__ */ import_react11.default.createElement(
+    )), !readOnly && /* @__PURE__ */ import_react12.default.createElement("button", { ref: previewToggle, type: "button", className: "ap-editor__push", onClick: togglePreview }, label(preview ? "edit" : "preview"))), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__workspace", ref: workspace, onContextMenu: onCanvasContext }, /* @__PURE__ */ import_react12.default.createElement(
       "div",
       {
         className: "ap-editor__canvas",
@@ -5849,7 +6454,7 @@ function Editor({
         "data-preview": preview,
         "data-drop": drop?.parentId === ""
       },
-      /* @__PURE__ */ import_react11.default.createElement(
+      /* @__PURE__ */ import_react12.default.createElement(
         "div",
         {
           className: "ap-editor__frame-viewport ap-editor__page-viewport",
@@ -5864,7 +6469,7 @@ function Editor({
           onPointerCancel: (event) => endGesture(event),
           onLostPointerCapture: (event) => endGesture(event)
         },
-        /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: root.scrollWidth, height: root.scrollHeight } }, !preview && !page.nodes.length && /* @__PURE__ */ import_react11.default.createElement("p", { className: "ap-editor__empty" }, label("addHint")), /* @__PURE__ */ import_react11.default.createElement(
+        /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: root.scrollWidth, height: root.scrollHeight } }, !preview && !page.nodes.length && /* @__PURE__ */ import_react12.default.createElement("p", { className: "ap-editor__empty" }, label("addHint")), /* @__PURE__ */ import_react12.default.createElement(
           Containers,
           {
             page: drawnPage,
@@ -5876,10 +6481,10 @@ function Editor({
             onGesture: startGesture,
             onNote: (event, id2) => openPopup("note", id2, event, true)
           }
-        ), !preview && /* @__PURE__ */ import_react11.default.createElement(Dividers, { page: drawnPage, parentId: "", ...{ geometry, label }, onSplit: startSplit, onSplitKey: splitKey }), drop?.parentId === "" && /* @__PURE__ */ import_react11.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === "" && /* @__PURE__ */ import_react11.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
+        ), !preview && /* @__PURE__ */ import_react12.default.createElement(Dividers, { page: drawnPage, parentId: "", ...{ geometry, label }, onSplit: startSplit, onSplitKey: splitKey }), drop?.parentId === "" && /* @__PURE__ */ import_react12.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === "" && /* @__PURE__ */ import_react12.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
       )
     ))),
-    popup && /* @__PURE__ */ import_react11.default.createElement(
+    popup && /* @__PURE__ */ import_react12.default.createElement(
       CanvasPopup,
       {
         popup,
@@ -5887,11 +6492,11 @@ function Editor({
         onClose: closePopup,
         title: popup.kind === "menu" ? popupTitle : label({ note: "note", hierarchy: "hierarchy" }[popup.kind])
       },
-      popup.kind === "hierarchy" && (page.nodes.length ? /* @__PURE__ */ import_react11.default.createElement(Hierarchy, { ...{ page, selectedId, label }, onSelect: (id2) => {
+      popup.kind === "hierarchy" && (page.nodes.length ? /* @__PURE__ */ import_react12.default.createElement(Hierarchy, { ...{ page, selectedId, label }, onSelect: (id2) => {
         select(id2);
         closePopup(true);
-      } }) : /* @__PURE__ */ import_react11.default.createElement("p", { className: "ap-editor__popup-empty" }, label("addHint"))),
-      popup.kind === "note" && popupNode && /* @__PURE__ */ import_react11.default.createElement(
+      } }) : /* @__PURE__ */ import_react12.default.createElement("p", { className: "ap-editor__popup-empty" }, label("addHint"))),
+      popup.kind === "note" && popupNode && /* @__PURE__ */ import_react12.default.createElement(
         NoteEditor,
         {
           key: popupNode.id,
@@ -5903,18 +6508,18 @@ function Editor({
           })
         }
       ),
-      popup.kind === "menu" && /* @__PURE__ */ import_react11.default.createElement(import_react11.default.Fragment, null, /* @__PURE__ */ import_react11.default.createElement(
+      popup.kind === "menu" && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement(
         Command,
         {
           disabled: page.nodes.length >= MAX_NODES || depthOf(popup.id) >= MAX_DEPTH,
           onClick: () => runCommand(() => addContainer(popup.id))
         },
         label(popup.id ? "addChild" : "addContainer")
-      ), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("layout")), /* @__PURE__ */ import_react11.default.createElement("div", { role: "group", "aria-label": label("layout") }, PAGE_LAYOUT_MODES.map((mode) => /* @__PURE__ */ import_react11.default.createElement(Command, { key: mode, checked: mode === popupLayout.mode, onClick: () => runCommand(() => {
+      ), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("layout")), /* @__PURE__ */ import_react12.default.createElement("div", { role: "group", "aria-label": label("layout") }, PAGE_LAYOUT_MODES.map((mode) => /* @__PURE__ */ import_react12.default.createElement(Command, { key: mode, checked: mode === popupLayout.mode, onClick: () => runCommand(() => {
         if (mode === popupLayout.mode) return;
         const layout = { ...popupLayout, mode };
         updatePage(popupNode ? updateNode(page, popupNode.id, { layout }) : { ...page, layout });
-      }) }, label(LAYOUT_LABELS[mode])))), popupNode && /* @__PURE__ */ import_react11.default.createElement(import_react11.default.Fragment, null, layoutOf(page, popupNode.parentId).mode === "free" && /* @__PURE__ */ import_react11.default.createElement(import_react11.default.Fragment, null, /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("dock")), /* @__PURE__ */ import_react11.default.createElement(DockPresets, { node: popupNode, label, onPick: (axes) => runCommand(() => setDock(popupNode, axes)) })), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("sizing")), /* @__PURE__ */ import_react11.default.createElement("div", { role: "group", "aria-label": label("sizing") }, ["fixed", "content", "fill"].map((sizing) => /* @__PURE__ */ import_react11.default.createElement(
+      }) }, label(LAYOUT_LABELS[mode])))), popupNode && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, layoutOf(page, popupNode.parentId).mode === "free" && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("dock")), /* @__PURE__ */ import_react12.default.createElement(DockPresets, { node: popupNode, label, onPick: (axes) => runCommand(() => setDock(popupNode, axes)) })), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("sizing")), /* @__PURE__ */ import_react12.default.createElement("div", { role: "group", "aria-label": label("sizing") }, ["fixed", "content", "fill"].map((sizing) => /* @__PURE__ */ import_react12.default.createElement(
         Command,
         {
           key: sizing,
@@ -5924,12 +6529,12 @@ function Editor({
           })
         },
         label({ fixed: "sizingProportional", content: "sizingContent", fill: "sizingFill" }[sizing])
-      ))), /* @__PURE__ */ import_react11.default.createElement(Command, { checked: popupNode.scroll !== false, checkbox: true, onClick: () => runCommand(() => updatePage(updateNode(page, popupNode.id, { scroll: popupNode.scroll === false }))) }, label("scrolling")), /* @__PURE__ */ import_react11.default.createElement(Command, { onClick: () => setPopup({ ...popup, kind: "note" }) }, label("editNotes")), /* @__PURE__ */ import_react11.default.createElement(Command, { disabled: popupIndex <= 0, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, -1))) }, label("moveUp")), /* @__PURE__ */ import_react11.default.createElement(Command, { disabled: popupIndex >= popupSiblings.length - 1, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, 1))) }, label("moveDown")), /* @__PURE__ */ import_react11.default.createElement(Command, { disabled: !popupNode.parentId, onClick: () => runCommand(() => {
+      ))), /* @__PURE__ */ import_react12.default.createElement(Command, { checked: popupNode.scroll !== false, checkbox: true, onClick: () => runCommand(() => updatePage(updateNode(page, popupNode.id, { scroll: popupNode.scroll === false }))) }, label("scrolling")), /* @__PURE__ */ import_react12.default.createElement(Command, { onClick: () => setPopup({ ...popup, kind: "note" }) }, label("editNotes")), /* @__PURE__ */ import_react12.default.createElement(Command, { disabled: popupIndex <= 0, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, -1))) }, label("moveUp")), /* @__PURE__ */ import_react12.default.createElement(Command, { disabled: popupIndex >= popupSiblings.length - 1, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, 1))) }, label("moveDown")), /* @__PURE__ */ import_react12.default.createElement(Command, { disabled: !popupNode.parentId, onClick: () => runCommand(() => {
         const grandparent = page.nodes.find((node) => node.id === popupNode.parentId)?.parentId ?? "";
         updatePage(reparentContainer(page, popupNode.id, grandparent));
-      }) }, label("lift")), /* @__PURE__ */ import_react11.default.createElement(Command, { danger: true, onClick: () => deleteContainer(popupNode) }, label("deleteContainer"))))
+      }) }, label("lift")), /* @__PURE__ */ import_react12.default.createElement(Command, { danger: true, onClick: () => deleteContainer(popupNode) }, label("deleteContainer"))))
     ),
-    /* @__PURE__ */ import_react11.default.createElement("footer", { className: "ap-editor__section ap-editor__publish" }, /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react11.default.createElement(
+    /* @__PURE__ */ import_react12.default.createElement("footer", { className: "ap-editor__section ap-editor__publish" }, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react12.default.createElement(
       "button",
       {
         type: "button",
@@ -5938,7 +6543,7 @@ function Editor({
         onClick: () => publish(page.id)
       },
       label(publishing ? "publishing" : "publishPage")
-    ), /* @__PURE__ */ import_react11.default.createElement(
+    ), /* @__PURE__ */ import_react12.default.createElement(
       "button",
       {
         type: "button",
@@ -5946,14 +6551,14 @@ function Editor({
         onClick: () => publish()
       },
       label("publishPrototype")
-    )), /* @__PURE__ */ import_react11.default.createElement(WorkspaceStatus, { ...{ t, status } }))
+    )), /* @__PURE__ */ import_react12.default.createElement(WorkspaceStatus, { ...{ t, status } }))
   );
 }
 function CanvasPopup({ popup, editor, onClose, title, children }) {
-  const panel = (0, import_react11.useRef)(null);
-  const close = (0, import_react11.useRef)(onClose);
+  const panel = (0, import_react12.useRef)(null);
+  const close = (0, import_react12.useRef)(onClose);
   close.current = onClose;
-  (0, import_react11.useLayoutEffect)(() => {
+  (0, import_react12.useLayoutEffect)(() => {
     const surface = editor.current;
     const element = panel.current;
     const win = surface.ownerDocument.defaultView;
@@ -5984,7 +6589,7 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
       observer?.disconnect();
     };
   }, [editor, popup]);
-  (0, import_react11.useEffect)(() => {
+  (0, import_react12.useEffect)(() => {
     const element = panel.current;
     function outside(event) {
       if (!element.contains(event.target) && !(popup.kind === "drafts" && popup.anchor?.contains(event.target))) close.current();
@@ -6006,7 +6611,7 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
     const index = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (current + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
     items[index].focus();
   }
-  return /* @__PURE__ */ import_react11.default.createElement(
+  return /* @__PURE__ */ import_react12.default.createElement(
     "div",
     {
       ref: panel,
@@ -6016,23 +6621,23 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
       "aria-label": title,
       onKeyDown
     },
-    /* @__PURE__ */ import_react11.default.createElement("strong", { className: "ap-editor__popup-title" }, title),
+    /* @__PURE__ */ import_react12.default.createElement("strong", { className: "ap-editor__popup-title" }, title),
     children
   );
 }
 function Command({ checked, checkbox, danger, children, ...props }) {
   const role = checked === void 0 ? "menuitem" : checkbox ? "menuitemcheckbox" : "menuitemradio";
-  return /* @__PURE__ */ import_react11.default.createElement("button", { type: "button", className: `ap-editor__command${danger ? " ap-editor__danger" : ""}`, role, "aria-checked": checked, tabIndex: -1, ...props }, /* @__PURE__ */ import_react11.default.createElement("span", { "aria-hidden": "true" }, checked ? "\u2713" : ""), children);
+  return /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", className: `ap-editor__command${danger ? " ap-editor__danger" : ""}`, role, "aria-checked": checked, tabIndex: -1, ...props }, /* @__PURE__ */ import_react12.default.createElement("span", { "aria-hidden": "true" }, checked ? "\u2713" : ""), children);
 }
 function NoteEditor({ node, label, onCancel, onSave }) {
-  const [note, setNote] = (0, import_react11.useState)(node.note);
-  return /* @__PURE__ */ import_react11.default.createElement("form", { className: "ap-editor__note-editor", onSubmit: (event) => {
+  const [note, setNote] = (0, import_react12.useState)(node.note);
+  return /* @__PURE__ */ import_react12.default.createElement("form", { className: "ap-editor__note-editor", onSubmit: (event) => {
     event.preventDefault();
     onSave(note);
-  } }, /* @__PURE__ */ import_react11.default.createElement("textarea", { rows: 5, "aria-label": label("note"), maxLength: MAX_NOTE_LENGTH, value: note, onChange: (event) => setNote(event.target.value.replace(/\0/g, "")) }), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react11.default.createElement("button", { type: "submit" }, label("saveNote")), /* @__PURE__ */ import_react11.default.createElement("button", { type: "button", onClick: onCancel }, label("cancel"))));
+  } }, /* @__PURE__ */ import_react12.default.createElement("textarea", { rows: 5, "aria-label": label("note"), maxLength: MAX_NOTE_LENGTH, value: note, onChange: (event) => setNote(event.target.value.replace(/\0/g, "")) }), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react12.default.createElement("button", { type: "submit" }, label("saveNote")), /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", onClick: onCancel }, label("cancel"))));
 }
 function Confirm({ label, prompt, onConfirm, onCancel }) {
-  return /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__confirm", role: "group", "aria-label": label(prompt) }, /* @__PURE__ */ import_react11.default.createElement("span", null, label(prompt)), /* @__PURE__ */ import_react11.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react11.default.createElement("button", { type: "button", autoFocus: true, onClick: onCancel }, label("cancel")), /* @__PURE__ */ import_react11.default.createElement("button", { type: "button", className: "ap-editor__danger", onClick: onConfirm }, label("confirm"))));
+  return /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__confirm", role: "group", "aria-label": label(prompt) }, /* @__PURE__ */ import_react12.default.createElement("span", null, label(prompt)), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", autoFocus: true, onClick: onCancel }, label("cancel")), /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", className: "ap-editor__danger", onClick: onConfirm }, label("confirm"))));
 }
 
 // src/modules/ui-prototype/html.js
@@ -6529,48 +7134,48 @@ var copy = {
   ...Object.fromEntries(Object.entries(editorCopy).map(([key2, value]) => [`uiPrototype.editor.${key2}`, value]))
 };
 var dictionary = (index) => Object.fromEntries(Object.entries(copy).map(([key2, values]) => [key2, values[index]]));
-var en5 = dictionary(0);
-var zh5 = dictionary(1);
+var en6 = dictionary(0);
+var zh6 = dictionary(1);
 
 // src/modules/ui-prototype/client.js
 var SLOT3 = "sidebar.right.pane.tab";
 var TAB_ID2 = "@local/alps-dsh/ui-prototype";
 var NS = "alps-dsh.ui-prototype";
-var h7 = import_react12.default.createElement;
+var h8 = import_react13.default.createElement;
 var plainPhase2 = () => "plain";
 var emptySnapshot = () => void 0;
 var emptySubscription = () => () => {
 };
 var browserStorage = () => globalThis.localStorage;
-var inject6 = ["slots", "locale", "sidebarRight", "sidebarRightTabs", "remote", "remote.workspaceFiles"];
+var inject7 = ["slots", "locale", "sidebarRight", "sidebarRightTabs", "remote", "remote.workspaceFiles"];
 function PrototypeBody(props) {
   const cwd = props.useSessions((sessions) => sessions.byId[props.sessionId]?.cwd);
-  return h7(WorkspacePrototype, { ...props, key: JSON.stringify([props.sessionId, cwd]), cwd });
+  return h8(WorkspacePrototype, { ...props, key: JSON.stringify([props.sessionId, cwd]), cwd });
 }
 function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActions, draft, watch, isActive }) {
   const { tab } = useTabInfo();
   const phase = (useInput ?? plainPhase2)((state) => state.phase);
-  const [legacy, setLegacy] = (0, import_react12.useState)(() => readLegacyCanvas(
+  const [legacy, setLegacy] = (0, import_react13.useState)(() => readLegacyCanvas(
     browserStorage,
     sessionId,
-    [en5.title, zh5.title],
-    [en5.firstPage, zh5.firstPage]
+    [en6.title, zh6.title],
+    [en6.firstPage, zh6.firstPage]
   ));
-  const [shared, setShared] = (0, import_react12.useState)();
-  const [catalog, setCatalog] = (0, import_react12.useState)([]);
-  const [listed, setListed] = (0, import_react12.useState)(false);
-  const [pendingDelete, setPendingDelete] = (0, import_react12.useState)();
-  const [busy, setBusy] = (0, import_react12.useState)(false);
-  const [saving, setSaving] = (0, import_react12.useState)(false);
-  const [notice, setNotice] = (0, import_react12.useState)();
-  const [status, setStatus] = (0, import_react12.useState)();
-  const catalogGeneration = (0, import_react12.useRef)(0);
-  const lock = (0, import_react12.useRef)(false);
-  const autoSelected = (0, import_react12.useRef)(false);
-  const current = (0, import_react12.useSyncExternalStore)(shared?.subscribe ?? emptySubscription, shared?.getSnapshot ?? emptySnapshot);
-  const request2 = (0, import_react12.useCallback)((input, signal = tab.signal) => draft(sessionId, input, signal), [draft, sessionId, tab.signal]);
-  (0, import_react12.useEffect)(() => () => shared?.dispose(), [shared]);
-  const run = (0, import_react12.useCallback)(async (action, done) => {
+  const [shared, setShared] = (0, import_react13.useState)();
+  const [catalog, setCatalog] = (0, import_react13.useState)([]);
+  const [listed, setListed] = (0, import_react13.useState)(false);
+  const [pendingDelete, setPendingDelete] = (0, import_react13.useState)();
+  const [busy, setBusy] = (0, import_react13.useState)(false);
+  const [saving, setSaving] = (0, import_react13.useState)(false);
+  const [notice, setNotice] = (0, import_react13.useState)();
+  const [status, setStatus] = (0, import_react13.useState)();
+  const catalogGeneration = (0, import_react13.useRef)(0);
+  const lock = (0, import_react13.useRef)(false);
+  const autoSelected = (0, import_react13.useRef)(false);
+  const current = (0, import_react13.useSyncExternalStore)(shared?.subscribe ?? emptySubscription, shared?.getSnapshot ?? emptySnapshot);
+  const request2 = (0, import_react13.useCallback)((input, signal = tab.signal) => draft(sessionId, input, signal), [draft, sessionId, tab.signal]);
+  (0, import_react13.useEffect)(() => () => shared?.dispose(), [shared]);
+  const run = (0, import_react13.useCallback)(async (action, done) => {
     if (lock.current || tab.signal.aborted) return;
     lock.current = true;
     setBusy(true);
@@ -6585,7 +7190,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       if (!tab.signal.aborted) setBusy(false);
     }
   }, [t, tab.signal]);
-  const rememberDraft = (0, import_react12.useCallback)((next) => {
+  const rememberDraft = (0, import_react13.useCallback)((next) => {
     setCatalog((previous) => {
       const present = previous.find((item) => item.id === next.id);
       if (present?.revision >= next.revision) return previous;
@@ -6593,13 +7198,13 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       return present ? previous.map((item) => item.id === entry.id ? entry : item) : [entry, ...previous];
     });
   }, []);
-  const adopt = (0, import_react12.useCallback)((result) => {
+  const adopt = (0, import_react13.useCallback)((result) => {
     const next = checkedDraft(result);
     catalogGeneration.current++;
     setShared(createSharedDraft(next, request2, tab.signal));
     rememberDraft(next);
   }, [rememberDraft, request2, tab.signal]);
-  const refreshList = (0, import_react12.useCallback)(async (signal = tab.signal, report = false) => {
+  const refreshList = (0, import_react13.useCallback)(async (signal = tab.signal, report = false) => {
     if (signal.aborted) return;
     const generation = ++catalogGeneration.current;
     try {
@@ -6625,7 +7230,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       }
     }
   }, [request2, t, tab.signal]);
-  (0, import_react12.useEffect)(() => {
+  (0, import_react13.useEffect)(() => {
     if (!cwd || !tab.visible) return;
     const abort = new AbortController();
     const signal = AbortSignal.any([abort.signal, tab.signal]);
@@ -6666,13 +7271,13 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       clearTimeout(retry);
     };
   }, [cwd, tab.visible, tab.signal, refreshList, sessionId, watch]);
-  (0, import_react12.useEffect)(() => {
+  (0, import_react13.useEffect)(() => {
     const first = catalog.find((item) => item.round) ?? catalog.find((item) => !item.archived) ?? catalog[0];
     if (shared || !cwd || !tab.visible || autoSelected.current || lock.current || !first) return;
     autoSelected.current = true;
     void run(() => request2({ action: "read", id: first.id }), (result) => adopt(checkedDraft(result, first.id)));
   }, [catalog, cwd, tab.visible, busy, shared, adopt, request2, run]);
-  (0, import_react12.useEffect)(() => {
+  (0, import_react13.useEffect)(() => {
     if (!shared || !tab.visible) return;
     const abort = new AbortController();
     const signal = AbortSignal.any([abort.signal, tab.signal]);
@@ -6688,7 +7293,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       abort.abort();
     };
   }, [shared, sessionId, watch, tab.signal, tab.visible]);
-  (0, import_react12.useEffect)(() => {
+  (0, import_react13.useEffect)(() => {
     if (!current) return;
     if (current.deleted) {
       catalogGeneration.current++;
@@ -6701,7 +7306,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
   const referenceBlocked = busy || saving || Boolean(current?.dirty && !current.round);
   const readOnly = Boolean(current?.deleted || current?.archived || current?.round || current?.failure);
   const publishDisabled = controlsLocked || readOnly || !cwd;
-  const button3 = (key2, onClick, disabled = false) => h7("button", { key: key2, type: "button", disabled, onClick }, t(key2));
+  const button3 = (key2, onClick, disabled = false) => h8("button", { key: key2, type: "button", disabled, onClick }, t(key2));
   async function publish(pageId) {
     const snapshot = shared?.getSnapshot();
     if (!snapshot || lock.current || !tab.visible || tab.signal.aborted || !isActive(sessionId) || !cwd || snapshot.dirty || snapshot.archived || snapshot.deleted || snapshot.round) return;
@@ -6826,20 +7431,20 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
     });
   }
   const draftOptions = draftOptionLabels(catalog, t("title"));
-  const dropdown = h7(
+  const dropdown = h8(
     "div",
     { className: "ap-editor__collab" },
-    catalog.length ? h7(
+    catalog.length ? h8(
       "ul",
       { className: "ap-editor__draft-list", "aria-label": t("sharedLabel") },
       catalog.map((item, index) => {
         const markers = [item.archived && t("sharedArchived"), item.round && t(item.round.status === "pending" ? "sharedRoundPending" : "sharedRoundEditing")];
         const title = [draftOptions[index], ...markers].filter(Boolean).join(" \xB7 ");
         const active = item.id === current?.id && !current.deleted;
-        return h7(
+        return h8(
           "li",
           { key: item.id, className: "ap-editor__draft-row" },
-          h7("button", {
+          h8("button", {
             type: "button",
             className: "ap-editor__draft-open",
             title,
@@ -6848,7 +7453,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
             disabled: controlsLocked || !cwd,
             onClick: () => choose(item.id)
           }, title),
-          h7("button", {
+          h8("button", {
             type: "button",
             className: "ap-editor__compact",
             title: t("sharedReference"),
@@ -6857,7 +7462,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
             disabled: referenceBlocked || !cwd,
             onClick: () => referenceDraft(item)
           }, "@"),
-          h7("button", {
+          h8("button", {
             type: "button",
             className: "ap-editor__compact ap-editor__danger",
             title: t("sharedDelete"),
@@ -6869,7 +7474,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
         );
       })
     ) : void 0,
-    h7(
+    h8(
       "div",
       { className: "ap-editor__row" },
       button3("sharedRefresh", reload, busy || saving || !cwd),
@@ -6879,22 +7484,22 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
   const roundBlocked = busy || saving || Boolean(current?.dirty && !current.failure);
   const roundPage = current?.document.pages.find((page) => page.id === current.round?.pageId);
   function messages(viewedPageId, reviewPage) {
-    return h7(
-      import_react12.default.Fragment,
+    return h8(
+      import_react13.default.Fragment,
       null,
-      !current && h7("p", null, t(!cwd ? "noWorkspace" : !listed && !catalog.length ? "sharedLoading" : "sharedEmpty")),
+      !current && h8("p", null, t(!cwd ? "noWorkspace" : !listed && !catalog.length ? "sharedLoading" : "sharedEmpty")),
       legacy.document && !legacy.imported && button3("sharedImport", importLegacy, controlsLocked || !cwd),
-      legacy.warning && h7("p", { role: "status", className: "ap-editor__warning" }, t(legacy.warning)),
-      current?.round && h7(
+      legacy.warning && h8("p", { role: "status", className: "ap-editor__warning" }, t(legacy.warning)),
+      current?.round && h8(
         "div",
         { className: "ap-editor__round" },
-        h7(
+        h8(
           "p",
           { role: "status" },
           t(current.round.status === "pending" ? "sharedRoundPending" : "sharedRoundEditing"),
-          roundPage?.name && h7("span", null, ` \xB7 ${roundPage.name}`)
+          roundPage?.name && h8("span", null, ` \xB7 ${roundPage.name}`)
         ),
-        h7(
+        h8(
           "div",
           { className: "ap-editor__row" },
           reviewPage && viewedPageId !== current.round.pageId && button3("sharedRoundReview", () => reviewPage(current.round.pageId)),
@@ -6906,14 +7511,14 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
           button3("sharedRoundWithdraw", () => updateDraft("withdraw"), roundBlocked)
         )
       ),
-      current?.deleted && h7("p", { role: "status" }, t("sharedDeletedRemote")),
-      current?.archived && h7("p", { role: "status" }, t("sharedArchivedRemote")),
-      current?.dirty && !current.failure && h7("small", { role: "status" }, t("sharedSaving")),
-      current?.failure && h7(
+      current?.deleted && h8("p", { role: "status" }, t("sharedDeletedRemote")),
+      current?.archived && h8("p", { role: "status" }, t("sharedArchivedRemote")),
+      current?.dirty && !current.failure && h8("small", { role: "status" }, t("sharedSaving")),
+      current?.failure && h8(
         "div",
         { role: "alert", className: "ap-editor__warning" },
         current.failure.kind === "deleted" ? t("sharedDeletedPending") : current.failure.kind === "conflict" ? t("sharedConflict") : `${t("sharedUnavailable")} ${current.failure.message}`,
-        h7(
+        h8(
           "div",
           { className: "ap-editor__row" },
           !current.archived && !current.deleted && !current.round && current.failure.kind === "error" && button3("sharedRetry", () => shared.retry(), busy || saving),
@@ -6923,19 +7528,19 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
           }, busy || saving || !cwd)
         )
       ),
-      pendingDelete && h7(
+      pendingDelete && h8(
         "div",
         { className: "ap-editor__confirm", role: "group", "aria-label": t("sharedDeleteConfirm") },
-        h7("strong", null, pendingDelete.title || t("title")),
-        h7("span", null, t("sharedDeleteConfirm")),
-        h7(
+        h8("strong", null, pendingDelete.title || t("title")),
+        h8("span", null, t("sharedDeleteConfirm")),
+        h8(
           "div",
           { className: "ap-editor__row" },
-          h7("button", { type: "button", autoFocus: true, onClick: () => setPendingDelete(void 0) }, t("uiPrototype.editor.cancel")),
-          h7("button", { type: "button", className: "ap-editor__danger", disabled: !mayDeleteDraft(pendingDelete), onClick: deleteDraft }, t("sharedDeleteSubmit"))
+          h8("button", { type: "button", autoFocus: true, onClick: () => setPendingDelete(void 0) }, t("uiPrototype.editor.cancel")),
+          h8("button", { type: "button", className: "ap-editor__danger", disabled: !mayDeleteDraft(pendingDelete), onClick: deleteDraft }, t("sharedDeleteSubmit"))
         )
       ),
-      notice && h7("small", { role: notice.error ? "alert" : "status" }, notice.text)
+      notice && h8("small", { role: notice.error ? "alert" : "status" }, notice.text)
     );
   }
   const toolbar = {
@@ -6950,8 +7555,8 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
     dropdownDisabled: !cwd,
     dropdownAttention: Boolean(current?.failure || notice?.error)
   };
-  if (!current) return h7(EmptyWorkspace, { t, toolbar, status });
-  return h7(Editor, {
+  if (!current) return h8(EmptyWorkspace, { t, toolbar, status });
+  return h8(Editor, {
     key: current.id,
     t,
     document: current.document,
@@ -6972,8 +7577,8 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
     setInteracting: shared.setInteracting
   });
 }
-function apply6(ctx) {
-  ctx.effect(() => ctx.locale.register(NS, { zh: zh5, en: en5 }), "ui-prototype: dictionary");
+function apply7(ctx) {
+  ctx.effect(() => ctx.locale.register(NS, { zh: zh6, en: en6 }), "ui-prototype: dictionary");
   const t = ctx.locale.bind(NS);
   const face = {
     draft: (sessionId, request2, signal) => draftRequest(globalThis.fetch, sessionId, request2, signal),
@@ -6996,12 +7601,12 @@ function apply6(ctx) {
 }
 
 // src/modules/work-recovery/client.js
-var client_exports6 = {};
-__export(client_exports6, {
-  apply: () => apply7,
-  inject: () => inject7
+var client_exports7 = {};
+__export(client_exports7, {
+  apply: () => apply8,
+  inject: () => inject8
 });
-var import_react13 = require("react");
+var import_react14 = require("react");
 
 // src/modules/work-recovery/client-runtime.js
 var phases = ["live", "review", "restoring", "done"];
@@ -7096,7 +7701,7 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
     const next = delay ?? (model.data?.phase === "restoring" ? 1500 : 0);
     if (next) timer = later(() => void status(), next);
   }
-  function apply14(data, action) {
+  function apply15(data, action) {
     const key2 = `${data.phase}/${data.ticket ?? ""}`;
     const fresh = data.phase !== "live" && !seen.has(key2);
     if (data.phase !== "live") seen.add(key2);
@@ -7133,7 +7738,7 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
       const value = validate(await request2(body, signal));
       if (stopped || signal.aborted || requestId !== activeRequestId) throw new Error("Interrupted request");
       failureCount = 0;
-      apply14(value, action);
+      apply15(value, action);
     } catch (error) {
       if (stopped || requestId !== activeRequestId) return;
       const conflict = error?.status === 409 || /\b409\b/.test(String(error?.message ?? ""));
@@ -7212,7 +7817,7 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
 }
 
 // src/modules/work-recovery/client-locales.js
-var zh6 = {
+var zh7 = {
   review: "\u4E0A\u6B21\u6709\u672A\u5B8C\u6210\u4EFB\u52A1",
   restoring: "\u6B63\u5728\u6062\u590D\u5DE5\u4F5C",
   done: "\u5DE5\u4F5C\u5DF2\u6062\u590D",
@@ -7243,7 +7848,7 @@ var zh6 = {
   failedAction: "\u64CD\u4F5C\u672A\u5B8C\u6210\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
   navigationError: "\u4F1A\u8BDD\u6682\u65F6\u65E0\u6CD5\u6253\u5F00\u3002"
 };
-var en6 = {
+var en7 = {
   review: "Unfinished tasks from last run",
   restoring: "Resuming work",
   done: "Work resumed",
@@ -7280,7 +7885,7 @@ var client_default = ".awr-dialog,.awr-toast{pointer-events:auto;-webkit-app-reg
 
 // src/modules/work-recovery/client.js
 var locale = "alpsRecovery";
-var icon = (path) => (0, import_react13.createElement)("svg", {
+var icon = (path) => (0, import_react14.createElement)("svg", {
   "aria-hidden": true,
   viewBox: "0 0 16 16",
   fill: "none",
@@ -7290,8 +7895,8 @@ var icon = (path) => (0, import_react13.createElement)("svg", {
   strokeWidth: 1.5,
   strokeLinecap: "round",
   strokeLinejoin: "round"
-}, (0, import_react13.createElement)("path", { d: path }));
-var btn = (label, onClick, disabled, kind = "") => (0, import_react13.createElement)("button", {
+}, (0, import_react14.createElement)("path", { d: path }));
+var btn = (label, onClick, disabled, kind = "") => (0, import_react14.createElement)("button", {
   type: "button",
   onClick,
   disabled,
@@ -7324,12 +7929,12 @@ function toastMessage(data, error, t) {
   return t("doneEmpty");
 }
 function RecoveryDetails({ store, state, t }) {
-  const ref = (0, import_react13.useRef)(null);
-  const heading = (0, import_react13.useId)();
+  const ref = (0, import_react14.useRef)(null);
+  const heading = (0, import_react14.useId)();
   const { data, busy, error } = state;
   const c = counts(data.items);
   const locked = Boolean(busy && busy !== "status");
-  (0, import_react13.useLayoutEffect)(() => {
+  (0, import_react14.useLayoutEffect)(() => {
     const dialog = ref.current;
     const previous = dialog.ownerDocument.activeElement;
     dialog.showModal();
@@ -7338,7 +7943,7 @@ function RecoveryDetails({ store, state, t }) {
       if (previous?.isConnected) previous.focus?.({ preventScroll: true });
     };
   }, []);
-  return (0, import_react13.createElement)("dialog", {
+  return (0, import_react14.createElement)("dialog", {
     ref,
     className: "awr-dialog",
     "aria-labelledby": heading,
@@ -7349,28 +7954,28 @@ function RecoveryDetails({ store, state, t }) {
     onClick: (event) => {
       if (event.target === ref.current && !locked) store.close();
     }
-  }, (0, import_react13.createElement)(
+  }, (0, import_react14.createElement)(
     "section",
     { "aria-busy": Boolean(busy) },
-    (0, import_react13.createElement)(
+    (0, import_react14.createElement)(
       "header",
       null,
-      (0, import_react13.createElement)("h2", { id: heading }, t(data.phase)),
-      (0, import_react13.createElement)("button", { type: "button", disabled: locked, className: "awr-icon", onClick: store.close, "aria-label": t("close") }, icon("M4 4l8 8 M12 4 4 12"))
+      (0, import_react14.createElement)("h2", { id: heading }, t(data.phase)),
+      (0, import_react14.createElement)("button", { type: "button", disabled: locked, className: "awr-icon", onClick: store.close, "aria-label": t("close") }, icon("M4 4l8 8 M12 4 4 12"))
     ),
-    (0, import_react13.createElement)("ul", { className: "awr-list" }, orderedRows(data.items).map(({ item, level }) => {
+    (0, import_react14.createElement)("ul", { className: "awr-list" }, orderedRows(data.items).map(({ item, level }) => {
       const title = item.title || item.id;
-      return (0, import_react13.createElement)(
+      return (0, import_react14.createElement)(
         "li",
         { key: item.id, style: { "--awr-level": Math.min(3, level) } },
-        (0, import_react13.createElement)(
+        (0, import_react14.createElement)(
           "span",
           { className: "awr-meta" },
-          (0, import_react13.createElement)("span", { className: "awr-name", title }, title),
-          (0, import_react13.createElement)("span", { className: "awr-detail" }, t(item.kind), item.reason ? " \xB7 " + item.reason : "")
+          (0, import_react14.createElement)("span", { className: "awr-name", title }, title),
+          (0, import_react14.createElement)("span", { className: "awr-detail" }, t(item.kind), item.reason ? " \xB7 " + item.reason : "")
         ),
-        (0, import_react13.createElement)("span", { className: "awr-state", "data-state": item.state }, t(item.state)),
-        (0, import_react13.createElement)("button", {
+        (0, import_react14.createElement)("span", { className: "awr-state", "data-state": item.state }, t(item.state)),
+        (0, import_react14.createElement)("button", {
           type: "button",
           className: "awr-icon",
           title: t("inspect"),
@@ -7380,20 +7985,20 @@ function RecoveryDetails({ store, state, t }) {
         }, icon("M4.5 11.5 11.5 4.5 M5.5 4.5h6v6"))
       );
     })),
-    error && (0, import_react13.createElement)("p", { className: "awr-error", role: "alert" }, t(error === "navigationError" ? "navigationError" : "failedAction")),
-    (0, import_react13.createElement)(
+    error && (0, import_react14.createElement)("p", { className: "awr-error", role: "alert" }, t(error === "navigationError" ? "navigationError" : "failedAction")),
+    (0, import_react14.createElement)(
       "footer",
       null,
-      data.phase === "review" && c.eligible > 0 ? (0, import_react13.createElement)(import_react13.Fragment, null, btn(t("ignore"), store.dismiss, locked), btn(t("resumeAll"), store.resume, locked, "awr-primary")) : btn(t("gotIt"), store.dismiss, locked, "awr-primary")
+      data.phase === "review" && c.eligible > 0 ? (0, import_react14.createElement)(import_react14.Fragment, null, btn(t("ignore"), store.dismiss, locked), btn(t("resumeAll"), store.resume, locked, "awr-primary")) : btn(t("gotIt"), store.dismiss, locked, "awr-primary")
     )
   ));
 }
-var inject7 = ["slots", "locale", "sessions", "uiWorkspace"];
-function apply7(ctx) {
+var inject8 = ["slots", "locale", "sessions", "uiWorkspace"];
+function apply8(ctx) {
   const browser = globalThis.window;
   if (!browser?.document) return;
   const list = () => ctx.sessions.list.getSnapshot();
-  ctx.effect(() => ctx.locale.register(locale, { zh: zh6, en: en6 }), "work recovery: locale");
+  ctx.effect(() => ctx.locale.register(locale, { zh: zh7, en: en7 }), "work recovery: locale");
   const store = createRecoveryClient({
     navigate(id2, items) {
       const target = sessionTarget(id2, items, list());
@@ -7402,19 +8007,19 @@ function apply7(ctx) {
     }
   });
   function Overlay({ t }) {
-    const state = (0, import_react13.useSyncExternalStore)(store.subscribe, store.getSnapshot);
+    const state = (0, import_react14.useSyncExternalStore)(store.subscribe, store.getSnapshot);
     const { data, open, notice, busy, error } = state;
     if (!data || data.phase === "live" || !open && !notice) return null;
     const c = counts(data.items);
     const locked = Boolean(busy && busy !== "status");
     const showDetails = data.phase === "review" || c.attention + c.failed > 0;
-    return (0, import_react13.createElement)(import_react13.Fragment, null, (0, import_react13.createElement)("style", null, client_default), open ? (0, import_react13.createElement)(RecoveryDetails, { store, state, t, key: data.ticket ?? "details" }) : (0, import_react13.createElement)(
+    return (0, import_react14.createElement)(import_react14.Fragment, null, (0, import_react14.createElement)("style", null, client_default), open ? (0, import_react14.createElement)(RecoveryDetails, { store, state, t, key: data.ticket ?? "details" }) : (0, import_react14.createElement)(
       "aside",
       { className: "awr-toast", role: "status" },
-      (0, import_react13.createElement)("span", null, toastMessage(data, error, t)),
+      (0, import_react14.createElement)("span", null, toastMessage(data, error, t)),
       data.phase === "review" && c.eligible > 0 && btn(t("resumeAll"), store.resume, locked, "awr-primary"),
       showDetails && btn(t("details"), store.open, locked, "awr-link"),
-      (0, import_react13.createElement)("button", { type: "button", className: "awr-icon", disabled: locked, "aria-label": t("close"), onClick: store.dismiss }, icon("M4 4l8 8 M12 4 4 12"))
+      (0, import_react14.createElement)("button", { type: "button", className: "awr-icon", disabled: locked, "aria-label": t("close"), onClick: store.dismiss }, icon("M4 4l8 8 M12 4 4 12"))
     ));
   }
   ctx.effect(() => ctx.slots.inject("shell.overlay", () => ctx.slots.register({ name: "shell.overlay", id: "alps-work-recovery", locale, order: 65 }, Overlay)), "work recovery: shell.overlay");
@@ -7429,12 +8034,12 @@ function apply7(ctx) {
 }
 
 // src/modules/session-messages/client.js
-var client_exports7 = {};
-__export(client_exports7, {
-  apply: () => apply8,
-  inject: () => inject8
+var client_exports8 = {};
+__export(client_exports8, {
+  apply: () => apply9,
+  inject: () => inject9
 });
-var import_react14 = __toESM(require("react"), 1);
+var import_react15 = __toESM(require("react"), 1);
 var import_react_dom4 = require("react-dom");
 
 // src/modules/session-messages/tree-model.js
@@ -8321,35 +8926,35 @@ var stop = (event) => event.stopPropagation();
 function indicator(key2, t, grouped = false, runningCount) {
   if (!key2) return null;
   const label = runningCount ? t("runningBelow", { n: runningCount }) : t(grouped && key2 === "executionError" ? "failureBelow" : grouped && key2 === "pending" ? "pendingBelow" : key2);
-  return (0, import_react14.createElement)("span", { key: key2, className: "alps-tree-dot", role: "img", title: label, "aria-label": label, "data-activity": key2 });
+  return (0, import_react15.createElement)("span", { key: key2, className: "alps-tree-dot", role: "img", title: label, "aria-label": label, "data-activity": key2 });
 }
 function orbit(t) {
   const shape = { x: 1, y: 1, width: "calc(100% - 2px)", height: "calc(100% - 2px)", pathLength: 100 };
   const trails = Array.from({ length: 12 }, (_, index) => {
     const fraction = index / 11;
     const length = 68 - 60 * fraction;
-    return (0, import_react14.createElement)("rect", { ...shape, key: index, className: "alps-tree-trail", style: {
+    return (0, import_react15.createElement)("rect", { ...shape, key: index, className: "alps-tree-trail", style: {
       "--alps-orbit-length": `${length}px`,
       "--alps-orbit-start": `${length / 2}px`,
       opacity: 0.07 + 0.13 * fraction
     } });
   });
-  return (0, import_react14.createElement)(
+  return (0, import_react15.createElement)(
     "svg",
     { className: "alps-tree-orbit", role: "img", "aria-label": t("running") },
-    (0, import_react14.createElement)("rect", { ...shape, className: "alps-tree-orbit-outline" }),
-    (0, import_react14.createElement)("g", { className: "alps-tree-orbit-halo" }, trails),
-    (0, import_react14.createElement)("g", null, trails)
+    (0, import_react15.createElement)("rect", { ...shape, className: "alps-tree-orbit-outline" }),
+    (0, import_react15.createElement)("g", { className: "alps-tree-orbit-halo" }, trails),
+    (0, import_react15.createElement)("g", null, trails)
   );
 }
 function CompanionTitle({ id: id2, title, open }) {
-  const button3 = (0, import_react14.useRef)(null);
-  const clipping = (0, import_react14.useRef)(null);
-  (0, import_react14.useLayoutEffect)(() => bindTitleLoop(button3.current?.parentElement, clipping.current), [id2]);
-  return (0, import_react14.createElement)(
+  const button3 = (0, import_react15.useRef)(null);
+  const clipping = (0, import_react15.useRef)(null);
+  (0, import_react15.useLayoutEffect)(() => bindTitleLoop(button3.current?.parentElement, clipping.current), [id2]);
+  return (0, import_react15.createElement)(
     "button",
     { ref: button3, type: "button", className: "alps-tree-open", title, onClick: open },
-    (0, import_react14.createElement)("span", { ref: clipping }, (0, import_react14.createElement)("span", null, title))
+    (0, import_react15.createElement)("span", { ref: clipping }, (0, import_react15.createElement)("span", null, title))
   );
 }
 function controls(node, state, store, t) {
@@ -8362,10 +8967,10 @@ function controls(node, state, store, t) {
     running && runningLabel,
     ...reminders.filter((key2) => key2 !== "descendantsRunning").map((key2) => t(key2))
   ].filter(Boolean).join(" \xB7 ");
-  return (0, import_react14.createElement)(
-    import_react14.default.Fragment,
+  return (0, import_react15.createElement)(
+    import_react15.default.Fragment,
     null,
-    node.size ? (0, import_react14.createElement)("button", {
+    node.size ? (0, import_react15.createElement)("button", {
       type: "button",
       className: "alps-tree-toggle",
       title: label,
@@ -8383,13 +8988,13 @@ function controls(node, state, store, t) {
         stop(event);
         void store.change(node.id, { collapsed: !node.collapsed });
       }
-    }, (0, import_react14.createElement)(
+    }, (0, import_react15.createElement)(
       "svg",
       { width: 12, height: 12, viewBox: "0 0 16 16", "aria-hidden": true },
-      (0, import_react14.createElement)("path", { d: folded ? "M6 3.5 10.5 8 6 12.5" : "M3.5 6 8 10.5 12.5 6", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" })
+      (0, import_react15.createElement)("path", { d: folded ? "M6 3.5 10.5 8 6 12.5" : "M3.5 6 8 10.5 12.5 6", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" })
     )) : null,
-    reminders.length ? (0, import_react14.createElement)("span", { className: "alps-tree-reminders" }, reminders.map((key2) => indicator(key2, t, true, key2 === "descendantsRunning" && total ? running : void 0))) : null,
-    state.saveFailed === node.id ? (0, import_react14.createElement)("span", { className: "alps-tree-error", role: "alert", title: t("failed"), "aria-label": t("failed") }, "!") : null
+    reminders.length ? (0, import_react15.createElement)("span", { className: "alps-tree-reminders" }, reminders.map((key2) => indicator(key2, t, true, key2 === "descendantsRunning" && total ? running : void 0))) : null,
+    state.saveFailed === node.id ? (0, import_react15.createElement)("span", { className: "alps-tree-error", role: "alert", title: t("failed"), "aria-label": t("failed") }, "!") : null
   );
 }
 function Companion({ extra: { node, index, sortable, frame }, state, store, t, useSessionAccess }) {
@@ -8401,7 +9006,7 @@ function Companion({ extra: { node, index, sortable, frame }, state, store, t, u
     const box = event.currentTarget.getBoundingClientRect();
     store.menu(node.id, title, event.type === "contextmenu" ? { x: event.clientX, y: event.clientY } : { x: box.right, y: box.bottom });
   };
-  return (0, import_react14.createElement)(
+  return (0, import_react15.createElement)(
     "div",
     {
       key: node.id,
@@ -8422,15 +9027,15 @@ function Companion({ extra: { node, index, sortable, frame }, state, store, t, u
       }
     },
     controls(node, state, store, t),
-    (0, import_react14.createElement)(CompanionTitle, { id: node.id, title, open: () => store.open(node.id) }),
+    (0, import_react15.createElement)(CompanionTitle, { id: node.id, title, open: () => store.open(node.id) }),
     node.running ? orbit(t) : null,
     indicator(node.pending ? "pending" : node.unread ? "unread" : void 0, t),
     node.failed && indicator(state.failures.has(node.id) ? "unhandled" : "executionError", t),
-    !node.session.blank && (0, import_react14.createElement)("button", { type: "button", className: "alps-tree-more", "aria-label": t("more"), onClick: showMenu }, "\u2026")
+    !node.session.blank && (0, import_react15.createElement)("button", { type: "button", className: "alps-tree-more", "aria-label": t("more"), onClick: showMenu }, "\u2026")
   );
 }
-var inject8 = ["slots", "configForms", "locale", "sessions", "uiSession", "uiSession.sessionStatus", "workspaces", "uiWorkspace", "contextMenus"];
-function apply8(ctx) {
+var inject9 = ["slots", "configForms", "locale", "sessions", "uiSession", "uiSession.sessionStatus", "workspaces", "uiWorkspace", "contextMenus"];
+function apply9(ctx) {
   const form = ctx.configForms.get(SETTINGS_ENTRY);
   ctx.effect(() => ctx.locale.register(locale2, dictionaries), "session tree: translations");
   const translate = ctx.locale.bind(locale2);
@@ -8443,23 +9048,23 @@ function apply8(ctx) {
     store.dispose();
   }, "session tree: rows and subscriptions");
   function Row({ sessionId, t, useSessionAccess }) {
-    const marker = (0, import_react14.useRef)(null);
-    const [state, render] = (0, import_react14.useState)(null);
-    (0, import_react14.useLayoutEffect)(() => adapter.mount(marker.current, sessionId, render), [sessionId]);
+    const marker = (0, import_react15.useRef)(null);
+    const [state, render] = (0, import_react15.useState)(null);
+    (0, import_react15.useLayoutEffect)(() => adapter.mount(marker.current, sessionId, render), [sessionId]);
     const row = state?.row;
-    (0, import_react14.useLayoutEffect)(() => {
+    (0, import_react15.useLayoutEffect)(() => {
       const title = row?.children[1];
       if (title?.localName === "span") return bindTitleLoop(row, title, { native: true });
     }, [row]);
-    return (0, import_react14.createElement)(
-      import_react14.default.Fragment,
+    return (0, import_react15.createElement)(
+      import_react15.default.Fragment,
       null,
-      (0, import_react14.createElement)("span", { hidden: true, ref: marker }),
+      (0, import_react15.createElement)("span", { hidden: true, ref: marker }),
       state?.node ? (0, import_react_dom4.createPortal)(controls(state.node, state, store, t), state.row) : null,
       state?.sessionActivity?.get(sessionId)?.running ? (0, import_react_dom4.createPortal)(orbit(t), state.row) : null,
       state?.failures.has(sessionId) ? (0, import_react_dom4.createPortal)(indicator("unhandled", t), state.row) : null,
-      state?.extras ? (0, import_react14.createElement)("style", null, tree_default) : null,
-      state?.extras?.length ? (0, import_react_dom4.createPortal)(state.extras.map((extra) => (0, import_react14.createElement)(
+      state?.extras ? (0, import_react15.createElement)("style", null, tree_default) : null,
+      state?.extras?.length ? (0, import_react_dom4.createPortal)(state.extras.map((extra) => (0, import_react15.createElement)(
         Companion,
         { key: extra.node.id, extra, state, store, t, useSessionAccess }
       )), state.group) : null
@@ -8467,11 +9072,11 @@ function apply8(ctx) {
   }
   function Menu({ sessionId, useMenuOpenState, t }) {
     const [, setOpen] = useMenuOpenState();
-    const state = (0, import_react14.useSyncExternalStore)(store.subscribe, store.getSnapshot);
+    const state = (0, import_react15.useSyncExternalStore)(store.subscribe, store.getSnapshot);
     const node = state.nodes.get(sessionId);
     const failure = state.failures?.get(sessionId);
     if (!node?.creator && !failure) return null;
-    const item = (key2, action) => (0, import_react14.createElement)("button", {
+    const item = (key2, action) => (0, import_react15.createElement)("button", {
       type: "button",
       role: "menuitem",
       className: "alps-tree-menu",
@@ -8480,10 +9085,10 @@ function apply8(ctx) {
         action();
       }
     }, t(key2));
-    return (0, import_react14.createElement)(
-      import_react14.default.Fragment,
+    return (0, import_react15.createElement)(
+      import_react15.default.Fragment,
       null,
-      (0, import_react14.createElement)("style", null, tree_default),
+      (0, import_react15.createElement)("style", null, tree_default),
       failure && item("acknowledge", () => store.acknowledge(sessionId, failure)),
       node?.creator && item("parent", () => store.open(node.creator)),
       node?.creator && item(node.parent ? "detach" : "attach", () => store.change(sessionId, { detached: Boolean(node.parent) }))
@@ -8495,15 +9100,15 @@ function apply8(ctx) {
 }
 
 // src/modules/session-prompts/client.jsx
-var client_exports8 = {};
-__export(client_exports8, {
-  apply: () => apply9,
-  inject: () => inject9
+var client_exports9 = {};
+__export(client_exports9, {
+  apply: () => apply10,
+  inject: () => inject10
 });
-var import_react16 = __toESM(require("react"), 1);
+var import_react17 = __toESM(require("react"), 1);
 
 // src/modules/session-prompts/panel.jsx
-var import_react15 = __toESM(require("react"), 1);
+var import_react16 = __toESM(require("react"), 1);
 
 // src/modules/session-prompts/contract.js
 var route = "/api/alps-dsh/session-prompts";
@@ -8650,7 +9255,7 @@ var paths = {
   edit: "M14 5l5 5M4 20l4.5-1L21 6.5 17.5 3 5 15.5z"
 };
 function Icon({ name: name2, filled }) {
-  return /* @__PURE__ */ import_react15.default.createElement(
+  return /* @__PURE__ */ import_react16.default.createElement(
     "svg",
     {
       "aria-hidden": "true",
@@ -8663,29 +9268,29 @@ function Icon({ name: name2, filled }) {
       strokeLinecap: "round",
       strokeLinejoin: "round"
     },
-    /* @__PURE__ */ import_react15.default.createElement("path", { d: paths[name2] })
+    /* @__PURE__ */ import_react16.default.createElement("path", { d: paths[name2] })
   );
 }
 function Button2({ icon: icon2, label, children, ...props }) {
-  return /* @__PURE__ */ import_react15.default.createElement("button", { type: "button", "aria-label": label, title: label, ...props }, icon2 && /* @__PURE__ */ import_react15.default.createElement(Icon, { name: icon2 }), children);
+  return /* @__PURE__ */ import_react16.default.createElement("button", { type: "button", "aria-label": label, title: label, ...props }, icon2 && /* @__PURE__ */ import_react16.default.createElement(Icon, { name: icon2 }), children);
 }
 function Rule({ rule, model, t, confirm }) {
-  const [expanded, setExpanded] = (0, import_react15.useState)(false);
-  return /* @__PURE__ */ import_react15.default.createElement(
+  const [expanded, setExpanded] = (0, import_react16.useState)(false);
+  return /* @__PURE__ */ import_react16.default.createElement(
     "div",
     {
       className: "sp-rule",
       role: "group",
       "aria-label": [t(rule.position), rule.author === "ai" && t("ai"), rule.text.slice(0, 48)].filter(Boolean).join(" \xB7 ")
     },
-    /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: `sp-tag sp-${rule.position}` }, t(rule.position)), rule.author === "ai" && /* @__PURE__ */ import_react15.default.createElement("span", { className: "sp-tag sp-ai", title: t("ai") }, /* @__PURE__ */ import_react15.default.createElement(Icon, { name: "spark" }), "AI"), /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-actions sp-end" }, /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-muted", icon: "edit", label: t("edit"), onClick: () => model.open(rule) }), /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-muted sp-remove", icon: "trash", label: t("deleteRule"), onClick: () => confirm("deleteRule", rule) }))),
-    /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-body", dir: "auto", "aria-expanded": expanded, onClick: () => setExpanded(!expanded) }, rule.text)
+    /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement("span", { className: `sp-tag sp-${rule.position}` }, t(rule.position)), rule.author === "ai" && /* @__PURE__ */ import_react16.default.createElement("span", { className: "sp-tag sp-ai", title: t("ai") }, /* @__PURE__ */ import_react16.default.createElement(Icon, { name: "spark" }), "AI"), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-actions sp-end" }, /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-muted", icon: "edit", label: t("edit"), onClick: () => model.open(rule) }), /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-muted sp-remove", icon: "trash", label: t("deleteRule"), onClick: () => confirm("deleteRule", rule) }))),
+    /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-body", dir: "auto", "aria-expanded": expanded, onClick: () => setExpanded(!expanded) }, rule.text)
   );
 }
 var actions = { add: "added", update: "updated", delete: "deleted" };
 function RuleList({ model, data, t, confirm }) {
   const auto = (data.mode ?? "auto") === "auto";
-  return /* @__PURE__ */ import_react15.default.createElement(import_react15.default.Fragment, null, /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-row sp-controls" }, /* @__PURE__ */ import_react15.default.createElement(
+  return /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row sp-controls" }, /* @__PURE__ */ import_react16.default.createElement(
     Button2,
     {
       className: "sp-auto",
@@ -8695,11 +9300,11 @@ function RuleList({ model, data, t, confirm }) {
       onClick: () => model.setMode(auto ? "off" : "auto")
     },
     t("mode"),
-    /* @__PURE__ */ import_react15.default.createElement("span", { "aria-hidden": "true" })
-  ), /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-link sp-end", icon: "plus", onClick: () => model.open() }, t("add"))), data.rules.map((rule) => /* @__PURE__ */ import_react15.default.createElement(Rule, { key: rule.id, ...{ rule, model, t, confirm } })));
+    /* @__PURE__ */ import_react16.default.createElement("span", { "aria-hidden": "true" })
+  ), /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-link sp-end", icon: "plus", onClick: () => model.open() }, t("add"))), data.rules.map((rule) => /* @__PURE__ */ import_react16.default.createElement(Rule, { key: rule.id, ...{ rule, model, t, confirm } })));
 }
 function Choice({ values, value, onSelect, t, disabled }) {
-  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-choice" }, values.map((key2) => /* @__PURE__ */ import_react15.default.createElement(Button2, { key: key2, disabled, "aria-pressed": value === key2, onClick: () => onSelect(key2) }, key2 === "favorites" && /* @__PURE__ */ import_react15.default.createElement(Icon, { name: "star" }), t(key2))));
+  return /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-choice" }, values.map((key2) => /* @__PURE__ */ import_react16.default.createElement(Button2, { key: key2, disabled, "aria-pressed": value === key2, onClick: () => onSelect(key2) }, key2 === "favorites" && /* @__PURE__ */ import_react16.default.createElement(Icon, { name: "star" }), t(key2))));
 }
 function Editor2({ model, data, draft, t, confirm }) {
   const text = draft[draft.source];
@@ -8707,7 +9312,7 @@ function Editor2({ model, data, draft, t, confirm }) {
   const tooLong = text.length > MAX_TEXT;
   const saved = data.favorites.some((f) => f.text === text.trim());
   const selected = data.favorites.find((f) => f.id === draft.favoriteId);
-  return /* @__PURE__ */ import_react15.default.createElement(import_react15.default.Fragment, null, /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react15.default.createElement("strong", null, t(draft.id ? "editRule" : "addRule")), /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-end", icon: "close", label: t("close"), onClick: model.close })), /* @__PURE__ */ import_react15.default.createElement(Choice, { t, disabled: !!draft.suggestion, values: ["system", "prefix"], value: draft.position, onSelect: (position) => model.edit({ position }) }), /* @__PURE__ */ import_react15.default.createElement(Choice, { t, disabled: !!draft.suggestion, values: ["manual", "favorites"], value: draft.source, onSelect: model.chooseSource }), draft.source === "favorites" && /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-row sp-gap" }, /* @__PURE__ */ import_react15.default.createElement("select", { disabled: !!draft.suggestion, "aria-label": t("favorites"), value: draft.favoriteId, onChange: (e) => model.selectFavorite(e.target.value) }, /* @__PURE__ */ import_react15.default.createElement("option", { value: "" }, t("select")), data.favorites.map((f) => /* @__PURE__ */ import_react15.default.createElement("option", { key: f.id, value: f.id }, f.text.length > 60 ? f.text.slice(0, 60) + "\u2026" : f.text))), /* @__PURE__ */ import_react15.default.createElement(
+  return /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement("strong", null, t(draft.id ? "editRule" : "addRule")), /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-end", icon: "close", label: t("close"), onClick: model.close })), /* @__PURE__ */ import_react16.default.createElement(Choice, { t, disabled: !!draft.suggestion, values: ["system", "prefix"], value: draft.position, onSelect: (position) => model.edit({ position }) }), /* @__PURE__ */ import_react16.default.createElement(Choice, { t, disabled: !!draft.suggestion, values: ["manual", "favorites"], value: draft.source, onSelect: model.chooseSource }), draft.source === "favorites" && /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row sp-gap" }, /* @__PURE__ */ import_react16.default.createElement("select", { disabled: !!draft.suggestion, "aria-label": t("favorites"), value: draft.favoriteId, onChange: (e) => model.selectFavorite(e.target.value) }, /* @__PURE__ */ import_react16.default.createElement("option", { value: "" }, t("select")), data.favorites.map((f) => /* @__PURE__ */ import_react16.default.createElement("option", { key: f.id, value: f.id }, f.text.length > 60 ? f.text.slice(0, 60) + "\u2026" : f.text))), /* @__PURE__ */ import_react16.default.createElement(
     Button2,
     {
       className: "sp-danger",
@@ -8716,7 +9321,7 @@ function Editor2({ model, data, draft, t, confirm }) {
       disabled: !selected || !!draft.suggestion,
       onClick: () => confirm("deleteFavorite", selected)
     }
-  )), /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-editor sp-gap" }, /* @__PURE__ */ import_react15.default.createElement(
+  )), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-editor sp-gap" }, /* @__PURE__ */ import_react16.default.createElement(
     "textarea",
     {
       dir: "auto",
@@ -8727,7 +9332,7 @@ function Editor2({ model, data, draft, t, confirm }) {
       "aria-invalid": tooLong,
       onChange: (e) => model.edit({ [draft.source]: e.target.value })
     }
-  ), /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-row" }, tooLong && /* @__PURE__ */ import_react15.default.createElement("span", { className: "sp-danger", role: "alert" }, t("tooLong"), " (", MAX_TEXT, ")"), /* @__PURE__ */ import_react15.default.createElement(
+  ), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, tooLong && /* @__PURE__ */ import_react16.default.createElement("span", { className: "sp-danger", role: "alert" }, t("tooLong"), " (", MAX_TEXT, ")"), /* @__PURE__ */ import_react16.default.createElement(
     Button2,
     {
       icon: "spark",
@@ -8737,7 +9342,7 @@ function Editor2({ model, data, draft, t, confirm }) {
       onClick: () => model.submit("suggest")
     },
     t(empty ? "generate" : "optimize")
-  ))), draft.suggestion && /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-preview sp-gap", "aria-live": "polite" }, /* @__PURE__ */ import_react15.default.createElement("p", { className: "sp-text", dir: "auto" }, draft.suggestion), /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-end", onClick: model.cancelSuggestion }, t("cancel")), /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-link", onClick: model.acceptSuggestion }, t("accept")))), /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-row sp-gap" }, /* @__PURE__ */ import_react15.default.createElement(
+  ))), draft.suggestion && /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-preview sp-gap", "aria-live": "polite" }, /* @__PURE__ */ import_react16.default.createElement("p", { className: "sp-text", dir: "auto" }, draft.suggestion), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-end", onClick: model.cancelSuggestion }, t("cancel")), /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-link", onClick: model.acceptSuggestion }, t("accept")))), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row sp-gap" }, /* @__PURE__ */ import_react16.default.createElement(
     Button2,
     {
       className: saved ? "sp-saved" : "sp-muted",
@@ -8745,9 +9350,9 @@ function Editor2({ model, data, draft, t, confirm }) {
       disabled: empty || tooLong || saved || !!draft.suggestion,
       onClick: () => model.submit("addFavorite")
     },
-    /* @__PURE__ */ import_react15.default.createElement(Icon, { name: "star", filled: saved }),
+    /* @__PURE__ */ import_react16.default.createElement(Icon, { name: "star", filled: saved }),
     t(saved ? "stored" : "favorite")
-  ), /* @__PURE__ */ import_react15.default.createElement(
+  ), /* @__PURE__ */ import_react16.default.createElement(
     Button2,
     {
       className: "sp-primary sp-end",
@@ -8758,8 +9363,8 @@ function Editor2({ model, data, draft, t, confirm }) {
   )));
 }
 function useModel(pool, sessionId) {
-  const [model, setModel] = (0, import_react15.useState)(null);
-  (0, import_react15.useEffect)(() => {
+  const [model, setModel] = (0, import_react16.useState)(null);
+  (0, import_react16.useEffect)(() => {
     const ref = pool.acquire(sessionId);
     setModel(ref.model);
     return ref.release;
@@ -8770,14 +9375,14 @@ var noTools = { getSnapshot: () => null, subscribe: () => () => {
 } };
 function RuleCount({ pool, sessionId }) {
   const model = useModel(pool, sessionId);
-  const state = (0, import_react15.useSyncExternalStore)(model?.subscribe ?? noTools.subscribe, model?.snapshot ?? noTools.getSnapshot);
+  const state = (0, import_react16.useSyncExternalStore)(model?.subscribe ?? noTools.subscribe, model?.snapshot ?? noTools.getSnapshot);
   const count = state?.data?.rules.length;
-  return count ? /* @__PURE__ */ import_react15.default.createElement("span", { style: { color: "var(--dsw-alias-label-secondary)", fontSize: "12px" } }, count) : null;
+  return count ? /* @__PURE__ */ import_react16.default.createElement("span", { style: { color: "var(--dsw-alias-label-secondary)", fontSize: "12px" } }, count) : null;
 }
 function WatchTools({ model, useChat }) {
   const source = useChat(currentToolSource) ?? noTools;
-  const rows = (0, import_react15.useSyncExternalStore)(source.subscribe, source.getSnapshot);
-  (0, import_react15.useEffect)(() => {
+  const rows = (0, import_react16.useSyncExternalStore)(source.subscribe, source.getSnapshot);
+  (0, import_react16.useEffect)(() => {
     if (rows) void model.toolChanged(latestChange(rows));
   }, [model, rows]);
   return null;
@@ -8785,28 +9390,28 @@ function WatchTools({ model, useChat }) {
 function Panel({ pool, sessionId, t, useChat }) {
   const model = useModel(pool, sessionId);
   if (!model) return null;
-  return /* @__PURE__ */ import_react15.default.createElement(import_react15.default.Fragment, null, useChat && /* @__PURE__ */ import_react15.default.createElement(WatchTools, { ...{ model, useChat } }), /* @__PURE__ */ import_react15.default.createElement(PanelBody, { ...{ model, t } }));
+  return /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, useChat && /* @__PURE__ */ import_react16.default.createElement(WatchTools, { ...{ model, useChat } }), /* @__PURE__ */ import_react16.default.createElement(PanelBody, { ...{ model, t } }));
 }
 function PanelBody({ model, t }) {
-  const { data, draft, busy, error } = (0, import_react15.useSyncExternalStore)(model.subscribe, model.snapshot);
-  const [pending, setPending] = (0, import_react15.useState)(null);
+  const { data, draft, busy, error } = (0, import_react16.useSyncExternalStore)(model.subscribe, model.snapshot);
+  const [pending, setPending] = (0, import_react16.useState)(null);
   const props = { model, data, draft, t, confirm: (action, item) => setPending({ action, item, revision: data.revision }) };
-  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "alps-session-prompts" }, /* @__PURE__ */ import_react15.default.createElement("style", null, css), pending ? /* @__PURE__ */ import_react15.default.createElement("div", { role: "group" }, /* @__PURE__ */ import_react15.default.createElement("strong", null, t(pending.action === "deleteRule" ? "confirmRule" : "confirmFavorite")), /* @__PURE__ */ import_react15.default.createElement("p", { className: "sp-text", dir: "auto" }, pending.item.text), /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-end", onClick: () => setPending(null) }, t("cancel")), /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-danger", icon: "trash", disabled: !!busy, onClick: () => {
+  return /* @__PURE__ */ import_react16.default.createElement("div", { className: "alps-session-prompts" }, /* @__PURE__ */ import_react16.default.createElement("style", null, css), pending ? /* @__PURE__ */ import_react16.default.createElement("div", { role: "group" }, /* @__PURE__ */ import_react16.default.createElement("strong", null, t(pending.action === "deleteRule" ? "confirmRule" : "confirmFavorite")), /* @__PURE__ */ import_react16.default.createElement("p", { className: "sp-text", dir: "auto" }, pending.item.text), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-end", onClick: () => setPending(null) }, t("cancel")), /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-danger", icon: "trash", disabled: !!busy, onClick: () => {
     setPending(null);
     void model[pending.action](pending.item.id, pending.revision);
-  } }, t(pending.action)))) : data && /* @__PURE__ */ import_react15.default.createElement("fieldset", { disabled: !!busy, "aria-busy": !!busy }, draft ? /* @__PURE__ */ import_react15.default.createElement(Editor2, { ...props }) : /* @__PURE__ */ import_react15.default.createElement(RuleList, { ...props })), busy && /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react15.default.createElement("progress", { "aria-label": t("loading") }), busy === "suggest" && /* @__PURE__ */ import_react15.default.createElement(Button2, { onClick: model.cancelSuggestion }, t("cancel"))), error && /* @__PURE__ */ import_react15.default.createElement("div", { role: "alert", className: "sp-danger sp-gap" }, error.detail || t(error.key), (!data || error.key === "failed") && /* @__PURE__ */ import_react15.default.createElement(Button2, { disabled: !!busy, onClick: model.reload }, t("retry"))));
+  } }, t(pending.action)))) : data && /* @__PURE__ */ import_react16.default.createElement("fieldset", { disabled: !!busy, "aria-busy": !!busy }, draft ? /* @__PURE__ */ import_react16.default.createElement(Editor2, { ...props }) : /* @__PURE__ */ import_react16.default.createElement(RuleList, { ...props })), busy && /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement("progress", { "aria-label": t("loading") }), busy === "suggest" && /* @__PURE__ */ import_react16.default.createElement(Button2, { onClick: model.cancelSuggestion }, t("cancel"))), error && /* @__PURE__ */ import_react16.default.createElement("div", { role: "alert", className: "sp-danger sp-gap" }, error.detail || t(error.key), (!data || error.key === "failed") && /* @__PURE__ */ import_react16.default.createElement(Button2, { disabled: !!busy, onClick: model.reload }, t("retry"))));
 }
 function ToolUndo({ pool, sessionId, t, block, change }) {
   const model = useModel(pool, sessionId);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     if (model) void model.toolChanged(block.seq);
   }, [model, block.seq]);
-  return model && /* @__PURE__ */ import_react15.default.createElement(UndoButton, { model, id: change.undoId, t });
+  return model && /* @__PURE__ */ import_react16.default.createElement(UndoButton, { model, id: change.undoId, t });
 }
 function UndoButton({ model, id: id2, t }) {
-  const { data, busy, error } = (0, import_react15.useSyncExternalStore)(model.subscribe, model.snapshot);
-  const [requested, setRequested] = (0, import_react15.useState)(false);
-  if (!data && error) return /* @__PURE__ */ import_react15.default.createElement(
+  const { data, busy, error } = (0, import_react16.useSyncExternalStore)(model.subscribe, model.snapshot);
+  const [requested, setRequested] = (0, import_react16.useState)(false);
+  if (!data && error) return /* @__PURE__ */ import_react16.default.createElement(
     Button2,
     {
       className: "sp-danger",
@@ -8816,19 +9421,19 @@ function UndoButton({ model, id: id2, t }) {
     },
     t("retry")
   );
-  if (requested && error && data?.undo?.id !== id2) return /* @__PURE__ */ import_react15.default.createElement("span", { role: "alert", className: "sp-danger" }, error.detail || t(error.key));
+  if (requested && error && data?.undo?.id !== id2) return /* @__PURE__ */ import_react16.default.createElement("span", { role: "alert", className: "sp-danger" }, error.detail || t(error.key));
   if (data?.undo?.id !== id2) return null;
-  return /* @__PURE__ */ import_react15.default.createElement(import_react15.default.Fragment, null, /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-link", disabled: !!busy, onClick: () => {
+  return /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-link", disabled: !!busy, onClick: () => {
     setRequested(true);
     void model.undo(id2);
-  } }, t("undo")), requested && error && /* @__PURE__ */ import_react15.default.createElement("span", { role: "alert", className: "sp-danger" }, error.detail || t(error.key)));
+  } }, t("undo")), requested && error && /* @__PURE__ */ import_react16.default.createElement("span", { role: "alert", className: "sp-danger" }, error.detail || t(error.key)));
 }
 function RuleTool({ phase, block, useDisclosure, inspect, t, pool, sessionId }) {
   const { expanded, toggle: toggle3 } = useDisclosure();
   const result = phase === "result" ? receipt(block) : null;
   const raw = phase === "result" ? outputText(block) : block.argsRaw;
   const label = phase !== "result" ? t("loading") : block.isError ? t("failed") : result?.status === "declined" ? t("declined") : result?.undoId ? t(actions[result.action]) : result?.action === "list" ? t("list") : t("title");
-  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "alps-session-prompts sp-tool" }, /* @__PURE__ */ import_react15.default.createElement("style", null, css), /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react15.default.createElement(
+  return /* @__PURE__ */ import_react16.default.createElement("div", { className: "alps-session-prompts sp-tool" }, /* @__PURE__ */ import_react16.default.createElement("style", null, css), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement(
     Button2,
     {
       icon: expanded ? "down" : "right",
@@ -8838,8 +9443,8 @@ function RuleTool({ phase, block, useDisclosure, inspect, t, pool, sessionId }) 
       onClick: toggle3
     },
     label,
-    /* @__PURE__ */ import_react15.default.createElement("span", null, result?.undoId ? `${t(result.position)} \xB7 ${result.text}` : phase === "result" ? "" : t("title"))
-  ), result?.undoId && sessionId && /* @__PURE__ */ import_react15.default.createElement(ToolUndo, { ...{ pool, sessionId, t, block }, change: result })), expanded && /* @__PURE__ */ import_react15.default.createElement("div", { className: "sp-preview" }, /* @__PURE__ */ import_react15.default.createElement("p", { className: "sp-text", dir: "auto" }, result?.undoId ? [result.text, result.reason].filter(Boolean).join("\n") : raw), inspect && /* @__PURE__ */ import_react15.default.createElement(Button2, { className: "sp-link", onClick: inspect }, t("inspect"))));
+    /* @__PURE__ */ import_react16.default.createElement("span", null, result?.undoId ? `${t(result.position)} \xB7 ${result.text}` : phase === "result" ? "" : t("title"))
+  ), result?.undoId && sessionId && /* @__PURE__ */ import_react16.default.createElement(ToolUndo, { ...{ pool, sessionId, t, block }, change: result })), expanded && /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-preview" }, /* @__PURE__ */ import_react16.default.createElement("p", { className: "sp-text", dir: "auto" }, result?.undoId ? [result.text, result.reason].filter(Boolean).join("\n") : raw), inspect && /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-link", onClick: inspect }, t("inspect"))));
 }
 
 // src/modules/session-prompts/client/model.js
@@ -9052,7 +9657,7 @@ function createPanelModel(sessionId, request2 = post) {
 }
 
 // src/modules/session-prompts/client.jsx
-var inject9 = ["slots", "locale", "uiConversation"];
+var inject10 = ["slots", "locale", "uiConversation"];
 var slot = "conversation.session.panel.section";
 var sectionId = "alps-dsh.session-prompts";
 var ns = "alpsSessionPrompts";
@@ -9145,10 +9750,10 @@ var locales = {
   }
 };
 function Prefix({ node, interactive, t }) {
-  const [open, setOpen] = import_react16.default.useState(false);
+  const [open, setOpen] = import_react17.default.useState(false);
   const text = node.data.text;
-  if (!interactive) return /* @__PURE__ */ import_react16.default.createElement("span", { title: text }, "[", t("prefix"), "] ");
-  return /* @__PURE__ */ import_react16.default.createElement("span", null, /* @__PURE__ */ import_react16.default.createElement(
+  if (!interactive) return /* @__PURE__ */ import_react17.default.createElement("span", { title: text }, "[", t("prefix"), "] ");
+  return /* @__PURE__ */ import_react17.default.createElement("span", null, /* @__PURE__ */ import_react17.default.createElement(
     "button",
     {
       type: "button",
@@ -9160,9 +9765,9 @@ function Prefix({ node, interactive, t }) {
     open ? "\u25BE" : "\u25B8",
     " ",
     t("prefix")
-  ), open && /* @__PURE__ */ import_react16.default.createElement("span", { style: { display: "block", whiteSpace: "pre-wrap" } }, text), " ");
+  ), open && /* @__PURE__ */ import_react17.default.createElement("span", { style: { display: "block", whiteSpace: "pre-wrap" } }, text), " ");
 }
-function apply9(ctx) {
+function apply10(ctx) {
   const pool = createModelPool();
   ctx.effect(() => () => pool.dispose());
   ctx.effect(() => ctx.locale.register(ns, locales));
@@ -9179,26 +9784,26 @@ function apply9(ctx) {
     locale: ns,
     label: () => t("title"),
     order: 10
-  }, ({ sessionId, t: t2, useChat }) => sessionId ? /* @__PURE__ */ import_react16.default.createElement(Panel, { key: sessionId, ...{ sessionId, t: t2, useChat, pool } }) : null));
+  }, ({ sessionId, t: t2, useChat }) => sessionId ? /* @__PURE__ */ import_react17.default.createElement(Panel, { key: sessionId, ...{ sessionId, t: t2, useChat, pool } }) : null));
   ctx.slots.inject(`${slot}.actions`, () => ctx.slots.register({
     name: `${slot}.actions`,
     key: sectionId
-  }, ({ sessionId }) => sessionId ? /* @__PURE__ */ import_react16.default.createElement(RuleCount, { key: sessionId, sessionId, pool }) : null));
+  }, ({ sessionId }) => sessionId ? /* @__PURE__ */ import_react17.default.createElement(RuleCount, { key: sessionId, sessionId, pool }) : null));
   ctx.slots.inject("tool.call.toolview", () => ctx.slots.register({
     name: "tool.call.toolview",
     key: toolName,
     locale: ns
-  }, (props) => /* @__PURE__ */ import_react16.default.createElement(RuleTool, { key: props.sessionId + ":" + props.callId, ...props, pool })));
+  }, (props) => /* @__PURE__ */ import_react17.default.createElement(RuleTool, { key: props.sessionId + ":" + props.callId, ...props, pool })));
 }
 
 // src/modules/file-open/client.jsx
-var client_exports9 = {};
-__export(client_exports9, {
+var client_exports10 = {};
+__export(client_exports10, {
   FileAction: () => FileAction,
-  apply: () => apply10,
-  inject: () => inject10
+  apply: () => apply11,
+  inject: () => inject11
 });
-var import_react17 = __toESM(require("react"), 1);
+var import_react18 = __toESM(require("react"), 1);
 
 // src/modules/file-open/model.js
 var route2 = "/api/alps-dsh/file-open";
@@ -9248,11 +9853,11 @@ function createFace(desktopFiles, fetcher) {
 }
 
 // src/modules/file-open/client.jsx
-var inject10 = ["slots", "locale", "remote", "remote.desktopFiles"];
+var inject11 = ["slots", "locale", "remote", "remote.desktopFiles"];
 var slot2 = "sidebar.right.tab.document.actions";
 var ns2 = "alps-dsh.file-open";
-var zh7 = { title: "\u7528\u6D4F\u89C8\u5668\u6253\u5F00", choose: "\u9009\u62E9\u5176\u4ED6\u5E94\u7528\u2026", loading: "\u6B63\u5728\u67E5\u627E\u6D4F\u89C8\u5668\u2026", empty: "\u672A\u627E\u5230\u6D4F\u89C8\u5668\uFF0C\u8BF7\u4F7F\u7528\u539F\u751F\u6253\u5F00\u83DC\u5355\u3002", failed: "\u65E0\u6CD5\u6253\u5F00\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u4E0E\u6D4F\u89C8\u5668\u3002" };
-var en7 = { title: "Open in browser", choose: "Choose another app\u2026", loading: "Finding browsers\u2026", empty: "No browser found. Use the native Open menu.", failed: "Unable to open. Check the file and browser." };
+var zh8 = { title: "\u7528\u6D4F\u89C8\u5668\u6253\u5F00", choose: "\u9009\u62E9\u5176\u4ED6\u5E94\u7528\u2026", loading: "\u6B63\u5728\u67E5\u627E\u6D4F\u89C8\u5668\u2026", empty: "\u672A\u627E\u5230\u6D4F\u89C8\u5668\uFF0C\u8BF7\u4F7F\u7528\u539F\u751F\u6253\u5F00\u83DC\u5355\u3002", failed: "\u65E0\u6CD5\u6253\u5F00\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u4E0E\u6D4F\u89C8\u5668\u3002" };
+var en8 = { title: "Open in browser", choose: "Choose another app\u2026", loading: "Finding browsers\u2026", empty: "No browser found. Use the native Open menu.", failed: "Unable to open. Check the file and browser." };
 var css2 = `
 .alps-file-open { display:inline-flex; flex:none; align-items:center }
 .alps-file-open button { color:inherit; border:0; background:transparent; padding:0; font:inherit; display:flex; align-items:center; cursor:pointer; border-radius:9px }
@@ -9266,15 +9871,15 @@ var css2 = `
 .alps-file-open>button:has(+ [popover]:popover-open) { background:color-mix(in srgb,currentColor 12%,transparent) }
 `;
 function BrowserButton({ sessionId, absolutePath, face, t }) {
-  const [enabled, enable] = (0, import_react17.useState)(false);
-  const [list, setList] = (0, import_react17.useState)(null);
-  const [busy, setBusy] = (0, import_react17.useState)(false);
-  const [error, fail] = (0, import_react17.useState)(false);
-  const button3 = (0, import_react17.useRef)(null);
-  const pending = (0, import_react17.useRef)(null);
-  const opening = (0, import_react17.useRef)(null);
-  const id2 = (0, import_react17.useId)();
-  (0, import_react17.useEffect)(() => {
+  const [enabled, enable] = (0, import_react18.useState)(false);
+  const [list, setList] = (0, import_react18.useState)(null);
+  const [busy, setBusy] = (0, import_react18.useState)(false);
+  const [error, fail] = (0, import_react18.useState)(false);
+  const button3 = (0, import_react18.useRef)(null);
+  const pending = (0, import_react18.useRef)(null);
+  const opening = (0, import_react18.useRef)(null);
+  const id2 = (0, import_react18.useId)();
+  (0, import_react18.useEffect)(() => {
     let active = true;
     face.desktop().then((ok) => {
       if (active) enable(ok);
@@ -9323,25 +9928,25 @@ function BrowserButton({ sessionId, absolutePath, face, t }) {
       if (!signal.aborted) setBusy(false);
     }
   }
-  return /* @__PURE__ */ import_react17.default.createElement("span", { className: "alps-file-open" }, /* @__PURE__ */ import_react17.default.createElement("style", null, css2), /* @__PURE__ */ import_react17.default.createElement("button", { ref: button3, type: "button", title: t(isHtml(absolutePath) ? "title" : "choose"), "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), popoverTarget: id2 }, /* @__PURE__ */ import_react17.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.25", "aria-hidden": "true" }, isHtml(absolutePath) ? /* @__PURE__ */ import_react17.default.createElement(import_react17.default.Fragment, null, /* @__PURE__ */ import_react17.default.createElement("circle", { cx: "8", cy: "8", r: "6.3" }), /* @__PURE__ */ import_react17.default.createElement("ellipse", { cx: "8", cy: "8", rx: "2.9", ry: "6.3" }), /* @__PURE__ */ import_react17.default.createElement("path", { d: "M2 8h12" })) : /* @__PURE__ */ import_react17.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }))), /* @__PURE__ */ import_react17.default.createElement("div", { popover: "auto", id: id2, role: "group", "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), onToggle: toggle3 }, list?.map((item) => /* @__PURE__ */ import_react17.default.createElement("button", { key: item.key, type: "button", disabled: busy, onClick: (e) => launch(e, item) }, /* @__PURE__ */ import_react17.default.createElement("svg", { "aria-hidden": "true", width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.3", strokeLinecap: "round", strokeLinejoin: "round" }, item.key === "choose" ? /* @__PURE__ */ import_react17.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }) : /* @__PURE__ */ import_react17.default.createElement(import_react17.default.Fragment, null, /* @__PURE__ */ import_react17.default.createElement("rect", { x: "1.5", y: "2", width: "13", height: "12", rx: "2" }), /* @__PURE__ */ import_react17.default.createElement("path", { d: "M2 5.5h12M4 3.8h.1M6 3.8h.1" }))), item.key === "choose" ? t("choose") : labels[item.key])), (error || !list?.length) && /* @__PURE__ */ import_react17.default.createElement("div", { role: "status" }, t(error ? "failed" : list ? "empty" : "loading"))));
+  return /* @__PURE__ */ import_react18.default.createElement("span", { className: "alps-file-open" }, /* @__PURE__ */ import_react18.default.createElement("style", null, css2), /* @__PURE__ */ import_react18.default.createElement("button", { ref: button3, type: "button", title: t(isHtml(absolutePath) ? "title" : "choose"), "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), popoverTarget: id2 }, /* @__PURE__ */ import_react18.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.25", "aria-hidden": "true" }, isHtml(absolutePath) ? /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, /* @__PURE__ */ import_react18.default.createElement("circle", { cx: "8", cy: "8", r: "6.3" }), /* @__PURE__ */ import_react18.default.createElement("ellipse", { cx: "8", cy: "8", rx: "2.9", ry: "6.3" }), /* @__PURE__ */ import_react18.default.createElement("path", { d: "M2 8h12" })) : /* @__PURE__ */ import_react18.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }))), /* @__PURE__ */ import_react18.default.createElement("div", { popover: "auto", id: id2, role: "group", "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), onToggle: toggle3 }, list?.map((item) => /* @__PURE__ */ import_react18.default.createElement("button", { key: item.key, type: "button", disabled: busy, onClick: (e) => launch(e, item) }, /* @__PURE__ */ import_react18.default.createElement("svg", { "aria-hidden": "true", width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.3", strokeLinecap: "round", strokeLinejoin: "round" }, item.key === "choose" ? /* @__PURE__ */ import_react18.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }) : /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, /* @__PURE__ */ import_react18.default.createElement("rect", { x: "1.5", y: "2", width: "13", height: "12", rx: "2" }), /* @__PURE__ */ import_react18.default.createElement("path", { d: "M2 5.5h12M4 3.8h.1M6 3.8h.1" }))), item.key === "choose" ? t("choose") : labels[item.key])), (error || !list?.length) && /* @__PURE__ */ import_react18.default.createElement("div", { role: "status" }, t(error ? "failed" : list ? "empty" : "loading"))));
 }
 function FileAction(props) {
   if (!isHtml(props.absolutePath) && !/^[a-z]:[\\/]/i.test(props.absolutePath)) return null;
-  return /* @__PURE__ */ import_react17.default.createElement(BrowserButton, { key: JSON.stringify([props.sessionId, props.absolutePath]), ...props });
+  return /* @__PURE__ */ import_react18.default.createElement(BrowserButton, { key: JSON.stringify([props.sessionId, props.absolutePath]), ...props });
 }
-function apply10(ctx) {
+function apply11(ctx) {
   const face = createFace(ctx.remote.desktopFiles, globalThis.fetch);
-  ctx.effect(() => ctx.locale.register(ns2, { zh: zh7, en: en7 }), "file-open: locale");
+  ctx.effect(() => ctx.locale.register(ns2, { zh: zh8, en: en8 }), "file-open: locale");
   ctx.effect(() => ctx.slots.inject(slot2, () => ctx.slots.register({ name: slot2, id: ns2, locale: ns2, inject: () => ({ face }) }, FileAction)), "file-open: document actions");
 }
 
 // src/modules/git-sidebar/client.jsx
-var client_exports10 = {};
-__export(client_exports10, {
-  apply: () => apply11,
-  inject: () => inject11
+var client_exports11 = {};
+__export(client_exports11, {
+  apply: () => apply12,
+  inject: () => inject12
 });
-var import_react25 = __toESM(require("react"), 1);
+var import_react26 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/model.js
 var route3 = "/api/alps-dsh/git-sidebar";
@@ -9540,7 +10145,7 @@ function lanes(commits) {
 }
 
 // src/modules/git-sidebar/icons.jsx
-var import_react18 = __toESM(require("react"), 1);
+var import_react19 = __toESM(require("react"), 1);
 var paths2 = {
   down: "M4 6l4 4 4-4",
   right: "M6 4l4 4-4 4",
@@ -9562,29 +10167,29 @@ var paths2 = {
   css: "M6 2 4 14m8-12-2 12M2 6h12M1 10h12"
 };
 function GitDiamond({ size = 36, className, style, viewBox = "0 0 36 36" }) {
-  const rawId = typeof import_react18.default.useId === "function" ? import_react18.default.useId() : "git";
+  const rawId = typeof import_react19.default.useId === "function" ? import_react19.default.useId() : "git";
   const clip = "alps_git_mark_" + String(rawId).replace(/[^\w-]/g, "");
-  return /* @__PURE__ */ import_react18.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox, fill: "none" }, /* @__PURE__ */ import_react18.default.createElement("defs", null, /* @__PURE__ */ import_react18.default.createElement("clipPath", { id: clip }, /* @__PURE__ */ import_react18.default.createElement("rect", { x: "9.6", y: "9.6", width: "16.8", height: "16.8", rx: "2.6", transform: "rotate(45 18 18)" }))), /* @__PURE__ */ import_react18.default.createElement("g", { clipPath: `url(#${clip})` }, /* @__PURE__ */ import_react18.default.createElement("rect", { x: "9.6", y: "9.6", width: "16.8", height: "16.8", rx: "2.6", transform: "rotate(45 18 18)", fill: "#F05032" }), /* @__PURE__ */ import_react18.default.createElement("path", { d: "M12.5 9.7L21.4 18.6M16.5 13.7v8", stroke: "#fff", strokeWidth: "1.95", strokeLinecap: "round" }), /* @__PURE__ */ import_react18.default.createElement("circle", { cx: "16.5", cy: "13.7", r: "2.05", fill: "#fff" }), /* @__PURE__ */ import_react18.default.createElement("circle", { cx: "21.4", cy: "18.6", r: "2.05", fill: "#fff" }), /* @__PURE__ */ import_react18.default.createElement("circle", { cx: "16.5", cy: "21.7", r: "2.05", fill: "#fff" })));
+  return /* @__PURE__ */ import_react19.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox, fill: "none" }, /* @__PURE__ */ import_react19.default.createElement("defs", null, /* @__PURE__ */ import_react19.default.createElement("clipPath", { id: clip }, /* @__PURE__ */ import_react19.default.createElement("rect", { x: "9.6", y: "9.6", width: "16.8", height: "16.8", rx: "2.6", transform: "rotate(45 18 18)" }))), /* @__PURE__ */ import_react19.default.createElement("g", { clipPath: `url(#${clip})` }, /* @__PURE__ */ import_react19.default.createElement("rect", { x: "9.6", y: "9.6", width: "16.8", height: "16.8", rx: "2.6", transform: "rotate(45 18 18)", fill: "#F05032" }), /* @__PURE__ */ import_react19.default.createElement("path", { d: "M12.5 9.7L21.4 18.6M16.5 13.7v8", stroke: "#fff", strokeWidth: "1.95", strokeLinecap: "round" }), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "16.5", cy: "13.7", r: "2.05", fill: "#fff" }), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "21.4", cy: "18.6", r: "2.05", fill: "#fff" }), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "16.5", cy: "21.7", r: "2.05", fill: "#fff" })));
 }
 function GuideGitIcon({ size = 36, className }) {
-  return /* @__PURE__ */ import_react18.default.createElement(GitDiamond, { size, className, viewBox: "0 0 36 36" });
+  return /* @__PURE__ */ import_react19.default.createElement(GitDiamond, { size, className, viewBox: "0 0 36 36" });
 }
 function GitBranchIcon({ size = 16, className, style }) {
-  return /* @__PURE__ */ import_react18.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react18.default.createElement("circle", { cx: "4.5", cy: "3.5", r: "1.75" }), /* @__PURE__ */ import_react18.default.createElement("circle", { cx: "4.5", cy: "12.5", r: "1.75" }), /* @__PURE__ */ import_react18.default.createElement("circle", { cx: "11.5", cy: "4.75", r: "1.75" }), /* @__PURE__ */ import_react18.default.createElement("path", { d: "M4.5 5.25v5.5M11.5 6.5v.5a2.5 2.5 0 0 1-2.5 2.5H4.5" }));
+  return /* @__PURE__ */ import_react19.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "4.5", cy: "3.5", r: "1.75" }), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "4.5", cy: "12.5", r: "1.75" }), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "11.5", cy: "4.75", r: "1.75" }), /* @__PURE__ */ import_react19.default.createElement("path", { d: "M4.5 5.25v5.5M11.5 6.5v.5a2.5 2.5 0 0 1-2.5 2.5H4.5" }));
 }
 function Icon2({ name: name2, size = 16, className, style }) {
-  if (name2 === "branch" || name2 === "git") return /* @__PURE__ */ import_react18.default.createElement(GitBranchIcon, { size, className, style });
-  if (name2 === "repo") return /* @__PURE__ */ import_react18.default.createElement(GitDiamond, { size, className, style, viewBox: "5.8 5.8 24.4 24.4" });
-  return /* @__PURE__ */ import_react18.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: name2 === "more" ? 2.6 : 1.3, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react18.default.createElement("path", { d: paths2[name2] }));
+  if (name2 === "branch" || name2 === "git") return /* @__PURE__ */ import_react19.default.createElement(GitBranchIcon, { size, className, style });
+  if (name2 === "repo") return /* @__PURE__ */ import_react19.default.createElement(GitDiamond, { size, className, style, viewBox: "5.8 5.8 24.4 24.4" });
+  return /* @__PURE__ */ import_react19.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: name2 === "more" ? 2.6 : 1.3, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react19.default.createElement("path", { d: paths2[name2] }));
 }
 function FileIcon({ path }) {
   const ext = path.split(".").pop().toLowerCase();
   const type = /^(tsx?|jsx?|mjs|cjs)$/.test(ext) ? ext.startsWith("t") ? "TS" : "JS" : /^(html?|vue|py|rs|go)$/.test(ext) ? "code" : ["css", "json", "md"].includes(ext) ? ext : "file";
-  return /* @__PURE__ */ import_react18.default.createElement("i", { className: "sc-type", "data-type": type }, type === "TS" || type === "JS" ? type : /* @__PURE__ */ import_react18.default.createElement(Icon2, { name: type }));
+  return /* @__PURE__ */ import_react19.default.createElement("i", { className: "sc-type", "data-type": type }, type === "TS" || type === "JS" ? type : /* @__PURE__ */ import_react19.default.createElement(Icon2, { name: type }));
 }
 
 // src/modules/git-sidebar/diff-client.js
-var import_react19 = __toESM(require("react"), 1);
+var import_react20 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/diff.css
 var diff_default = ".alps-git-diff {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  overflow: hidden;\n  font-size: 12px;\n  color: inherit;\n  --agd-shade: color-mix(in srgb, currentColor 7%, transparent);\n}\n.alps-git-diff .agd-scroll { overflow: auto; flex: 1; }\n.alps-git-diff .agd-bar {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px;\n  padding: 4px 8px;\n  border-bottom: 1px solid var(--agd-shade);\n}\n.alps-git-diff .agd-title { flex: 1; min-width: 4ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.alps-git-diff .agd-bar button {\n  cursor: pointer;\n  background: transparent;\n  border: 0;\n  color: inherit;\n  font: inherit;\n  padding: 3px 6px;\n  border-radius: 4px;\n}\n.alps-git-diff .agd-bar button:hover { background: var(--agd-shade); }\n.alps-git-diff .agd-bar button:disabled { opacity: .55; cursor: wait; }\n.alps-git-diff .agd-hunk { background: #5294df1c; }\n.alps-git-diff .agd-code, .alps-git-diff .agd-hunk .agd-title { font: 12px/1.65 ui-monospace, Consolas, monospace; }\n.alps-git-diff .agd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.alps-git-diff .agd-pair > :first-child { border-right: 1px solid var(--agd-shade); }\n.alps-git-diff .agd-cell { display: flex; min-width: 0; min-height: 1.65em; }\n.alps-git-diff .agd-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }\n.alps-git-diff .agd-num, .alps-git-diff .agd-sign, .alps-git-diff .agd-check {\n  user-select: none;\n  flex: none;\n  width: 4.5ch;\n  text-align: right;\n  opacity: .65;\n}\n.alps-git-diff .agd-sign, .alps-git-diff .agd-check { text-align: center; width: 2.5ch; opacity: 1; }\n.alps-git-diff .agd-check input { vertical-align: middle; margin: 0; cursor: pointer; }\n.alps-git-diff .agd-add { background: #39b86725; }\n.alps-git-diff .agd-del { background: #ef505025; }\n.alps-git-diff .agd-empty { background: var(--agd-shade); }\n.alps-git-diff .agd-selected { box-shadow: inset 3px 0 #549cf0, inset 0 0 0 100vmax #549cf022; }\n.alps-git-diff .agd-msg { padding: 10px; overflow-wrap: anywhere; }\n.alps-git-diff .agd-msg[role=alert] { background: #ef505025; max-height: 30%; overflow: auto; }\n.alps-git-diff .agd-eof { opacity: .7; user-select: none; }\n";
@@ -9607,22 +10212,22 @@ function paired(lines) {
   }
   return rows;
 }
-function Hunk({ hunk, split, apply: apply14, staged, busy, t }) {
-  const [selected, setSelected] = (0, import_react19.useState)([]);
+function Hunk({ hunk, split, apply: apply15, staged, busy, t }) {
+  const [selected, setSelected] = (0, import_react20.useState)([]);
   const { lines, header } = hunk;
   const selection = new Set(selected);
   const target = selected.length ? t(`\u6240\u9009 ${selected.length} \u884C`, `${selected.length} selected lines`) : t("\u6B64\u5757", "hunk");
   function cell(index, side) {
     const line = lines[index];
-    if (!line) return (0, import_react19.createElement)("div", { className: "agd-empty" });
+    if (!line) return (0, import_react20.createElement)("div", { className: "agd-empty" });
     const { kind, text, oldLine, newLine, noNewline } = line;
     const changed2 = kind !== " ";
     const name2 = kind === "+" ? "add" : kind === "-" ? "del" : "same";
     const label = t("\u9009\u62E9\u884C", "Select line") + ` ${kind}${kind === "+" ? newLine : oldLine}`;
-    return (0, import_react19.createElement)(
+    return (0, import_react20.createElement)(
       "div",
       { className: `agd-cell agd-${name2}${selection.has(index) ? " agd-selected" : ""}` },
-      apply14 && (0, import_react19.createElement)("span", { className: "agd-check" }, changed2 && (0, import_react19.createElement)("input", {
+      apply15 && (0, import_react20.createElement)("span", { className: "agd-check" }, changed2 && (0, import_react20.createElement)("input", {
         type: "checkbox",
         checked: selection.has(index),
         disabled: busy,
@@ -9630,38 +10235,38 @@ function Hunk({ hunk, split, apply: apply14, staged, busy, t }) {
         "aria-label": label,
         onChange: (e) => setSelected(e.target.checked ? [...selected, index] : selected.filter((i) => i !== index))
       })),
-      side !== "right" && (0, import_react19.createElement)("span", { className: "agd-num" }, oldLine),
-      side !== "left" && (0, import_react19.createElement)("span", { className: "agd-num" }, newLine),
-      (0, import_react19.createElement)("span", { className: "agd-sign" }, kind),
-      (0, import_react19.createElement)("span", { className: "agd-text" }, text, noNewline && (0, import_react19.createElement)("span", { title: t("\u6587\u4EF6\u672B\u5C3E\u6CA1\u6709\u6362\u884C", "No newline at end of file"), className: "agd-eof" }, " \u23CE\u0338"))
+      side !== "right" && (0, import_react20.createElement)("span", { className: "agd-num" }, oldLine),
+      side !== "left" && (0, import_react20.createElement)("span", { className: "agd-num" }, newLine),
+      (0, import_react20.createElement)("span", { className: "agd-sign" }, kind),
+      (0, import_react20.createElement)("span", { className: "agd-text" }, text, noNewline && (0, import_react20.createElement)("span", { title: t("\u6587\u4EF6\u672B\u5C3E\u6CA1\u6709\u6362\u884C", "No newline at end of file"), className: "agd-eof" }, " \u23CE\u0338"))
     );
   }
   function action(id2, label) {
-    return (0, import_react19.createElement)("button", { type: "button", disabled: busy, onClick: () => apply14(id2, selected.length ? selected : void 0) }, label + " " + target);
+    return (0, import_react20.createElement)("button", { type: "button", disabled: busy, onClick: () => apply15(id2, selected.length ? selected : void 0) }, label + " " + target);
   }
-  return (0, import_react19.createElement)(
+  return (0, import_react20.createElement)(
     "section",
     null,
-    (0, import_react19.createElement)(
+    (0, import_react20.createElement)(
       "div",
       { className: "agd-bar agd-hunk" },
-      (0, import_react19.createElement)("span", { className: "agd-title", title: header }, header),
-      selected.length > 0 && (0, import_react19.createElement)("button", { type: "button", onClick: () => setSelected([]), title: t("\u6E05\u9664\u9009\u62E9", "Clear selection") }, "\xD7"),
-      apply14 && (staged ? action("unstage", t("\u53D6\u6D88\u6682\u5B58", "Unstage")) : action("stage", t("\u6682\u5B58", "Stage"))),
-      apply14 && !staged && action("discard", t("\u653E\u5F03", "Discard"))
+      (0, import_react20.createElement)("span", { className: "agd-title", title: header }, header),
+      selected.length > 0 && (0, import_react20.createElement)("button", { type: "button", onClick: () => setSelected([]), title: t("\u6E05\u9664\u9009\u62E9", "Clear selection") }, "\xD7"),
+      apply15 && (staged ? action("unstage", t("\u53D6\u6D88\u6682\u5B58", "Unstage")) : action("stage", t("\u6682\u5B58", "Stage"))),
+      apply15 && !staged && action("discard", t("\u653E\u5F03", "Discard"))
     ),
-    (0, import_react19.createElement)("div", { className: "agd-code" }, split ? paired(lines).map(([left, right], i) => (0, import_react19.createElement)("div", { className: "agd-pair", key: i }, cell(left, "left"), cell(right, "right"))) : lines.map((_, i) => (0, import_react19.createElement)(import_react19.default.Fragment, { key: i }, cell(i))))
+    (0, import_react20.createElement)("div", { className: "agd-code" }, split ? paired(lines).map(([left, right], i) => (0, import_react20.createElement)("div", { className: "agd-pair", key: i }, cell(left, "left"), cell(right, "right"))) : lines.map((_, i) => (0, import_react20.createElement)(import_react20.default.Fragment, { key: i }, cell(i))))
   );
 }
 function DiffContent({ request: request2, call, onChange, openFile, t }) {
-  const [data, setData] = (0, import_react19.useState)(null);
-  const [error, setError] = (0, import_react19.useState)("");
-  const [busy, setBusy] = (0, import_react19.useState)(false);
-  const [revision, refresh] = (0, import_react19.useState)(0);
-  const [split, setSplit] = (0, import_react19.useState)(false);
-  const latest = (0, import_react19.useRef)();
+  const [data, setData] = (0, import_react20.useState)(null);
+  const [error, setError] = (0, import_react20.useState)("");
+  const [busy, setBusy] = (0, import_react20.useState)(false);
+  const [revision, refresh] = (0, import_react20.useState)(0);
+  const [split, setSplit] = (0, import_react20.useState)(false);
+  const latest = (0, import_react20.useRef)();
   latest.current = { call, request: request2 };
-  (0, import_react19.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     let active = true;
     const { call: call2, request: request3 } = latest.current;
     setError("");
@@ -9677,7 +10282,7 @@ function DiffContent({ request: request2, call, onChange, openFile, t }) {
       active = false;
     };
   }, [revision]);
-  async function apply14(hunk, action, lines) {
+  async function apply15(hunk, action, lines) {
     const confirmed = action === "discard";
     if (confirmed && !window.confirm(`${request2.path}
 ${lines ? t(`\u6C38\u4E45\u653E\u5F03\u6240\u9009 ${lines.length} \u884C\u66F4\u6539\uFF1F`, `Permanently discard ${lines.length} selected lines?`) : t("\u6C38\u4E45\u653E\u5F03\u6B64\u5757\u66F4\u6539\uFF1F", "Permanently discard this hunk?")}${data.added ? t(" \u653E\u5F03\u5168\u90E8\u5185\u5BB9\u5C06\u5220\u9664\u6B64\u6587\u4EF6\u3002", " Discarding all contents deletes this file.") : ""}`)) return;
@@ -9694,53 +10299,53 @@ ${lines ? t(`\u6C38\u4E45\u653E\u5F03\u6240\u9009 ${lines.length} \u884C\u66F4\u
   }
   const source = request2.commit ? [request2.baseCommit?.slice(0, 8), request2.commit.slice(0, 8)].filter(Boolean).join(" \u2192 ") : request2.staged ? t("\u5DF2\u6682\u5B58", "Staged") : t("\u5DE5\u4F5C\u6811", "Working tree");
   const title = `${request2.path} \xB7 ${source}`;
-  return (0, import_react19.createElement)(
+  return (0, import_react20.createElement)(
     "div",
     { className: "alps-git-diff", "aria-busy": busy },
-    (0, import_react19.createElement)("style", null, diff_default),
-    (0, import_react19.createElement)(
+    (0, import_react20.createElement)("style", null, diff_default),
+    (0, import_react20.createElement)(
       "div",
       { className: "agd-bar" },
-      (0, import_react19.createElement)("strong", { className: "agd-title", title }, title),
-      openFile && data && !data.deleted && (0, import_react19.createElement)("button", { type: "button", onClick: openFile }, t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file")),
-      (0, import_react19.createElement)("button", { type: "button", onClick: () => setSplit(!split) }, split ? t("\u884C\u5185", "Inline") : t("\u5E76\u6392", "Side by side")),
-      (0, import_react19.createElement)("button", { type: "button", disabled: busy, title: t("\u5237\u65B0", "Refresh"), onClick: () => refresh((n) => n + 1) }, "\u21BB")
+      (0, import_react20.createElement)("strong", { className: "agd-title", title }, title),
+      openFile && data && !data.deleted && (0, import_react20.createElement)("button", { type: "button", onClick: openFile }, t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file")),
+      (0, import_react20.createElement)("button", { type: "button", onClick: () => setSplit(!split) }, split ? t("\u884C\u5185", "Inline") : t("\u5E76\u6392", "Side by side")),
+      (0, import_react20.createElement)("button", { type: "button", disabled: busy, title: t("\u5237\u65B0", "Refresh"), onClick: () => refresh((n) => n + 1) }, "\u21BB")
     ),
-    error && (0, import_react19.createElement)("div", { className: "agd-msg", role: "alert" }, error),
-    busy && !data && (0, import_react19.createElement)("div", { className: "agd-msg", role: "status" }, t("\u6B63\u5728\u52A0\u8F7D\u5DEE\u5F02\u2026", "Loading diff\u2026")),
-    data && (0, import_react19.createElement)(
+    error && (0, import_react20.createElement)("div", { className: "agd-msg", role: "alert" }, error),
+    busy && !data && (0, import_react20.createElement)("div", { className: "agd-msg", role: "status" }, t("\u6B63\u5728\u52A0\u8F7D\u5DEE\u5F02\u2026", "Loading diff\u2026")),
+    data && (0, import_react20.createElement)(
       "div",
       { className: "agd-scroll" },
-      !data.hunks.length && (0, import_react19.createElement)("div", { className: "agd-msg" }, data.binary ? t("\u4E8C\u8FDB\u5236\u6587\u4EF6", "Binary file") : data.changed ? t("\u6B64\u66F4\u6539\u6CA1\u6709\u53EF\u663E\u793A\u7684\u6587\u672C\u5DEE\u5F02", "No displayable text diff for this change") : t("\u6CA1\u6709\u66F4\u6539", "No changes")),
-      data.hunks.map((hunk, i) => (0, import_react19.createElement)(Hunk, {
+      !data.hunks.length && (0, import_react20.createElement)("div", { className: "agd-msg" }, data.binary ? t("\u4E8C\u8FDB\u5236\u6587\u4EF6", "Binary file") : data.changed ? t("\u6B64\u66F4\u6539\u6CA1\u6709\u53EF\u663E\u793A\u7684\u6587\u672C\u5DEE\u5F02", "No displayable text diff for this change") : t("\u6CA1\u6709\u66F4\u6539", "No changes")),
+      data.hunks.map((hunk, i) => (0, import_react20.createElement)(Hunk, {
         key: `${data.version}-${i}`,
         hunk,
         t,
         busy,
         split,
         staged: request2.staged,
-        apply: data.readOnly ? null : (action, lines) => apply14(i, action, lines)
+        apply: data.readOnly ? null : (action, lines) => apply15(i, action, lines)
       }))
     )
   );
 }
 function DiffView(props) {
-  return (0, import_react19.createElement)(DiffContent, { ...props, key: JSON.stringify(props.request) });
+  return (0, import_react20.createElement)(DiffContent, { ...props, key: JSON.stringify(props.request) });
 }
 
 // src/modules/git-sidebar/panel.jsx
-var import_react24 = __toESM(require("react"), 1);
+var import_react25 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/controls.jsx
-var import_react20 = __toESM(require("react"), 1);
+var import_react21 = __toESM(require("react"), 1);
 function Section({ title, tools, children, count, initial = true, major }) {
-  const [expanded, set] = (0, import_react20.useState)(initial);
-  return /* @__PURE__ */ import_react20.default.createElement("section", { className: major ? "major" : "" }, /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-row sc-heading" }, /* @__PURE__ */ import_react20.default.createElement("button", { "aria-expanded": expanded, onClick: () => set(!expanded) }, /* @__PURE__ */ import_react20.default.createElement(Icon2, { name: expanded ? "down" : "right", size: 14 }), title), tools, count != null && /* @__PURE__ */ import_react20.default.createElement("small", null, count)), expanded && children);
+  const [expanded, set] = (0, import_react21.useState)(initial);
+  return /* @__PURE__ */ import_react21.default.createElement("section", { className: major ? "major" : "" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-row sc-heading" }, /* @__PURE__ */ import_react21.default.createElement("button", { "aria-expanded": expanded, onClick: () => set(!expanded) }, /* @__PURE__ */ import_react21.default.createElement(Icon2, { name: expanded ? "down" : "right", size: 14 }), title), tools, count != null && /* @__PURE__ */ import_react21.default.createElement("small", null, count)), expanded && children);
 }
 function Dialog({ spec, close, t }) {
-  const ref = (0, import_react20.useRef)(null);
-  const [filter, set] = (0, import_react20.useState)("");
-  (0, import_react20.useEffect)(() => {
+  const ref = (0, import_react21.useRef)(null);
+  const [filter, set] = (0, import_react21.useState)("");
+  (0, import_react21.useEffect)(() => {
     const el = ref.current;
     el.showModal();
     if (spec.point) {
@@ -9757,7 +10362,7 @@ function Dialog({ spec, close, t }) {
     close();
     action();
   }
-  return /* @__PURE__ */ import_react20.default.createElement("dialog", { className: spec.point ? "sc-dialog sc-context" : "sc-dialog", "aria-label": title, onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react21.default.createElement("dialog", { className: spec.point ? "sc-dialog sc-context" : "sc-dialog", "aria-label": title, onKeyDown: (e) => {
     if (!items || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();
     const entries = [...ref.current.querySelectorAll(".sc-options button")];
@@ -9765,7 +10370,7 @@ function Dialog({ spec, close, t }) {
     entries[(i + (e.key === "ArrowDown" ? 1 : i < 0 ? 0 : -1) + entries.length) % entries.length]?.focus();
   }, ref, onCancel: close, onClick: (e) => {
     if (e.target === ref.current) close();
-  } }, /* @__PURE__ */ import_react20.default.createElement("form", { onSubmit: (e) => {
+  } }, /* @__PURE__ */ import_react21.default.createElement("form", { onSubmit: (e) => {
     e.preventDefault();
     if (items) {
       if (choices2.length) choose(choices2[0][1]);
@@ -9773,7 +10378,7 @@ function Dialog({ spec, close, t }) {
     }
     const values = Object.fromEntries(new FormData(e.currentTarget));
     choose(() => submit(values));
-  } }, /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-row" }, /* @__PURE__ */ import_react20.default.createElement("strong", null, title), /* @__PURE__ */ import_react20.default.createElement("button", { type: "button", onClick: close }, "\xD7")), text && /* @__PURE__ */ import_react20.default.createElement("pre", null, text), items && /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, /* @__PURE__ */ import_react20.default.createElement("input", { type: "search", autoFocus: true, placeholder: t("\u7B5B\u9009\u2026", "Filter\u2026"), value: filter, onChange: (e) => set(e.target.value) }), /* @__PURE__ */ import_react20.default.createElement("div", { className: "sc-options" }, choices2.map(([label, action], i) => /* @__PURE__ */ import_react20.default.createElement("button", { key: i, type: "button", onClick: () => choose(action) }, label)))), fields.map(([key2, label, value, optional], i) => /* @__PURE__ */ import_react20.default.createElement("label", { key: key2 }, label, /* @__PURE__ */ import_react20.default.createElement("input", { name: key2, defaultValue: value, required: !optional, autoFocus: i === 0 }))), !items && /* @__PURE__ */ import_react20.default.createElement("footer", null, /* @__PURE__ */ import_react20.default.createElement("button", { type: "button", onClick: close }, t("\u53D6\u6D88", "Cancel")), /* @__PURE__ */ import_react20.default.createElement("button", { className: "primary" }, title))));
+  } }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-row" }, /* @__PURE__ */ import_react21.default.createElement("strong", null, title), /* @__PURE__ */ import_react21.default.createElement("button", { type: "button", onClick: close }, "\xD7")), text && /* @__PURE__ */ import_react21.default.createElement("pre", null, text), items && /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, /* @__PURE__ */ import_react21.default.createElement("input", { type: "search", autoFocus: true, placeholder: t("\u7B5B\u9009\u2026", "Filter\u2026"), value: filter, onChange: (e) => set(e.target.value) }), /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-options" }, choices2.map(([label, action], i) => /* @__PURE__ */ import_react21.default.createElement("button", { key: i, type: "button", onClick: () => choose(action) }, label)))), fields.map(([key2, label, value, optional], i) => /* @__PURE__ */ import_react21.default.createElement("label", { key: key2 }, label, /* @__PURE__ */ import_react21.default.createElement("input", { name: key2, defaultValue: value, required: !optional, autoFocus: i === 0 }))), !items && /* @__PURE__ */ import_react21.default.createElement("footer", null, /* @__PURE__ */ import_react21.default.createElement("button", { type: "button", onClick: close }, t("\u53D6\u6D88", "Cancel")), /* @__PURE__ */ import_react21.default.createElement("button", { className: "primary" }, title))));
 }
 function actions2({ t, run, show, refs, status, message, setMessage, call, report }) {
   const menu = (title, items, event) => show({ title, items, point: event && { x: event.clientX, y: event.clientY } });
@@ -9842,19 +10447,19 @@ function actions2({ t, run, show, refs, status, message, setMessage, call, repor
 }
 
 // src/modules/git-sidebar/files.jsx
-var import_react21 = __toESM(require("react"), 1);
+var import_react22 = __toESM(require("react"), 1);
 function Directory({ node, render }) {
-  return /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, Array.from(node.dirs, ([name2, child]) => /* @__PURE__ */ import_react21.default.createElement("details", { open: true, key: name2 }, /* @__PURE__ */ import_react21.default.createElement("summary", null, name2), /* @__PURE__ */ import_react21.default.createElement(Directory, { node: child, render }))), node.files.map(render));
+  return /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, Array.from(node.dirs, ([name2, child]) => /* @__PURE__ */ import_react22.default.createElement("details", { open: true, key: name2 }, /* @__PURE__ */ import_react22.default.createElement("summary", null, name2), /* @__PURE__ */ import_react22.default.createElement(Directory, { node: child, render }))), node.files.map(render));
 }
 function Files({ kind, title, files, asTree, open, run, menu, confirm, t }) {
-  const [selection, select] = (0, import_react21.useState)([]);
+  const [selection, select] = (0, import_react22.useState)([]);
   const staged = kind === "staged", conflict = kind === "conflict";
   const stage = staged ? t("\u53D6\u6D88\u6682\u5B58", "Unstage") : t("\u6682\u5B58\u66F4\u6539", "Stage Changes");
   const discard = t("\u653E\u5F03\u66F4\u6539", "Discard Changes");
   const paths3 = files.map((f) => f.path);
   const change = (paths4) => run({ op: staged ? "unstage" : "stage", paths: paths4 }, () => select([]));
   const drop = (paths4) => confirm(discard, t("\u672A\u6682\u5B58\u7684\u5185\u5BB9\u5C06\u4E22\u5931\uFF0C\u672A\u8DDF\u8E2A\u6587\u4EF6\u5C06\u88AB\u5220\u9664\u3002", "Unstaged edits will be lost and untracked files deleted.") + "\n\n" + paths4.join("\n"), () => run({ op: "discard", paths: paths4, confirmed: true }, () => select([])));
-  const tools = (list) => /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, !staged && !conflict && /* @__PURE__ */ import_react21.default.createElement("button", { title: discard, onClick: () => drop(list) }, /* @__PURE__ */ import_react21.default.createElement(Icon2, { name: "undo" })), /* @__PURE__ */ import_react21.default.createElement("button", { title: stage, onClick: () => change(list) }, /* @__PURE__ */ import_react21.default.createElement(Icon2, { name: staged ? "minus" : "plus" })));
+  const tools = (list) => /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, !staged && !conflict && /* @__PURE__ */ import_react22.default.createElement("button", { title: discard, onClick: () => drop(list) }, /* @__PURE__ */ import_react22.default.createElement(Icon2, { name: "undo" })), /* @__PURE__ */ import_react22.default.createElement("button", { title: stage, onClick: () => change(list) }, /* @__PURE__ */ import_react22.default.createElement(Icon2, { name: staged ? "minus" : "plus" })));
   function render({ path, x, y, oldPath }) {
     const selected = selection.includes(path);
     const list = selected ? paths3.filter((p) => selection.includes(p)) : [path];
@@ -9884,33 +10489,33 @@ function Files({ kind, title, files, asTree, open, run, menu, confirm, t }) {
       }
     }
     const mark = conflict ? "!" : staged ? x : y === "?" ? "U" : y;
-    return /* @__PURE__ */ import_react21.default.createElement("div", { key: path, className: "sc-row sc-file", "data-selected": selected, "data-mark": mark, onContextMenu: context }, /* @__PURE__ */ import_react21.default.createElement("button", { title: oldPath ? `${oldPath} \u2192 ${path}` : path, onClick: click, onKeyDown: (e) => {
+    return /* @__PURE__ */ import_react22.default.createElement("div", { key: path, className: "sc-row sc-file", "data-selected": selected, "data-mark": mark, onContextMenu: context }, /* @__PURE__ */ import_react22.default.createElement("button", { title: oldPath ? `${oldPath} \u2192 ${path}` : path, onClick: click, onKeyDown: (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "a") {
         e.preventDefault();
         select(paths3);
       }
       if (e.key === "Delete" && !staged && !conflict) drop(list);
       if (e.key === "Escape") select([]);
-    } }, /* @__PURE__ */ import_react21.default.createElement(FileIcon, { path }), /* @__PURE__ */ import_react21.default.createElement("span", null, path.split("/").pop()), !asTree && /* @__PURE__ */ import_react21.default.createElement("em", null, path.slice(0, Math.max(0, path.lastIndexOf("/"))))), /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-hover" }, !removed && /* @__PURE__ */ import_react21.default.createElement("button", { title: t("\u67E5\u770B\u5DEE\u5F02", "View diff"), onClick: diff }, /* @__PURE__ */ import_react21.default.createElement(Icon2, { name: "diff" })), tools(list), /* @__PURE__ */ import_react21.default.createElement("button", { title: t("\u66F4\u591A", "More"), onClick: context }, /* @__PURE__ */ import_react21.default.createElement(Icon2, { name: "more" }))), /* @__PURE__ */ import_react21.default.createElement("b", null, mark));
+    } }, /* @__PURE__ */ import_react22.default.createElement(FileIcon, { path }), /* @__PURE__ */ import_react22.default.createElement("span", null, path.split("/").pop()), !asTree && /* @__PURE__ */ import_react22.default.createElement("em", null, path.slice(0, Math.max(0, path.lastIndexOf("/"))))), /* @__PURE__ */ import_react22.default.createElement("div", { className: "sc-hover" }, !removed && /* @__PURE__ */ import_react22.default.createElement("button", { title: t("\u67E5\u770B\u5DEE\u5F02", "View diff"), onClick: diff }, /* @__PURE__ */ import_react22.default.createElement(Icon2, { name: "diff" })), tools(list), /* @__PURE__ */ import_react22.default.createElement("button", { title: t("\u66F4\u591A", "More"), onClick: context }, /* @__PURE__ */ import_react22.default.createElement(Icon2, { name: "more" }))), /* @__PURE__ */ import_react22.default.createElement("b", null, mark));
   }
-  return /* @__PURE__ */ import_react21.default.createElement(Section, { title, count: files.length, tools: tools(paths3) }, asTree ? /* @__PURE__ */ import_react21.default.createElement(Directory, { node: tree(files), render }) : files.map(render));
+  return /* @__PURE__ */ import_react22.default.createElement(Section, { title, count: files.length, tools: tools(paths3) }, asTree ? /* @__PURE__ */ import_react22.default.createElement(Directory, { node: tree(files), render }) : files.map(render));
 }
 
 // src/modules/git-sidebar/graph.jsx
-var import_react22 = __toESM(require("react"), 1);
+var import_react23 = __toESM(require("react"), 1);
 var color = (i) => ["#429be2", "#cb83db", "#34ac90", "#e28849", "#baac44"][i % 5];
 function Trace({ row }) {
-  return /* @__PURE__ */ import_react22.default.createElement("svg", { width: row.width, height: "26", viewBox: `0 0 ${row.width} 22`, preserveAspectRatio: "none", fill: "none", strokeWidth: "1.6" }, row.edges.map(([a, y, b, z, c], i) => /* @__PURE__ */ import_react22.default.createElement("path", { key: i, stroke: color(c), d: `M${9 + a * 12} ${y} C${9 + a * 12} ${z} ${9 + b * 12} ${y} ${9 + b * 12} ${z}` })), /* @__PURE__ */ import_react22.default.createElement("circle", { cx: 9 + row.lane * 12, cy: "11", r: "4", fill: color(row.lane) }));
+  return /* @__PURE__ */ import_react23.default.createElement("svg", { width: row.width, height: "26", viewBox: `0 0 ${row.width} 22`, preserveAspectRatio: "none", fill: "none", strokeWidth: "1.6" }, row.edges.map(([a, y, b, z, c], i) => /* @__PURE__ */ import_react23.default.createElement("path", { key: i, stroke: color(c), d: `M${9 + a * 12} ${y} C${9 + a * 12} ${z} ${9 + b * 12} ${y} ${9 + b * 12} ${z}` })), /* @__PURE__ */ import_react23.default.createElement("circle", { cx: 9 + row.lane * 12, cy: "11", r: "4", fill: color(row.lane) }));
 }
 function Graph({ call, version, visible, t, report, open, menu, ask, run, confirm }) {
-  const [data, setData] = (0, import_react22.useState)({ commits: [] });
-  const [detail, setDetail] = (0, import_react22.useState)(null);
-  const [hash, pick] = (0, import_react22.useState)("");
-  const [page, setPage] = (0, import_react22.useState)(0);
-  (0, import_react22.useEffect)(() => {
+  const [data, setData] = (0, import_react23.useState)({ commits: [] });
+  const [detail, setDetail] = (0, import_react23.useState)(null);
+  const [hash, pick] = (0, import_react23.useState)("");
+  const [page, setPage] = (0, import_react23.useState)(0);
+  (0, import_react23.useEffect)(() => {
     setPage(0);
   }, [version]);
-  (0, import_react22.useEffect)(() => {
+  (0, import_react23.useEffect)(() => {
     if (!visible) return;
     let alive = true;
     call({ op: "graph", skip: page * 50, limit: 50 }).then((next) => {
@@ -9922,7 +10527,7 @@ function Graph({ call, version, visible, t, report, open, menu, ask, run, confir
       alive = false;
     };
   }, [page, call, version, visible]);
-  (0, import_react22.useEffect)(() => {
+  (0, import_react23.useEffect)(() => {
     setDetail(null);
     if (!hash) return;
     let alive = true;
@@ -9935,8 +10540,8 @@ function Graph({ call, version, visible, t, report, open, menu, ask, run, confir
       alive = false;
     };
   }, [call, hash]);
-  const rows = (0, import_react22.useMemo)(() => lanes(data.commits), [data]);
-  return /* @__PURE__ */ import_react22.default.createElement(Section, { major: true, title: t("\u6E90\u4EE3\u7801\u7BA1\u7406\u56FE", "Source Control Graph") }, /* @__PURE__ */ import_react22.default.createElement("div", { className: "sc-log" }, rows.map((row) => {
+  const rows = (0, import_react23.useMemo)(() => lanes(data.commits), [data]);
+  return /* @__PURE__ */ import_react23.default.createElement(Section, { major: true, title: t("\u6E90\u4EE3\u7801\u7BA1\u7406\u56FE", "Source Control Graph") }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "sc-log" }, rows.map((row) => {
     const { commit: c } = row;
     const info = `${c.subject}
 ${c.author} \xB7 ${new Date(c.date).toLocaleString()}
@@ -9950,16 +10555,16 @@ ${c.hash}`;
         [t("\u7B7E\u51FA\u6B64\u63D0\u4EA4", "Checkout Commit"), () => confirm(t("\u5206\u79BB HEAD", "Detach HEAD"), info, () => run({ op: "checkout", name: c.hash }))]
       ], e);
     }
-    return /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, { key: c.hash }, /* @__PURE__ */ import_react22.default.createElement("button", { className: "sc-row sc-node", title: info, onContextMenu: context, "aria-expanded": hash === c.hash, onClick: () => pick(hash === c.hash ? "" : c.hash) }, /* @__PURE__ */ import_react22.default.createElement(Trace, { row }), /* @__PURE__ */ import_react22.default.createElement("span", null, c.subject), c.refs.length ? /* @__PURE__ */ import_react22.default.createElement("small", { title: c.refs.join(", ") }, /* @__PURE__ */ import_react22.default.createElement(Icon2, { name: "branch", size: 12 }), /* @__PURE__ */ import_react22.default.createElement("span", null, c.refs[0].replace(/^HEAD -> /, ""), c.refs.length > 1 && ` +${c.refs.length - 1}`)) : /* @__PURE__ */ import_react22.default.createElement("em", null, c.author)), detail?.hash === c.hash && /* @__PURE__ */ import_react22.default.createElement("div", { className: "sc-detail" }, /* @__PURE__ */ import_react22.default.createElement("pre", null, detail.message), /* @__PURE__ */ import_react22.default.createElement("em", null, c.author, " \xB7 ", c.hash.slice(0, 8), " \xB7 ", new Date(c.date).toLocaleString()), detail.files.map((f) => {
+    return /* @__PURE__ */ import_react23.default.createElement(import_react23.default.Fragment, { key: c.hash }, /* @__PURE__ */ import_react23.default.createElement("button", { className: "sc-row sc-node", title: info, onContextMenu: context, "aria-expanded": hash === c.hash, onClick: () => pick(hash === c.hash ? "" : c.hash) }, /* @__PURE__ */ import_react23.default.createElement(Trace, { row }), /* @__PURE__ */ import_react23.default.createElement("span", null, c.subject), c.refs.length ? /* @__PURE__ */ import_react23.default.createElement("small", { title: c.refs.join(", ") }, /* @__PURE__ */ import_react23.default.createElement(Icon2, { name: "branch", size: 12 }), /* @__PURE__ */ import_react23.default.createElement("span", null, c.refs[0].replace(/^HEAD -> /, ""), c.refs.length > 1 && ` +${c.refs.length - 1}`)) : /* @__PURE__ */ import_react23.default.createElement("em", null, c.author)), detail?.hash === c.hash && /* @__PURE__ */ import_react23.default.createElement("div", { className: "sc-detail" }, /* @__PURE__ */ import_react23.default.createElement("pre", null, detail.message), /* @__PURE__ */ import_react23.default.createElement("em", null, c.author, " \xB7 ", c.hash.slice(0, 8), " \xB7 ", new Date(c.date).toLocaleString()), detail.files.map((f) => {
       const diff = () => open({ path: f.path, oldPath: f.oldPath, commit: c.hash }, "diff");
       const removed = f.status === "D";
-      return /* @__PURE__ */ import_react22.default.createElement("div", { className: "sc-row", key: f.path }, /* @__PURE__ */ import_react22.default.createElement("button", { title: removed ? t("\u67E5\u770B\u5220\u9664\u5DEE\u5F02", "View deletion") : t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file"), onClick: removed ? diff : () => open({ path: f.path }) }, f.status, "\u3000", f.path), !removed && /* @__PURE__ */ import_react22.default.createElement("button", { style: { width: "auto" }, onClick: diff }, t("\u67E5\u770B\u5DEE\u5F02", "View diff")));
+      return /* @__PURE__ */ import_react23.default.createElement("div", { className: "sc-row", key: f.path }, /* @__PURE__ */ import_react23.default.createElement("button", { title: removed ? t("\u67E5\u770B\u5220\u9664\u5DEE\u5F02", "View deletion") : t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file"), onClick: removed ? diff : () => open({ path: f.path }) }, f.status, "\u3000", f.path), !removed && /* @__PURE__ */ import_react23.default.createElement("button", { style: { width: "auto" }, onClick: diff }, t("\u67E5\u770B\u5DEE\u5F02", "View diff")));
     })));
-  }), data.hasMore && /* @__PURE__ */ import_react22.default.createElement("button", { onClick: () => setPage(page + 1) }, t("\u52A0\u8F7D\u66F4\u591A\u2026", "Load More\u2026"))));
+  }), data.hasMore && /* @__PURE__ */ import_react23.default.createElement("button", { onClick: () => setPage(page + 1) }, t("\u52A0\u8F7D\u66F4\u591A\u2026", "Load More\u2026"))));
 }
 
 // src/modules/git-sidebar/ai-client.js
-var import_react23 = require("react");
+var import_react24 = require("react");
 var key = "alps-dsh.git-sidebar.ai.v1";
 var fieldStyle = { width: "100%", boxSizing: "border-box", font: "inherit", color: "inherit", background: "Canvas", border: "1px solid GrayText", borderRadius: 4, padding: 6 };
 function preferences() {
@@ -9977,13 +10582,13 @@ function preferences() {
 }
 function AiButton({ call, onMessage, t, disabled }) {
   const title = t("\u751F\u6210\u63D0\u4EA4\u6D88\u606F", "Generate commit message");
-  const labelId = (0, import_react23.useId)();
-  const dialog = (0, import_react23.useRef)(null);
-  const pending = (0, import_react23.useRef)(null);
-  const [routes, setRoutes] = (0, import_react23.useState)([]);
-  const [options, setOptions] = (0, import_react23.useState)(preferences);
-  const [busy, setBusy] = (0, import_react23.useState)("");
-  const [error, setError] = (0, import_react23.useState)("");
+  const labelId = (0, import_react24.useId)();
+  const dialog = (0, import_react24.useRef)(null);
+  const pending = (0, import_react24.useRef)(null);
+  const [routes, setRoutes] = (0, import_react24.useState)([]);
+  const [options, setOptions] = (0, import_react24.useState)(preferences);
+  const [busy, setBusy] = (0, import_react24.useState)("");
+  const [error, setError] = (0, import_react24.useState)("");
   const selected = routes.findIndex((r) => r.provider === options.provider && r.model === options.model);
   function close() {
     pending.current = null;
@@ -10026,11 +10631,11 @@ function AiButton({ call, onMessage, t, disabled }) {
     }
     close();
   }
-  const input = (name2, label, maxLength, rows) => (0, import_react23.createElement)(
+  const input = (name2, label, maxLength, rows) => (0, import_react24.createElement)(
     "label",
     null,
     label,
-    (0, import_react23.createElement)("textarea", {
+    (0, import_react24.createElement)("textarea", {
       style: { ...fieldStyle, resize: "vertical" },
       rows,
       maxLength,
@@ -10039,10 +10644,10 @@ function AiButton({ call, onMessage, t, disabled }) {
       onChange: (e) => setOptions({ ...options, [name2]: e.target.value })
     })
   );
-  return (0, import_react23.createElement)(
-    import_react23.Fragment,
+  return (0, import_react24.createElement)(
+    import_react24.Fragment,
     null,
-    (0, import_react23.createElement)("button", {
+    (0, import_react24.createElement)("button", {
       type: "button",
       disabled,
       title,
@@ -10054,8 +10659,8 @@ function AiButton({ call, onMessage, t, disabled }) {
         dialog.current.showModal();
         void request2("models");
       }
-    }, (0, import_react23.createElement)(Icon2, { name: "sparkle" })),
-    (0, import_react23.createElement)(
+    }, (0, import_react24.createElement)(Icon2, { name: "sparkle" })),
+    (0, import_react24.createElement)(
       "dialog",
       {
         ref: dialog,
@@ -10067,15 +10672,15 @@ function AiButton({ call, onMessage, t, disabled }) {
           close();
         }
       },
-      (0, import_react23.createElement)(
+      (0, import_react24.createElement)(
         "div",
         { style: { display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)" } },
-        (0, import_react23.createElement)("strong", { id: labelId }, title),
-        (0, import_react23.createElement)(
+        (0, import_react24.createElement)("strong", { id: labelId }, title),
+        (0, import_react24.createElement)(
           "label",
           null,
           t("\u6A21\u578B", "Model"),
-          (0, import_react23.createElement)(
+          (0, import_react24.createElement)(
             "select",
             {
               value: selected,
@@ -10083,20 +10688,20 @@ function AiButton({ call, onMessage, t, disabled }) {
               style: fieldStyle,
               onChange: (e) => setOptions({ ...options, ...routes[e.target.value] })
             },
-            (0, import_react23.createElement)("option", { value: -1, disabled: true }, busy === "models" ? t("\u52A0\u8F7D\u4E2D\u2026", "Loading\u2026") : t("\u9009\u62E9\u6A21\u578B", "Select a model")),
-            routes.map((route4, i) => (0, import_react23.createElement)("option", { key: i, value: i }, `${route4.provider} / ${route4.model}`))
+            (0, import_react24.createElement)("option", { value: -1, disabled: true }, busy === "models" ? t("\u52A0\u8F7D\u4E2D\u2026", "Loading\u2026") : t("\u9009\u62E9\u6A21\u578B", "Select a model")),
+            routes.map((route4, i) => (0, import_react24.createElement)("option", { key: i, value: i }, `${route4.provider} / ${route4.model}`))
           )
         ),
         input("convention", t("\u63D0\u4EA4\u89C4\u8303", "Commit convention"), 1024, 2),
         input("prompt", t("\u81EA\u5B9A\u4E49\u63D0\u793A\u8BCD", "Custom prompt"), 4096, 4),
-        (0, import_react23.createElement)("small", null, t("\u751F\u6210\u4F1A\u5C06\u6682\u5B58\u5DEE\u5F02\u548C\u63D0\u793A\u8BCD\u5199\u5165\u4F1A\u8BDD\u65E5\u5FD7\uFF0C\u5E76\u53D1\u9001\u7ED9\u6240\u9009\u6A21\u578B\uFF0C\u53EF\u80FD\u4EA7\u751F\u8D39\u7528\u3002\u8BF7\u5148\u68C0\u67E5\u654F\u611F\u5185\u5BB9\u3002", "Generation logs the staged diff and instructions in the session and sends them to the selected model. Check for secrets. Charges may apply.")),
-        error && (0, import_react23.createElement)("div", { role: "alert", style: { overflowWrap: "anywhere" } }, error),
-        (0, import_react23.createElement)(
+        (0, import_react24.createElement)("small", null, t("\u751F\u6210\u4F1A\u5C06\u6682\u5B58\u5DEE\u5F02\u548C\u63D0\u793A\u8BCD\u5199\u5165\u4F1A\u8BDD\u65E5\u5FD7\uFF0C\u5E76\u53D1\u9001\u7ED9\u6240\u9009\u6A21\u578B\uFF0C\u53EF\u80FD\u4EA7\u751F\u8D39\u7528\u3002\u8BF7\u5148\u68C0\u67E5\u654F\u611F\u5185\u5BB9\u3002", "Generation logs the staged diff and instructions in the session and sends them to the selected model. Check for secrets. Charges may apply.")),
+        error && (0, import_react24.createElement)("div", { role: "alert", style: { overflowWrap: "anywhere" } }, error),
+        (0, import_react24.createElement)(
           "div",
           { style: { display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" } },
-          (0, import_react23.createElement)("button", { type: "button", onClick: close }, t("\u5173\u95ED", "Close")),
-          (0, import_react23.createElement)("button", { type: "button", disabled: !!busy, onClick: save }, t("\u4FDD\u5B58\u8BBE\u7F6E", "Save settings")),
-          (0, import_react23.createElement)(
+          (0, import_react24.createElement)("button", { type: "button", onClick: close }, t("\u5173\u95ED", "Close")),
+          (0, import_react24.createElement)("button", { type: "button", disabled: !!busy, onClick: save }, t("\u4FDD\u5B58\u8BBE\u7F6E", "Save settings")),
+          (0, import_react24.createElement)(
             "button",
             { type: "button", disabled: disabled || !!busy || selected < 0, onClick: () => request2("message") },
             busy === "message" ? t("\u751F\u6210\u4E2D\u2026", "Generating\u2026") : t("\u751F\u6210", "Generate")
@@ -10113,18 +10718,18 @@ var panel_default = ".alps-scm { --hover:color-mix(in srgb,currentColor 8%,trans
 // src/modules/git-sidebar/panel.jsx
 var defaultTreeView = createTreeViewStore();
 function Panel2({ sessionId, cwd, tab, call, changes, t, open, treeView = defaultTreeView }) {
-  const [repos, setRepos] = (0, import_react24.useState)(null);
-  const [repo, choose] = (0, import_react24.useState)("");
-  const [error, report] = (0, import_react24.useState)("");
-  const [dialog, show] = (0, import_react24.useState)(null);
-  const [busy, setBusy] = (0, import_react24.useState)(false);
-  const [version, update] = (0, import_react24.useState)(0);
-  const [messages, setMessages] = (0, import_react24.useState)(/* @__PURE__ */ new Map());
-  const asTree = (0, import_react24.useSyncExternalStore)(treeView.subscribe, treeView.get, () => false);
-  const toggleTree = (0, import_react24.useCallback)(() => treeView.set(!treeView.get()), [treeView]);
-  const refresh = (0, import_react24.useCallback)(() => update((n) => n + 1), []);
-  const scanId = (0, import_react24.useRef)(0);
-  const scan = (0, import_react24.useCallback)(async (preferred) => {
+  const [repos, setRepos] = (0, import_react25.useState)(null);
+  const [repo, choose] = (0, import_react25.useState)("");
+  const [error, report] = (0, import_react25.useState)("");
+  const [dialog, show] = (0, import_react25.useState)(null);
+  const [busy, setBusy] = (0, import_react25.useState)(false);
+  const [version, update] = (0, import_react25.useState)(0);
+  const [messages, setMessages] = (0, import_react25.useState)(/* @__PURE__ */ new Map());
+  const asTree = (0, import_react25.useSyncExternalStore)(treeView.subscribe, treeView.get, () => false);
+  const toggleTree = (0, import_react25.useCallback)(() => treeView.set(!treeView.get()), [treeView]);
+  const refresh = (0, import_react25.useCallback)(() => update((n) => n + 1), []);
+  const scanId = (0, import_react25.useRef)(0);
+  const scan = (0, import_react25.useCallback)(async (preferred) => {
     const id2 = ++scanId.current;
     try {
       const data = await call({ op: "discover" });
@@ -10135,19 +10740,19 @@ function Panel2({ sessionId, cwd, tab, call, changes, t, open, treeView = defaul
       report(e.message);
     }
   }, [call]);
-  (0, import_react24.useEffect)(() => tab.actions.bindCommands?.({ refresh: () => {
+  (0, import_react25.useEffect)(() => tab.actions.bindCommands?.({ refresh: () => {
     refresh();
     scan();
   } }), [tab.actions, refresh, scan]);
-  (0, import_react24.useEffect)(() => {
+  (0, import_react25.useEffect)(() => {
     if (tab.visible) scan();
     else show(null);
   }, [tab.visible, scan]);
-  (0, import_react24.useEffect)(() => {
+  (0, import_react25.useEffect)(() => {
     changes.addEventListener(sessionId, refresh);
     return () => changes.removeEventListener(sessionId, refresh);
   }, [changes, sessionId, refresh]);
-  const local = (0, import_react24.useCallback)((request2) => call({ ...request2, repo }), [call, repo]);
+  const local = (0, import_react25.useCallback)((request2) => call({ ...request2, repo }), [call, repo]);
   async function run(operation, done) {
     if (busy) return;
     report("");
@@ -10171,20 +10776,20 @@ function Panel2({ sessionId, cwd, tab, call, changes, t, open, treeView = defaul
   }
   const add = () => show({ title: t("\u4ED3\u5E93", "Repositories"), items: [[init, () => create(false)], [clone, () => create(true)]] });
   const display = (p) => p === "." ? cwd.split(/[\\/]/).filter(Boolean).pop() || cwd : p;
-  return /* @__PURE__ */ import_react24.default.createElement("div", { className: "alps-scm", "aria-busy": busy, onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react25.default.createElement("div", { className: "alps-scm", "aria-busy": busy, onKeyDown: (e) => {
     if (e.key === "F5") {
       e.preventDefault();
       refresh();
       scan();
     }
-  } }, /* @__PURE__ */ import_react24.default.createElement("style", null, panel_default), error && /* @__PURE__ */ import_react24.default.createElement("div", { className: "sc-error", role: "alert" }, /* @__PURE__ */ import_react24.default.createElement("button", { onClick: () => report("") }, "\xD7"), error), busy && /* @__PURE__ */ import_react24.default.createElement("progress", null), /* @__PURE__ */ import_react24.default.createElement("div", { inert: busy ? true : void 0 }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "sc-top sc-row" }, /* @__PURE__ */ import_react24.default.createElement("button", { className: "sc-repo", title: repo || t("\u4ED3\u5E93", "Repositories"), onClick: () => show({ title: t("\u4ED3\u5E93", "Repositories"), items: [...(repos?.repos || []).map((p) => [display(p), () => {
+  } }, /* @__PURE__ */ import_react25.default.createElement("style", null, panel_default), error && /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-error", role: "alert" }, /* @__PURE__ */ import_react25.default.createElement("button", { onClick: () => report("") }, "\xD7"), error), busy && /* @__PURE__ */ import_react25.default.createElement("progress", null), /* @__PURE__ */ import_react25.default.createElement("div", { inert: busy ? true : void 0 }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-top sc-row" }, /* @__PURE__ */ import_react25.default.createElement("button", { className: "sc-repo", title: repo || t("\u4ED3\u5E93", "Repositories"), onClick: () => show({ title: t("\u4ED3\u5E93", "Repositories"), items: [...(repos?.repos || []).map((p) => [display(p), () => {
     report("");
     choose(p);
-  }]), [init, () => create(false)], [clone, () => create(true)]] }) }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "repo" }), /* @__PURE__ */ import_react24.default.createElement("span", null, repo ? display(repo) : t("\u4ED3\u5E93", "Repositories")), /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "down", size: 12 })), /* @__PURE__ */ import_react24.default.createElement("button", { title: t("\u5237\u65B0", "Refresh"), onClick: () => {
+  }]), [init, () => create(false)], [clone, () => create(true)]] }) }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "repo" }), /* @__PURE__ */ import_react25.default.createElement("span", null, repo ? display(repo) : t("\u4ED3\u5E93", "Repositories")), /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "down", size: 12 })), /* @__PURE__ */ import_react25.default.createElement("button", { title: t("\u5237\u65B0", "Refresh"), onClick: () => {
     report("");
     refresh();
     scan();
-  } }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "refresh" })), /* @__PURE__ */ import_react24.default.createElement("button", { onClick: add, title: t("\u6DFB\u52A0\u4ED3\u5E93", "Add Repository") }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "plus" }))), !repos && !error && /* @__PURE__ */ import_react24.default.createElement("p", null, t("\u6B63\u5728\u67E5\u627E\u4ED3\u5E93\u2026", "Searching for repositories\u2026")), repos?.truncated && /* @__PURE__ */ import_react24.default.createElement("p", null, t("\u90E8\u5206\u76EE\u5F55\u672A\u626B\u63CF\u6216\u4ED3\u5E93\u4E0D\u53EF\u7528\u3002", "Some folders or repositories were skipped.")), repos && !repo && /* @__PURE__ */ import_react24.default.createElement("div", { className: "sc-empty" }, /* @__PURE__ */ import_react24.default.createElement("p", null, t("\u6B64\u5DE5\u4F5C\u533A\u4E2D\u6CA1\u6709\u53EF\u7528\u7684 Git \u4ED3\u5E93\u3002", "No Git repositories found in this workspace.")), /* @__PURE__ */ import_react24.default.createElement("button", { className: "primary", onClick: () => create(false) }, init), /* @__PURE__ */ import_react24.default.createElement("button", { onClick: () => create(true) }, clone)), repo && /* @__PURE__ */ import_react24.default.createElement(
+  } }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "refresh" })), /* @__PURE__ */ import_react25.default.createElement("button", { onClick: add, title: t("\u6DFB\u52A0\u4ED3\u5E93", "Add Repository") }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "plus" }))), !repos && !error && /* @__PURE__ */ import_react25.default.createElement("p", null, t("\u6B63\u5728\u67E5\u627E\u4ED3\u5E93\u2026", "Searching for repositories\u2026")), repos?.truncated && /* @__PURE__ */ import_react25.default.createElement("p", null, t("\u90E8\u5206\u76EE\u5F55\u672A\u626B\u63CF\u6216\u4ED3\u5E93\u4E0D\u53EF\u7528\u3002", "Some folders or repositories were skipped.")), repos && !repo && /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-empty" }, /* @__PURE__ */ import_react25.default.createElement("p", null, t("\u6B64\u5DE5\u4F5C\u533A\u4E2D\u6CA1\u6709\u53EF\u7528\u7684 Git \u4ED3\u5E93\u3002", "No Git repositories found in this workspace.")), /* @__PURE__ */ import_react25.default.createElement("button", { className: "primary", onClick: () => create(false) }, init), /* @__PURE__ */ import_react25.default.createElement("button", { onClick: () => create(true) }, clone)), repo && /* @__PURE__ */ import_react25.default.createElement(
     Repository,
     {
       key: repo,
@@ -10195,13 +10800,13 @@ function Panel2({ sessionId, cwd, tab, call, changes, t, open, treeView = defaul
       message: messages.get(repo) || "",
       setMessage: (text) => setMessages((old) => new Map(old).set(repo, text))
     }
-  )), dialog && /* @__PURE__ */ import_react24.default.createElement(Dialog, { key: dialog.title, spec: dialog, close: () => show(null), t }));
+  )), dialog && /* @__PURE__ */ import_react25.default.createElement(Dialog, { key: dialog.title, spec: dialog, close: () => show(null), t }));
 }
 function Repository(props) {
   const { t, call, version, visible, open, run, report, message, setMessage, busy, asTree, toggleTree } = props;
-  const [status, setStatus] = (0, import_react24.useState)(null);
-  const [refs, setRefs] = (0, import_react24.useState)(null);
-  (0, import_react24.useEffect)(() => {
+  const [status, setStatus] = (0, import_react25.useState)(null);
+  const [refs, setRefs] = (0, import_react25.useState)(null);
+  (0, import_react25.useEffect)(() => {
     if (!visible || busy) return;
     let active = true, timer;
     async function poll() {
@@ -10224,7 +10829,7 @@ function Repository(props) {
       clearTimeout(timer);
     };
   }, [visible, call, version, busy]);
-  (0, import_react24.useEffect)(() => {
+  (0, import_react25.useEffect)(() => {
     if (!visible || !status) return;
     let active = true;
     call({ op: "refs" }).then((result) => {
@@ -10243,17 +10848,17 @@ function Repository(props) {
   const branchTitle = status.branch || status.head.slice(0, 8) || "HEAD";
   const commitTitle = t("\u63D0\u4EA4", "Commit");
   const sync = network.at(-1);
-  return /* @__PURE__ */ import_react24.default.createElement(import_react24.default.Fragment, null, /* @__PURE__ */ import_react24.default.createElement("div", { className: "sc-row sc-toolbar" }, /* @__PURE__ */ import_react24.default.createElement("button", { title: branchTitle, onClick: () => menu(t("\u5206\u652F", "Branch"), branch) }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "branch" }), /* @__PURE__ */ import_react24.default.createElement("span", null, branchTitle)), /* @__PURE__ */ import_react24.default.createElement("button", { title: sync[0], onClick: sync[1] }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "sync" }), !!(status.behind || status.ahead) && `${status.behind}\u2193 ${status.ahead}\u2191`), /* @__PURE__ */ import_react24.default.createElement("button", { title: asTree ? t("\u5217\u8868", "List") : t("\u76EE\u5F55\u6811", "Tree"), "aria-pressed": asTree, onClick: toggleTree }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: asTree ? "list" : "tree" })), /* @__PURE__ */ import_react24.default.createElement("button", { title: t("\u66F4\u591A\u64CD\u4F5C", "More Actions"), onClick: () => menu("Git", more) }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "more" }))), /* @__PURE__ */ import_react24.default.createElement("div", { className: "sc-changes" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "sc-commit" }, /* @__PURE__ */ import_react24.default.createElement("div", null, /* @__PURE__ */ import_react24.default.createElement("textarea", { rows: "2", value: message, "aria-label": t("\u63D0\u4EA4\u6D88\u606F", "Commit message"), placeholder: t("\u6D88\u606F (Ctrl+Enter \u63D0\u4EA4)", "Message (Ctrl+Enter to commit)"), onChange: (e) => setMessage(e.target.value), onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react25.default.createElement(import_react25.default.Fragment, null, /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-row sc-toolbar" }, /* @__PURE__ */ import_react25.default.createElement("button", { title: branchTitle, onClick: () => menu(t("\u5206\u652F", "Branch"), branch) }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "branch" }), /* @__PURE__ */ import_react25.default.createElement("span", null, branchTitle)), /* @__PURE__ */ import_react25.default.createElement("button", { title: sync[0], onClick: sync[1] }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "sync" }), !!(status.behind || status.ahead) && `${status.behind}\u2193 ${status.ahead}\u2191`), /* @__PURE__ */ import_react25.default.createElement("button", { title: asTree ? t("\u5217\u8868", "List") : t("\u76EE\u5F55\u6811", "Tree"), "aria-pressed": asTree, onClick: toggleTree }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: asTree ? "list" : "tree" })), /* @__PURE__ */ import_react25.default.createElement("button", { title: t("\u66F4\u591A\u64CD\u4F5C", "More Actions"), onClick: () => menu("Git", more) }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "more" }))), /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-changes" }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-commit" }, /* @__PURE__ */ import_react25.default.createElement("div", null, /* @__PURE__ */ import_react25.default.createElement("textarea", { rows: "2", value: message, "aria-label": t("\u63D0\u4EA4\u6D88\u606F", "Commit message"), placeholder: t("\u6D88\u606F (Ctrl+Enter \u63D0\u4EA4)", "Message (Ctrl+Enter to commit)"), onChange: (e) => setMessage(e.target.value), onKeyDown: (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
       e.stopPropagation();
       commit();
     }
-  } }), /* @__PURE__ */ import_react24.default.createElement(AiButton, { call, t, disabled: busy || !grouped.staged.length, onMessage: setMessage })), /* @__PURE__ */ import_react24.default.createElement("div", { className: "primary" }, /* @__PURE__ */ import_react24.default.createElement("button", { disabled: !!grouped.conflict.length, onClick: () => commit() }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "check" }), commitTitle), /* @__PURE__ */ import_react24.default.createElement("button", { onClick: () => menu(commitTitle, commits), "aria-label": t("\u63D0\u4EA4\u9009\u9879", "Commit options") }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "down" })))), Object.entries(grouped).map(([kind, files]) => files.length > 0 && /* @__PURE__ */ import_react24.default.createElement(Files, { key: kind, title: titles[kind], ...{ kind, files, asTree, open, run, menu, confirm, t } })), !status.files.length && /* @__PURE__ */ import_react24.default.createElement("p", null, t("\u6CA1\u6709\u5F85\u63D0\u4EA4\u7684\u66F4\u6539", "No pending changes"))), /* @__PURE__ */ import_react24.default.createElement(Graph, { ...{ call, visible, t, report, open, menu, ask, run, confirm }, version: status.head + ":" + version }));
+  } }), /* @__PURE__ */ import_react25.default.createElement(AiButton, { call, t, disabled: busy || !grouped.staged.length, onMessage: setMessage })), /* @__PURE__ */ import_react25.default.createElement("div", { className: "primary" }, /* @__PURE__ */ import_react25.default.createElement("button", { disabled: !!grouped.conflict.length, onClick: () => commit() }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "check" }), commitTitle), /* @__PURE__ */ import_react25.default.createElement("button", { onClick: () => menu(commitTitle, commits), "aria-label": t("\u63D0\u4EA4\u9009\u9879", "Commit options") }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "down" })))), Object.entries(grouped).map(([kind, files]) => files.length > 0 && /* @__PURE__ */ import_react25.default.createElement(Files, { key: kind, title: titles[kind], ...{ kind, files, asTree, open, run, menu, confirm, t } })), !status.files.length && /* @__PURE__ */ import_react25.default.createElement("p", null, t("\u6CA1\u6709\u5F85\u63D0\u4EA4\u7684\u66F4\u6539", "No pending changes"))), /* @__PURE__ */ import_react25.default.createElement(Graph, { ...{ call, visible, t, report, open, menu, ask, run, confirm }, version: status.head + ":" + version }));
 }
 
 // src/modules/git-sidebar/client.jsx
-var inject11 = ["slots", "locale", "sidebarRight", "sidebarRightTabs"];
+var inject12 = ["slots", "locale", "sidebarRight", "sidebarRightTabs"];
 var slot3 = "sidebar.right.pane.tab";
 var titleSlot = "sidebar.right.pane.tab.title";
 var headerSlot = "conversation.session.header.utilities";
@@ -10297,12 +10902,12 @@ var headerCss = `
 function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sidebarRight, visibility }) {
   const cwd = useSessions((state) => state.byId[sessionId]?.cwd);
   const { tab, panel } = useTabInfo();
-  const t = (0, import_react25.useCallback)((zh8, en8) => translate("language") === "zh" ? zh8 : en8, [translate]);
-  (0, import_react25.useEffect)(() => {
+  const t = (0, import_react26.useCallback)((zh9, en9) => translate("language") === "zh" ? zh9 : en9, [translate]);
+  (0, import_react26.useEffect)(() => {
     if (tab.kind !== gitKind || !tab.visible) return void 0;
     return visibility.mark(sessionId, tab.id);
   }, [tab.kind, tab.visible, sessionId, tab.id, visibility]);
-  const call = (0, import_react25.useCallback)(async (operation) => {
+  const call = (0, import_react26.useCallback)(async (operation) => {
     const response = await fetch(route3.slice(1), {
       method: "POST",
       signal: tab.signal,
@@ -10313,9 +10918,9 @@ function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sideb
     if (!response.ok) throw Error(result.error || response.statusText);
     return result;
   }, [sessionId, cwd, tab.signal]);
-  const request2 = (0, import_react25.useMemo)(() => decode(tab.contentId) || decode(tab.address), [tab.contentId, tab.address]);
-  const diffCall = (0, import_react25.useCallback)((op) => call({ ...op, repo: request2.repo }), [call, request2]);
-  const notify = (0, import_react25.useCallback)(() => changes.dispatchEvent(new Event(sessionId)), [changes, sessionId]);
+  const request2 = (0, import_react26.useMemo)(() => decode(tab.contentId) || decode(tab.address), [tab.contentId, tab.address]);
+  const diffCall = (0, import_react26.useCallback)((op) => call({ ...op, repo: request2.repo }), [call, request2]);
+  const notify = (0, import_react26.useCallback)(() => changes.dispatchEvent(new Event(sessionId)), [changes, sessionId]);
   if (!cwd) return null;
   function open(data, mode) {
     const placement = previewPlacement({ sidebarRight, sessionId, panel, fromDiff: tab.kind === diffKind });
@@ -10323,21 +10928,21 @@ function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sideb
     const native = fileAddress(sessionId, data);
     if (native) tab.actions.openResource(native, placement);
   }
-  if (tab.kind === diffKind) return request2 ? /* @__PURE__ */ import_react25.default.createElement(DiffView, { key: cwd, request: request2, call: diffCall, onChange: notify, openFile: () => open(request2), t }) : /* @__PURE__ */ import_react25.default.createElement("p", null, t("\u65E0\u6CD5\u6253\u5F00\u5DEE\u5F02", "Invalid diff address"));
-  return /* @__PURE__ */ import_react25.default.createElement(Panel2, { key: cwd, ...{ sessionId, cwd, tab, call, changes, t, open } });
+  if (tab.kind === diffKind) return request2 ? /* @__PURE__ */ import_react26.default.createElement(DiffView, { key: cwd, request: request2, call: diffCall, onChange: notify, openFile: () => open(request2), t }) : /* @__PURE__ */ import_react26.default.createElement("p", null, t("\u65E0\u6CD5\u6253\u5F00\u5DEE\u5F02", "Invalid diff address"));
+  return /* @__PURE__ */ import_react26.default.createElement(Panel2, { key: cwd, ...{ sessionId, cwd, tab, call, changes, t, open } });
 }
 function TabTitle({ useTabInfo, t }) {
   const { tab } = useTabInfo();
-  return tab.kind === gitKind ? /* @__PURE__ */ import_react25.default.createElement(import_react25.default.Fragment, null, /* @__PURE__ */ import_react25.default.createElement(GitBranchIcon, { size: 16, style: titleIconStyle }), t("title")) : /* @__PURE__ */ import_react25.default.createElement(import_react25.default.Fragment, null, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "diff", size: 16, style: titleIconStyle }), tab.title);
+  return tab.kind === gitKind ? /* @__PURE__ */ import_react26.default.createElement(import_react26.default.Fragment, null, /* @__PURE__ */ import_react26.default.createElement(GitBranchIcon, { size: 16, style: titleIconStyle }), t("title")) : /* @__PURE__ */ import_react26.default.createElement(import_react26.default.Fragment, null, /* @__PURE__ */ import_react26.default.createElement(Icon2, { name: "diff", size: 16, style: titleIconStyle }), tab.title);
 }
 function HeaderButton({ sessionId, useSessions, t, sidebarRight, visibility, shortcutBinding }) {
   const cwd = useSessions ? useSessions((state) => state.byId[sessionId]?.cwd) : true;
-  const open = (0, import_react25.useSyncExternalStore)(visibility.subscribe, () => visibility.isOpen(sessionId), () => false);
-  const shortcut = (0, import_react25.useSyncExternalStore)(shortcutBinding.subscribe, shortcutBinding.get, shortcutBinding.get);
+  const open = (0, import_react26.useSyncExternalStore)(visibility.subscribe, () => visibility.isOpen(sessionId), () => false);
+  const shortcut = (0, import_react26.useSyncExternalStore)(shortcutBinding.subscribe, shortcutBinding.get, shortcutBinding.get);
   if (!cwd) return null;
   const label = t(open ? "hideTitle" : "title");
   const hint = shortcut.display ? `${label} (${shortcut.display})` : label;
-  return /* @__PURE__ */ import_react25.default.createElement(
+  return /* @__PURE__ */ import_react26.default.createElement(
     "button",
     {
       type: "button",
@@ -10349,7 +10954,7 @@ function HeaderButton({ sessionId, useSessions, t, sidebarRight, visibility, sho
       "aria-expanded": open,
       onClick: () => toggleGitSidebar(sidebarRight, sessionId, open)
     },
-    /* @__PURE__ */ import_react25.default.createElement(GitBranchIcon, { size: 16 })
+    /* @__PURE__ */ import_react26.default.createElement(GitBranchIcon, { size: 16 })
   );
 }
 function createShortcutBinding() {
@@ -10391,7 +10996,7 @@ function createShortcutBinding() {
     }
   };
 }
-function apply11(ctx) {
+function apply12(ctx) {
   const changes = new EventTarget();
   const visibility = createGitVisibility();
   const shortcutBinding = createShortcutBinding();
@@ -10459,13 +11064,13 @@ function apply11(ctx) {
 }
 
 // src/modules/project-plugins/client.js
-var client_exports11 = {};
-__export(client_exports11, {
-  apply: () => apply12,
+var client_exports12 = {};
+__export(client_exports12, {
+  apply: () => apply13,
   createSessionClientServices: () => createSessionClientServices,
-  inject: () => inject12
+  inject: () => inject13
 });
-var import_react26 = require("react");
+var import_react27 = require("react");
 
 // src/modules/project-plugins/client-runtime.js
 var ROUTE = "api/alps-dsh/project-plugins";
@@ -10779,7 +11384,7 @@ var SESSION_SLOTS = /* @__PURE__ */ new Set([
   "sidebar.right.tab.guide.entry",
   "sidebar.right.tab.menu.item"
 ]);
-var inject12 = ["modules", "slots", "sidebarRight", "sidebarRightTabs", "locale"];
+var inject13 = ["modules", "slots", "sidebarRight", "sidebarRightTabs", "locale"];
 function withMethods(service, overrides) {
   return new Proxy(service, {
     get(target, key2) {
@@ -10862,7 +11467,7 @@ function createSessionClientServices({ sidebarRightTabs, sidebarRight, slots }, 
       register: guard((options, Component) => {
         if (!SESSION_SLOTS.has(options.name)) throw new Error(`Project plug-ins cannot register ${options.name} in this Client version.`);
         function SessionOwnedComponent(props) {
-          return owner.active() && props.sessionId === owner.sessionId ? (0, import_react26.createElement)(Component, props) : null;
+          return owner.active() && props.sessionId === owner.sessionId ? (0, import_react27.createElement)(Component, props) : null;
         }
         return own(slots.register(options, SessionOwnedComponent));
       })
@@ -10908,7 +11513,7 @@ var dictionaries2 = {
     error: "Could not load project plug-ins"
   }
 };
-function apply12(ctx) {
+function apply13(ctx) {
   const browserWindow = globalThis.window;
   if (!browserWindow?.document || !browserWindow.__ModuleLoader__) return;
   const selected = ctx.sidebarRight.mounted;
@@ -10923,13 +11528,13 @@ function apply12(ctx) {
   ctx.effect(() => () => runtime.dispose(), "project plug-ins: native Client lifecycle");
   ctx.effect(() => ctx.locale.register(LOCALE, dictionaries2), "project plug-ins: locale");
   function ProjectPlugInActions({ onDismiss, t }) {
-    const snapshot = (0, import_react26.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
+    const snapshot = (0, import_react27.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
     if (!snapshot.sessionId || snapshot.sessionId !== selected.getSnapshot()) return null;
     const reload = () => {
       void runtime.refresh(snapshot);
       onDismiss();
     };
-    const button3 = (0, import_react26.createElement)("button", {
+    const button3 = (0, import_react27.createElement)("button", {
       type: "button",
       role: "menuitem",
       onClick: reload,
@@ -10944,15 +11549,15 @@ function apply12(ctx) {
         font: "inherit"
       }
     }, t("refresh"));
-    if (snapshot.status === "loading") return (0, import_react26.createElement)("span", { role: "status" }, t("loading"));
+    if (snapshot.status === "loading") return (0, import_react27.createElement)("span", { role: "status" }, t("loading"));
     const errors = snapshot.errors ?? [];
     if (snapshot.status === "unavailable") return null;
-    return (0, import_react26.createElement)(
+    return (0, import_react27.createElement)(
       "div",
       null,
-      snapshot.message && (0, import_react26.createElement)("div", { role: "status" }, snapshot.message),
-      snapshot.status === "error" && !snapshot.message && (0, import_react26.createElement)("div", { role: "status" }, t("error")),
-      ...errors.map((error) => (0, import_react26.createElement)("div", { key: error.id, role: "status" }, `${error.id} \xB7 ${error.message}`)),
+      snapshot.message && (0, import_react27.createElement)("div", { role: "status" }, snapshot.message),
+      snapshot.status === "error" && !snapshot.message && (0, import_react27.createElement)("div", { role: "status" }, t("error")),
+      ...errors.map((error) => (0, import_react27.createElement)("div", { key: error.id, role: "status" }, `${error.id} \xB7 ${error.message}`)),
       button3
     );
   }
@@ -10964,12 +11569,12 @@ function apply12(ctx) {
 }
 
 // src/client/index.js
-var inject13 = ["slots", "locale", "configForms"];
-function apply13(ctx) {
-  ctx.effect(() => ctx.locale.register(SETTINGS_NS, { zh: zh3, en: en3 }), "my-dsh: dictionary");
+var inject14 = ["slots", "locale", "configForms"];
+function apply14(ctx) {
+  ctx.effect(() => ctx.locale.register(SETTINGS_NS, { zh: zh4, en: en4 }), "my-dsh: dictionary");
   const form = ctx.configForms.get(SETTINGS_ENTRY);
   registerSettings(ctx, form);
-  const implementations = { fileOpen: client_exports9, gitSidebar: client_exports10, geminiWeb: client_exports, dshMcp: client_exports2, workRecovery: client_exports6, sessionMessages: client_exports7, sessionPrompts: client_exports8, rewind: client_exports3, godotWeb: godot_web_exports, inputHistory: client_exports4, uiPrototype: client_exports5, projectPlugins: client_exports11 };
+  const implementations = { fileOpen: client_exports10, gitSidebar: client_exports11, geminiWeb: client_exports, dshMcp: client_exports2, wecomBot: client_exports3, workRecovery: client_exports7, sessionMessages: client_exports8, sessionPrompts: client_exports9, rewind: client_exports4, godotWeb: godot_web_exports, inputHistory: client_exports5, uiPrototype: client_exports6, projectPlugins: client_exports12 };
   const runtime = createModuleManager(ctx, form, MODULES.filter((definition) => definition.runtime === "client" || definition.runtime === "both").map((definition) => ({
     ...definition,
     plugin: { name: "my-dsh/" + definition.id, ...implementations[definition.id] }
