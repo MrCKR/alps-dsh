@@ -112,7 +112,7 @@ export function apply(ctx) {
   }
   ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'alps-work-recovery', locale, order: 65 }, Overlay)), 'work recovery: shell.overlay')
   ctx.effect(() => {
-    const reset = ctx.on('connection/reset', store.status)
+    const reset = ctx.on('connection/reset', store.reset)
     void store.start()
     return () => {
       reset()

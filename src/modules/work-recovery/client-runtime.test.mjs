@@ -131,3 +131,95 @@ test('parent-first display handles missing parents and cycles, translations cove
   assert.equal(orderedRows([{ id: 'a', parentId: 'b' }, { id: 'b', parentId: 'a' }]).length, 2)
   assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort())
 })
+
+test('dismiss always closes the toast immediately even on HTTP 409 stale ticket or offline failures after exhausted retries', async t => {
+  const f = setup(t, data('done', { automatic: true }))
+  await f.model.start()
+  assert.equal(f.state().notice, true)
+
+  // Exhaust background status retries (e.g. during a Host restart) — must not surface failedAction error.
+  for (let i = 0; i < 8; i++) {
+    f.queue.push(() => { throw new Error('HTTP 503') })
+    await f.model.status()
+  }
+  assert.equal(f.state().error, '')
+  assert.equal(f.timers.size, 0)
+
+  // Host is now live with no matching ticket, returning HTTP 409 on discard.
+  f.queue.push(() => { throw Object.assign(new Error('HTTP 409'), { status: 409 }) })
+  const dismissing = f.model.dismiss()
+  // UI hides synchronously on click before the network round-trip settles.
+  assert.equal(f.state().notice, false)
+  assert.equal(f.state().open, false)
+  await dismissing
+  assert.equal(f.state().notice, false)
+  assert.equal(f.state().error, '')
+  assert.equal(f.timers.size, 1)
+
+  // Scheduled status sync converges client state to live.
+  const [[, timer]] = [...f.timers.entries()]
+  f.queue.push(data('live'))
+  await timer.fn()
+  assert.equal(f.state().data.phase, 'live')
+  assert.equal(f.state().notice, false)
+})
+
+test('failed resume shows error toast that can still be dismissed cleanly when discard also fails', async t => {
+  const f = setup(t, data('review'))
+  await f.model.start()
+  f.queue.push(() => { throw new Error('HTTP 503') })
+  await f.model.resume()
+  assert.equal(f.state().error, 'failed')
+  assert.equal(f.state().notice, true)
+
+  f.queue.push(() => { throw new Error('HTTP 503') })
+  await f.model.dismiss()
+  assert.equal(f.state().notice, false)
+  assert.equal(f.state().open, false)
+  assert.equal(f.state().error, '')
+
+  // Subsequent status response for the same already-seen ticket must stay hidden.
+  f.queue.push(data('review'))
+  await f.model.status()
+  assert.equal(f.state().notice, false)
+})
+
+test('connection reset and user dismiss supersede an in-flight background status request', async t => {
+  const f = setup(t, data('done', { automatic: true }))
+  await f.model.start()
+  assert.equal(f.state().notice, true)
+
+  let firstSignal
+  let settleFirst
+  f.queue.push(s => new Promise((_, reject) => {
+    firstSignal = s
+    settleFirst = () => reject(new Error('aborted'))
+  }))
+  const pendingStatus = f.model.status()
+  assert.equal(f.state().busy, 'status')
+
+  f.queue.push(data('done', { automatic: true }))
+  await f.model.reset()
+  assert.equal(firstSignal.aborted, true)
+  settleFirst()
+  await pendingStatus
+  assert.equal(f.state().error, '')
+  assert.equal(f.state().notice, true)
+
+  // Now start another hanging status and verify dismiss aborts it and sends discard immediately.
+  let secondSignal
+  let settleSecond
+  f.queue.push(s => new Promise((_, reject) => {
+    secondSignal = s
+    settleSecond = () => reject(new Error('aborted'))
+  }))
+  const hanging = f.model.status()
+  f.queue.push(data('live'))
+  await f.model.dismiss()
+  assert.equal(secondSignal.aborted, true)
+  settleSecond()
+  await hanging
+  assert.deepEqual(f.calls.at(-1), { action: 'discard', ticket: 'receipt' })
+  assert.equal(f.state().data.phase, 'live')
+  assert.equal(f.state().notice, false)
+})

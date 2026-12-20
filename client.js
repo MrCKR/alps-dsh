@@ -7018,7 +7018,7 @@ async function requestRecovery(body, signal, send = globalThis.fetch) {
     body: JSON.stringify(body),
     signal
   });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
   return response.json();
 }
 function validate(result) {
@@ -7069,15 +7069,30 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
   let timer;
   let failureCount = 0;
   let controller;
+  let activeRequestId = 0;
+  let pendingRefresh = false;
   const seen = /* @__PURE__ */ new Set();
   function set(patch) {
     if (stopped) return;
     model = { ...model, ...patch };
     for (const listener of listeners) listener();
   }
+  function abortStatus() {
+    if (model.busy !== "status") return;
+    activeRequestId++;
+    controller?.abort();
+    controller = void 0;
+    set({ busy: "" });
+  }
   function schedule(delay) {
     clear2(timer);
+    timer = void 0;
     if (stopped) return;
+    if (pendingRefresh) {
+      pendingRefresh = false;
+      timer = later(() => void status(), 50);
+      return;
+    }
     const next = delay ?? (model.data?.phase === "restoring" ? 1500 : 0);
     if (next) timer = later(() => void status(), next);
   }
@@ -7090,36 +7105,54 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
     set({ data, open, notice, error: "" });
   }
   async function perform(action) {
-    if (stopped || model.busy) return;
+    if (stopped) return;
     const data = model.data;
     const body = { action };
     if (action !== "status") {
+      if (model.busy && model.busy !== "status") return;
       if (!validId(data?.ticket)) return;
       const allowed = { review: ["resume", "discard"], done: ["discard"] };
       if (!allowed[data.phase]?.includes(action)) return;
       if (action === "resume" && !data.items.some(selectable)) return;
       body.ticket = data.ticket;
+      if (model.busy === "status") abortStatus();
+      failureCount = 0;
+    } else if (model.busy) {
+      return;
     }
     clear2(timer);
-    controller = new AbortController();
-    const signal = controller.signal;
-    const deadline = later(() => controller?.abort(), 2e4);
+    timer = void 0;
+    const requestId = ++activeRequestId;
+    const currentController = new AbortController();
+    controller = currentController;
+    const signal = currentController.signal;
+    const deadline = later(() => currentController.abort(), 2e4);
     set({ busy: action });
     let retry;
     try {
       const value = validate(await request2(body, signal));
-      if (stopped || signal.aborted) throw new Error("Interrupted request");
+      if (stopped || signal.aborted || requestId !== activeRequestId) throw new Error("Interrupted request");
       failureCount = 0;
       apply14(value, action);
-    } catch {
-      if (stopped) return;
-      set({ error: "failed", notice: !model.open && model.data?.phase !== "live" });
-      if (++failureCount <= 3) retry = 1500 * failureCount;
+    } catch (error) {
+      if (stopped || requestId !== activeRequestId) return;
+      const conflict = error?.status === 409 || /\b409\b/.test(String(error?.message ?? ""));
+      if (action === "resume") {
+        set({ error: "failed", notice: !model.open && model.data?.phase !== "live" });
+      }
+      if (conflict) {
+        failureCount = 0;
+        retry = 50;
+      } else if (++failureCount <= 6) {
+        retry = Math.min(1e4, 1500 * 2 ** (failureCount - 1));
+      }
     } finally {
       clear2(deadline);
-      controller = void 0;
-      set({ busy: "" });
-      schedule(retry);
+      if (requestId === activeRequestId) {
+        controller = void 0;
+        set({ busy: "" });
+        schedule(retry);
+      }
     }
   }
   const status = () => perform("status");
@@ -7131,14 +7164,26 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
     },
     start: status,
     status,
+    reset() {
+      if (stopped) return;
+      failureCount = 0;
+      if (model.busy === "status") {
+        abortStatus();
+        return perform("status");
+      }
+      if (model.busy) {
+        pendingRefresh = true;
+        return;
+      }
+      return perform("status");
+    },
     resume: () => perform("resume"),
     dismiss() {
       if (stopped || model.busy && model.busy !== "status") return;
       const phase = model.data?.phase;
-      if ((phase === "review" || phase === "done") && validId(model.data?.ticket) && !model.busy) {
-        return perform("discard");
-      }
+      const shouldDiscard = (phase === "review" || phase === "done") && validId(model.data?.ticket);
       set({ open: false, notice: false, error: "" });
+      if (shouldDiscard) return perform("discard");
     },
     open() {
       if (stopped || !model.data || model.data.phase === "live") return;
@@ -7146,7 +7191,7 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
     },
     close() {
       if (stopped) return;
-      set({ open: false, notice: Boolean(model.data && model.data.phase !== "live") });
+      set({ open: false, notice: Boolean(model.data && model.data.phase !== "live"), error: "" });
     },
     jump(id2) {
       if (stopped || !validId(id2) || !model.data) return;
@@ -7374,7 +7419,7 @@ function apply7(ctx) {
   }
   ctx.effect(() => ctx.slots.inject("shell.overlay", () => ctx.slots.register({ name: "shell.overlay", id: "alps-work-recovery", locale, order: 65 }, Overlay)), "work recovery: shell.overlay");
   ctx.effect(() => {
-    const reset = ctx.on("connection/reset", store.status);
+    const reset = ctx.on("connection/reset", store.reset);
     void store.start();
     return () => {
       reset();
