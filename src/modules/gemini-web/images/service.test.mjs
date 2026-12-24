@@ -24,7 +24,7 @@ function fixture(t){
   const bridge={
     profiles:async()=>['a','b'],
     inspect:async(profile)=>({identity:profile.repeat(64),models:modelNames.map((name,id)=>({name,id:String(id)}))}),
-    async image(call){calls.push(call);call.progress('generating');return {path:'fixture'}},
+    async image(call){calls.push(call);call.progress?.('generating');return {path:'fixture'}},
     async *generate(){yield {delta:'ok'}}, async close(){},
   }
   const images={store:imageStore(dir),key:imageKeys(()=>credentials),async listen(opts){
@@ -86,6 +86,93 @@ test('image generation uses the chosen account and model, edits use Spark, no fa
   assert.equal(v.image.generationReady,false)
   await assert.rejects(f.draw(),{code:'UNAVAILABLE'})
   assert.equal(f.calls.length,3)
+})
+
+test('native tool and bridge refresh a missing model before submitting on the same account and route',async t=>{
+  const f=fixture(t)
+  const inspect=f.bridge.inspect
+  f.bridge.inspect=async profile=>({...await inspect(profile),models:[]})
+  await f.bind('a');await f.bind('b');await f.configure()
+  const refreshed=[]
+  f.bridge.inspect=async profile=>{
+    refreshed.push(profile)
+    const result=await inspect(profile)
+    return {...result,models:refreshed.length===1?result.models.filter(m=>m.name==='4 Hydrogen'):result.models}
+  }
+  const tool=mediaToolDefinitions(f.runtime).find(tool=>tool.name==='gemini_image_generate')
+  await tool.execute({prompt:'fixture',mode:'chat'}, {})
+  await f.draw({model:'gemini-web-spark'})
+  await tool.execute({prompt:'fixture',mode:'chat'}, {})
+  assert.deepEqual(refreshed,['a','a'])
+  assert.deepEqual(f.calls.map(c=>[c.profile,c.mode,c.model.name]),[
+    ['a','chat','4 Hydrogen'],['a','task','4 Neon'],['a','chat','4 Hydrogen'],
+  ])
+})
+
+test('auto-refresh respects disabled and unavailable routes, and never retries a browser submission',async t=>{
+  const f=fixture(t)
+  await f.bind('a');await f.configure()
+  const inspect=f.bridge.inspect
+  await f.act('update',{profile:'a',modelId:'0',modelEnabled:false})
+  let refreshes=0
+  f.bridge.inspect=async profile=>{refreshes++;return inspect(profile)}
+  const spark=()=>f.runtime.generateImage({prompt:'fixture',mode:'task'})
+  await assert.rejects(spark(),{code:'UNAVAILABLE'})
+  assert.equal(refreshes,0)
+  f.bridge.inspect=async profile=>{
+    refreshes++
+    const result=await inspect(profile)
+    return {...result,models:result.models.filter(m=>m.name==='4 Hydrogen')}
+  }
+  await f.act('refresh',{profile:'a'})
+  await assert.rejects(spark(),{code:'UNAVAILABLE'})
+  assert.equal(refreshes,2)
+  f.bridge.inspect=async profile=>{refreshes++;return inspect(profile)}
+  await assert.rejects(spark(),{code:'UNAVAILABLE'})
+  assert.equal(refreshes,3) // discovery did not re-enable Neon
+  assert.equal(f.calls.length,0)
+  let submissions=0
+  f.bridge.image=async()=>{submissions++;throw Object.assign(Error(),{code:'UNAVAILABLE'})}
+  await assert.rejects(f.runtime.generateImage({prompt:'fixture',mode:'chat'}),{code:'UNAVAILABLE'})
+  assert.equal(submissions,1)
+  assert.equal(refreshes,3)
+})
+
+test('rechecking refreshes only the saved account, shares an in-flight discovery, and does not generate',async t=>{
+  const f=fixture(t)
+  const inspect=f.bridge.inspect
+  f.bridge.inspect=async profile=>({...await inspect(profile),models:[]})
+  await f.bind('a');await f.bind('b');await f.configure()
+  await assert.rejects(f.act('image-check',{profile:'b'}),{code:'INVALID'})
+  const scanned=[]
+  const entered=Promise.withResolvers(), gate=Promise.withResolvers()
+  f.bridge.inspect=async profile=>{scanned.push(profile);entered.resolve();await gate.promise;return inspect(profile)}
+  const controller=new AbortController()
+  const generation=f.runtime.generateImage({prompt:'fixture',mode:'chat'},controller.signal)
+  const rejected=assert.rejects(generation,{code:'ABORTED'})
+  await entered.promise
+  const check=f.act('image-check')
+  controller.abort()
+  await rejected
+  gate.resolve()
+  const {image}=await check
+  assert.deepEqual(scanned,['a'])
+  assert.equal(image.generationReady,true)
+  assert.equal(image.editingReady,true)
+  assert.equal(f.calls.length,0)
+  assert.equal(f.closes,0)
+})
+
+test('image catalog refresh returns authentication or binding failures without submitting',async t=>{
+  const f=fixture(t)
+  const inspect=f.bridge.inspect
+  f.bridge.inspect=async profile=>({...await inspect(profile),models:[]})
+  await f.bind('a');await f.configure()
+  f.bridge.inspect=async()=>{throw Object.assign(Error('private browser detail'),{code:'AUTH'})}
+  await assert.rejects(f.draw(),{code:'AUTH',message:'AUTH'})
+  f.bridge.inspect=async profile=>({...await inspect(profile),identity:'b'.repeat(64)})
+  await assert.rejects(f.runtime.generateImage({prompt:'fixture',mode:'chat'}),{code:'STALE'})
+  assert.equal(f.calls.length,0)
 })
 
 test('rebind, offline accounts and occupied ports cannot silently reroute requests',async t=>{

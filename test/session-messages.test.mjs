@@ -15,25 +15,26 @@ import { sendSessionMessage } from '../src/modules/session-messages/send-message
 
 const exec = callId => ({ agent: { id: 'source-session' }, callId, signal: new AbortController().signal })
 
-test('sends exactly the supplied text plus sender identity, steering by default', async () => {
+test('sends exactly the supplied text plus sender identity, queueing by default', async () => {
   const calls = []
   const controller = { prompt: async (...args) => { calls.push(args); return { accepted: true } } }
   const caller = exec('call-1')
   const receipt = await sendSessionMessage(controller, { session_id: 'target-session', message: 'Read docs/74.md and start.' }, caller)
   assert.deepEqual(receipt, { accepted: true, source_session_id: 'source-session', session_id: 'target-session' })
   assert.equal(calls.length, 1)
-  assert.equal(calls[0][0].mode, 'steer')
+  assert.equal(calls[0][0].mode, 'queue')
   assert.equal(calls[0][0].sessionId, 'target-session')
   assert.deepEqual(calls[0][0].content, [{ type: 'text', text: '[Message from DSH session source-session]\n\nRead docs/74.md and start.' }])
   assert.equal(calls[0][1], caller.signal)
   assert.equal('source' in calls[0][0], false)
 })
 
-test('explicit queue preserves delivery as a separate turn', async () => {
+test('explicit steer and queue preserve requested delivery mode', async () => {
   const modes = []
   const controller = { prompt: async request => { modes.push(request.mode); return { accepted: true } } }
   await sendSessionMessage(controller, { session_id: 'target', message: 'A separate task', mode: 'queue' }, exec('1'))
-  assert.deepEqual(modes, ['queue'])
+  await sendSessionMessage(controller, { session_id: 'target', message: 'Stop right now', mode: 'steer' }, exec('2'))
+  assert.deepEqual(modes, ['queue', 'steer'])
 })
 
 test('an exact tool-call retry reuses the native request identity across delivery modes', async () => {

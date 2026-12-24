@@ -102,6 +102,14 @@ export const inject = ['slots', 'configForms', 'locale', 'sessions', 'uiSession'
 export function apply(ctx) {
   const form = ctx.configForms.get(SETTINGS_ENTRY)
   ctx.effect(() => ctx.locale.register(locale, dictionaries), 'session tree: translations')
+  ctx.effect(() => {
+    if (typeof document === 'undefined' || !document.head) return
+    const style = document.createElement('style')
+    style.dataset.alpsSessionTree = ''
+    style.textContent = css
+    document.head.append(style)
+    return () => style.remove()
+  }, 'session tree: stylesheet')
   const translate = ctx.locale.bind(locale)
   const store = createTreeClient(ctx, form, undefined, (key, retry) => {
     ctx.contextMenus.notify(translate(key), false, { label: translate('retry'), run: retry, failureLabel: translate(key) })
@@ -121,22 +129,21 @@ export function apply(ctx) {
       state?.node ? createPortal(controls(state.node, state, store, t), state.row) : null,
       state?.sessionActivity?.get(sessionId)?.running ? createPortal(orbit(t), state.row) : null,
       state?.failures.has(sessionId) ? createPortal(indicator('unhandled', t), state.row) : null,
-      state?.extras ? h('style', null, css) : null,
       state?.extras?.length ? createPortal(state.extras.map(extra => h(Companion,
         { key: extra.node.id, extra, state, store, t, useSessionAccess })), state.group) : null)
   }
   function Menu({ sessionId, useMenuOpenState, t }) {
     const [, setOpen] = useMenuOpenState()
-    const state = useSyncExternalStore(store.subscribe, store.getSnapshot)
-    const node = state.nodes.get(sessionId)
-    const failure = state.failures?.get(sessionId)
-    if (!node?.creator && !failure) return null
+    const creator = useSyncExternalStore(store.subscribe, () => store.getSnapshot().nodes.get(sessionId)?.creator ?? '')
+    const attached = useSyncExternalStore(store.subscribe, () => Boolean(store.getSnapshot().nodes.get(sessionId)?.parent))
+    const failure = useSyncExternalStore(store.subscribe, () => store.getSnapshot().failures?.get(sessionId) ?? '')
+    if (!creator && !failure) return null
     const item = (key, action) => h('button', { type: 'button', role: 'menuitem', className: 'alps-tree-menu',
       onClick: () => { setOpen(false); action() } }, t(key))
-    return h(React.Fragment, null, h('style', null, css),
+    return h(React.Fragment, null,
       failure && item('acknowledge', () => store.acknowledge(sessionId, failure)),
-      node?.creator && item('parent', () => store.open(node.creator)),
-      node?.creator && item(node.parent ? 'detach' : 'attach', () => store.change(sessionId, { detached: Boolean(node.parent) })))
+      creator && item('parent', () => store.open(creator)),
+      creator && item(attached ? 'detach' : 'attach', () => store.change(sessionId, { detached: attached })))
   }
   for (const [name, component] of [['sidebar.session.row.trailing', Row], ['sidebar.workspaces.session.menu.item', Menu]]) {
     ctx.effect(() => ctx.slots.inject(name, () => ctx.slots.register({ name, id: 'alps-session-tree', locale }, component)), `session tree: ${name}`)

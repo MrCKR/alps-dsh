@@ -1,5 +1,6 @@
 import { createDecipheriv, randomBytes } from 'node:crypto'
 import { DEFAULT_WS_URL } from './contract.js'
+import { NodeHttp1WebSocket } from './rfc6455-ws.js'
 
 export const WsCmd = Object.freeze({
   SUBSCRIBE: 'aibot_subscribe',
@@ -62,6 +63,24 @@ export function detectImageMediaType(buffer) {
   return null
 }
 
+export function detectVideoExtension(buffer) {
+  if (!buffer || buffer.length < 12) return null
+  if (buffer[4] === 0x66 && buffer[5] === 0x74 && buffer[6] === 0x79 && buffer[7] === 0x70) {
+    const brand = buffer.subarray(8, 12).toString('ascii')
+    return brand === 'qt  ' ? '.mov' : '.mp4'
+  }
+  if (buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3) {
+    return '.webm'
+  }
+  if (
+    buffer[0] === 0x52 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x46
+    && buffer[8] === 0x41 && buffer[9] === 0x56 && buffer[10] === 0x49 && buffer[11] === 0x20
+  ) {
+    return '.avi'
+  }
+  return null
+}
+
 function parseContentDispositionFilename(header) {
   if (typeof header !== 'string' || !header) return ''
   const utf8Match = header.match(/filename\*=UTF-8''([^;\s]+)/i)
@@ -77,8 +96,8 @@ function parseContentDispositionFilename(header) {
 
 export async function downloadAndDecryptMedia(url, aesKey, {
   fetchImpl = globalThis.fetch,
-  maxBytes = 20 * 1024 * 1024,
-  timeoutMs = 20000,
+  maxBytes = 64 * 1024 * 1024,
+  timeoutMs = 45000,
 } = {}) {
   if (typeof fetchImpl !== 'function') throw new Error('fetch is unavailable in this runtime')
   const controller = new AbortController()
@@ -93,7 +112,12 @@ export async function downloadAndDecryptMedia(url, aesKey, {
     const raw = Buffer.from(arrayBuffer)
     const buffer = aesKey ? decryptWecomMedia(raw, aesKey) : raw
     const filename = parseContentDispositionFilename(response.headers?.get?.('content-disposition') || '')
-    return { buffer, filename, mediaType: detectImageMediaType(buffer) }
+    return {
+      buffer,
+      filename,
+      mediaType: detectImageMediaType(buffer),
+      videoExt: detectVideoExtension(buffer),
+    }
   } finally {
     clearTimeout(timer)
   }
@@ -152,7 +176,7 @@ function closeSocket(ws) {
 }
 
 export function createWecomWsClient({
-  WebSocketImpl = globalThis.WebSocket,
+  WebSocketImpl = NodeHttp1WebSocket,
   heartbeatIntervalMs = 30000,
   reconnectBaseDelayMs = 1000,
   reconnectMaxDelayMs = 30000,
@@ -366,6 +390,9 @@ export function createWecomWsClient({
     if (reqId.startsWith(WsCmd.SUBSCRIBE)) {
       if (frame.errcode !== 0) {
         lastCloseWasAuthFailure = true
+        if (frame.errcode === 853000 && maxAuthFailureAttempts !== -1) {
+          authFailureAttempts = maxAuthFailureAttempts
+        }
         const msg = `认证失败 (${frame.errcode}): ${frame.errmsg || '请检查 Bot ID 与 Secret'}`
         setStatus('error', msg)
         const old = ws
@@ -468,12 +495,16 @@ export function createWecomWsClient({
           if (state !== 'kicked' && state !== 'unconfigured') setStatus('stopped', '')
           return
         }
+        if (!lastError) {
+          lastError = reason ? `连接断开 (${code}: ${reason})` : `连接意外断开 (code ${code})`
+        }
         scheduleReconnect()
       },
       error(err) {
         if (ws !== current) return
+        const detail = (err instanceof Error ? (err.message || err.name) : String(err)) || 'WebSocket 连接异常'
         if (!lastError) {
-          lastError = err instanceof Error ? err.message : String(err)
+          lastError = detail
           onStatusChange?.(snapshot())
         }
       },

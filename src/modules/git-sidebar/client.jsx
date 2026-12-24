@@ -67,13 +67,16 @@ function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sideb
   const diffCall = useCallback(op => call({ ...op, repo: request.repo }), [call, request])
   const notify = useCallback(() => changes.dispatchEvent(new Event(sessionId)), [changes, sessionId])
   if (!cwd) return null
-  function open(data, mode) {
+  function open(data, mode = 'diff') {
     const placement = previewPlacement({ sidebarRight, sessionId, panel, fromDiff: tab.kind === diffKind })
-    if (mode === 'diff') return tab.actions.openResource(address(data), { kind: diffKind, ...placement })
-    const native = fileAddress(sessionId, data)
-    if (native) tab.actions.openResource(native, placement)
+    if (mode === 'file') {
+      const native = fileAddress(sessionId, data)
+      if (native) tab.actions.openResource(native, placement)
+      return
+    }
+    return tab.actions.openResource(address(data), { kind: diffKind, ...placement })
   }
-  if (tab.kind === diffKind) return request ? <DiffView key={cwd} request={request} call={diffCall} onChange={notify} openFile={() => open(request)} t={t}/> : <p>{t('无法打开差异','Invalid diff address')}</p>
+  if (tab.kind === diffKind) return request ? <DiffView key={cwd} request={request} call={diffCall} onChange={notify} openFile={() => open(request, 'file')} t={t}/> : <p>{t('无法打开差异','Invalid diff address')}</p>
   return <Panel key={cwd} {...{ sessionId, cwd, tab, call, changes, t, open }}/>
 }
 

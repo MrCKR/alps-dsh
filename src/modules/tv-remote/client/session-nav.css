@@ -1,0 +1,111 @@
+.tvr-nav {
+  position: fixed;
+  inset: max(60px, 10vh) 2vw max(110px, 22vh);
+  display: grid;
+  grid-template-columns: min(340px, 31vw) minmax(0, 640px);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(12px, 3vw, 60px);
+  pointer-events: none;
+  color: var(--dsw-alias-label-primary);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.tvr-nav-panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-overlay);
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--dsw-alias-label-primary) 13%, transparent);
+}
+
+.tvr-nav-panel > header,
+.tvr-nav-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.tvr-nav-panel > header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+
+.tvr-nav-panel small,
+.tvr-nav-panel > footer {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.tvr-nav-panel > footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+
+.tvr-nav-panel strong,
+.tvr-nav-row > span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tvr-nav-list {
+  position: relative;
+  overflow: hidden;
+  padding: 8px;
+  overflow-anchor: none;
+}
+
+.tvr-nav-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.tvr-nav-row[aria-selected='true'] {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+}
+
+.tvr-nav-message {
+  min-height: 0;
+  padding: 10px 18px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.tvr-nav-message > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 4px 0;
+}
+
+.tvr-nav-message:last-child {
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) and (min-height: 440px) {
+  .tvr-nav {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    inset-inline: 4vw;
+  }
+  .tvr-nav-preview .tvr-nav-message:not(:last-child) { display: none; }
+}
+
+@media (max-height: 520px) {
+  .tvr-nav { inset-block: 48px 20vh; }
+  .tvr-nav-panel > footer,
+  .tvr-nav-preview .tvr-nav-message:not(:last-child) { display: none; }
+  .tvr-nav-message > p { -webkit-line-clamp: 2; }
+}

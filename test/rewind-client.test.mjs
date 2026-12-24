@@ -237,3 +237,88 @@ test('local controls preserve upstream button props, tooltip label and dialog se
   assert.equal(section.props['aria-labelledby'], 'rewind-test-title')
   assert.equal(section.props.children[0].props.children[0].props.id, 'rewind-test-title')
 })
+
+test('slot wrappers pass through unchanged without hidden ranges and Controls observer stays scoped to conversation content', () => {
+  const f = contextFixture(), effects = [], observed = [], cancelled = [], rafs = new Map()
+  let nextRaf = 0, mutationCallback, disconnected = false
+  const originalWrapper = { entries: [{ kind: 'node', key: 'n1' }], useChatGroup: () => null, useProjection: () => null, useChat: selector => selector({ nodes: new Map() }) }
+  const assistantRow = { matches: () => false }
+  const contentRoot = { nodeType: 1, matches: () => false }
+  const sessionRoot = { dataset: { conversationSession: 'isolated-fixture' }, querySelectorAll: () => [] }
+  f.document.body = { nodeType: 1 }
+  f.document.querySelectorAll = selector => {
+    if (selector === '[data-conversation-content]') return [contentRoot]
+    if (selector === '[data-conversation-session]') return [sessionRoot]
+    return []
+  }
+  const viewEntries = [{ options: { name: 'conversation.view', id: 'orig' }, component: () => null }]
+  const flowEntries = [{ options: { name: 'conversation.chat.flow', id: 'orig' }, component: () => null }]
+  const bySlot = new Map([['conversation.view', viewEntries], ['conversation.chat.flow', flowEntries]])
+  f.ctx.slots.entries = name => bySlot.get(name) ?? []
+  f.ctx.slots.entriesOfSlot = name => f.ctx.slots.entries(name)
+  f.ctx.slots.subscribe = () => () => {}
+  f.ctx.sessions.binding = () => ({ eventSource: { getSnapshot: () => ({ entries: [] }), subscribe: () => () => {} } })
+  const hooks = { ...react,
+    useState: initial => [initial, () => {}],
+    useEffect: setup => effects.push(setup),
+    useMemo: compute => compute(),
+    useSyncExternalStore: (_, getSnapshot) => getSnapshot(),
+  }
+  const client = evaluate(clientOutput, {
+    document: f.document,
+    MutationObserver: class {
+      constructor(cb) { mutationCallback = cb }
+      observe(target, opts) { observed.push({ target, opts }) }
+      disconnect() { disconnected = true }
+    },
+    requestAnimationFrame: cb => { const id = ++nextRaf; rafs.set(id, cb); return id },
+    cancelAnimationFrame: id => { cancelled.push(id); rafs.delete(id) },
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+  }, hooks)
+  client.apply(f.ctx)
+  f.declare('conversation.view')
+  f.declare('conversation.chat.flow')
+  f.declare(client.HEADER_ACTIONS)
+
+  const viewEntry = f.ctx.slots.entries('conversation.view')[0]
+  const flowEntry = f.ctx.slots.entries('conversation.chat.flow')[0]
+  const wrappedView = viewEntry.component({ sessionId: 'isolated-fixture', useProjection: originalWrapper.useProjection, useChat: originalWrapper.useChat })
+  const viewResult = wrappedView.type(wrappedView.props)
+  assert.equal(viewResult.props.useProjection, originalWrapper.useProjection)
+  assert.equal(viewResult.props.useChat, originalWrapper.useChat)
+  const wrappedFlow = flowEntry.component({ sessionId: 'isolated-fixture', entries: originalWrapper.entries, useChatGroup: originalWrapper.useChatGroup, useChat: originalWrapper.useChat })
+  const flowResult = wrappedFlow.type(wrappedFlow.props)
+  assert.equal(flowResult.props.entries, originalWrapper.entries)
+  assert.equal(flowResult.props.useChatGroup, originalWrapper.useChatGroup)
+
+  const registered = f.live.get(client.HEADER_ACTIONS).component
+  const controls = registered({ sessionId: 'isolated-fixture', useChat: selector => selector({ nodes: new Map() }) })
+  controls.type(controls.props)
+  const off = effects[2]()
+  assert.equal(observed.length, 1)
+  assert.equal(observed[0].target, contentRoot)
+  assert.deepEqual([...observed[0].opts.attributeFilter], ['data-conversation-session'])
+  assert.equal(rafs.size, 1)
+  const [[firstRaf, runFirstRaf]] = [...rafs]
+  runFirstRaf(); rafs.delete(firstRaf)
+  assert.equal(rafs.size, 0)
+
+  let queried = false
+  mutationCallback([{
+    type: 'childList',
+    target: { nodeType: 1, matches: () => false, closest: () => assistantRow },
+    addedNodes: [{ nodeType: 1, matches: () => false, querySelector: () => { queried = true; return null } }],
+    removedNodes: [],
+  }])
+  assert.equal(queried, false)
+  assert.equal(rafs.size, 0)
+
+  mutationCallback([{ type: 'attributes', target: sessionRoot, addedNodes: [], removedNodes: [] }])
+  assert.equal(rafs.size, 1)
+  const [[pendingRaf]] = [...rafs]
+  off()
+  assert.deepEqual(cancelled, [pendingRaf])
+  assert.equal(disconnected, true)
+  f.dispose()
+})

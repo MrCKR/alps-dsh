@@ -10,7 +10,7 @@
 | `session_archive` | `{"session_id":"目标ID","stop_activity":false}` | 跨工作区归档另一个普通会话；默认拒绝运行中会话，传 `stop_activity: true` 会先停止活动再归档。 |
 | `session_unarchive` | `{"session_id":"目标ID"}` | 跨工作区取消归档（恢复）已归档的普通会话到原工作区位置。 |
 | `session_move` | `{"session_id":"孙会话ID","parent_id":"主会话ID"}` | 在目标会话所属工作区树内移动整个分支，返回原父会话、新父会话和新深度。要移到顶层，用 `"to_root":true` 代替 `parent_id`。 |
-| `session_send_message` | `{"session_id":"目标ID","message":"再检查一次","track":true}` | 跨工作区向未归档普通会话发送消息；`accepted` 表示原生收件箱已接纳。普通消息默认插话，跟踪任务默认排队。 |
+| `session_send_message` | `{"session_id":"目标ID","message":"再检查一次","track":true}` | 跨工作区向未归档普通会话发送消息；`accepted` 表示原生收件箱已接纳。所有消息与完成回执默认排队（`queue`），运行期间待消费的无跟踪纯通知与回执会自动合并为一条一次发送；仅在紧急叫停或纠偏目标正在执行的轮次时显式传 `mode: "steer"`。 |
 | `session_send_message` | `{"session_id":"发起方ID","reply_to":"消息ID","outcome":"completed","message":"已核对"}` | 仅任务接收方可在对应轮次报告一次，可选 `failed` 或 `blocked`。 |
 | `session_wait` | `{"message_ids":["消息ID"],"condition":"all","timeout_ms":30000}` | 等全部或任意一条任务，最多 20 条和 60 秒。传 0 读取快照。 |
 

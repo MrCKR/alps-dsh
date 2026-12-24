@@ -7,7 +7,17 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { MODULES } from '../../shared/modules.js'
 import { apply } from './host.js'
-import { address, createGitVisibility, createTreeViewStore, decode, fileAddress, groups, lanes, previewPlacement, readTreeViewPreference, route, siblingDockPane, toggleGitSidebar, tree, viewStorageKey, writeTreeViewPreference } from './model.js'
+import { absoluteFilePath, address, createGitVisibility, createTreeViewStore, decode, fileAddress, groups, lanes, previewPlacement, readTreeViewPreference, route, siblingDockPane, toggleGitSidebar, tree, viewStorageKey, writeTreeViewPreference } from './model.js'
+
+test('absoluteFilePath formats Windows drive, UNC, nested repo, and POSIX paths cleanly', () => {
+  assert.equal(absoluteFilePath('D:\\workspace\\alps-dsh', '.', 'src/modules/git-sidebar/files.jsx'), 'D:\\workspace\\alps-dsh\\src\\modules\\git-sidebar\\files.jsx')
+  assert.equal(absoluteFilePath('D:\\workspace\\alps-dsh\\', 'packages/sub', 'src/index.js'), 'D:\\workspace\\alps-dsh\\packages\\sub\\src\\index.js')
+  assert.equal(absoluteFilePath('D:/workspace/alps-dsh', '.', 'README.md'), 'D:\\workspace\\alps-dsh\\README.md')
+  assert.equal(absoluteFilePath('D:\\', '.', 'a/b.txt'), 'D:\\a\\b.txt')
+  assert.equal(absoluteFilePath('\\\\nas\\team\\repo\\', 'sub', 'dir/file.txt'), '\\\\nas\\team\\repo\\sub\\dir\\file.txt')
+  assert.equal(absoluteFilePath('/Users/dev/alps-dsh', 'packages/sub', 'src/app.js'), '/Users/dev/alps-dsh/packages/sub/src/app.js')
+  assert.equal(absoluteFilePath('/', '.', 'etc/hosts'), '/etc/hosts')
+})
 
 test('tree/list view preference persists globally in localStorage, syncs across sessions/windows, and degrades cleanly', () => {
   const data = new Map()
@@ -244,15 +254,95 @@ test('git sidebar registers one guide and a separate resource viewer, then relea
 
   tabs.push({id:'file-1'}); panes.set('file-1','pane2')
   renderPanel().props.open({repo:'.',path:'files.jsx'})
-  renderPanel().props.open({repo:'.',path:'files.jsx'},'diff')
+  renderPanel().props.open({repo:'.',path:'files.jsx'},'file')
+
+  // DiffView's openFile action opens native working file inside pane2
+  const diffUrl = address({repo:'.',path:'files.jsx'})
+  const diffView = Body({
+    ...injected, sessionId:'s1', useSessions:sel=>sel({byId:{s1:{cwd:'/repo'}}}), t:k=>k,
+    useTabInfo:()=>({panel:{id:'pane2',isFloating:false},tab:{id:'diff-1',kind:'alps-git-diff',contentId:diffUrl,visible:true,signal:new AbortController().signal,actions:{openResource:(u,o)=>opened.push([u,o])}}}),
+  })
+  diffView.props.openFile()
+
   assert.deepEqual(opened,[
-    ['dsh-resource://file/session/s1/graph.jsx',{paneId:'pane1',preferNewPane:true}],
-    ['dsh-resource://file/session/s1/files.jsx',{paneId:'pane2'}],
+    [address({repo:'.',path:'graph.jsx'}),{kind:'alps-git-diff',paneId:'pane1',preferNewPane:true}],
     [address({repo:'.',path:'files.jsx'}),{kind:'alps-git-diff',paneId:'pane2'}],
+    ['dsh-resource://file/session/s1/files.jsx',{paneId:'pane2'}],
+    ['dsh-resource://file/session/s1/files.jsx',{paneId:'pane2'}],
   ])
   cleanup.reverse().forEach(f=>f())
   assert.equal(types.size+slots.size+shortcuts.size,0)
 })
+test('clicking a file row opens Diff by default while hover and menu Open File open native preview', async () => {
+  const bundle = await build({entryPoints:[fileURLToPath(new URL('./files.jsx',import.meta.url))],format:'cjs',bundle:true,write:false,loader:{'.css':'text'},external:['react']})
+  const mod = { exports: {} }
+  const reactStub = {
+    Fragment: 'Fragment',
+    createElement: (type, props, ...children) => typeof type === 'function' ? type({ ...props, children: children.length <= 1 ? children[0] : children }) : ({ type, props: { ...props, children } }),
+    useState: init => [init, () => {}],
+    useEffect: () => {},
+    useRef: init => ({ current: init }),
+    useId: () => ':r1:',
+  }
+  new Function('module','require',bundle.outputFiles[0].text)(mod, id => id === 'react' ? reactStub : ({}))
+  const calls = []
+  let menuEntries = []
+  const copied = []
+  const prevNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { clipboard: { writeText: text => { copied.push(text) } } },
+  })
+  try {
+    const tree = mod.exports.Files({
+      kind: 'changes', title: 'Changes', asTree: false, t: (zh) => zh,
+      files: [{ path: 'src/app.js', x: ' ', y: 'M' }, { path: 'src/gone.js', x: ' ', y: 'D' }],
+      open: (data, mode) => calls.push([data, mode]),
+      resolvePath: p => absoluteFilePath('D:\\workspace\\alps-dsh', 'sub', p),
+      run: () => {}, confirm: () => {},
+      menu: (_title, entries) => { menuEntries = entries },
+    })
+    const findNodes = (node, pred, acc = []) => {
+      if (!node || typeof node !== 'object') return acc
+      if (Array.isArray(node)) { for (const c of node) findNodes(c, pred, acc); return acc }
+      if (pred(node)) acc.push(node)
+      findNodes(node.props?.children, pred, acc)
+      return acc
+    }
+    const rows = findNodes(tree, n => n.type === 'div' && n.props?.className === 'sc-row sc-file')
+    assert.equal(rows.length, 2)
+
+    // Modified file: primary click opens Diff; hover "打开文件" opens native file; context menu has Diff, Open File, Copy Absolute & Relative Path
+    const modButtons = findNodes(rows[0], n => n.type === 'button')
+    modButtons[0].props.onClick({})
+    assert.deepEqual(calls.at(-1), [{ path: 'src/app.js', staged: false, oldPath: undefined }, 'diff'])
+    const openFileBtn = modButtons.find(b => b.props?.title === '打开文件')
+    assert.ok(openFileBtn)
+    openFileBtn.props.onClick()
+    assert.deepEqual(calls.at(-1), [{ path: 'src/app.js' }, 'file'])
+    rows[0].props.onContextMenu({ preventDefault() {} })
+    assert.deepEqual(menuEntries.slice(0, 2).map(e => e[0]), ['查看差异', '打开文件'])
+    const copyAbs = menuEntries.find(e => e[0] === '复制绝对路径')
+    const copyRel = menuEntries.find(e => e[0] === '复制相对路径')
+    assert.ok(copyAbs && copyRel)
+    copyAbs[1]()
+    copyRel[1]()
+    assert.deepEqual(copied, ['D:\\workspace\\alps-dsh\\sub\\src\\app.js', 'src/app.js'])
+
+    // Deleted file: primary click opens Diff; no "打开文件" hover button or menu item; still allows Copy Absolute Path
+    const delButtons = findNodes(rows[1], n => n.type === 'button')
+    assert.equal(delButtons.find(b => b.props?.title === '打开文件'), undefined)
+    delButtons[0].props.onClick({})
+    assert.deepEqual(calls.at(-1), [{ path: 'src/gone.js', staged: false, oldPath: undefined }, 'diff'])
+    rows[1].props.onContextMenu({ preventDefault() {} })
+    assert.equal(menuEntries.some(e => e[0] === '打开文件'), false)
+    assert.equal(menuEntries.some(e => e[0] === '复制绝对路径'), true)
+  } finally {
+    if (prevNav) Object.defineProperty(globalThis, 'navigator', prevNav)
+    else delete globalThis.navigator
+  }
+})
+
 test('git route checks local origin, session directory, write mode, confirmation and disposal', async t => {
   const cwd = await mkdtemp(join(tmpdir(),'alps-scm-'))
   t.after(()=>rm(cwd,{recursive:true,force:true}))

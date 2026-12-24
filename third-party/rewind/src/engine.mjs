@@ -144,9 +144,11 @@ export class RewindEngine {
 
   async acknowledge(id,token){return this.store.lock(id,async()=>{const st=await this.store.load(id);if(st.pendingDraft?.id===token){st.pendingDraft=null;st.revision++;await this.store.save(st);}return this.state(st);});}
   async getState(id){return this.store.lock(id,async()=>{
-    // Viewing persisted history does not activate an Agent.
-    const events=this.ctx.sessions.get(id)?.snapshotEvents()??(await readNativeSession(this.ctx, id)).events;
     const st=await this.store.load(id);
+    // Viewing persisted history does not activate an Agent, and sessions with
+    // no rewind or maintenance ranges need no cold log scan at all.
+    const hasRanges=Boolean(st.hiddenRanges?.length||st.internalRanges?.length);
+    const events=hasRanges?(this.ctx.sessions.get(id)?.snapshotEvents()??(await readNativeSession(this.ctx, id)).events):[];
     return {...this.state(st,events),...(st.journal&&!this.operations.has(id)?{error:'检测到中断的撤回，请先恢复中断操作'}:{})};
   });}
   async candidates(id,before){

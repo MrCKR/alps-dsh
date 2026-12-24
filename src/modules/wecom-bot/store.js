@@ -21,6 +21,9 @@ const MAX_BINDINGS = 100
 export function validateWecomBotSettings(raw, current = DEFAULT_SETTINGS) {
   const merged = { ...current, ...(raw && typeof raw === 'object' ? raw : {}) }
   const permission = PERMISSIONS.includes(merged.permission) ? merged.permission : DEFAULT_SETTINGS.permission
+  const guestPermission = PERMISSIONS.includes(merged.guestPermission)
+    ? merged.guestPermission
+    : DEFAULT_SETTINGS.guestPermission
   const deliveryMode = DELIVERY_MODES.includes(merged.deliveryMode) ? merged.deliveryMode : DEFAULT_SETTINGS.deliveryMode
   const accessMode = ACCESS_MODES.includes(merged.accessMode) ? merged.accessMode : DEFAULT_SETTINGS.accessMode
   const ownerUserId = typeof merged.ownerUserId === 'string' ? merged.ownerUserId.trim().slice(0, 128) : ''
@@ -29,6 +32,7 @@ export function validateWecomBotSettings(raw, current = DEFAULT_SETTINGS) {
     wsUrl: normalizeWsUrl(merged.wsUrl),
     defaultCwd: normalizeCwd(merged.defaultCwd),
     permission,
+    guestPermission,
     deliveryMode,
     accessMode,
     ownerUserId,
@@ -157,26 +161,33 @@ export function openWecomBotStore(profileDir) {
 
   function checkSenderAccess(userId) {
     const uid = typeof userId === 'string' ? userId.trim() : ''
-    if (!uid) return { allowed: false, autoBoundOwner: false, reason: '无法识别发送者身份。' }
+    if (!uid) return { allowed: false, isOwner: false, autoBoundOwner: false, reason: '无法识别发送者身份。' }
     if (settings.accessMode === 'all') {
-      return { allowed: true, autoBoundOwner: false }
+      const isOwner = Boolean(settings.ownerUserId) && uid === settings.ownerUserId
+      return { allowed: true, isOwner, autoBoundOwner: false }
     }
     if (settings.accessMode === 'owner') {
       if (!settings.ownerUserId) {
         settings = { ...settings, ownerUserId: uid }
         recordActivity('auth', '首次收到消息，已自动绑定管理员账号')
         void persist()
-        return { allowed: true, autoBoundOwner: true }
+        return { allowed: true, isOwner: true, autoBoundOwner: true }
       }
-      if (uid === settings.ownerUserId || settings.allowedUsers.includes(uid)) {
-        return { allowed: true, autoBoundOwner: false }
+      if (uid === settings.ownerUserId) {
+        return { allowed: true, isOwner: true, autoBoundOwner: false }
       }
-      return { allowed: false, autoBoundOwner: false, reason: '当前机器人仅限管理员或白名单成员使用。' }
+      if (settings.allowedUsers.includes(uid)) {
+        return { allowed: true, isOwner: false, autoBoundOwner: false }
+      }
+      return { allowed: false, isOwner: false, autoBoundOwner: false, reason: '当前机器人仅限管理员或白名单成员使用。' }
     }
-    if (uid === settings.ownerUserId || settings.allowedUsers.includes(uid)) {
-      return { allowed: true, autoBoundOwner: false }
+    if (Boolean(settings.ownerUserId) && uid === settings.ownerUserId) {
+      return { allowed: true, isOwner: true, autoBoundOwner: false }
     }
-    return { allowed: false, autoBoundOwner: false, reason: '您不在该机器人的允许访问名单中。' }
+    if (settings.allowedUsers.includes(uid)) {
+      return { allowed: true, isOwner: false, autoBoundOwner: false }
+    }
+    return { allowed: false, isOwner: false, autoBoundOwner: false, reason: '您不在该机器人的允许访问名单中。' }
   }
 
   async function resetOwner() {

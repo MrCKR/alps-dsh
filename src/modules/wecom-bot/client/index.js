@@ -8,15 +8,23 @@ export const inject = []
 const h = React.createElement
 
 async function callManagement(body) {
-  const response = await fetch(MANAGEMENT_ROUTE.slice(1), {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`)
-  return data
+  const maxAttempts = body?.action === 'status' ? 4 : 1
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const response = await fetch(MANAGEMENT_ROUTE.slice(1), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (response.status === 404 && attempt < maxAttempts) {
+      await new Promise(resolve => setTimeout(resolve, 250 * attempt))
+      continue
+    }
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`)
+    return data
+  }
+  throw new Error('HTTP 404')
 }
 
 function statusBadgeInfo(connection, t) {
@@ -60,6 +68,7 @@ export function WecomBotSettings({ t, disabled }) {
       wsUrl: s.wsUrl || DEFAULT_WS_URL,
       defaultCwd: s.defaultCwd || '',
       permission: s.permission || 'default',
+      guestPermission: s.guestPermission || 'read-only',
       deliveryMode: s.deliveryMode || 'steer',
       accessMode: s.accessMode || 'owner',
       ownerUserId: s.ownerUserId || '',
@@ -111,7 +120,13 @@ export function WecomBotSettings({ t, disabled }) {
     return h('div', { className: 'wbot-panel' },
       h('style', null, CSS),
       error
-        ? h('div', { className: 'wbot-error', role: 'alert' }, error)
+        ? h('div', { className: 'wbot-row' },
+          h('div', { className: 'wbot-error wbot-grow', role: 'alert' }, error),
+          h('button', {
+            type: 'button', className: 'wbot-btn', disabled: Boolean(disabled || busy),
+            onClick: () => run({ action: 'status' }),
+          }, t('wecomBot.refresh')),
+        )
         : h('div', { className: 'wbot-muted' }, t('settings.loading')),
     )
   }
@@ -122,6 +137,9 @@ export function WecomBotSettings({ t, disabled }) {
   const bindings = state.bindings || []
   const activity = state.activity || []
   const workspaces = state.workspaces || []
+  const fallbackCwd = state.fallbackCwd || ''
+  const hostOutdated = !state.fallbackCwd || !('guestPermission' in savedSettings)
+  const cwdOptions = [...new Set([fallbackCwd, ...workspaces].filter(Boolean))]
 
   const save = () => run({
     action: 'save',
@@ -132,6 +150,7 @@ export function WecomBotSettings({ t, disabled }) {
       wsUrl: draft.wsUrl,
       defaultCwd: draft.defaultCwd,
       permission: draft.permission,
+      guestPermission: draft.guestPermission,
       deliveryMode: draft.deliveryMode,
       accessMode: draft.accessMode,
       ownerUserId: draft.ownerUserId,
@@ -166,6 +185,7 @@ export function WecomBotSettings({ t, disabled }) {
       }, t('wecomBot.disconnect')),
     ),
 
+    hostOutdated && h('div', { className: 'wbot-error', role: 'alert' }, t('wecomBot.hostOutdated')),
     (error || state.connection?.lastError) && h('div', { className: 'wbot-error', role: 'alert' },
       error || state.connection.lastError),
     notice && h('div', { className: 'wbot-notice', role: 'status' }, notice),
@@ -226,12 +246,12 @@ export function WecomBotSettings({ t, disabled }) {
           t('wecomBot.defaultCwd'),
           h('input', {
             type: 'text', disabled: locked, list: 'wbot-workspaces-list',
-            placeholder: workspaces[0] || t('wecomBot.defaultCwdPlaceholder'),
+            placeholder: fallbackCwd || t('wecomBot.defaultCwdPlaceholder'),
             value: draft.defaultCwd,
             onChange: e => setDraft(prev => ({ ...prev, defaultCwd: e.target.value })),
           }),
-          workspaces.length > 0 && h('datalist', { id: 'wbot-workspaces-list' },
-            ...workspaces.map(ws => h('option', { key: ws, value: ws })),
+          cwdOptions.length > 0 && h('datalist', { id: 'wbot-workspaces-list' },
+            ...cwdOptions.map(ws => h('option', { key: ws, value: ws })),
           ),
         ),
         h('label', { className: 'wbot-field' },
@@ -243,6 +263,18 @@ export function WecomBotSettings({ t, disabled }) {
             h('option', { value: 'default' }, t('wecomBot.permDefault')),
             h('option', { value: 'read-only' }, t('wecomBot.permReadOnly')),
             h('option', { value: 'workspace-write' }, t('wecomBot.permWorkspaceWrite')),
+            h('option', { value: 'danger-full-access' }, t('wecomBot.permFullAccess')),
+          ),
+        ),
+        h('label', { className: 'wbot-field' },
+          t('wecomBot.guestPermission'),
+          h('select', {
+            disabled: locked, value: draft.guestPermission,
+            onChange: e => setDraft(prev => ({ ...prev, guestPermission: e.target.value })),
+          },
+            h('option', { value: 'read-only' }, t('wecomBot.permReadOnly')),
+            h('option', { value: 'workspace-write' }, t('wecomBot.permWorkspaceWrite')),
+            h('option', { value: 'default' }, t('wecomBot.permDefault')),
             h('option', { value: 'danger-full-access' }, t('wecomBot.permFullAccess')),
           ),
         ),
@@ -269,7 +301,7 @@ export function WecomBotSettings({ t, disabled }) {
         ),
       ),
 
-      draft.accessMode !== 'all' && h('div', { className: 'wbot-grid' },
+      h('div', { className: 'wbot-grid' },
         h('div', { className: 'wbot-field' },
           h('div', { className: 'wbot-row' },
             h('span', { className: 'wbot-grow' }, t('wecomBot.ownerUserId')),
@@ -284,7 +316,7 @@ export function WecomBotSettings({ t, disabled }) {
             onChange: e => setDraft(prev => ({ ...prev, ownerUserId: e.target.value })),
           }),
         ),
-        h('label', { className: 'wbot-field' },
+        draft.accessMode !== 'all' && h('label', { className: 'wbot-field' },
           t('wecomBot.allowedUsers'),
           h('input', {
             type: 'text', disabled: locked,

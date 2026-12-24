@@ -1,28 +1,26 @@
 # 项目级插件
 
-在「设置 → alps-dsh」打开「项目级插件」，打开某个工作区的会话时，DSH 自动加载该工作区自己的 DSH Bundle。项目插件向该项目的会话贡献 AI 工具、提示词和右侧栏标签页，随项目源码一起维护。放置方式、Bundle 写法和迁移步骤见 [项目级插件说明](../../../docs/PROJECT-PLUGINS.md)。
+在「设置 → alps-dsh」打开「项目级插件」，打开某个工作区（或其子目录、关联 Git worktree）的会话时，DSH 自动发现、隔离挂载并热重载该工作区自己的插件。支持单文件 Host 工具（`.dsh/.alps-dsh/*.mjs`）、免 `cordis.patch.yml` 的包目录以及完整 DSH Bundle。完整规范见 [项目级插件说明](../../../docs/PROJECT-PLUGINS.md)。
 
-## 本模块做什么
+## 模块结构
 
-- `discovery.js` 扫描工作区根目录的 `.dsh/.alps-dsh/`。该目录本身可以是一个 Bundle，也可以放多个一级子目录，每个子目录提供一个 Bundle。发现过程只接受普通文件和目录，拒绝符号链接、越界路径、别名和超大文件。
-- `runtime.js` 按会话原始目录把 Bundle 绑定到对应 Agent 作用域，缓存扫描结果，并按内容版本号决定是否重建。
-- `native-host.js` 用原生 Loader 解析 Bundle 的 patch、把 Host 条目挂到当前 Agent 作用域，并核对宿主版本与平台。
-- `host.js` 注册 Client 请求路由，校验来源、请求体和会话归属。
-- `client.js` 为前台会话隔离右侧栏服务与四个原生插槽，会话切换时整体撤销注册。
-- `client-runtime.js` 在 Client 侧维护扫描状态、失败记录和重新加载入口。
+- `store.js`：在 `profileContext.dir/alps-dsh/project-plugins.json` 原子持久化按工作区、按 Bundle 的启停状态。
+- `discovery.js`：扫描 `.dsh/.alps-dsh/`，支持单文件 `.mjs`/`.js` 插件（含共享辅助目录哈希）、免 patch 包目录、纯 Client Bundle 与完整 Bundle；递归哈希文件内容生成 `revision`，读取 `locale/{zh,en}.json` 显示元数据，并提供带边界校验的 `readBundleAsset()`。
+- `native-host.js`：用原生 Loader 挂载条目；通过 `node:module` `registerHooks` 向 Bundle 内传递 ESM `import` 注入 `?alps-project-revision=<rev>` 实现免重启热更新；通过 `isolate('projectPlugin')` 提供 Host `ctx.projectPlugin`（`handle()` + `emit()`）。
+- `runtime.js`：最深工作区祖先匹配与 `workspace.sessionIds` 回退匹配、文件监听驱动刷新、带 `eventSeq` 游标的 `watch` 长轮询（同时支持热重载通知与 `emit` 实时推送）、`toggle`、`asset` 与非阻塞 `call` RPC 调度。
+- `host.js`：注册 `/api/alps-dsh/project-plugins` 路由，校验来源与请求结构，维护带防抖和重建保护的 `.dsh/.alps-dsh` 文件监听。
+- `client-runtime.js`：管理前台会话生命周期、依赖排序、样式回收、`autoWatch` 长轮询（状态变化自动重载、实时事件就地派发不重置 UI）与 `toggle()` 接口。
+- `client.js`：隔离并守卫受支持的会话级插槽、前台根列表插槽（含自定义 `tool.call.toolview`、`contextMenu.icon` 与内置工具保护）、Client `ctx.projectPlugin`（`call` / `on` / `readAsset` / `assetUrl`）及会话守卫的 `locale`、`shortcuts`、`contextMenus`、`theme`（仅限 `overrideTokens`/`register`）、`layout`、`uiConversation`，并在会话顶栏按需渲染管理浮层。
 
 ## 运行边界
 
-项目插件代码与 DSH 运行在同一个 Node 进程里，拥有宿主进程的权限。Agent 作用域能隔离注册范围，不能限制文件系统权限。只加载自己维护过的项目 Bundle。
-
-单个 Bundle 的加载失败会显示在右侧栏的「更多工具」中，同一版本的失败不会自动重试。修改项目插件后打开会话或选择「重新加载项目插件」重试。Host 的 ESM 静态依赖遵循 Node 缓存规则，改动入口依赖后可能需要重启 DSH。
+项目插件与 DSH 在同一 Node 进程运行，拥有宿主权限；Agent 作用域与 isolate 仅隔离注册范围与服务。单插件失败按 `revision` 熔断，保存修改后自动重载。
 
 ## 开发验证
 
-`pnpm run check` 运行整包检查，覆盖本模块的发现与运行时单测。
-
 ```sh
+pnpm run check
 pnpm run test:project-plugins-host
 ```
 
-这条命令使用当前安装的 DSH 运行两个同名 Bundle 的隔离测试，在临时目录里核对自动加载、原生工具、提示词、来源校验和卸载。它需要 `DSH_NODE_EXECUTABLE` 与 `DSH_INSTALL_DIR` 指向正在运行的宿主，和 `test:rewind-host` 一样单独执行，不在 `pnpm run check` 内。
+`test:project-plugins-host` 需要 `DSH_NODE_EXECUTABLE` 与 `DSH_INSTALL_DIR` 指向正在运行的宿主，在临时目录验证双项目隔离、ESM 子模块热重载、单文件插件与实时 `emit`/`watch` 推送、子目录会话命中、RPC、启停与清理。

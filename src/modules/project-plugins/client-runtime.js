@@ -1,6 +1,7 @@
 const ROUTE = 'api/alps-dsh/project-plugins'
 const PACKAGE_ID = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/
 const MAX_SOURCE_LENGTH = 8 * 1024 * 1024
+const MAX_CACHED_SOURCES = 32
 
 export function clientModuleId(id) {
   return `alps-dsh/project-client/${id}`
@@ -15,7 +16,8 @@ function descriptorList(payload) {
   }
   const seen = new Set()
   const clients = []
-  if (payload.status === 'ready') for (const { id: bundleId, revision: bundleRevision, client } of payload.bundles) {
+  const bundles = payload.bundles.map(bundle => ({ ...bundle, enabled: bundle?.enabled !== false }))
+  if (payload.status === 'ready') for (const { id: bundleId, revision: bundleRevision, enabled, client } of bundles) {
     if (client === undefined) continue
     if (typeof bundleId !== 'string' || !bundleId || typeof bundleRevision !== 'string' || !bundleRevision
       || typeof client?.id !== 'string' || !PACKAGE_ID.test(client.id)
@@ -28,9 +30,9 @@ function descriptorList(payload) {
       }
     }
     seen.add(client.id)
-    clients.push({ ...client, bundleId, bundleRevision })
+    if (enabled) clients.push({ ...client, bundleId, bundleRevision })
   }
-  return { ...payload, clients }
+  return { ...payload, bundles, clients }
 }
 
 export function requestProjectClient(fetch, base, payload, signal) {
@@ -154,13 +156,39 @@ function retainStyles(document, id, packageId, before) {
   }
 }
 
+function sleepAbortable(ms, signal) {
+  if (signal.aborted) return Promise.resolve()
+  return new Promise(resolve => {
+    const onAbort = () => { clearTimeout(timer); resolve() }
+    const timer = setTimeout(() => { signal.removeEventListener('abort', onAbort); resolve() }, ms)
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
 /** Own the page-local selection, source requests and serialized native fiber teardown. */
-export function createProjectClientRuntime({ request, modules, browserWindow, mount, selected, logger }) {
+export function createProjectClientRuntime({ request, modules, browserWindow, mount, selected, logger, autoWatch = false }) {
   let snapshot = { status: 'unavailable' }
   let operation
   let queue = Promise.resolve()
   let disposed = false
   const listeners = new Set()
+  const sourceCache = new Map()
+  function sourceCacheKey(workspaceId, client) {
+    return `${workspaceId}\0${client.bundleId}\0${client.bundleRevision}\0${client.id}\0${client.revision}`
+  }
+  function readCachedSource(key) {
+    if (!sourceCache.has(key)) return undefined
+    const value = sourceCache.get(key)
+    sourceCache.delete(key)
+    sourceCache.set(key, value)
+    return value
+  }
+  function writeCachedSource(key, source) {
+    if (typeof source !== 'string' || !source) return
+    if (sourceCache.has(key)) sourceCache.delete(key)
+    else if (sourceCache.size >= MAX_CACHED_SOURCES) sourceCache.delete(sourceCache.keys().next().value)
+    sourceCache.set(key, source)
+  }
   function publish(next) {
     snapshot = next
     for (const listener of listeners) void containCleanup(listener, logger)
@@ -178,9 +206,38 @@ export function createProjectClientRuntime({ request, modules, browserWindow, mo
     await containCleanup(() => removeStyles(browserWindow.document, record.id, logger), logger)
     await containCleanup(() => modules.invalidate(record.id), logger)
   }
+  function subscribeEvent(owner, bundleId, event, listener) {
+    const key = `${bundleId}\0${event}`
+    let set = owner.listeners.get(key)
+    if (!set) {
+      set = new Set()
+      owner.listeners.set(key, set)
+    }
+    set.add(listener)
+    let removed = false
+    return () => {
+      if (removed) return
+      removed = true
+      set.delete(listener)
+      if (!set.size && owner.listeners.get(key) === set) owner.listeners.delete(key)
+    }
+  }
+  function dispatchEvents(owner, events) {
+    for (const item of events) {
+      if (!item || typeof item.bundleId !== 'string' || typeof item.event !== 'string') continue
+      for (const key of [`${item.bundleId}\0${item.event}`, `${item.bundleId}\0*`]) {
+        const set = owner.listeners.get(key)
+        if (!set) continue
+        for (const fn of [...set]) {
+          void containCleanup(() => fn(item.data, item.event), logger)
+        }
+      }
+    }
+  }
   function retire(owner) {
     if (!owner) return
     owner.controller.abort()
+    owner.listeners?.clear()
     for (const record of owner.records) void withdraw(record)
     const cleanup = async () => {
       for (const record of [...owner.records].reverse()) await disposeRecord(record)
@@ -197,7 +254,7 @@ export function createProjectClientRuntime({ request, modules, browserWindow, mo
       return queue
     }
     const controller = new AbortController()
-    const owner = { sessionId, controller, signal: controller.signal, records: [] }
+    const owner = { sessionId, controller, signal: controller.signal, records: [], listeners: new Map() }
     operation = owner
     const active = () => current(owner)
     publish({ status: 'loading', sessionId })
@@ -207,10 +264,20 @@ export function createProjectClientRuntime({ request, modules, browserWindow, mo
       if (!active()) return
       const errors = []
       const clients = orderedClients(list.clients, errors)
-      const sources = await Promise.allSettled(clients.map(client => Promise.resolve().then(() => request({
-        action: 'source', sessionId, bundleId: client.bundleId, revision: client.bundleRevision,
-        clientId: client.id, clientRevision: client.revision,
-      }, signal))))
+      const sources = await Promise.allSettled(clients.map(client => {
+        const cacheKey = sourceCacheKey(list.workspaceId, client)
+        if (action !== 'reload') {
+          const cached = readCachedSource(cacheKey)
+          if (cached !== undefined) return Promise.resolve({ source: cached })
+        }
+        return Promise.resolve().then(() => request({
+          action: 'source', sessionId, bundleId: client.bundleId, revision: client.bundleRevision,
+          clientId: client.id, clientRevision: client.revision,
+        }, signal)).then(response => {
+          writeCachedSource(cacheKey, response?.source)
+          return response
+        })
+      }))
       if (!active()) return
       const requestedIds = new Map(list.clients.map(client => [client.id, clientModuleId(client.id)]))
       const valid = new Set()
@@ -264,7 +331,10 @@ export function createProjectClientRuntime({ request, modules, browserWindow, mo
             }
             const exports = await modules.import(id)
             if (!active()) return
-            record.lease = mount(nativePlugin(exports, client.id), { active, sessionId, client })
+            record.lease = mount(nativePlugin(exports, client.id), {
+              active, sessionId, client, signal,
+              onEvent: (event, fn) => subscribeEvent(owner, client.bundleId, event, fn),
+            })
             await record.lease.ready
             if (!active()) return
           } catch (error) {
@@ -273,7 +343,12 @@ export function createProjectClientRuntime({ request, modules, browserWindow, mo
             errors.push({ id: client.id, message: errorMessage(error) })
           }
         }
-        if (active()) publish({ ...list, sessionId, errors })
+        if (active()) {
+          publish({ ...list, sessionId, errors })
+          if (autoWatch && typeof list.stateRev === 'string') {
+            void watchLoop(owner, sessionId, list.stateRev, list.eventSeq ?? 0)
+          }
+        }
       }
       const run = queue.then(result)
       queue = run.catch(() => {})
@@ -281,6 +356,33 @@ export function createProjectClientRuntime({ request, modules, browserWindow, mo
     })().catch(error => {
       if (active()) publish({ status: 'error', sessionId, message: errorMessage(error) })
     })
+  }
+  async function watchLoop(owner, sessionId, watchedRev, initialEventSeq = 0) {
+    const active = () => current(owner)
+    let eventSeq = typeof initialEventSeq === 'number' ? initialEventSeq : 0
+    while (active()) {
+      try {
+        const update = await request({ action: 'watch', sessionId, since: watchedRev, eventSeq }, owner.signal)
+        if (!active()) return
+        if (Array.isArray(update?.events) && update.events.length) {
+          eventSeq = typeof update.eventSeq === 'number'
+            ? update.eventSeq
+            : Math.max(eventSeq, ...update.events.map(item => item?.seq ?? 0))
+          if (!update.changed || update.stateRev === watchedRev) {
+            dispatchEvents(owner, update.events)
+          }
+        } else if (typeof update?.eventSeq === 'number' && update.eventSeq > eventSeq) {
+          eventSeq = update.eventSeq
+        }
+        if (update?.changed && update.stateRev !== watchedRev) {
+          void start(sessionId, 'list')
+          return
+        }
+      } catch {
+        if (!active()) return
+        await sleepAbortable(1500, owner.signal)
+      }
+    }
   }
   function syncSelection() {
     const sessionId = selected.getSnapshot()
@@ -294,6 +396,14 @@ export function createProjectClientRuntime({ request, modules, browserWindow, mo
     refresh(observed) {
       if (snapshot === observed) return start(observed.sessionId, 'reload')
     },
+    async toggle(bundleId, enabled) {
+      const sessionId = selected.getSnapshot()
+      if (!sessionId || disposed) return
+      await request({ action: 'toggle', sessionId, bundleId, enabled: Boolean(enabled) })
+      if (!disposed && selected.getSnapshot() === sessionId) {
+        return start(sessionId, 'list')
+      }
+    },
     dispose() {
       if (disposed) return queue
       disposed = true
@@ -301,6 +411,7 @@ export function createProjectClientRuntime({ request, modules, browserWindow, mo
       retire(operation)
       operation = undefined
       listeners.clear()
+      sourceCache.clear()
       return queue
     },
   }

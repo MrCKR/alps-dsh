@@ -6,9 +6,9 @@ var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __export = (target, all) => {
-  for (var name2 in all)
-    __defProp(target, name2, { get: all[name2], enumerable: true });
+var __export = (target, all3) => {
+  for (var name2 in all3)
+    __defProp(target, name2, { get: all3[name2], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -31,8 +31,8 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/client/index.js
 var index_exports = {};
 __export(index_exports, {
-  apply: () => apply14,
-  inject: () => inject14
+  apply: () => apply15,
+  inject: () => inject15
 });
 module.exports = __toCommonJS(index_exports);
 
@@ -145,6 +145,14 @@ var MODULES = Object.freeze([
     defaultEnabled: false,
     titleKey: "module.wecomBot.title",
     descriptionKey: "module.wecomBot.description"
+  }),
+  Object.freeze({
+    id: "tvRemote",
+    runtime: "both",
+    configKey: "tvRemoteEnabled",
+    defaultEnabled: false,
+    titleKey: "module.tvRemote.title",
+    descriptionKey: "module.tvRemote.description"
   })
 ]);
 var RETIRED_CONFIG_KEYS = Object.freeze([
@@ -221,8 +229,8 @@ var zh = {
   "geminiWeb.image.title": "\u751F\u56FE\u8BBE\u7F6E\uFF08\u4EC5\u672C\u673A\uFF09",
   "geminiWeb.image.running": "\u7AEF\u53E3\u76D1\u542C\u4E2D",
   "geminiWeb.image.stopped": "\u5DF2\u6682\u505C\uFF0C\u7AEF\u53E3\u672A\u76D1\u542C",
-  "geminiWeb.image.generationPaused": "\u6587\u751F\u56FE\u6682\u4E0D\u53EF\u7528\u3002\u8BF7\u5728\u751F\u56FE\u8D26\u53F7\u4E0B\u5237\u65B0\u6A21\u578B\uFF0C\u542F\u7528 {model} \u540E\u91CD\u65B0\u68C0\u6D4B\u3002",
-  "geminiWeb.image.editingPaused": "\u7F16\u8F91\u6682\u4E0D\u53EF\u7528\u3002\u8BF7\u5728\u751F\u56FE\u8D26\u53F7\u4E0B\u5237\u65B0\u6A21\u578B\uFF0C\u542F\u7528 4 Neon \u540E\u91CD\u65B0\u68C0\u6D4B\u3002",
+  "geminiWeb.image.generationPaused": "\u6587\u751F\u56FE\u6682\u672A\u5C31\u7EEA\uFF1A\u6240\u9009\u8D26\u53F7\u7684 {model} \u4E0D\u53EF\u7528\u6216\u5DF2\u5173\u95ED\u3002\u751F\u56FE\u65F6\u4F1A\u81EA\u52A8\u68C0\u67E5\u7F3A\u5931\u7684\u6A21\u578B\u3002",
+  "geminiWeb.image.editingPaused": "\u7F16\u8F91\u6682\u672A\u5C31\u7EEA\uFF1A\u6240\u9009\u8D26\u53F7\u7684 4 Neon \u4E0D\u53EF\u7528\u6216\u5DF2\u5173\u95ED\u3002\u7F16\u8F91\u65F6\u4F1A\u81EA\u52A8\u68C0\u67E5\u7F3A\u5931\u7684\u6A21\u578B\u3002",
   "geminiWeb.image.retryNote": "\u6838\u5BF9\u8D26\u53F7\u548C\u7AEF\u53E3\u540E\uFF0C\u53EF\u76F4\u63A5\u91CD\u65B0\u4FDD\u5B58\u4EE5\u542F\u52A8\u670D\u52A1\u3002\u82E5\u539F\u7ED1\u5B9A\u5DF2\u5931\u6548\uFF0C\u4FDD\u5B58\u4F1A\u91CD\u65B0\u5173\u8054\u6240\u9009\u8D26\u53F7\uFF0C\u8BF7\u5728\u5DE5\u4F5C\u53F0\u66F4\u65B0 API Key\u3002",
   "geminiWeb.image.restartNote": "\u4FDD\u5B58\u4F1A\u91CD\u542F\u76D1\u542C\uFF0C\u53EF\u80FD\u4E2D\u65AD\u5F53\u524D\u8BF7\u6C42\u3002\u5207\u6362\u8D26\u53F7\u6216\u8F6E\u6362\u4F1A\u66F4\u6362 API Key\uFF0C\u8BF7\u540C\u6B65\u66F4\u65B0\u5DE5\u4F5C\u53F0\u6E20\u9053\u3002",
   "geminiWeb.image.pendingChannel": "\u8D26\u53F7\u6216\u7AEF\u53E3\u5C1A\u672A\u4FDD\u5B58\u3002\u8BF7\u5148\u4FDD\u5B58\u6216\u53D6\u6D88\u66F4\u6539\uFF0C\u518D\u590D\u5236 Base URL \u548C API Key\u3002",
@@ -482,8 +490,8 @@ var en = {
   "geminiWeb.image.title": "Image settings (local only)",
   "geminiWeb.image.running": "Listening on local port",
   "geminiWeb.image.stopped": "Paused, port not listening",
-  "geminiWeb.image.generationPaused": "Generation unavailable. Refresh models for the image account, enable {model} and check again.",
-  "geminiWeb.image.editingPaused": "Editing unavailable. Refresh models for the image account, enable 4 Neon and check again.",
+  "geminiWeb.image.generationPaused": "Generation not ready: {model} is unavailable or disabled for this account. Missing models are checked automatically when generating.",
+  "geminiWeb.image.editingPaused": "Editing not ready: 4 Neon is unavailable or disabled for this account. Missing models are checked automatically when editing.",
   "geminiWeb.image.retryNote": "Check the account and port, then save again to start the service. If the old binding expired, saving links the selected account again. Update the API Key in the workbench.",
   "geminiWeb.image.restartNote": "Saving restarts the listener and can interrupt requests. Switching accounts or rotating the key changes the API Key. Update the workbench channel afterward.",
   "geminiWeb.image.pendingChannel": "Save or discard account and port changes before copying the Base URL and API Key.",
@@ -865,9 +873,10 @@ var zh3 = {
   "wecomBot.clearSecret": "\u6E05\u9664\u5DF2\u4FDD\u5B58\u5BC6\u94A5",
   "wecomBot.wsUrl": "\u957F\u8FDE\u63A5\u5730\u5740\uFF08\u79C1\u6709\u5316\u90E8\u7F72\u53EF\u6539\uFF09",
   "wecomBot.behaviorTitle": "\u4F1A\u8BDD\u4E0E\u8BBF\u95EE\u63A7\u5236",
-  "wecomBot.defaultCwd": "\u9ED8\u8BA4\u5DE5\u4F5C\u533A\u76EE\u5F55\uFF08\u7559\u7A7A\u81EA\u52A8\u53D6\u9996\u4E2A\u5DF2\u6CE8\u518C\u5DE5\u4F5C\u533A\uFF09",
-  "wecomBot.defaultCwdPlaceholder": "\u4F8B\u5982 D:\\workspace\\alps-dsh",
-  "wecomBot.permission": "\u65B0\u5EFA\u4F1A\u8BDD\u6743\u9650\u9884\u8BBE",
+  "wecomBot.defaultCwd": "\u9ED8\u8BA4\u5DE5\u4F5C\u533A\u76EE\u5F55\uFF08\u7559\u7A7A\u4F7F\u7528\u7CFB\u7EDF Temp \u4E0B\u7684 dsh \u76EE\u5F55\uFF09",
+  "wecomBot.defaultCwdPlaceholder": "\u7559\u7A7A\u9ED8\u8BA4\u4F7F\u7528\u7CFB\u7EDF Temp\\dsh",
+  "wecomBot.permission": "\u7BA1\u7406\u5458\u4F1A\u8BDD\u6743\u9650\u9884\u8BBE",
+  "wecomBot.guestPermission": "\u975E\u7BA1\u7406\u5458\uFF08\u5176\u4ED6\u4EBA\uFF09\u6743\u9650\u9884\u8BBE",
   "wecomBot.permDefault": "\u8DDF\u968F DSH \u9ED8\u8BA4\u9884\u8BBE",
   "wecomBot.permReadOnly": "\u53EA\u8BFB\uFF08read-only\uFF09",
   "wecomBot.permWorkspaceWrite": "\u5DE5\u4F5C\u533A\u8BFB\u5199\uFF08workspace-write\uFF09",
@@ -879,13 +888,14 @@ var zh3 = {
   "wecomBot.accessOwner": "\u7BA1\u7406\u5458\u81EA\u52A8\u7ED1\u5B9A\uFF08\u9996\u6B21\u53D1\u6D88\u606F\u8005\u81EA\u52A8\u6210\u4E3A\u7BA1\u7406\u5458\uFF09+ \u767D\u540D\u5355",
   "wecomBot.accessAllowlist": "\u4EC5\u9650\u4E0B\u65B9\u7BA1\u7406\u5458\u4E0E\u767D\u540D\u5355 UserID",
   "wecomBot.accessAll": "\u5141\u8BB8\u6240\u6709\u80FD\u8BBF\u95EE\u8BE5\u673A\u5668\u4EBA\u7684\u4F01\u5FAE\u6210\u5458",
-  "wecomBot.ownerUserId": "\u7BA1\u7406\u5458\u4F01\u5FAE UserID\uFF08\u7559\u7A7A\u5219\u7531\u4E0B\u4E00\u4F4D\u53D1\u6D88\u606F\u8005\u81EA\u52A8\u7ED1\u5B9A\uFF09",
+  "wecomBot.ownerUserId": "\u7BA1\u7406\u5458\u4F01\u5FAE UserID\uFF08\u7528\u4E8E\u533A\u5206\u7BA1\u7406\u5458\u4E0E\u8BBF\u5BA2\u6743\u9650\uFF1B\u7BA1\u7406\u5458\u6A21\u5F0F\u4E0B\u7559\u7A7A\u81EA\u52A8\u7ED1\u5B9A\u9996\u4F4D\u53D1\u6D88\u606F\u8005\uFF09",
   "wecomBot.resetOwner": "\u91CD\u7F6E\u81EA\u52A8\u7ED1\u5B9A",
   "wecomBot.allowedUsers": "\u989D\u5916\u5141\u8BB8\u7684\u767D\u540D\u5355 UserID\uFF08\u9017\u53F7\u6216\u7A7A\u683C\u5206\u9694\uFF09",
   "wecomBot.welcomeText": "\u9996\u6B21\u8FDB\u5165\u5355\u804A\u6B22\u8FCE\u8BED\uFF08\u7559\u7A7A\u4E0D\u53D1\u9001\uFF09",
   "wecomBot.showToolProgress": "\u5728\u4F01\u5FAE\u6D41\u5F0F\u56DE\u590D\u6C14\u6CE1\u4E2D\u5B9E\u65F6\u663E\u793A\u5DE5\u5177\u6267\u884C\u8FDB\u5EA6",
   "wecomBot.saveBtn": "\u4FDD\u5B58\u5E76\u5E94\u7528",
   "wecomBot.saved": "\u8BBE\u7F6E\u5DF2\u4FDD\u5B58\u5E76\u540C\u6B65\u957F\u8FDE\u63A5\u3002",
+  "wecomBot.hostOutdated": "\u68C0\u6D4B\u5230\u5BBF\u4E3B\u8FDB\u7A0B\u4ECD\u5728\u8FD0\u884C\u65E7\u7248\u540E\u53F0\u4EE3\u7801\uFF08\u4EC5\u5F00\u5173\u63D2\u4EF6\u4E0D\u4F1A\u5237\u65B0 Node ESM \u7F13\u5B58\uFF09\uFF0C\u8BF7\u70B9\u51FB\u53F3\u4E0A\u89D2\u300C\u91CD\u542F\u300D\u91CD\u542F DSH \u540E\u518D\u89E3\u7ED1\u91CD\u53D1\u3002",
   "wecomBot.bindingsTitle": "\u5DF2\u7ED1\u5B9A\u7684\u4F01\u5FAE\u804A\u5929\u4F1A\u8BDD\uFF08{count}\uFF09",
   "wecomBot.bindingsEmpty": "\u6682\u672A\u521B\u5EFA\u4F1A\u8BDD\u7ED1\u5B9A\u3002\u5728\u4F01\u4E1A\u5FAE\u4FE1\u4E2D\u7ED9\u673A\u5668\u4EBA\u53D1\u4E00\u6761\u6D88\u606F\u5373\u53EF\u81EA\u52A8\u521B\u5EFA\u5E76\u5173\u8054\u672C\u5730 DSH \u4F1A\u8BDD\u3002",
   "wecomBot.unbind": "\u89E3\u7ED1",
@@ -922,9 +932,10 @@ var en3 = {
   "wecomBot.clearSecret": "Clear saved secret",
   "wecomBot.wsUrl": "WebSocket URL",
   "wecomBot.behaviorTitle": "Session & Access Control",
-  "wecomBot.defaultCwd": "Default Workspace Directory (blank uses first workspace)",
-  "wecomBot.defaultCwdPlaceholder": "e.g. D:\\workspace\\alps-dsh",
-  "wecomBot.permission": "Permission Preset for New Sessions",
+  "wecomBot.defaultCwd": "Default Workspace Directory (blank uses system temp/dsh)",
+  "wecomBot.defaultCwdPlaceholder": "Blank defaults to system temp/dsh",
+  "wecomBot.permission": "Owner Session Permission Preset",
+  "wecomBot.guestPermission": "Non-Owner (Guest) Permission Preset",
   "wecomBot.permDefault": "Follow DSH Default",
   "wecomBot.permReadOnly": "Read-only",
   "wecomBot.permWorkspaceWrite": "Workspace Write",
@@ -936,13 +947,14 @@ var en3 = {
   "wecomBot.accessOwner": "Auto-bind first sender as owner + allowlist",
   "wecomBot.accessAllowlist": "Explicit owner & allowlist UserIDs only",
   "wecomBot.accessAll": "Anyone who can message this WeCom bot",
-  "wecomBot.ownerUserId": "Owner WeCom UserID (blank auto-binds next sender)",
+  "wecomBot.ownerUserId": "Owner WeCom UserID (distinguishes owner vs guest permission; blank auto-binds in owner mode)",
   "wecomBot.resetOwner": "Reset Owner",
   "wecomBot.allowedUsers": "Allowed WeCom UserIDs (comma or space separated)",
   "wecomBot.welcomeText": "Welcome Message on Enter Chat (blank disables)",
   "wecomBot.showToolProgress": "Show live tool execution progress inside streaming bubbles",
   "wecomBot.saveBtn": "Save & Apply",
   "wecomBot.saved": "Settings saved and WebSocket synced.",
+  "wecomBot.hostOutdated": "Host process is still running an older backend bundle (toggling the plugin does not clear Node ESM cache). Click Restart in the top-right corner of DSH.",
   "wecomBot.bindingsTitle": "Bound WeCom Chat Sessions ({count})",
   "wecomBot.bindingsEmpty": "No chat bindings yet. Send a message to your bot in WeCom to automatically create a DSH session.",
   "wecomBot.unbind": "Unbind",
@@ -955,11 +967,1117 @@ var en3 = {
   "wecomBot.clearActivity": "Clear"
 };
 
-// src/platform/locales.js
+// src/modules/tv-remote/client/session-nav.js
 var zh4 = {
+  "tvRemote.nav.sessions": "\u4F1A\u8BDD",
+  "tvRemote.nav.workspaces": "\u5DE5\u4F5C\u533A",
+  "tvRemote.nav.newWorkspace": "\u9009\u62E9\u65B0\u4F1A\u8BDD\u7684\u5DE5\u4F5C\u533A",
+  "tvRemote.nav.ungrouped": "\u672A\u5206\u7EC4",
+  "tvRemote.nav.blank": "\u65B0\u4F1A\u8BDD",
+  "tvRemote.nav.current": "\u5F53\u524D",
+  "tvRemote.nav.empty": "\u6682\u65E0\u53EF\u7528\u9879",
+  "tvRemote.nav.emptyGroup": "\u6B64\u5DE5\u4F5C\u533A\u6CA1\u6709\u53EF\u6253\u5F00\u7684\u4F1A\u8BDD",
+  "tvRemote.nav.unavailable": "\u76EE\u6807\u5DF2\u4E0D\u53EF\u7528\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5217\u8868",
+  "tvRemote.nav.sessionHint": "OK / \u2192 \u8FDB\u5165 \xB7 \u2190 \u6536\u8D77 \xB7 \u53CC\u51FB \u2191\u2193 \u5207\u6362\u5DE5\u4F5C\u533A",
+  "tvRemote.nav.workspaceHint": "OK / \u2192 \u5C55\u5F00\u4F1A\u8BDD \xB7 \u8FD4\u56DE\u9000\u51FA",
+  "tvRemote.nav.newHint": "OK \u65B0\u5EFA\u4F1A\u8BDD \xB7 \u8FD4\u56DE\u53D6\u6D88",
+  "tvRemote.nav.preview": "\u53EA\u8BFB\u9884\u89C8",
+  "tvRemote.nav.loading": "\u6B63\u5728\u8BFB\u53D6\u6700\u8FD1\u5BF9\u8BDD\u2026",
+  "tvRemote.nav.failed": "\u6682\u65F6\u65E0\u6CD5\u9884\u89C8\u6B64\u4F1A\u8BDD",
+  "tvRemote.nav.noText": "\u6700\u8FD1\u6CA1\u6709\u53EF\u9884\u89C8\u7684\u6587\u5B57",
+  "tvRemote.nav.user": "\u4F60",
+  "tvRemote.nav.assistant": "\u52A9\u624B"
+};
+var en4 = {
+  "tvRemote.nav.sessions": "Sessions",
+  "tvRemote.nav.workspaces": "Workspaces",
+  "tvRemote.nav.newWorkspace": "Workspace for new session",
+  "tvRemote.nav.ungrouped": "Ungrouped",
+  "tvRemote.nav.blank": "New session",
+  "tvRemote.nav.current": "Current",
+  "tvRemote.nav.empty": "No items available",
+  "tvRemote.nav.emptyGroup": "No sessions to open in this workspace",
+  "tvRemote.nav.unavailable": "Target unavailable. Reopen the list.",
+  "tvRemote.nav.sessionHint": "OK / \u2192 Open \xB7 \u2190 Collapse \xB7 Double \u2191\u2193 Switch workspace",
+  "tvRemote.nav.workspaceHint": "OK / \u2192 Show sessions \xB7 Back to exit",
+  "tvRemote.nav.newHint": "OK New session \xB7 Back to cancel",
+  "tvRemote.nav.preview": "Read-only preview",
+  "tvRemote.nav.loading": "Loading recent messages\u2026",
+  "tvRemote.nav.failed": "Preview unavailable",
+  "tvRemote.nav.noText": "No recent text to preview",
+  "tvRemote.nav.user": "You",
+  "tvRemote.nav.assistant": "Assistant"
+};
+function text(t, name2) {
+  const key2 = `tvRemote.nav.${name2}`;
+  const value = t?.(key2);
+  return value && value !== key2 ? value : zh4[key2];
+}
+function visible(item, id2, active) {
+  return item?.id === id2 && !item.archived && item.origin !== "subagent" && item.origin !== "side" && (!item.blank || id2 === active);
+}
+function groupsOf(list, workspaces, current, creating, t) {
+  if (!workspaces || workspaces.phase === "pending" || list?.phase === "pending") return [];
+  const groups2 = [];
+  const owner = /* @__PURE__ */ new Map();
+  for (const workspace of workspaces?.items ?? []) {
+    const id2 = workspace.workspaceId ?? workspace.id;
+    if (!id2) continue;
+    const group = { id: id2, label: workspace.title || workspace.path || id2, sessions: [] };
+    groups2.push(group);
+    for (const sid of workspace.sessionIds ?? []) owner.set(sid, group);
+  }
+  const ungrouped = { id: "", label: text(t, "ungrouped"), sessions: [] };
+  const archived = new Set(workspaces?.archivedSessionIds);
+  const pinned = new Set(workspaces?.pinnedSessionIds);
+  const byId = list?.byId ?? {};
+  let row = byId[current];
+  const seen = /* @__PURE__ */ new Set();
+  while (row && (row.origin === "subagent" || row.origin === "side") && !seen.has(row.id)) {
+    seen.add(row.id);
+    row = byId[row.parentId];
+  }
+  const active = row?.id ?? current;
+  for (const id2 of list?.ids ?? Object.keys(byId)) {
+    const item = byId[id2];
+    if (archived.has(id2) || !visible(item, id2, active)) continue;
+    const group = owner.get(id2) ?? ungrouped;
+    group.sessions.push({
+      id: id2,
+      active: id2 === active,
+      label: item.blank ? text(t, "blank") : item.title || item.displayTitle || id2,
+      blank: item.blank,
+      updatedAt: item.updatedAt ?? 0
+    });
+    if (id2 === active) group.active = true;
+  }
+  if (!creating && ungrouped.sessions.length) groups2.push(ungrouped);
+  for (const group of groups2) {
+    group.sessions.sort((a, b) => Number(!!b.blank) - Number(!!a.blank) || Number(pinned.has(b.id)) - Number(pinned.has(a.id)) || b.updatedAt - a.updatedAt);
+  }
+  return groups2;
+}
+function excerpt(content) {
+  let value = "";
+  for (const part of content) {
+    if (part?.type !== "text" || typeof part.text !== "string") continue;
+    value += part.text.slice(0, 640 - value.length);
+    if (value.length >= 640) break;
+  }
+  value = value.replace(/-----BEGIN [^\r\n]*PRIVATE KEY-----[\s\S]*|:\/\/[^\s/:]+:[^\s]+|(?:sk-|AIza|gh[pousr]_|github_pat_|glpat-|npm_|hf_|AKIA|ASIA|LTAI|AKID|xox[baprs]-|[sr]k_live_|whsec_|eyJ)[\w./+=-]{6,}/g, "\u2022\u2022\u2022").replace(/\s+/g, " ").trim();
+  return value.length > 300 ? `${value.slice(0, 300)}\u2026` : value;
+}
+function recentText(records) {
+  const messages = [];
+  for (let i = records.length - 1; i >= 0 && messages.length < 3; i--) {
+    const entry = records[i];
+    const event = entry?.event;
+    if (entry?.type !== "event" || event?.surfaceOp !== "append") continue;
+    const user = event.type === "user/message";
+    if (!user && event.type !== "assistant/message") continue;
+    const message = user ? event.data : event.data?.message;
+    if (message?.source?.kind !== (user ? "user" : "model") || !Array.isArray(message.content)) continue;
+    const value = excerpt(message.content);
+    if (value) messages.unshift({ role: user ? "user" : "assistant", text: value });
+  }
+  return messages;
+}
+function createSessionNavigation({
+  ctx,
+  getSessionId,
+  getSessions,
+  getWorkspaces,
+  patch,
+  onClose,
+  showToast,
+  t,
+  setTimer = setTimeout,
+  clearTimer = clearTimeout
+}) {
+  let state = null;
+  let groups2 = [];
+  let original;
+  let disposed = false;
+  let dwell = null;
+  let request2 = null;
+  let repeat = null;
+  function cancelPreview() {
+    if (dwell !== null) clearTimer(dwell);
+    dwell = null;
+    request2?.abort();
+    request2 = null;
+  }
+  function stopRepeat() {
+    if (repeat) clearTimer(repeat.timer);
+    repeat = null;
+  }
+  function finish(committed) {
+    if (!state) return;
+    stopRepeat();
+    cancelPreview();
+    state = null;
+    groups2 = [];
+    original = void 0;
+    patch({ sessionNav: null });
+    onClose?.(committed);
+  }
+  function validTarget() {
+    if (!state) return false;
+    if (getSessionId() !== original) {
+      finish(false);
+      return false;
+    }
+    const { mode, group, items, index } = state;
+    const spaces = getWorkspaces();
+    const list = getSessions();
+    if (spaces && spaces.phase !== "pending" && list?.phase !== "pending") {
+      const workspace = spaces.items?.find((w) => (w.workspaceId ?? w.id) === group.id);
+      const inGroup = (id2) => group.id ? workspace?.sessionIds?.includes(id2) : !spaces.items?.some((w) => w.sessionIds?.includes(id2));
+      if (mode !== "sessions") {
+        if (workspace || !group.id) return true;
+      } else {
+        const item = items[index];
+        if (visible(list?.byId?.[item.id], item.id, item.active ? item.id : original) && (!list.ids || list.ids.includes(item.id)) && !spaces.archivedSessionIds?.includes(item.id) && inGroup(item.id)) return true;
+      }
+    }
+    finish(false);
+    showToast?.(text(t, "unavailable"));
+    return false;
+  }
+  function preview(status, messages = []) {
+    state = { ...state, preview: { status, messages } };
+    patch({ sessionNav: state });
+  }
+  async function load(item) {
+    if (!validTarget()) return;
+    if (getSessions()?.byId?.[item.id]?.formatStatus === "migration-required" || !ctx.remote?.session?.events) return preview("failed");
+    const controller = new AbortController();
+    request2 = controller;
+    preview("loading");
+    if (controller.signal.aborted) return;
+    let result;
+    try {
+      result = await ctx.remote.session.events({
+        address: { kind: "session", sessionId: item.id },
+        maxMessages: 8
+      }, controller.signal);
+    } catch {
+    }
+    if (controller.signal.aborted || !validTarget()) return;
+    request2 = null;
+    if (!result?.ok || !Array.isArray(result.value?.records)) return preview("failed");
+    const messages = recentText(result.value.records);
+    preview(messages.length ? "ready" : "noText", messages);
+  }
+  function select(mode, groupIndex, index) {
+    cancelPreview();
+    const group = groups2[groupIndex];
+    const items = mode === "sessions" ? group?.sessions ?? [] : groups2;
+    if (mode !== "sessions") index = groupIndex;
+    else if (index === void 0) index = Math.max(0, items.findIndex((item2) => item2.active));
+    state = { mode, groupIndex, group, items, index, preview: null };
+    const item = items[index];
+    if (mode === "sessions" && item && !item.blank && item.id !== original) {
+      const selection = state;
+      dwell = setTimer(() => {
+        if (selection !== state) return;
+        dwell = null;
+        void load(item);
+      }, 300);
+    }
+    patch({ sessionNav: state });
+  }
+  function open(mode = "sessions") {
+    if (disposed || !["sessions", "workspaces", "newWorkspace"].includes(mode)) return false;
+    stopRepeat();
+    original = getSessionId();
+    groups2 = groupsOf(getSessions(), getWorkspaces(), original, mode === "newWorkspace", t);
+    let index = groups2.findIndex((group) => group.active);
+    if (mode === "sessions" && index < 0) index = groups2.findIndex((group) => group.sessions.length);
+    select(mode, Math.max(0, index));
+    return true;
+  }
+  function move(delta, jump = false) {
+    const { mode, items, index, groupIndex } = state;
+    if (mode === "sessions" && jump) {
+      for (let i = 1; i < groups2.length; i++) {
+        const next = (groupIndex + delta * i + groups2.length) % groups2.length;
+        if (groups2[next].sessions.length) return select(mode, next);
+      }
+    } else if (items.length > 1) {
+      const next = (index + delta + items.length) % items.length;
+      select(mode, mode === "sessions" ? groupIndex : next, next);
+    }
+  }
+  function enter(confirm) {
+    const { mode, group, groupIndex, items, index } = state;
+    if (!items.length || !validTarget()) return;
+    if (mode === "workspaces") {
+      if (!group.sessions.length) return showToast?.(text(t, "emptyGroup"));
+      return select("sessions", groupIndex);
+    }
+    if (mode === "newWorkspace" && !confirm) return;
+    try {
+      if (mode === "newWorkspace") ctx.uiWorkspace.startSession(group.id);
+      else if (items[index].id !== original) ctx.uiWorkspace.openSession(items[index].id);
+    } catch {
+      showToast?.(text(t, "unavailable"));
+      return;
+    }
+    finish(true);
+  }
+  function handle(action, msg = {}) {
+    if (!state) return false;
+    const scroll2 = action === "context.scrollUp" || action === "context.scrollDown";
+    if (msg.phase === "longEnd") {
+      if (repeat?.action === action) stopRepeat();
+      return scroll2;
+    }
+    if (getSessionId() !== original) {
+      finish(false);
+      return true;
+    }
+    if (scroll2 && msg.phase === "long" && repeat?.action === action) return true;
+    stopRepeat();
+    switch (action) {
+      case "context.back":
+        finish(false);
+        break;
+      case "context.left":
+        if (state.mode === "sessions") select("workspaces", state.groupIndex);
+        break;
+      case "context.right":
+      case "context.confirm":
+        enter(action === "context.confirm");
+        break;
+      case "context.prevAnchor":
+      case "context.nextAnchor":
+        move(action === "context.prevAnchor" ? -1 : 1, true);
+        break;
+      case "context.up":
+      case "context.down":
+        move(action === "context.up" ? -1 : 1);
+        break;
+      case "context.scrollUp":
+      case "context.scrollDown": {
+        let tick = function() {
+          if (held !== repeat) return;
+          if (getSessionId() !== original) return finish(false);
+          move(delta);
+          if (held === repeat) held.timer = setTimer(tick, delay);
+          delay = Math.max(85, delay - 15);
+        };
+        const delta = action === "context.scrollUp" ? -1 : 1;
+        if (msg.phase !== "long" || state.items.length < 2) {
+          move(delta);
+          break;
+        }
+        const held = { action, timer: null };
+        repeat = held;
+        let delay = 190;
+        tick();
+        break;
+      }
+      default:
+        return false;
+    }
+    return true;
+  }
+  return {
+    open,
+    handle,
+    close() {
+      finish(false);
+    },
+    dispose() {
+      disposed = true;
+      finish(false);
+    }
+  };
+}
+
+// src/modules/tv-remote/client/locales.js
+var zh5 = {
+  ...zh4,
+  "module.tvRemote.title": "\u9065\u63A7\u5668\u63A7\u5236",
+  "module.tvRemote.description": "\u9009\u62E9\u5DF2\u914D\u5BF9\u7684 Chromecast \u9065\u63A7\u5668\uFF0C\u6D4F\u89C8\u5BF9\u8BDD\u3001\u9884\u89C8\u6587\u4EF6\u6216\u6309\u4F4F\u8BF4\u8BDD\u3002\u5176\u4ED6\u84DD\u7259\u8BBE\u5907\u53EF\u7167\u5E38\u4F7F\u7528\u3002",
+  "tvRemote.status.connected": "\u5DF2\u8FDE\u63A5",
+  "tvRemote.status.disconnected": "\u672A\u8FDE\u63A5",
+  "tvRemote.status.battery": "\u7535\u91CF {percent}%",
+  "tvRemote.status.batteryUnknown": "\u7535\u91CF\u672A\u77E5",
+  "tvRemote.status.channels": "\u901A\u9053",
+  "tvRemote.status.rawInput": "Raw Input \xB7 {state}",
+  "tvRemote.status.col02": "\u666E\u901A\u952E\u63A5\u53E3\u5DF2\u6253\u5F00",
+  "tvRemote.status.atvv": "\u677F\u8F7D\u9EA6",
+  "tvRemote.voice.title": "\u8BED\u97F3\u4E0E\u5B9E\u65F6\u8BC6\u522B",
+  "tvRemote.voice.micSource": "\u9EA6\u514B\u98CE\u6765\u6E90",
+  "tvRemote.voice.mic.auto": "\u81EA\u52A8\uFF08\u4F18\u5148\u9065\u63A7\u5668\u9EA6\uFF0C\u56DE\u9000\u672C\u673A\u9EA6\uFF09",
+  "tvRemote.voice.mic.remote": "\u4EC5\u9065\u63A7\u5668 ATVV \u9EA6",
+  "tvRemote.voice.mic.system": "\u4EC5\u7535\u8111\u672C\u673A\u9EA6",
+  "tvRemote.voice.sttMode": "\u8BC6\u522B\u5F15\u64CE",
+  "tvRemote.voice.stt.local": "\u672C\u5730 SenseVoiceSmall\uFF08\u6ED1\u52A8\u5B9E\u65F6\u51FA\u5B57\uFF09",
+  "tvRemote.voice.stt.fp32": "\u672C\u5730 SenseVoice FP32\uFF08\u539F\u7CBE\u5EA6\uFF09",
+  "tvRemote.voice.stt.deepseek": "DeepSeek \u4E91\u7AEF\u9AD8\u51C6\uFF08\u672C\u5730\u9884\u89C8 + \u4E91\u7AEF\u5B9A\u7A3F\uFF09",
+  "tvRemote.voice.stt.openai": "\u81EA\u5B9A\u4E49 OpenAI \u517C\u5BB9 ASR \u63A5\u53E3",
+  "tvRemote.voice.language": "\u8BC6\u522B\u8BED\u8A00",
+  "tvRemote.voice.lang.auto": "\u81EA\u52A8\uFF08\u4E2D\u82F1\u6DF7\u6742\uFF09",
+  "tvRemote.voice.lang.zh": "\u4E2D\u6587",
+  "tvRemote.voice.lang.en": "\u82F1\u6587",
+  "tvRemote.voice.releaseAction": "\u677E\u5F00\u8BED\u97F3\u952E\u540E",
+  "tvRemote.voice.release.send": "\u76F4\u63A5\u53D1\u9001",
+  "tvRemote.voice.release.draft": "\u4EC5\u586B\u5165\u8F93\u5165\u6846",
+  "tvRemote.voice.interval": "\u6ED1\u52A8\u5237\u65B0\u95F4\u9694\uFF08ms\uFF09",
+  "tvRemote.voice.longPressMs": "\u957F\u6309\u9608\u503C\uFF08ms\uFF09",
+  "tvRemote.voice.doubleClickMs": "\u53CC\u51FB\u95F4\u9694\u9608\u503C\uFF08ms\uFF09",
+  "tvRemote.voice.openaiUrl": "ASR \u63A5\u53E3\u5730\u5740",
+  "tvRemote.voice.openaiModel": "\u6A21\u578B\u540D\u79F0",
+  "tvRemote.voice.openaiKey": "API Key\uFF08\u53EF\u9009\uFF09",
+  "tvRemote.voice.lastResult": "\u6700\u8FD1\u8BED\u97F3\u8BC6\u522B\uFF1A\u300C{text}\u300D\uFF08{mic} \xB7 \u97F3\u9891\u5305 {packets}\uFF09",
+  "tvRemote.voice.lastEmpty": "\u6700\u8FD1\u4E00\u6B21\u672A\u8BC6\u522B\u51FA\u6587\u5B57\uFF08{mic} \xB7 \u97F3\u9891\u5305 {packets}\uFF09",
+  "tvRemote.voice.lastNoAudio": "\u6CA1\u6709\u6536\u5230\u97F3\u9891\uFF0C\u8BF7\u5728\u300C\u8BBE\u5907\u8BCA\u65AD\u300D\u4E2D\u91CD\u8FDE\u9065\u63A7\u5668\u540E\u518D\u8BD5\u3002",
+  "tvRemote.voice.testTitle": "\u542C\u5199\u9884\u89C8",
+  "tvRemote.voice.testOnly": "\u4EC5\u9884\u89C8\uFF0C\u672A\u5199\u5165\u6216\u53D1\u9001\u5230\u5BF9\u8BDD\u3002",
+  "tvRemote.voice.testHttp": "\u5F53\u524D\u4F7F\u7528\u8FDC\u7A0B\u8BC6\u522B\uFF0C\u97F3\u9891\u4F1A\u53D1\u9001\u5230\u5DF2\u914D\u7F6E\u7684\u8BC6\u522B\u670D\u52A1\u3002",
+  "tvRemote.voice.testHint": "\u6309\u4F4F\u5DF2\u4FDD\u5B58\u7684\u8BED\u97F3\u952E\u8BF4\u8BDD\uFF0C\u677E\u5F00\u540E\u5728\u8FD9\u91CC\u67E5\u770B\u6587\u5B57\u3002\u4E0D\u4F1A\u5199\u5165\u6216\u53D1\u9001\u5230\u5BF9\u8BDD\u3002",
+  "tvRemote.voice.testLevel": "\u8F93\u5165\u97F3\u91CF",
+  "tvRemote.voice.testRemote": "\u9065\u63A7\u5668\u9EA6\u514B\u98CE",
+  "tvRemote.voice.testPC": "\u7535\u8111\u9EA6\u514B\u98CE",
+  "tvRemote.voice.testSource": "{source} \xB7 {packets} \u4E2A\u97F3\u9891\u5305",
+  "tvRemote.voice.testFailed": "\u8BC6\u522B\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u3002",
+  "tvRemote.model.ready": "SenseVoice \u6A21\u578B\u5DF2\u5C31\u7EEA\uFF08\u5E38\u9A7B\uFF09",
+  "tvRemote.model.standby": "SenseVoice \u6A21\u578B\u5DF2\u7F13\u5B58\uFF08\u6309\u9700\u5524\u9192\uFF09",
+  "tvRemote.model.loading": "\u6B63\u5728\u52A0\u8F7D SenseVoice \u6A21\u578B\u2026",
+  "tvRemote.model.unprepared": "\u5C1A\u672A\u4E0B\u8F7D SenseVoice \u6A21\u578B\uFF08\u7EA6 241 MB\uFF09",
+  "tvRemote.model.downloading": "\u6B63\u5728\u4E0B\u8F7D {resource}\uFF1A{percent}%",
+  "tvRemote.model.preparing": "\u6B63\u5728\u6821\u9A8C/\u51C6\u5907\u6A21\u578B\u2026",
+  "tvRemote.model.failed": "\u6A21\u578B\u51C6\u5907\u5931\u8D25\uFF1A{error}",
+  "tvRemote.model.downloadBtn": "\u4E0B\u8F7D\u672C\u5730\u6A21\u578B",
+  "tvRemote.model.cancelBtn": "\u53D6\u6D88\u4E0B\u8F7D",
+  "tvRemote.device.reconnect": "\u91CD\u8FDE\u9065\u63A7\u5668",
+  "tvRemote.c.title": "\u65B9\u6848 C \xB7 \u84DD\u7259\u6309\u952E\u63A5\u6536",
+  "tvRemote.c.enable": "\u542F\u7528\u65B9\u6848 C",
+  "tvRemote.c.disable": "\u5173\u95ED\u65B9\u6848 C",
+  "tvRemote.c.off": "\u666E\u901A\u952E\u6CA1\u6709\u54CD\u5E94\u65F6\uFF0C\u53EF\u4E3A\u8FD9\u652F\u9065\u63A7\u5668\u989D\u5916\u5F00\u542F Windows 402 \u4E8B\u4EF6\u63A5\u6536\u3002",
+  "tvRemote.c.scope": "\u4F7F\u7528\u7CFB\u7EDF\u84DD\u7259\u4E8B\u4EF6\u6D41\uFF0C\u6309\u8FDE\u63A5\u7B5B\u9009\u6240\u9009\u9065\u63A7\u5668\u3002\u4E0D\u4FDD\u5B58\u539F\u59CB\u5305\uFF0C\u4E0D\u66F4\u6539\u7CFB\u7EDF\u65E5\u5FD7\u8BBE\u7F6E\u3002",
+  "tvRemote.c.waiting": "\u5DF2\u5F00\u542F\uFF0C\u7B49\u5F85\u6240\u9009\u9065\u63A7\u5668\u4E0A\u7EBF\u3002",
+  "tvRemote.c.binding": "\u6B63\u5728\u6838\u5BF9\u8FD9\u652F\u9065\u63A7\u5668\u7684\u84DD\u7259\u8FDE\u63A5\u2026",
+  "tvRemote.c.unbound": "\u5DF2\u53D1\u8D77\u8FDE\u63A5\u6838\u5BF9\uFF0C\u4F46 Windows \u4E8B\u4EF6\u4E2D\u672A\u5339\u914D\u5230\u8FD9\u652F\u9065\u63A7\u5668\u3002\u5C06\u81EA\u52A8\u91CD\u8BD5\u3002",
+  "tvRemote.c.deferred": "\u63A5\u6536\u5668\u5DF2\u542F\u52A8\uFF0C\u5C1A\u672A\u53D1\u8D77\u8FDE\u63A5\u6838\u5BF9\u3002\u82E5\u6B63\u5728\u542C\u5199\uFF0C\u8BF7\u7ED3\u675F\u540E\u7A0D\u5019\u3002",
+  "tvRemote.c.queryFailed": "\u84DD\u7259\u8FDE\u63A5\u67E5\u8BE2\u672A\u6210\u529F\uFF0C\u7A0D\u540E\u81EA\u52A8\u91CD\u8BD5\u3002",
+  "tvRemote.c.bindStats": "\u8FDE\u63A5\u6838\u5BF9 \xB7 \u53D1\u8D77 {requests} \xB7 \u67E5\u8BE2\u5F02\u5E38 {failures} \xB7 263 \u5339\u914D {via263} \xB7 402 \u5339\u914D {via402}",
+  "tvRemote.c.bound": "\u5DF2\u5339\u914D\u6240\u9009\u9065\u63A7\u5668\uFF0C\u7B49\u5F85\u5B9E\u9645\u6309\u952E\u3002",
+  "tvRemote.c.headers": "Windows \u53EA\u4EA4\u4ED8\u4E86\u62A5\u5934\uFF0C\u65B9\u6848 C \u6682\u65F6\u65E0\u6CD5\u8BC6\u522B\u6309\u952E\u3002",
+  "tvRemote.c.receiving": "\u5DF2\u6536\u5230\u5B8C\u6574\u952E\u503C\u3002\u6309\u4E0B\u548C\u677E\u5F00\u914D\u5BF9\u540E\u624D\u8BA1\u5165\u9A8C\u952E\u3002",
+  "tvRemote.c.denied": "Windows \u62D2\u7EDD\u4E86\u4E8B\u4EF6\u63A5\u6536\u6743\u9650\uFF0C\u5176\u4ED6\u8F93\u5165\u65B9\u5F0F\u4ECD\u53EF\u7528\u3002",
+  "tvRemote.c.unavailable": "\u65E0\u6CD5\u542F\u52A8\u6B64\u901A\u9053\u3002\u53EF\u4EE5\u5173\u95ED\u540E\u91CD\u65B0\u5F00\u542F\uFF0C\u542C\u5199\u4E0D\u53D7\u6B64\u5F00\u5173\u63A7\u5236\u3002",
+  "tvRemote.c.cleanup": "\u63A5\u6536\u5DF2\u505C\u6B62\uFF0CWindows \u5C1A\u672A\u786E\u8BA4\u5DF2\u91CA\u653E\u4F1A\u8BDD\u3002",
+  "tvRemote.c.stats": "\u65B9\u6848 C \xB7 \u6709\u6548\u6309\u4E0B {presses} \xB7 \u7F3A\u503C {headers} \xB7 \u5F02\u5E38 {invalid}",
+  "tvRemote.physical.headers": "\u7F3A\u5C11\u952E\u503C\uFF0C\u4E0D\u8BA1\u5165\u9A8C\u952E\u3002\u65E0\u9700\u91CD\u65B0\u6620\u5C04\u3002",
+  "tvRemote.setup.checking": "\u6B63\u5728\u6838\u5BF9\u5DF2\u914D\u5BF9\u8BBE\u5907\u548C\u666E\u901A\u6309\u952E\u63A5\u53E3\u2026",
+  "tvRemote.setup.enable": "\u542F\u7528\u6309\u952E\u63A5\u53E3",
+  "tvRemote.setup.confirm": "\u8BF7\u5728\u5F39\u7A97\u4E2D\u786E\u8BA4\u3002Windows \u53EF\u80FD\u518D\u6B21\u8BE2\u95EE\u662F\u5426\u5141\u8BB8 PnPUtil \u6267\u884C\u64CD\u4F5C\uFF0C\u5747\u53EF\u53D6\u6D88\u3002",
+  "tvRemote.interface.enabled": "\u6309\u952E\u63A5\u53E3 \xB7 \u5DF2\u542F\u7528",
+  "tvRemote.interface.disabled": "\u6309\u952E\u63A5\u53E3 \xB7 \u5DF2\u7981\u7528",
+  "tvRemote.interface.absent": "\u6309\u952E\u63A5\u53E3 \xB7 \u6682\u672A\u53D1\u73B0",
+  "tvRemote.interface.unknown": "\u6309\u952E\u63A5\u53E3 \xB7 \u72B6\u6001\u672A\u77E5",
+  "tvRemote.interface.problem": "\u6309\u952E\u63A5\u53E3 \xB7 \u5F02\u5E38",
+  "tvRemote.setup.enabled": "Windows \u5DF2\u542F\u7528\u8FD9\u652F\u9065\u63A7\u5668\u7684\u6309\u952E\u63A5\u53E3\u3002\u63A5\u6536\u5668\u5C06\u81EA\u52A8\u8FDE\u63A5\u3002",
+  "tvRemote.setup.cancelled": "\u5DF2\u53D6\u6D88\uFF0C\u672A\u542F\u7528\u6309\u952E\u63A5\u53E3\u3002",
+  "tvRemote.setup.busy": "\u63A5\u6536\u5668\u6B63\u5728\u4F7F\u7528\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002",
+  "tvRemote.setup.failed": "Windows \u672A\u80FD\u542F\u7528\u8FD9\u652F\u9065\u63A7\u5668\u7684\u6309\u952E\u63A5\u53E3\u3002",
+  "tvRemote.setup.stale": "\u8BBE\u5907\u72B6\u6001\u5DF2\u53D8\u5316\uFF0C\u672A\u6267\u884C\u64CD\u4F5C\u3002\u8BF7\u5237\u65B0\u5217\u8868\u3002",
+  "tvRemote.setup.unknown": "\u6682\u65F6\u65E0\u6CD5\u786E\u8BA4\u662F\u5426\u542F\u7528\u3002\u8BF7\u5237\u65B0\u5217\u8868\u67E5\u770B\u5F53\u524D\u72B6\u6001\u3002",
+  "tvRemote.setup.restart-required": "Windows \u63D0\u793A\u9700\u8981\u91CD\u542F\u7535\u8111\u624D\u80FD\u751F\u6548\u3002\u63D2\u4EF6\u4E0D\u4F1A\u81EA\u52A8\u91CD\u542F\u3002",
+  "tvRemote.physical.starting": "\u6B63\u5728\u521D\u59CB\u5316\u6240\u9009\u9065\u63A7\u5668\u7684\u6309\u952E\u548C\u542C\u5199\u63A5\u6536\u5668\u2026",
+  "tvRemote.physical.disabled": "Windows \u5DF2\u7981\u7528\u8FD9\u652F\u9065\u63A7\u5668\u7684\u666E\u901A\u6309\u952E\u63A5\u53E3\u3002\u542F\u7528\u53EA\u5F71\u54CD\u6B64\u63A5\u53E3\uFF0C\u4E0D\u4F1A\u91CD\u542F\u84DD\u7259\u3002",
+  "tvRemote.physical.problem": "Windows \u62A5\u544A\u6B64\u6309\u952E\u63A5\u53E3\u5F02\u5E38\u3002\u53EF\u91CD\u8FDE\u9065\u63A7\u5668\uFF0C\u63D2\u4EF6\u4E0D\u4F1A\u91CD\u7F6E\u84DD\u7259\u9002\u914D\u5668\u3002",
+  "tvRemote.physical.title": "\u5B9E\u4F53\u6309\u952E",
+  "tvRemote.physical.count": "\u5DF2\u9A8C\u8BC1 {count}/{total} \u4E2A\u666E\u901A\u952E",
+  "tvRemote.physical.start": "\u5F00\u59CB\u9A8C\u952E",
+  "tvRemote.physical.end": "\u7ED3\u675F\u9A8C\u952E",
+  "tvRemote.physical.choose": "\u5C1A\u672A\u9009\u62E9\u9065\u63A7\u5668\u3002\u6309\u540D\u79F0\u548C\u5C3E\u53F7\u9009\u62E9\u8981\u7528\u7684\u8BBE\u5907\uFF0C\u9009\u62E9\u540E\u7ACB\u5373\u751F\u6548\u3002",
+  "tvRemote.physical.empty": "\u672A\u627E\u5230\u5DF2\u914D\u5BF9\u7684 Chromecast \u9065\u63A7\u5668\u3002\u8BF7\u5728 Windows \u84DD\u7259\u8BBE\u7F6E\u4E2D\u914D\u5BF9\u540E\u5237\u65B0\u5217\u8868\u3002",
+  "tvRemote.physical.missing": "\u627E\u4E0D\u5230\u5DF2\u9009\u9065\u63A7\u5668\u3002\u8BF7\u68C0\u67E5 Windows \u84DD\u7259\u914D\u5BF9\u5E76\u5237\u65B0\u5217\u8868\uFF0C\u6216\u6539\u9009\u5176\u4ED6\u9065\u63A7\u5668\u3002",
+  "tvRemote.physical.unavailable": "\u6682\u65F6\u65E0\u6CD5\u8BFB\u53D6\u914D\u5BF9\u5217\u8868\uFF0C\u8BF7\u5237\u65B0\u91CD\u8BD5\u3002",
+  "tvRemote.physical.failed": "\u63A5\u6536\u5668\u521D\u59CB\u5316\u672A\u5B8C\u6210\uFF0C\u8BF7\u91CD\u8FDE\u9065\u63A7\u5668\u3002",
+  "tvRemote.physical.offline": "\u5DF2\u914D\u5BF9\u4F46\u672A\u8FDE\u63A5\uFF0C\u9065\u63A7\u5668\u53EF\u80FD\u5728\u4F11\u7720\u3002\u8F7B\u6309\u65B9\u5411\u952E\u5524\u9192\u3002",
+  "tvRemote.physical.binding": "\u84DD\u7259\u5DF2\u8FDE\u63A5\uFF0C\u6309\u952E\u6765\u6E90\u5C1A\u672A\u7ED1\u5B9A\u3002",
+  "tvRemote.physical.waiting": "\u6B63\u5728\u7B49\u5F85\u666E\u901A\u952E\u8F93\u5165\u3002\u4EC5\u8FDE\u63A5\u6210\u529F\u4E0D\u4EE3\u8868\u5DF2\u6536\u5230\u6309\u952E\u3002",
+  "tvRemote.physical.listening": "\u7B49\u5F85\u672C\u6B21\u6309\u4E0B\u548C\u677E\u5F00\u3002\u82E5\u4E00\u76F4\u6CA1\u6709\u54CD\u5E94\uFF0C\u53EF\u7ED3\u675F\u9A8C\u952E\u540E\u67E5\u770B\u300C\u8BBE\u5907\u8BCA\u65AD\u300D\u3002",
+  "tvRemote.physical.incomplete": "\u672A\u6536\u5230\u5339\u914D\u7684\u677E\u5F00\u4E8B\u4EF6\uFF0C\u672C\u6B21\u6309\u952E\u5DF2\u53D6\u6D88\u3002",
+  "tvRemote.physical.sampled": "\u4EC5\u68C0\u6D4B\u5230\u65B9\u5411\u72B6\u6001\uFF0C\u4E0D\u8BA1\u5165\u9A8C\u952E\u3002\u65B9\u5411\u91C7\u6837\u4EC5\u7528\u4E8E\u9A8C\u952E\u4E4B\u5916\u7684\u524D\u53F0\u5BFC\u822A\uFF0C\u4E0D\u80FD\u786E\u8BA4\u6216\u53D1\u9001\u3002",
+  "tvRemote.physical.held": "\u300C{button}\u300D\u5DF2\u6309\u4E0B\uFF0C\u7B49\u5F85\u677E\u5F00\u3002",
+  "tvRemote.physical.received": "\u6700\u8FD1\u6536\u5230\u300C{button}\u300D\u7684\u6309\u4E0B\u548C\u677E\u5F00\u3002",
+  "tvRemote.physical.safe": "\u9A8C\u952E\u4E2D\uFF1A\u4E0D\u6267\u884C\u64CD\u4F5C\u6216\u542C\u5199\u3002\u7ED3\u675F\u9A8C\u952E\u53EF\u6062\u590D\u542C\u5199\u3002",
+  "tvRemote.map.direct": "DirectInput \xB7 {state} \xB7 \u7F13\u51B2\u4E8B\u4EF6 {events} \xB7 \u62D2\u6536 {rejected} \xB7 \u72B6\u6001\u8BFB\u53D6 {reads} \xB7 \u65B9\u5411\u91C7\u6837 {hits}\uFF08\u4E0D\u8BA1\u5165\u9A8C\u952E\uFF09\xB7 \u5F02\u5E38 {errors}",
+  "tvRemote.map.directOpen": "\u5DF2\u6253\u5F00",
+  "tvRemote.map.directClosed": "\u672A\u6253\u5F00",
+  "tvRemote.physical.elsewhere": "\u53E6\u4E00\u7A97\u53E3\u6B63\u5728\u9A8C\u952E\uFF0C\u63D2\u4EF6\u52A8\u4F5C\u6682\u65F6\u505C\u7528\u3002",
+  "tvRemote.physical.busy": "\u6B63\u5728\u5F55\u97F3\u3001\u5B66\u4E60\u6216\u91CD\u8FDE\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002",
+  "tvRemote.physical.expired": "\u9A8C\u952E\u5DF2\u4E2D\u65AD\uFF0C\u8BF7\u505C\u6B62\u6309\u952E\u3002\u91CD\u65B0\u5F00\u59CB\u5E76\u770B\u5230\u300C\u9A8C\u952E\u4E2D\u300D\u540E\u518D\u8BD5\u3002",
+  "tvRemote.device.save": "\u4FDD\u5B58\u8BBE\u7F6E",
+  "tvRemote.device.saved": "\u5DF2\u4FDD\u5B58",
+  "tvRemote.device.resetBindings": "\u6062\u590D\u9ED8\u8BA4\u952E\u4F4D",
+  "tvRemote.map.title": "\u6309\u952E\u6620\u5C04\u4E0E\u63A2\u6D4B\u5B66\u4E60",
+  "tvRemote.map.hint": "\u70B9\u201C\u5B66\u4E60\u201D\u540E\u6309\u4E00\u4E0B\u9065\u63A7\u5668\u4E0A\u7684\u4EFB\u610F\u952E\uFF0C\u5373\u53EF\u8BB0\u5F55\u539F\u59CB HID/VKey \u4FE1\u53F7\u5230\u8BE5\u69FD\u4F4D\u3002",
+  "tvRemote.map.lastRaw": "\u6700\u8FD1\u6536\u5230\u4FE1\u53F7\uFF1A{sig}\uFF08{source} / {edge}\uFF09",
+  "tvRemote.map.noRaw": "\u7B49\u5F85\u6309\u952E\u4FE1\u53F7\u2026",
+  "tvRemote.map.consumer": "\u6240\u9009\u9065\u63A7\u5668\u7684 HID \u8F93\u5165\u62A5\u544A\uFF1A{reports}\uFF08\u975E\u6309\u952E\u6B21\u6570\uFF09",
+  "tvRemote.map.retest": "\u91CD\u65B0\u8BA1\u6570",
+  "tvRemote.map.total": "\u666E\u901A\u952E\u8BCA\u65AD \xB7 \u7D2F\u8BA1",
+  "tvRemote.map.delta": "\u666E\u901A\u952E\u8BCA\u65AD \xB7 \u81EA\u91CD\u65B0\u8BA1\u6570\u8D77",
+  "tvRemote.map.vendorChannels": "\u5382\u5546\u901A\u77E5\uFF08\u975E\u6309\u952E\u6570\uFF09\uFF1AAE42 {ae} \xB7 {aeCount} \u5305\uFF1BBFC5 {bf} \xB7 {bfCount} \u5305",
+  "tvRemote.vendor.unknown": "\u672A\u786E\u8BA4",
+  "tvRemote.vendor.enabled": "\u5DF2\u8BA2\u9605",
+  "tvRemote.vendor.denied": "\u8BBF\u95EE\u88AB\u62D2\u7EDD",
+  "tvRemote.vendor.unreachable": "\u8BBE\u5907\u4E0D\u53EF\u8FBE",
+  "tvRemote.vendor.protocol-error": "\u534F\u8BAE\u9519\u8BEF",
+  "tvRemote.vendor.unavailable": "\u901A\u9053\u4E0D\u53EF\u7528",
+  "tvRemote.vendor.failed": "\u8BA2\u9605\u5931\u8D25",
+  "tvRemote.map.sampled": "\u53EA\u6709\u540C\u4E00\u6309\u952E\u7684\u6309\u4E0B\u548C\u677E\u5F00\u624D\u8BA1\u5165\u9A8C\u952E\u3002\u8FDE\u63A5\u3001\u5FEB\u7167\u548C\u8BED\u97F3\u4FE1\u53F7\u5747\u4E0D\u8BA1\u5165\u3002",
+  "tvRemote.map.colButton": "\u6309\u952E",
+  "tvRemote.map.colMode": "\u6A21\u5F0F",
+  "tvRemote.map.colPrimary": "\u77ED\u6309 / \u6309\u4F4F",
+  "tvRemote.map.colLong": "\u957F\u6309",
+  "tvRemote.map.colBg": "\u540E\u53F0\u54CD\u5E94",
+  "tvRemote.map.colLearn": "\u5B66\u4E60",
+  "tvRemote.map.mode.press": "\u77ED/\u957F\u6309",
+  "tvRemote.map.mode.hold": "\u6309\u4F4F\u677E\u5F00",
+  "tvRemote.map.learn": "\u5B66\u4E60",
+  "tvRemote.map.learning": "\u8BF7\u6309\u952E\u2026",
+  "tvRemote.map.learnDisconnected": "\u9065\u63A7\u5668\u5DF2\u65AD\u5F00\uFF0C\u5B66\u4E60\u5DF2\u53D6\u6D88\u3002\u91CD\u8FDE\u540E\u8BF7\u91CD\u65B0\u70B9\u300C\u5B66\u4E60\u300D\u3002",
+  "tvRemote.map.cancelLearn": "\u53D6\u6D88",
+  "tvRemote.hud.recording": "\u6B63\u5728\u542C\u2026",
+  "tvRemote.hud.finalizing": "\u6B63\u5728\u6536\u5C3E\u8BC6\u522B\u2026",
+  "tvRemote.hud.unprepared": "\u6B63\u5728\u9996\u6B21\u4E0B\u8F7D SenseVoice \u6A21\u578B\uFF0C\u5B8C\u6210\u540E\u5373\u53EF\u5B9E\u65F6\u8BED\u97F3",
+  "tvRemote.hud.noAudio": "\u672A\u6536\u5230\u9065\u63A7\u5668\u9EA6\u514B\u98CE\u97F3\u9891\u5305",
+  "tvRemote.main.loading": "\u6B63\u5728\u8BFB\u53D6\u9065\u63A7\u5668\u8BBE\u7F6E\u2026",
+  "tvRemote.main.paired": "\u5DF2\u914D\u5BF9\u7684\u9065\u63A7\u5668",
+  "tvRemote.main.placeholder": "\u9009\u62E9 Chromecast \u9065\u63A7\u5668",
+  "tvRemote.main.deselect": "\u53D6\u6D88\u9009\u62E9",
+  "tvRemote.main.missing": "\u5DF2\u9009\u9065\u63A7\u5668\u4E0D\u5728\u5217\u8868\u4E2D",
+  "tvRemote.main.refresh": "\u5237\u65B0\u5217\u8868",
+  "tvRemote.main.configureBtn": "\u914D\u7F6E\u6309\u952E",
+  "tvRemote.main.diagnostics": "\u8BBE\u5907\u8BCA\u65AD",
+  "tvRemote.main.advancedTitle": "\u9AD8\u7EA7\u9009\u9879\uFF08\u542C\u5199\u4E0E\u6309\u952E\u65F6\u957F\uFF09",
+  "tvRemote.modal.title": "\u914D\u7F6E\u9065\u63A7\u5668\u6309\u952E",
+  "tvRemote.modal.subtitle": "\u70B9\u51FB\u5DE6\u4FA7\u9065\u63A7\u5668\u4E0A\u7684\u4EFB\u610F\u6309\u952E\u914D\u7F6E\u529F\u80FD\uFF1B\u77ED\u6309\u3001\u957F\u6309\u3001\u53CC\u51FB\u5747\u53EF\u72EC\u7ACB\u8BBE\u7F6E\u3002",
+  "tvRemote.modal.voiceBadge": "\u8BED\u97F3",
+  "tvRemote.modal.isVoiceKey": "\u5F53\u524D\u8BBE\u4E3A\u8BED\u97F3\u952E",
+  "tvRemote.modal.setAsVoice": "\u8BBE\u4E3A\u8BED\u97F3\u952E",
+  "tvRemote.modal.changeVoice": "\u8981\u66F4\u6362\u8BED\u97F3\u952E\uFF0C\u8BF7\u9009\u4E2D\u53E6\u4E00\u4E2A\u5B9E\u4F53\u952E\uFF0C\u518D\u70B9\u300C\u8BBE\u4E3A\u8BED\u97F3\u952E\u300D\u3002",
+  "tvRemote.modal.resetPending": "\u5DF2\u6062\u590D\u9ED8\u8BA4\u952E\u4F4D\uFF0C\u4FDD\u5B58\u540E\u751F\u6548",
+  "tvRemote.modal.shortPress": "\u77ED\u6309",
+  "tvRemote.modal.longPress": "\u957F\u6309",
+  "tvRemote.modal.doubleClick": "\u53CC\u51FB",
+  "tvRemote.modal.repeat": "\u6309\u4F4F\u8FDE\u53D1\uFF08\u4EC5\u672A\u914D\u7F6E\u957F\u6309\u548C\u53CC\u51FB\u65F6\u751F\u6548\uFF09",
+  "tvRemote.modal.voiceModeTitle": "\u8BED\u97F3\u952E\u4EA4\u4E92\u65B9\u5F0F",
+  "tvRemote.modal.mode1Title": "\u65B9\u5F0F 1\uFF08\u9ED8\u8BA4\uFF09\uFF1A\u6309\u4F4F\u8BF4\u8BDD\uFF0COK \u952E\u53D1\u9001",
+  "tvRemote.modal.mode1Desc": "\u6309\u4F4F\u8BED\u97F3\u952E\u6301\u7EED\u6536\u97F3\u3001\u677E\u5F00\u6682\u505C\u5E76\u586B\u5165\u8F93\u5165\u6846\uFF08\u53EF\u5206\u6BB5\u7EED\u5F55\uFF09\uFF1B\u7126\u70B9\u5728\u8F93\u5165\u6846\u65F6\u77ED\u6309 OK \u53D1\u9001\uFF0C\u6216\u968F\u65F6\u53CC\u51FB OK \u53D1\u9001\u3002",
+  "tvRemote.modal.mode2Title": "\u65B9\u5F0F 2\uFF1A\u677E\u5F00\u53D1\u9001\uFF0C\u53CC\u51FB\u6682\u5B58\u7EED\u5F55",
+  "tvRemote.modal.mode2Desc": "\u6309\u4F4F\u8BF4\u8BDD\u3001\u6B63\u5E38\u677E\u5F00\u81EA\u52A8\u53D1\u9001\uFF1B\u82E5\u677E\u5F00\u540E\u7D27\u63A5\u53CC\u51FB\u5219\u4EC5\u4FDD\u7559\u5728\u8F93\u5165\u6846\u4E0D\u53D1\u9001\uFF0C\u518D\u6309\u4F4F\u53EF\u63A5\u7740\u8F93\u5165\u3001\u677E\u5F00\u53D1\u9001\u3002",
+  "tvRemote.modal.cancel": "\u53D6\u6D88",
+  "tvRemote.modal.save": "\u4FDD\u5B58\u914D\u7F6E",
+  "tvRemote.hud.noSpeech": "\u672A\u8BC6\u522B\u5230\u6709\u6548\u8BED\u97F3",
+  "tvRemote.hud.mode2Kept": "\u5DF2\u4FDD\u7559\u5728\u8F93\u5165\u6846\uFF0C\u7EE7\u7EED\u957F\u6309\u53EF\u63A5\u7740\u8F93\u5165",
+  "tvRemote.hud.doubleTapSendPreview": "\u4EC5\u9884\u89C8\uFF0C\u672A\u53D1\u9001",
+  "tvRemote.hud.emptyDraft": "\u8F93\u5165\u6846\u4E3A\u7A7A",
+  "tvRemote.hud.paletteTitle": "\u9065\u63A7\u5668\u64CD\u4F5C\u9762\u677F",
+  "tvRemote.hud.sessionsTitle": "\u5207\u6362\u5BF9\u8BDD",
+  "tvRemote.hud.workspacesTitle": "\u5207\u6362\u5DE5\u4F5C\u533A",
+  "tvRemote.hud.linkMode": "\u94FE\u63A5\u9009\u62E9\u6A21\u5F0F",
+  "tvRemote.hud.active": "\u9065\u63A7\u5DF2\u63A5\u7BA1",
+  "tvRemote.hud.empty": "\u6682\u65E0\u53EF\u9009\u9879",
+  "tvRemote.hud.closeHint": "\u8FD4\u56DE\u952E\u5173\u95ED",
+  "tvRemote.btn.voice": "\u8BED\u97F3\u9ED1\u952E",
+  "tvRemote.btn.dpad_up": "\u65B9\u5411\u4E0A",
+  "tvRemote.btn.dpad_down": "\u65B9\u5411\u4E0B",
+  "tvRemote.btn.dpad_left": "\u65B9\u5411\u5DE6",
+  "tvRemote.btn.dpad_right": "\u65B9\u5411\u53F3",
+  "tvRemote.btn.select": "\u786E\u8BA4 (OK)",
+  "tvRemote.btn.back": "\u8FD4\u56DE (\u2190)",
+  "tvRemote.btn.home": "\u4E3B\u9875 (Home)",
+  "tvRemote.btn.youtube": "YouTube",
+  "tvRemote.btn.netflix": "Netflix",
+  "tvRemote.btn.vol_up": "\u97F3\u91CF +",
+  "tvRemote.btn.vol_down": "\u97F3\u91CF -",
+  "tvRemote.btn.mute": "\u9759\u97F3",
+  "tvRemote.btn.input": "\u8F93\u5165\u6E90",
+  "tvRemote.btn.power": "\u7535\u6E90",
+  "tvRemote.hud.read": "\u2191\u2193 \u79FB\u52A8 \xB7 \u957F\u6309\u6EDA\u52A8 \xB7 \u53CC\u51FB\u8DF3\u7AE0",
+  "tvRemote.hud.right": "\u2191\u2193 \u6EDA\u52A8 \xB7 OK \u5168\u5C4F \xB7 \u2190 \u56DE\u5BF9\u8BDD",
+  "tvRemote.hud.once": "OK \u4EC5\u5141\u8BB8\u672C\u6B21 \xB7 \u2190 \u9009\u62D2\u7EDD \xB7 \u8FD4\u56DE\u6682\u79BB",
+  "tvRemote.hud.reject": "OK \u62D2\u7EDD \xB7 \u2192 \u9009\u4EC5\u5141\u8BB8\u672C\u6B21 \xB7 \u8FD4\u56DE\u6682\u79BB",
+  "tvRemote.hud.question": "\u2191\u2193 \u9009\u62E9 \xB7 \u2190\u2192 \u5207\u9898 \xB7 OK \u9009\u4E2D \xB7 \u53CC\u51FB OK \u63D0\u4EA4\u6574\u7EC4",
+  "tvRemote.hud.unavailable": "\u8BF7\u5728\u539F\u751F\u5361\u7247\u4E2D\u64CD\u4F5C \xB7 \u8FD4\u56DE\u6682\u79BB",
+  "tvRemote.hud.pendingSend": "\u5373\u5C06\u53D1\u9001\u6574\u4E2A\u8349\u7A3F \xB7 \u53CC\u51FB\u8BED\u97F3\u952E\u6682\u5B58",
+  "tvRemote.hud.recordToSend": "\u6B63\u5728\u542C\u2026 \u677E\u5F00\u53D1\u9001\u6574\u4E2A\u8349\u7A3F\uFF0C\u53CC\u51FB\u6682\u5B58",
+  "tvRemote.modal.okWarning": "\u66F4\u6539 OK \u7684\u9ED8\u8BA4\u624B\u52BF\u540E\uFF0C\u53EF\u80FD\u65E0\u6CD5\u7528\u9065\u63A7\u5668\u786E\u8BA4\u5BA1\u6279\u6216\u63D0\u4EA4\u6574\u7EC4\u56DE\u7B54\u3002\u53EF\u6062\u590D\u9ED8\u8BA4\u952E\u4F4D\u3002",
+  "tvRemote.modal.learning": "\u7B49\u5F85\u6309\u4E0B\u300C{key}\u300D\u2026 \u8BF7\u6309\u5B9E\u4F53\u952E\uFF0C\u6216\u53D6\u6D88\u5B66\u4E60\u3002",
+  "tvRemote.modal.learned": "\u300C{key}\u300D\u5DF2\u8BC6\u522B {signal}\uFF0C\u4FDD\u5B58\u540E\u751F\u6548",
+  "tvRemote.hud.archive": "\u5F52\u6863\u4F1A\u8BDD\u300C{title}\u300D\uFF1F",
+  "tvRemote.hud.confirmArchive": "\u786E\u8BA4\u5F52\u6863",
+  "tvRemote.hud.failed": "\u64CD\u4F5C\u672A\u5B8C\u6210\uFF0C\u8BF7\u68C0\u67E5\u4F1A\u8BDD\u72B6\u6001",
+  "tvRemote.act.app.minimize": "\u6700\u5C0F\u5316 DSH \u7A97\u53E3",
+  "tvRemote.act.context.prevAnchor": "\u4E0A\u4E00\u8F6E\u56DE\u590D\u5F00\u5934 / \u4E0A\u4E00\u5DE5\u4F5C\u533A / \u5230\u9876",
+  "tvRemote.act.context.nextAnchor": "\u4E0B\u4E00\u8F6E\u56DE\u590D\u5F00\u5934 / \u4E0B\u4E00\u5DE5\u4F5C\u533A / \u5230\u5E95",
+  "tvRemote.act.context.scrollUp": "\u5411\u4E0A\u8FDE\u7EED\u6EDA\u52A8",
+  "tvRemote.act.context.scrollDown": "\u5411\u4E0B\u8FDE\u7EED\u6EDA\u52A8",
+  "tvRemote.act.context.confirmDouble": "\u6309\u76F8\u53CD\u6A21\u5F0F\u53D1\u9001\uFF08\u63D2\u8BDD/\u6392\u961F\uFF09/ \u672C\u8F6E\u56DE\u590D\u5F00\u5934 \u2194 \u5E95\u90E8",
+  "tvRemote.act.context.menu": "\u6253\u5F00\u4E0A\u4E0B\u6587\u83DC\u5355",
+  "tvRemote.act.context.read": "\u6E05\u7A7A\u5F53\u524D\u8F93\u5165 / \u56DE\u5230\u4E3B\u5BF9\u8BDD",
+  "tvRemote.act.session.newInWorkspace": "\u9009\u62E9\u5DE5\u4F5C\u533A\u540E\u65B0\u5EFA\u4F1A\u8BDD",
+  "tvRemote.act.session.repeatPrev": "\u8FDE\u7EED\u5207\u6362\u5230\u4E0A\u4E00\u4F1A\u8BDD",
+  "tvRemote.act.session.repeatNext": "\u8FDE\u7EED\u5207\u6362\u5230\u4E0B\u4E00\u4F1A\u8BDD",
+  "tvRemote.act.none": "\u65E0\u64CD\u4F5C",
+  "tvRemote.act.voice.ptt": "\u8BED\u97F3\u952E\u6309\u4F4F\u8BF4\u8BDD\uFF08\u5B9E\u65F6\u51FA\u5B57\uFF09",
+  "tvRemote.act.app.summon": "\u62C9\u8D77 DSH \u7A97\u53E3\u5E76\u63A5\u7BA1",
+  "tvRemote.act.context.up": "\u4E0A\u4E0B\u6587 \xB7 \u4E0A",
+  "tvRemote.act.context.down": "\u4E0A\u4E0B\u6587 \xB7 \u4E0B",
+  "tvRemote.act.context.left": "\u4E0A\u4E0B\u6587 \xB7 \u5DE6",
+  "tvRemote.act.context.right": "\u4E0A\u4E0B\u6587 \xB7 \u53F3",
+  "tvRemote.act.context.confirm": "\u4E0A\u4E0B\u6587 \xB7 \u786E\u5B9A",
+  "tvRemote.act.context.back": "\u4E0A\u4E0B\u6587 \xB7 \u8FD4\u56DE",
+  "tvRemote.act.approval.allow": "\u5BA1\u6279 \xB7 \u5141\u8BB8",
+  "tvRemote.act.approval.reject": "\u5BA1\u6279 \xB7 \u62D2\u7EDD",
+  "tvRemote.act.question.prev": "\u63D0\u95EE \xB7 \u4E0A\u4E00\u9898",
+  "tvRemote.act.question.next": "\u63D0\u95EE \xB7 \u4E0B\u4E00\u9898",
+  "tvRemote.act.question.toggle": "\u63D0\u95EE \xB7 \u9009\u62E9\u5F53\u524D\u9879",
+  "tvRemote.act.question.submit": "\u63D0\u95EE \xB7 \u63D0\u4EA4/\u7EE7\u7EED",
+  "tvRemote.act.question.skip": "\u63D0\u95EE \xB7 \u8DF3\u8FC7\u672C\u9898",
+  "tvRemote.act.session.prev": "\u5BF9\u8BDD \xB7 \u4E0A\u4E00\u4E2A",
+  "tvRemote.act.session.next": "\u5BF9\u8BDD \xB7 \u4E0B\u4E00\u4E2A",
+  "tvRemote.act.session.picker": "\u5BF9\u8BDD \xB7 \u6253\u5F00\u5207\u6362\u5217\u8868",
+  "tvRemote.act.session.new": "\u5BF9\u8BDD \xB7 \u65B0\u5EFA\u4F1A\u8BDD",
+  "tvRemote.act.session.archive": "\u5BF9\u8BDD \xB7 \u5F52\u6863\u5F53\u524D\u4F1A\u8BDD",
+  "tvRemote.act.workspace.picker": "\u5DE5\u4F5C\u533A \xB7 \u6253\u5F00\u5207\u6362\u5217\u8868",
+  "tvRemote.act.workspace.prev": "\u5DE5\u4F5C\u533A \xB7 \u4E0A\u4E00\u4E2A",
+  "tvRemote.act.workspace.next": "\u5DE5\u4F5C\u533A \xB7 \u4E0B\u4E00\u4E2A",
+  "tvRemote.act.chat.linkPrev": "\u94FE\u63A5 \xB7 \u4E0A\u4E00\u4E2A",
+  "tvRemote.act.chat.linkNext": "\u94FE\u63A5 \xB7 \u4E0B\u4E00\u4E2A",
+  "tvRemote.act.chat.linkOpen": "\u94FE\u63A5 \xB7 \u6253\u5F00\u5E76\u5C55\u5F00\u53F3\u4FA7\u680F",
+  "tvRemote.act.chat.toggleLinkMode": "\u94FE\u63A5 \xB7 \u5207\u6362\u8DF3\u8F6C\u6A21\u5F0F",
+  "tvRemote.act.chat.scrollUp": "\u6EDA\u5C4F \xB7 \u5411\u4E0A",
+  "tvRemote.act.chat.scrollDown": "\u6EDA\u5C4F \xB7 \u5411\u4E0B",
+  "tvRemote.act.chat.scrollTop": "\u6EDA\u5C4F \xB7 \u9876\u90E8",
+  "tvRemote.act.chat.scrollBottom": "\u6EDA\u5C4F \xB7 \u5E95\u90E8",
+  "tvRemote.act.rightbar.toggle": "\u53F3\u4FA7\u680F \xB7 \u5C55\u5F00/\u5173\u95ED",
+  "tvRemote.act.rightbar.open": "\u53F3\u4FA7\u680F \xB7 \u5C55\u5F00",
+  "tvRemote.act.rightbar.close": "\u53F3\u4FA7\u680F \xB7 \u5173\u95ED",
+  "tvRemote.act.rightbar.fullscreen": "\u53F3\u4FA7\u680F \xB7 \u5168\u5C4F\u5207\u6362",
+  "tvRemote.act.rightbar.tabPrev": "\u53F3\u4FA7\u680F \xB7 \u4E0A\u4E00\u4E2A\u6807\u7B7E",
+  "tvRemote.act.rightbar.tabNext": "\u53F3\u4FA7\u680F \xB7 \u4E0B\u4E00\u4E2A\u6807\u7B7E",
+  "tvRemote.act.hud.palette": "\u56DE\u5230\u4E3B\u5BF9\u8BDD / \u672C\u8F6E\u56DE\u590D\u5F00\u5934 \u2194 \u5E95\u90E8",
+  "tvRemote.act.agent.cancel": "\u505C\u6B62\u751F\u6210 / \u6E05\u7A7A\u5F53\u524D\u8F93\u5165",
+  "tvRemote.act.input.clear": "\u6E05\u7A7A\u5F53\u524D\u8F93\u5165",
+  "tvRemote.act.session.rewind": "\u64A4\u56DE\u6D88\u606F (/rewind)",
+  "tvRemote.act.session.undo": "\u64A4\u9500\u4E0A\u6B21\u64A4\u56DE (/undo)",
+  "tvRemote.act.input.submit": "\u53D1\u9001\u8F93\u5165\u6846\u8349\u7A3F",
+  "tvRemote.topbar.selectRemote": "\u9009\u62E9\u5DF2\u914D\u5BF9\u9065\u63A7\u5668",
+  "tvRemote.topbar.sleeping": "\u4F11\u7720",
+  "tvRemote.topbar.connecting": "\u8FDE\u63A5\u4E2D",
+  "tvRemote.topbar.enableKeys": "\u542F\u7528\u6309\u952E\u63A5\u53E3",
+  "tvRemote.topbar.enable402": "\u5F00\u542F\u6309\u952E\u589E\u5F3A",
+  "tvRemote.topbar.cloudNeedAuth": "\u672A\u68C0\u6D4B\u5230 DeepSeek \u767B\u5F55\u6216 API Key\uFF0C\u5C06\u56DE\u9000\u672C\u5730\u6A21\u578B\u3002",
+  "tvRemote.topbar.troubleshoot": "\u6545\u969C\u6392\u67E5",
+  "tvRemote.topbar.resetAll": "\u6062\u590D\u9ED8\u8BA4\u952E\u4F4D",
+  "tvRemote.topbar.engine": "\u8BC6\u522B\u5F15\u64CE",
+  "tvRemote.topbar.lang": "\u8BED\u8A00",
+  "tvRemote.topbar.mic": "\u9EA6\u514B\u98CE",
+  "tvRemote.topbar.channels": "\u901A\u9053",
+  "tvRemote.topbar.downloadModel": "\u4E0B\u8F7D\u6A21\u578B",
+  "tvRemote.topbar.modelNeededInt8": "\u672C\u5730\u8F7B\u91CF\u6A21\u578B\u5C1A\u672A\u4E0B\u8F7D\uFF08\u7EA6 241 MB\uFF09",
+  "tvRemote.topbar.modelNeededFp32": "\u672C\u5730\u9AD8\u51C6 FP32 \u6A21\u578B\u5C1A\u672A\u4E0B\u8F7D\uFF08\u7EA6 938 MB\uFF09",
+  "tvRemote.topbar.langAuto": "\u4E2D\u82F1\u81EA\u52A8",
+  "tvRemote.topbar.langZh": "\u4E2D\u6587",
+  "tvRemote.topbar.langEn": "\u82F1\u6587",
+  "tvRemote.topbar.micAuto": "\u81EA\u52A8\u9EA6",
+  "tvRemote.topbar.micRemote": "\u9065\u63A7\u5668\u9EA6",
+  "tvRemote.topbar.micSystem": "\u7535\u8111\u9EA6",
+  "tvRemote.topbar.sttDeepseek": "DeepSeek \u4E91\u7AEF\u9AD8\u51C6",
+  "tvRemote.topbar.sttFp32": "\u672C\u5730\u9AD8\u51C6 (FP32)",
+  "tvRemote.topbar.sttInt8": "\u672C\u5730\u8F7B\u91CF (INT8)",
+  "tvRemote.topbar.sttOpenai": "\u81EA\u5B9A\u4E49\u63A5\u53E3",
+  "tvRemote.topbar.openDiagram": "\u9065\u63A7\u5668\u6309\u952E\u8BBE\u7F6E",
+  "tvRemote.topbar.diagramModalTitle": "Chromecast \u9065\u63A7\u5668\u6309\u952E\u8BBE\u7F6E",
+  "tvRemote.topbar.diagramModalHint": "\u70B9\u51FB\u6309\u952E\u6216\u5F15\u7EBF\u6807\u6CE8\u5373\u53EF\u4FEE\u6539 \xB7 \u6309\u5B9E\u4F53\u9065\u63A7\u5668\u53EF\u5B9E\u65F6\u70B9\u4EAE\u4E0E\u8BD5\u97F3",
+  "tvRemote.topbar.aiCorrection": "AI \u7EA0\u9519",
+  "tvRemote.topbar.aiCorrectionHint": "\u677E\u624B\u540E\u7528\u5FEB\u901F\u6A21\u578B\u4EC5\u4FEE\u6B63\u540C\u97F3\u9519\u522B\u5B57\uFF08\u4E0D\u6539\u8BED\u6C14\u3001\u4E0D\u6267\u884C\u6307\u4EE4\uFF09\uFF0C\u5148\u663E\u793A\u539F\u6587\u518D\u65E0\u611F\u66FF\u6362",
+  "tvRemote.topbar.glossaryLabel": "\u70ED\u8BCD\u7EA0\u9519",
+  "tvRemote.topbar.glossaryPlaceholder": "\u53EF\u9009\uFF1A\u5E38\u8BF4\u7684\u9879\u76EE\u540D\u6216\u672F\u8BED\uFF0C\u9017\u53F7\u5206\u9694\uFF08\u5982 alps-dsh, \u4F1A\u8BDD, \u8D85\u6846\uFF09",
+  "tvRemote.topbar.aiModelLabel": "\u7EA0\u9519\u6A21\u578B",
+  "tvRemote.topbar.aiModelAuto": "\u81EA\u52A8\uFF08\u6700\u5FEB\u5DF2\u914D\u6A21\u578B\uFF09",
+  "tvRemote.topbar.aiModelAutoWith": "\u81EA\u52A8\u6700\u5FEB\uFF08{model}\uFF09",
+  "tvRemote.topbar.aiModelCustom": "\u81EA\u5B9A\u4E49\u63A5\u53E3 (OpenAI \u517C\u5BB9)",
+  "tvRemote.topbar.aiModelUnavailable": "{model}\uFF08\u672A\u542F\u7528\uFF09",
+  "tvRemote.topbar.refreshModels": "\u5237\u65B0\u53EF\u7528\u6A21\u578B\u5217\u8868",
+  "tvRemote.topbar.aiOpenaiUrl": "\u7EA0\u9519\u63A5\u53E3 URL\uFF08\u5982 https://api.deepseek.com/v1/chat/completions\uFF09",
+  "tvRemote.topbar.aiOpenaiModel": "\u7EA0\u9519\u6A21\u578B\u540D\uFF08\u5982 deepseek-chat\uFF09",
+  "tvRemote.topbar.aiNeedModel": "\u672A\u68C0\u6D4B\u5230 DSH \u5DF2\u542F\u7528\u7684\u6A21\u578B\uFF1B\u8BF7\u5148\u5728 DSH\u300C\u8BBE\u7F6E \u2192 \u6A21\u578B\u300D\u4E2D\u542F\u7528\u63D0\u4F9B\u5546\uFF0C\u6216\u5728\u7EA0\u9519\u6A21\u578B\u4E2D\u9009\u62E9\u300C\u81EA\u5B9A\u4E49\u63A5\u53E3\u300D\u3002",
+  "tvRemote.callout.diagramLabel": "Chromecast \u9065\u63A7\u5668\u6309\u952E\u5E03\u5C40\u4E0E\u529F\u80FD\u6807\u6CE8",
+  "tvRemote.callout.title.dpad_ud": "\u65B9\u5411\u4E0A / \u4E0B",
+  "tvRemote.callout.title.vol_ud": "\u97F3\u91CF + / \u2212",
+  "tvRemote.callout.dpadUdDefault": "\u5E73\u6ED1\u6EDA\u5C4F\u6216\u9009\u884C \xB7 \u957F\u6309\u5DE1\u822A",
+  "tvRemote.callout.volUdDefault": "\u5207\u6362\u5BF9\u8BDD \xB7 \u53CC\u51FB\u5207\u5DE5\u4F5C\u533A",
+  "tvRemote.callout.pairSplit": "{a} {sa} / {b} {sb}",
+  "tvRemote.callout.voiceSummary": "\u6309\u4F4F\u8BF4\u8BDD\uFF0C\u677E\u5F00\u586B\u5165\u8349\u7A3F",
+  "tvRemote.callout.voiceBadge": "\u8BED\u97F3\u952E",
+  "tvRemote.callout.voiceHint": "\u6309\u4F4F\u8BF4\u8BDD\u5B9E\u65F6\u8BC6\u522B\uFF0C\u677E\u5F00\u540E\u81EA\u52A8\u5B9A\u7A3F\u586B\u5165\u8F93\u5165\u6846\uFF1B\u53CC\u51FB\u8BED\u97F3\u952E\u5728\u65B9\u5F0F 2 \u4E0B\u53EF\u6682\u5B58\u7EED\u5F55\u3002",
+  "tvRemote.callout.longPrefix": "\u957F\u6309{action}",
+  "tvRemote.callout.doublePrefix": "\u53CC\u51FB{action}",
+  "tvRemote.callout.unbound": "\u672A\u8BBE\u7F6E",
+  "tvRemote.callout.resetOne": "\u6062\u590D\u9ED8\u8BA4",
+  "tvRemote.callout.repeatShort": "\u6309\u4F4F\u8FDE\u53D1",
+  "tvRemote.callout.learnSignal": "\u5B66\u4E60\u4FE1\u53F7",
+  "tvRemote.callout.okHint": "\u4FEE\u6539 OK \u9ED8\u8BA4\u624B\u52BF\u540E\u53EF\u80FD\u5F71\u54CD\u786E\u8BA4\u5BA1\u6279\u6216\u53D1\u9001\u3002",
+  "tvRemote.callout.voicePreviewText": "\u8BD5\u97F3\uFF1A\u300C{text}\u300D",
+  "tvRemote.short.none": "\u65E0",
+  "tvRemote.short.voice.ptt": "\u6309\u4F4F\u8BF4\u8BDD",
+  "tvRemote.short.app.summon": "\u62C9\u8D77\u7A97\u53E3",
+  "tvRemote.short.app.minimize": "\u6700\u5C0F\u5316",
+  "tvRemote.short.context.prevAnchor": "\u4E0A\u4E00\u5B9A\u4F4D\u70B9",
+  "tvRemote.short.context.nextAnchor": "\u4E0B\u4E00\u5B9A\u4F4D\u70B9",
+  "tvRemote.short.context.scrollUp": "\u8FDE\u6EDA\u5411\u4E0A",
+  "tvRemote.short.context.scrollDown": "\u8FDE\u6EDA\u5411\u4E0B",
+  "tvRemote.short.context.confirmDouble": "\u53CD\u6A21\u5F0F\u53D1\u9001",
+  "tvRemote.short.context.menu": "\u83DC\u5355",
+  "tvRemote.short.context.read": "\u6E05\u7A7A\u8F93\u5165",
+  "tvRemote.short.context.up": "\u4E0A\u79FB/\u7FFB\u9875",
+  "tvRemote.short.context.down": "\u4E0B\u79FB/\u7FFB\u9875",
+  "tvRemote.short.context.left": "\u8FDB\u5DE6\u4FA7\u680F",
+  "tvRemote.short.context.right": "\u8FDB\u53F3\u4FA7\u680F",
+  "tvRemote.short.context.confirm": "\u786E\u8BA4/\u53D1\u9001",
+  "tvRemote.short.context.back": "\u8FD4\u56DE/\u5220\u5B57",
+  "tvRemote.short.question.prev": "\u4E0A\u4E00\u9898",
+  "tvRemote.short.question.next": "\u4E0B\u4E00\u9898",
+  "tvRemote.short.question.toggle": "\u9009\u4E2D",
+  "tvRemote.short.question.skip": "\u8DF3\u8FC7",
+  "tvRemote.short.session.prev": "\u4E0A\u4E00\u5BF9\u8BDD",
+  "tvRemote.short.session.next": "\u4E0B\u4E00\u5BF9\u8BDD",
+  "tvRemote.short.session.picker": "\u5207\u6362\u5BF9\u8BDD",
+  "tvRemote.short.session.new": "\u65B0\u5EFA\u5BF9\u8BDD",
+  "tvRemote.short.session.newInWorkspace": "\u9009\u533A\u65B0\u5EFA",
+  "tvRemote.short.session.repeatPrev": "\u8FDE\u5207\u4E0A\u4E2A",
+  "tvRemote.short.session.repeatNext": "\u8FDE\u5207\u4E0B\u4E2A",
+  "tvRemote.short.session.archive": "\u5F52\u6863\u5BF9\u8BDD",
+  "tvRemote.short.workspace.picker": "\u5DE6\u680F\u5DE5\u4F5C\u533A",
+  "tvRemote.short.workspace.prev": "\u4E0A\u5DE5\u4F5C\u533A",
+  "tvRemote.short.workspace.next": "\u4E0B\u5DE5\u4F5C\u533A",
+  "tvRemote.short.chat.linkPrev": "\u4E0A\u4E2A\u94FE\u63A5",
+  "tvRemote.short.chat.linkNext": "\u4E0B\u4E2A\u94FE\u63A5",
+  "tvRemote.short.chat.linkOpen": "\u6253\u5F00\u94FE\u63A5",
+  "tvRemote.short.chat.toggleLinkMode": "\u94FE\u63A5\u6A21\u5F0F",
+  "tvRemote.short.chat.scrollUp": "\u5411\u4E0A\u6EDA",
+  "tvRemote.short.chat.scrollDown": "\u5411\u4E0B\u6EDA",
+  "tvRemote.short.chat.scrollTop": "\u56DE\u9876\u90E8",
+  "tvRemote.short.chat.scrollBottom": "\u5230\u5E95\u90E8",
+  "tvRemote.short.rightbar.toggle": "\u53F3\u4FA7\u680F",
+  "tvRemote.short.rightbar.open": "\u5F00\u53F3\u4FA7\u680F",
+  "tvRemote.short.rightbar.close": "\u5173\u53F3\u4FA7\u680F",
+  "tvRemote.short.rightbar.fullscreen": "\u5168\u5C4F",
+  "tvRemote.short.rightbar.tabPrev": "\u4E0A\u6807\u7B7E",
+  "tvRemote.short.rightbar.tabNext": "\u4E0B\u6807\u7B7E",
+  "tvRemote.short.hud.palette": "\u672C\u8F6E\u5F00\u5934/\u5E95\u90E8",
+  "tvRemote.short.agent.cancel": "\u505C\u6B62/\u6E05\u7A7A",
+  "tvRemote.short.input.clear": "\u6E05\u7A7A\u8F93\u5165",
+  "tvRemote.short.session.rewind": "\u64A4\u56DE",
+  "tvRemote.short.session.undo": "\u64A4\u9500\u64A4\u56DE",
+  "tvRemote.short.input.submit": "\u53D1\u9001\u8349\u7A3F"
+};
+var en5 = {
+  ...en4,
+  "module.tvRemote.title": "TV Remote Control",
+  "module.tvRemote.description": "Choose a paired Chromecast remote to browse conversations, preview files or dictate. Other Bluetooth devices can stay connected.",
+  "tvRemote.status.connected": "Connected",
+  "tvRemote.status.disconnected": "Disconnected",
+  "tvRemote.status.battery": "Battery {percent}%",
+  "tvRemote.status.batteryUnknown": "Battery unknown",
+  "tvRemote.status.channels": "Channels",
+  "tvRemote.status.rawInput": "Raw Input \xB7 {state}",
+  "tvRemote.status.col02": "HID Consumer interface open",
+  "tvRemote.status.atvv": "ATVV Mic",
+  "tvRemote.voice.title": "Voice & Live Transcription",
+  "tvRemote.voice.micSource": "Microphone source",
+  "tvRemote.voice.mic.auto": "Auto (prefer remote ATVV mic, fallback to PC mic)",
+  "tvRemote.voice.mic.remote": "Remote ATVV mic only",
+  "tvRemote.voice.mic.system": "PC microphone only",
+  "tvRemote.voice.sttMode": "ASR engine",
+  "tvRemote.voice.stt.local": "Local SenseVoiceSmall (sliding live text)",
+  "tvRemote.voice.stt.fp32": "Local SenseVoice FP32 (full precision)",
+  "tvRemote.voice.stt.deepseek": "DeepSeek Cloud (local preview + cloud final)",
+  "tvRemote.voice.stt.openai": "Custom OpenAI-compatible ASR HTTP endpoint",
+  "tvRemote.voice.language": "Language",
+  "tvRemote.voice.lang.auto": "Auto (ZH + EN mixed)",
+  "tvRemote.voice.lang.zh": "Chinese",
+  "tvRemote.voice.lang.en": "English",
+  "tvRemote.voice.releaseAction": "On release",
+  "tvRemote.voice.release.send": "Send immediately",
+  "tvRemote.voice.release.draft": "Insert into draft only",
+  "tvRemote.voice.interval": "Sliding refresh interval (ms)",
+  "tvRemote.voice.longPressMs": "Long press threshold (ms)",
+  "tvRemote.voice.doubleClickMs": "Double-click window (ms)",
+  "tvRemote.voice.openaiUrl": "ASR endpoint URL",
+  "tvRemote.voice.openaiModel": "Model name",
+  "tvRemote.voice.openaiKey": "API Key (optional)",
+  "tvRemote.voice.lastResult": 'Last voice result: "{text}" ({mic} \xB7 {packets} pkts)',
+  "tvRemote.voice.lastEmpty": "Last voice capture produced no text ({mic} \xB7 {packets} pkts)",
+  "tvRemote.voice.lastNoAudio": "No audio received. Reconnect in Device diagnostics and try again.",
+  "tvRemote.voice.testTitle": "Dictation preview",
+  "tvRemote.voice.testOnly": "Preview only. Nothing was inserted into chat or sent as a message.",
+  "tvRemote.voice.testHttp": "Remote transcription is active. Audio goes to the configured recognition service.",
+  "tvRemote.voice.testHint": "Hold the saved voice key, speak, then release to preview here. Nothing is inserted into chat or sent.",
+  "tvRemote.voice.testLevel": "Input level",
+  "tvRemote.voice.testRemote": "Remote microphone",
+  "tvRemote.voice.testPC": "PC microphone",
+  "tvRemote.voice.testSource": "{source} \xB7 {packets} packets",
+  "tvRemote.voice.testFailed": "Recognition failed. Please try again.",
+  "tvRemote.model.ready": "SenseVoice ready",
+  "tvRemote.model.standby": "SenseVoice cached (on demand)",
+  "tvRemote.model.loading": "Loading SenseVoice model\u2026",
+  "tvRemote.model.unprepared": "SenseVoice model not downloaded yet (~241 MB)",
+  "tvRemote.model.downloading": "Downloading {resource}: {percent}%",
+  "tvRemote.model.preparing": "Verifying/preparing model\u2026",
+  "tvRemote.model.failed": "Model preparation failed: {error}",
+  "tvRemote.model.downloadBtn": "Download local model",
+  "tvRemote.model.cancelBtn": "Cancel download",
+  "tvRemote.device.reconnect": "Reconnect remote",
+  "tvRemote.c.title": "Mode C \xB7 Bluetooth buttons",
+  "tvRemote.c.enable": "Enable mode C",
+  "tvRemote.c.disable": "Turn off mode C",
+  "tvRemote.c.off": "If buttons do not respond, add Windows event 402 reception for this remote.",
+  "tvRemote.c.scope": "Uses the system Bluetooth event stream, then filters for this connection. No raw packets saved or system logging settings changed.",
+  "tvRemote.c.waiting": "Enabled. Waiting for the selected remote to connect.",
+  "tvRemote.c.binding": "Matching this remote\u2019s Bluetooth connection\u2026",
+  "tvRemote.c.unbound": "Connection check sent, but Windows events did not identify this remote. Retrying automatically.",
+  "tvRemote.c.deferred": "Receiver started. The connection check has not begun yet. If dictating, finish and wait a moment.",
+  "tvRemote.c.queryFailed": "Bluetooth connection query failed. Retrying automatically.",
+  "tvRemote.c.bindStats": "Connection checks \xB7 Requests {requests} \xB7 Errors {failures} \xB7 263 matches {via263} \xB7 402 matches {via402}",
+  "tvRemote.c.bound": "Matched this remote. Waiting for button input.",
+  "tvRemote.c.headers": "Windows supplied headers only. Mode C cannot identify buttons from them.",
+  "tvRemote.c.receiving": "Button data received. Verification requires a matching release.",
+  "tvRemote.c.denied": "Windows denied access to this event stream. Other inputs remain available.",
+  "tvRemote.c.unavailable": "Could not start this channel. Turn it off and back on to retry. Dictation is independent.",
+  "tvRemote.c.cleanup": "Reception stopped. Windows has not confirmed session cleanup.",
+  "tvRemote.c.stats": "Mode C \xB7 Presses {presses} \xB7 Missing values {headers} \xB7 Invalid {invalid}",
+  "tvRemote.physical.headers": "No button value to verify. Remapping is not required.",
+  "tvRemote.setup.checking": "Checking paired devices and the button interface\u2026",
+  "tvRemote.setup.enable": "Enable buttons",
+  "tvRemote.setup.confirm": "Confirm in the dialog. Windows may also request permission for PnPUtil. You can cancel either prompt.",
+  "tvRemote.interface.enabled": "Button interface \xB7 Enabled",
+  "tvRemote.interface.disabled": "Button interface \xB7 Disabled",
+  "tvRemote.interface.absent": "Button interface \xB7 Not present",
+  "tvRemote.interface.unknown": "Button interface \xB7 Unknown",
+  "tvRemote.interface.problem": "Button interface \xB7 Problem",
+  "tvRemote.setup.enabled": "Windows enabled this remote\u2019s button interface. The receiver will connect automatically.",
+  "tvRemote.setup.cancelled": "Cancelled. The button interface was not enabled.",
+  "tvRemote.setup.busy": "Receiver busy. Try again later.",
+  "tvRemote.setup.failed": "Windows could not enable this remote\u2019s button interface.",
+  "tvRemote.setup.stale": "Device status changed. No action taken. Refresh the list.",
+  "tvRemote.setup.unknown": "Could not confirm whether the interface was enabled. Refresh the list to check.",
+  "tvRemote.setup.restart-required": "Windows requires a restart for this change. The plugin will not restart your computer.",
+  "tvRemote.physical.starting": "Initializing buttons and dictation for the selected remote\u2026",
+  "tvRemote.physical.disabled": "Windows disabled the button interface on this remote. Enabling it affects this interface only and does not restart Bluetooth.",
+  "tvRemote.physical.problem": "Windows reports a button interface problem. Reconnecting the remote will not reset the Bluetooth adapter.",
+  "tvRemote.physical.title": "Physical buttons",
+  "tvRemote.physical.count": "{count}/{total} non-voice buttons verified",
+  "tvRemote.physical.start": "Check buttons",
+  "tvRemote.physical.end": "Finish check",
+  "tvRemote.physical.choose": "No remote selected. Choose one by name and suffix. Your selection takes effect immediately.",
+  "tvRemote.physical.empty": "No paired Chromecast remotes found. Pair one in Windows Bluetooth settings, then refresh the list.",
+  "tvRemote.physical.missing": "Selected remote not found. Check Windows Bluetooth pairing and refresh, or choose a different remote.",
+  "tvRemote.physical.unavailable": "Could not read the paired devices. Refresh the list to try again.",
+  "tvRemote.physical.failed": "Receiver initialization did not finish. Reconnect the remote to retry.",
+  "tvRemote.physical.offline": "Paired but disconnected. The remote may be asleep. Tap an arrow to wake it.",
+  "tvRemote.physical.binding": "Bluetooth connected. The button source is not bound yet.",
+  "tvRemote.physical.waiting": "Waiting for button input. A connection alone does not verify any button.",
+  "tvRemote.physical.listening": "Waiting for a press and release. If nothing arrives, finish the check and open Device diagnostics.",
+  "tvRemote.physical.incomplete": "No matching release received. This press was cancelled.",
+  "tvRemote.physical.sampled": "Direction state only. Samples do not count as verified presses. They support foreground navigation outside the check, not confirmation or sending.",
+  "tvRemote.physical.held": "{button} pressed. Waiting for release.",
+  "tvRemote.physical.received": "Last press and release: {button}.",
+  "tvRemote.physical.safe": "Checking buttons only. Actions and dictation are paused. Finish the check to resume dictation.",
+  "tvRemote.map.direct": "DirectInput \xB7 {state} \xB7 Buffered events {events} \xB7 Rejected {rejected} \xB7 State reads {reads} \xB7 Direction samples {hits} (not verified presses) \xB7 Errors {errors}",
+  "tvRemote.map.directOpen": "Open",
+  "tvRemote.map.directClosed": "Not open",
+  "tvRemote.physical.elsewhere": "Another window is checking buttons. Plugin actions are temporarily disabled.",
+  "tvRemote.physical.busy": "Recording, learning or reconnecting. Try again shortly.",
+  "tvRemote.physical.expired": "Button check interrupted. Stop pressing buttons until you restart the check and see \u201CChecking buttons only\u201D.",
+  "tvRemote.device.save": "Save settings",
+  "tvRemote.device.saved": "Saved",
+  "tvRemote.device.resetBindings": "Reset bindings",
+  "tvRemote.map.title": "Button mapping & Learn mode",
+  "tvRemote.map.hint": "Click Learn then press any physical button to bind its raw HID/VKey signal.",
+  "tvRemote.map.lastRaw": "Last signal: {sig} ({source} / {edge})",
+  "tvRemote.map.noRaw": "Waiting for button press\u2026",
+  "tvRemote.map.consumer": "Selected remote HID reports: {reports} (not button presses)",
+  "tvRemote.map.retest": "Restart count",
+  "tvRemote.map.total": "Button diagnostics \xB7 total",
+  "tvRemote.map.delta": "Button diagnostics \xB7 since reset",
+  "tvRemote.map.vendorChannels": "Vendor notifications (not key presses): AE42 {ae} \xB7 {aeCount} packets; BFC5 {bf} \xB7 {bfCount} packets",
+  "tvRemote.vendor.unknown": "unconfirmed",
+  "tvRemote.vendor.enabled": "subscribed",
+  "tvRemote.vendor.denied": "access denied",
+  "tvRemote.vendor.unreachable": "unreachable",
+  "tvRemote.vendor.protocol-error": "protocol error",
+  "tvRemote.vendor.unavailable": "unavailable",
+  "tvRemote.vendor.failed": "subscription failed",
+  "tvRemote.map.sampled": "Verification requires a press and release of the same button. Connection, snapshots and voice signals do not count.",
+  "tvRemote.map.colButton": "Button",
+  "tvRemote.map.colMode": "Mode",
+  "tvRemote.map.colPrimary": "Short / Hold",
+  "tvRemote.map.colLong": "Long",
+  "tvRemote.map.colBg": "Background",
+  "tvRemote.map.colLearn": "Learn",
+  "tvRemote.map.mode.press": "Short/Long",
+  "tvRemote.map.mode.hold": "Hold",
+  "tvRemote.map.learn": "Learn",
+  "tvRemote.map.learning": "Press\u2026",
+  "tvRemote.map.learnDisconnected": "The remote disconnected. Learning was cancelled. Select Learn again after reconnecting.",
+  "tvRemote.map.cancelLearn": "Cancel",
+  "tvRemote.hud.recording": "Listening\u2026",
+  "tvRemote.hud.finalizing": "Finalizing\u2026",
+  "tvRemote.hud.unprepared": "Downloading SenseVoice model for first-time use\u2026",
+  "tvRemote.hud.noAudio": "No remote microphone audio received",
+  "tvRemote.main.loading": "Loading remote settings\u2026",
+  "tvRemote.main.paired": "Paired remote",
+  "tvRemote.main.placeholder": "Select a Chromecast remote",
+  "tvRemote.main.deselect": "Clear selection",
+  "tvRemote.main.missing": "Selected remote not listed",
+  "tvRemote.main.refresh": "Refresh list",
+  "tvRemote.main.configureBtn": "Configure buttons",
+  "tvRemote.main.diagnostics": "Device diagnostics",
+  "tvRemote.main.advancedTitle": "Advanced options (dictation and button timing)",
+  "tvRemote.modal.title": "Configure Remote Buttons",
+  "tvRemote.modal.subtitle": "Click any button on the remote to configure short press, long press, double-click, or voice role.",
+  "tvRemote.modal.voiceBadge": "Voice",
+  "tvRemote.modal.isVoiceKey": "Current Voice Button",
+  "tvRemote.modal.setAsVoice": "Set as Voice Button",
+  "tvRemote.modal.changeVoice": "Select another button and choose \u201CSet as Voice Button\u201D to move voice input.",
+  "tvRemote.modal.resetPending": "Defaults restored. Save to apply.",
+  "tvRemote.modal.shortPress": "Short press",
+  "tvRemote.modal.longPress": "Long press",
+  "tvRemote.modal.doubleClick": "Double-click",
+  "tvRemote.modal.repeat": "Hold to repeat (only when long/double are None)",
+  "tvRemote.modal.voiceModeTitle": "Voice Button Mode",
+  "tvRemote.modal.mode1Title": "Mode 1 (Default): Hold to dictate, OK to send",
+  "tvRemote.modal.mode1Desc": "Hold the voice key to record and release to pause into the draft (record multiple segments); press OK on the input box or double-click OK to send.",
+  "tvRemote.modal.mode2Title": "Mode 2: Release to send, double-click to keep & continue",
+  "tvRemote.modal.mode2Desc": "Hold to record and send on release; double-click right after release to keep in input without sending, then hold again to append and release to send.",
+  "tvRemote.modal.cancel": "Cancel",
+  "tvRemote.modal.save": "Save",
+  "tvRemote.hud.noSpeech": "No speech recognized",
+  "tvRemote.hud.mode2Kept": "Kept in input; hold again to continue speaking",
+  "tvRemote.hud.doubleTapSendPreview": "Preview only. Nothing sent.",
+  "tvRemote.hud.emptyDraft": "Input is empty",
+  "tvRemote.hud.paletteTitle": "Remote actions",
+  "tvRemote.hud.sessionsTitle": "Switch conversation",
+  "tvRemote.hud.workspacesTitle": "Switch workspace",
+  "tvRemote.hud.linkMode": "Link selection mode",
+  "tvRemote.hud.active": "Remote active",
+  "tvRemote.hud.empty": "No items",
+  "tvRemote.hud.closeHint": "Back to close",
+  "tvRemote.btn.voice": "Voice",
+  "tvRemote.btn.dpad_up": "Up",
+  "tvRemote.btn.dpad_down": "Down",
+  "tvRemote.btn.dpad_left": "Left",
+  "tvRemote.btn.dpad_right": "Right",
+  "tvRemote.btn.select": "OK",
+  "tvRemote.btn.back": "Back",
+  "tvRemote.btn.home": "Home",
+  "tvRemote.btn.youtube": "YouTube",
+  "tvRemote.btn.netflix": "Netflix",
+  "tvRemote.btn.vol_up": "Vol +",
+  "tvRemote.btn.vol_down": "Vol -",
+  "tvRemote.btn.mute": "Mute",
+  "tvRemote.btn.input": "Input",
+  "tvRemote.btn.power": "Power",
+  "tvRemote.hud.read": "\u2191\u2193 Navigate \xB7 Hold to scroll \xB7 Double to jump",
+  "tvRemote.hud.right": "\u2191\u2193 Scroll \xB7 OK Fullscreen \xB7 \u2190 Conversation",
+  "tvRemote.hud.once": "OK Allow once \xB7 \u2190 Select reject \xB7 Back Leave",
+  "tvRemote.hud.reject": "OK Reject \xB7 \u2192 Select allow once \xB7 Back Leave",
+  "tvRemote.hud.question": "\u2191\u2193 Move \xB7 \u2190\u2192 Page \xB7 OK Choose \xB7 Double OK Submit all",
+  "tvRemote.hud.unavailable": "Use the native card \xB7 Back Leave",
+  "tvRemote.hud.pendingSend": "Sending entire draft soon \xB7 Double-tap voice to keep",
+  "tvRemote.hud.recordToSend": "Listening\u2026 Release to send the entire draft, double-tap to keep",
+  "tvRemote.modal.okWarning": "Changing OK may disable remote approval or question submission. Restore defaults to recover.",
+  "tvRemote.modal.learning": "Waiting for \u201C{key}\u201D\u2026 Press the physical button or cancel learning.",
+  "tvRemote.modal.learned": "\u201C{key}\u201D matched {signal}. Save to apply.",
+  "tvRemote.hud.archive": "Archive \u201C{title}\u201D?",
+  "tvRemote.hud.confirmArchive": "Confirm archive",
+  "tvRemote.hud.failed": "Action failed. Check the session status.",
+  "tvRemote.act.app.minimize": "Minimize DSH",
+  "tvRemote.act.context.prevAnchor": "Previous reply start / workspace / top",
+  "tvRemote.act.context.nextAnchor": "Next reply start / workspace / bottom",
+  "tvRemote.act.context.scrollUp": "Scroll up continuously",
+  "tvRemote.act.context.scrollDown": "Scroll down continuously",
+  "tvRemote.act.context.confirmDouble": "Send with opposite mode (Steer/Queue) / Toggle latest reply start & bottom",
+  "tvRemote.act.context.menu": "Context menu",
+  "tvRemote.act.context.read": "Clear current draft / return to chat",
+  "tvRemote.act.session.newInWorkspace": "New session in chosen workspace",
+  "tvRemote.act.session.repeatPrev": "Cycle previous sessions",
+  "tvRemote.act.session.repeatNext": "Cycle next sessions",
+  "tvRemote.act.none": "None",
+  "tvRemote.act.voice.ptt": "Voice Push-to-Talk (live text)",
+  "tvRemote.act.app.summon": "Summon DSH window",
+  "tvRemote.act.context.up": "Context \xB7 Up",
+  "tvRemote.act.context.down": "Context \xB7 Down",
+  "tvRemote.act.context.left": "Context \xB7 Left",
+  "tvRemote.act.context.right": "Context \xB7 Right",
+  "tvRemote.act.context.confirm": "Context \xB7 Confirm",
+  "tvRemote.act.context.back": "Context \xB7 Back",
+  "tvRemote.act.approval.allow": "Approval \xB7 Allow",
+  "tvRemote.act.approval.reject": "Approval \xB7 Reject",
+  "tvRemote.act.question.prev": "Question \xB7 Previous",
+  "tvRemote.act.question.next": "Question \xB7 Next",
+  "tvRemote.act.question.toggle": "Question \xB7 Toggle option",
+  "tvRemote.act.question.submit": "Question \xB7 Submit/Next",
+  "tvRemote.act.question.skip": "Question \xB7 Skip",
+  "tvRemote.act.session.prev": "Session \xB7 Previous",
+  "tvRemote.act.session.next": "Session \xB7 Next",
+  "tvRemote.act.session.picker": "Session \xB7 Picker",
+  "tvRemote.act.session.new": "Session \xB7 New",
+  "tvRemote.act.session.archive": "Session \xB7 Archive current",
+  "tvRemote.act.workspace.picker": "Workspace \xB7 Picker",
+  "tvRemote.act.workspace.prev": "Workspace \xB7 Previous",
+  "tvRemote.act.workspace.next": "Workspace \xB7 Next",
+  "tvRemote.act.chat.linkPrev": "Link \xB7 Previous",
+  "tvRemote.act.chat.linkNext": "Link \xB7 Next",
+  "tvRemote.act.chat.linkOpen": "Link \xB7 Open in right sidebar",
+  "tvRemote.act.chat.toggleLinkMode": "Link \xB7 Toggle link mode",
+  "tvRemote.act.chat.scrollUp": "Scroll \xB7 Up",
+  "tvRemote.act.chat.scrollDown": "Scroll \xB7 Down",
+  "tvRemote.act.chat.scrollTop": "Scroll \xB7 Top",
+  "tvRemote.act.chat.scrollBottom": "Scroll \xB7 Bottom",
+  "tvRemote.act.rightbar.toggle": "Right sidebar \xB7 Toggle",
+  "tvRemote.act.rightbar.open": "Right sidebar \xB7 Open",
+  "tvRemote.act.rightbar.close": "Right sidebar \xB7 Close",
+  "tvRemote.act.rightbar.fullscreen": "Right sidebar \xB7 Fullscreen",
+  "tvRemote.act.rightbar.tabPrev": "Right sidebar \xB7 Previous tab",
+  "tvRemote.act.rightbar.tabNext": "Right sidebar \xB7 Next tab",
+  "tvRemote.act.hud.palette": "Main chat / Toggle latest reply start & bottom",
+  "tvRemote.act.agent.cancel": "Stop generation / clear draft",
+  "tvRemote.act.input.clear": "Clear current draft",
+  "tvRemote.act.session.rewind": "Rewind to message (/rewind)",
+  "tvRemote.act.session.undo": "Undo last rewind (/undo)",
+  "tvRemote.act.input.submit": "Send current draft",
+  "tvRemote.topbar.selectRemote": "Select paired remote",
+  "tvRemote.topbar.sleeping": "Sleeping",
+  "tvRemote.topbar.connecting": "Connecting",
+  "tvRemote.topbar.enableKeys": "Enable key interface",
+  "tvRemote.topbar.enable402": "Enable 402 keys",
+  "tvRemote.topbar.cloudNeedAuth": "DeepSeek sign-in or API key not found; falling back to local model.",
+  "tvRemote.topbar.troubleshoot": "Troubleshooting",
+  "tvRemote.topbar.resetAll": "Reset defaults",
+  "tvRemote.topbar.engine": "ASR engine",
+  "tvRemote.topbar.lang": "Language",
+  "tvRemote.topbar.mic": "Microphone",
+  "tvRemote.topbar.channels": "Channels",
+  "tvRemote.topbar.downloadModel": "Download model",
+  "tvRemote.topbar.modelNeededInt8": "Local lightweight model not downloaded yet (~241 MB)",
+  "tvRemote.topbar.modelNeededFp32": "Local high-accuracy FP32 model not downloaded yet (~938 MB)",
+  "tvRemote.topbar.langAuto": "ZH/EN Auto",
+  "tvRemote.topbar.langZh": "Chinese",
+  "tvRemote.topbar.langEn": "English",
+  "tvRemote.topbar.micAuto": "Auto mic",
+  "tvRemote.topbar.micRemote": "Remote mic",
+  "tvRemote.topbar.micSystem": "PC mic",
+  "tvRemote.topbar.sttDeepseek": "DeepSeek Cloud",
+  "tvRemote.topbar.sttFp32": "Local FP32",
+  "tvRemote.topbar.sttInt8": "Local INT8",
+  "tvRemote.topbar.sttOpenai": "Custom API",
+  "tvRemote.topbar.openDiagram": "Configure Remote Keys",
+  "tvRemote.topbar.diagramModalTitle": "Chromecast Remote Key Bindings",
+  "tvRemote.topbar.diagramModalHint": "Click any button or callout to edit \xB7 Press physical keys to preview live",
+  "tvRemote.topbar.aiCorrection": "AI Fix",
+  "tvRemote.topbar.aiCorrectionHint": "Fix ASR homophones with a fast model after release without changing tone or executing commands",
+  "tvRemote.topbar.glossaryLabel": "Glossary",
+  "tvRemote.topbar.glossaryPlaceholder": "Optional: project names or terms, comma-separated (e.g. alps-dsh, session)",
+  "tvRemote.topbar.aiModelLabel": "Correction model",
+  "tvRemote.topbar.aiModelAuto": "Auto (fastest configured)",
+  "tvRemote.topbar.aiModelAutoWith": "Auto fastest ({model})",
+  "tvRemote.topbar.aiModelCustom": "Custom endpoint (OpenAI-compatible)",
+  "tvRemote.topbar.aiModelUnavailable": "{model} (unavailable)",
+  "tvRemote.topbar.refreshModels": "Refresh available models",
+  "tvRemote.topbar.aiOpenaiUrl": "Chat completions URL (e.g. https://api.deepseek.com/v1/chat/completions)",
+  "tvRemote.topbar.aiOpenaiModel": "Model name (e.g. deepseek-chat)",
+  "tvRemote.topbar.aiNeedModel": "No enabled DSH models detected; enable a provider in DSH Settings \u2192 Models, or choose Custom endpoint above.",
+  "tvRemote.callout.diagramLabel": "Chromecast remote button layout and editable callouts",
+  "tvRemote.callout.title.dpad_ud": "Up / Down",
+  "tvRemote.callout.title.vol_ud": "Vol + / \u2212",
+  "tvRemote.callout.dpadUdDefault": "Smooth scroll or move \xB7 Hold to glide",
+  "tvRemote.callout.volUdDefault": "Switch chat \xB7 Double workspace",
+  "tvRemote.callout.pairSplit": "{a} {sa} / {b} {sb}",
+  "tvRemote.callout.voiceSummary": "Hold to dictate into draft",
+  "tvRemote.callout.voiceBadge": "Voice key",
+  "tvRemote.callout.voiceHint": "Hold to dictate live, release to finalize into the composer. Double-tap keeps draft in mode 2.",
+  "tvRemote.callout.longPrefix": "Hold {action}",
+  "tvRemote.callout.doublePrefix": "2\xD7 {action}",
+  "tvRemote.callout.unbound": "Unassigned",
+  "tvRemote.callout.resetOne": "Reset key",
+  "tvRemote.callout.repeatShort": "Hold repeat",
+  "tvRemote.callout.learnSignal": "Learn key",
+  "tvRemote.callout.okHint": "Changing OK may disable remote confirmation or sending.",
+  "tvRemote.callout.voicePreviewText": "Test: \u201C{text}\u201D",
+  "tvRemote.short.none": "None",
+  "tvRemote.short.voice.ptt": "Hold to talk",
+  "tvRemote.short.app.summon": "Summon DSH",
+  "tvRemote.short.app.minimize": "Minimize",
+  "tvRemote.short.context.prevAnchor": "Prev anchor",
+  "tvRemote.short.context.nextAnchor": "Next anchor",
+  "tvRemote.short.context.scrollUp": "Scroll up",
+  "tvRemote.short.context.scrollDown": "Scroll down",
+  "tvRemote.short.context.confirmDouble": "Alt-mode send",
+  "tvRemote.short.context.menu": "Menu",
+  "tvRemote.short.context.read": "Clear draft",
+  "tvRemote.short.context.up": "Up/Page",
+  "tvRemote.short.context.down": "Down/Page",
+  "tvRemote.short.context.left": "Left sidebar",
+  "tvRemote.short.context.right": "Right sidebar",
+  "tvRemote.short.context.confirm": "Confirm/Send",
+  "tvRemote.short.context.back": "Back/Delete",
+  "tvRemote.short.question.prev": "Prev Q",
+  "tvRemote.short.question.next": "Next Q",
+  "tvRemote.short.question.toggle": "Toggle",
+  "tvRemote.short.question.skip": "Skip",
+  "tvRemote.short.session.prev": "Prev chat",
+  "tvRemote.short.session.next": "Next chat",
+  "tvRemote.short.session.picker": "Chats",
+  "tvRemote.short.session.new": "New chat",
+  "tvRemote.short.session.newInWorkspace": "New in ws",
+  "tvRemote.short.session.repeatPrev": "Cycle prev",
+  "tvRemote.short.session.repeatNext": "Cycle next",
+  "tvRemote.short.session.archive": "Archive",
+  "tvRemote.short.workspace.picker": "Workspaces",
+  "tvRemote.short.workspace.prev": "Prev ws",
+  "tvRemote.short.workspace.next": "Next ws",
+  "tvRemote.short.chat.linkPrev": "Prev link",
+  "tvRemote.short.chat.linkNext": "Next link",
+  "tvRemote.short.chat.linkOpen": "Open link",
+  "tvRemote.short.chat.toggleLinkMode": "Link mode",
+  "tvRemote.short.chat.scrollUp": "Scroll up",
+  "tvRemote.short.chat.scrollDown": "Scroll down",
+  "tvRemote.short.chat.scrollTop": "Top",
+  "tvRemote.short.chat.scrollBottom": "Bottom",
+  "tvRemote.short.rightbar.toggle": "Right bar",
+  "tvRemote.short.rightbar.open": "Open right",
+  "tvRemote.short.rightbar.close": "Close right",
+  "tvRemote.short.rightbar.fullscreen": "Fullscreen",
+  "tvRemote.short.rightbar.tabPrev": "Prev tab",
+  "tvRemote.short.rightbar.tabNext": "Next tab",
+  "tvRemote.short.hud.palette": "Reply top / Bottom",
+  "tvRemote.short.agent.cancel": "Stop/Clear",
+  "tvRemote.short.input.clear": "Clear draft",
+  "tvRemote.short.session.rewind": "Rewind",
+  "tvRemote.short.session.undo": "Undo rewind",
+  "tvRemote.short.input.submit": "Send draft"
+};
+
+// src/platform/locales.js
+var zh6 = {
   ...zh,
   ...zh2,
   ...zh3,
+  ...zh5,
   "module.sessionPrompts.title": "\u4F1A\u8BDD\u89C4\u5219",
   "module.sessionPrompts.description": "\u5728\u4F1A\u8BDD\u9762\u677F\u8BBE\u7F6E\u7CFB\u7EDF\u8FFD\u52A0\u548C\u6D88\u606F\u524D\u7F00\uFF0C\u652F\u6301\u5168\u5C40\u6536\u85CF\u548C AI \u751F\u6210\u3001\u4F18\u5316\u3002",
   "module.fileOpen.title": "\u6587\u4EF6\u6253\u5F00\u65B9\u5F0F",
@@ -990,10 +2108,11 @@ var zh4 = {
   "module.godotWeb.title": "Godot Web \u7A0B\u5E8F",
   "module.godotWeb.description": "\u5C06\u672C\u673A\u517C\u5BB9\u7684 Godot Web \u5BFC\u51FA\u7528\u4F5C\u6574\u7A97\u80CC\u666F\uFF0C\u4E5F\u53EF\u6253\u5F00\u7A0B\u5E8F\u4E92\u52A8\u3002"
 };
-var en4 = {
+var en6 = {
   ...en,
   ...en2,
   ...en3,
+  ...en5,
   "module.sessionPrompts.title": "Session rules",
   "module.sessionPrompts.description": "Set system instructions and message prefixes per session, with global favorites and AI suggestions.",
   "module.fileOpen.title": "Open files with",
@@ -1026,7 +2145,7 @@ var en4 = {
 };
 
 // src/platform/SettingsPage.js
-var import_react5 = __toESM(require("react"), 1);
+var import_react7 = __toESM(require("react"), 1);
 
 // src/modules/gemini-web/client/index.js
 var client_exports = {};
@@ -1279,12 +2398,12 @@ function safeTrackerUrl(value) {
     return "";
   }
 }
-function insertIntoChat(inputActions, phase, text) {
+function insertIntoChat(inputActions, phase, text2) {
   if (phase !== "plain" || typeof inputActions?.captureInsertion !== "function" || typeof inputActions.insertText !== "function") return false;
   const span = inputActions.captureInsertion();
   if (!span || !Number.isSafeInteger(span.start) || !Number.isSafeInteger(span.end)) return false;
   return inputActions.insertText(`
-${text}
+${text2}
 `, { ...span, start: span.end });
 }
 function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, disabled }) {
@@ -1298,7 +2417,7 @@ function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, d
   const values = { ...colab, ...draft };
   const selected = enabledAccounts.some((a) => a.profile === values.profile);
   const settings = colabSettings(colab, values, accounts);
-  const text = (name2) => t(`geminiWeb.colab.${name2}`);
+  const text2 = (name2) => t(`geminiWeb.colab.${name2}`);
   const pendingChannel = values.profile !== colab.profile || Number(values.port) !== colab.port;
   const keyAvailable = colab.running && !pendingChannel && !disabled;
   const paused = colab.enabled && !colab.running;
@@ -1348,14 +2467,14 @@ function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, d
       setNotice({ message: "copyFailed" });
     }
   };
-  const readKey = async (reveal) => {
+  const readKey = async (reveal2) => {
     if (!keyAvailable || copying.current) return;
     reset();
     copying.current = true;
     const onColabKey = async (key2, signal) => {
       const current = () => !signal.aborted && copying.current;
       if (!current()) return;
-      if (reveal) return setNotice({ message: "manual", key: key2 });
+      if (reveal2) return setNotice({ message: "manual", key: key2 });
       try {
         await navigator.clipboard.writeText(key2);
         if (current()) setNotice({ message: "copied" });
@@ -1370,7 +2489,7 @@ function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, d
     reset();
     if (await run({ action: "colab-rotate" }, { onFailure: setError })) setNotice({ message: "rotated" });
   };
-  const number = (key2, min, max) => field(text(key2), h("input", {
+  const number = (key2, min, max) => field(text2(key2), h("input", {
     type: "number",
     min,
     max,
@@ -1383,11 +2502,11 @@ function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, d
   const onToggle = (event) => {
     if (!event.currentTarget.open) reset();
   };
-  const status = colab.running ? text("running") : colab.enabled ? text("stopped") : t("geminiWeb.off");
+  const status = colab.running ? text2("running") : colab.enabled ? text2("stopped") : t("geminiWeb.off");
   return h(
     "details",
     { className: "gw-account gw-options", onToggle },
-    h("summary", null, text("title"), " \xB7 ", status),
+    h("summary", null, text2("title"), " \xB7 ", status),
     h(
       "div",
       { className: "gw-row" },
@@ -1396,23 +2515,23 @@ function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, d
         { className: "gw-grow", role: "status" },
         t("geminiWeb.colab.summaryLine", { units: colab.computeUnits, runs: colab.runs.length, alerts: colab.alerts.length })
       ),
-      button(text("sync"), () => {
+      button(text2("sync"), () => {
         reset();
         return run({ action: "colab-sync" }, { onFailure: setError });
       }, busy || !colab.enabled || !selected),
-      button(text("check"), () => {
+      button(text2("check"), () => {
         reset();
         return run({ action: "status" }, { onFailure: setError });
       }, busy)
     ),
     problem(t, error || colab.error),
-    paused && h("div", { className: "gw-muted" }, text("retryNote")),
+    paused && h("div", { className: "gw-muted" }, text2("retryNote")),
     h(
       "div",
       { className: "gw-row" },
-      h("strong", { className: "gw-grow" }, text("enabled")),
+      h("strong", { className: "gw-grow" }, text2("enabled")),
       toggle(
-        text("enabled"),
+        text2("enabled"),
         values.enabled,
         () => edit("enabled", !values.enabled),
         busy || !values.enabled && !enabledAccounts.length
@@ -1421,26 +2540,26 @@ function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, d
     h(
       "div",
       { className: "gw-fields" },
-      field(text("profile"), h(
+      field(text2("profile"), h(
         "select",
         {
           disabled: busy || !enabledAccounts.length,
           value: selected ? values.profile : "",
           onChange: (e) => edit("profile", e.target.value)
         },
-        h("option", { value: "", disabled: true }, text("choose")),
+        h("option", { value: "", disabled: true }, text2("choose")),
         enabledAccounts.map((a) => h("option", { key: a.profile, value: a.profile }, `${a.alias} \xB7 ${a.profile}`))
       )),
       number("port", 1024, 65535),
       number("budgetUnits", 0, 1e5)
     ),
-    !selected && h("div", { className: "gw-muted" }, text("accountNote")),
+    !selected && h("div", { className: "gw-muted" }, text2("accountNote")),
     h(
       "div",
       { className: "gw-fields" },
       number("staleMinutes", 1, 60),
       number("idleMinutes", 1, 120),
-      field(text("trackerUrl"), h("input", {
+      field(text2("trackerUrl"), h("input", {
         type: "url",
         maxLength: 512,
         placeholder: "https://wandb.ai/...",
@@ -1454,14 +2573,14 @@ function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, d
       checked: values.autoDisconnect,
       disabled: busy,
       onChange: (e) => edit("autoDisconnect", e.target.checked)
-    }), text("autoDisconnect")),
-    h("div", { className: "gw-muted" }, text("autoDisconnectNote")),
-    h("div", { className: "gw-muted" }, text("restartNote")),
-    pendingChannel && h("div", { className: "gw-muted", role: "status" }, text("pendingChannel")),
+    }), text2("autoDisconnect")),
+    h("div", { className: "gw-muted" }, text2("autoDisconnectNote")),
+    h("div", { className: "gw-muted" }, text2("restartNote")),
+    pendingChannel && h("div", { className: "gw-muted", role: "status" }, text2("pendingChannel")),
     h(
       "div",
       { className: "gw-row" },
-      button(text("save"), save, busy || !settings, "gw-primary"),
+      button(text2("save"), save, busy || !settings, "gw-primary"),
       Object.keys(draft).length > 0 && button(t("geminiWeb.cancel"), () => {
         reset();
         setDraft({});
@@ -1470,20 +2589,20 @@ function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, d
     saveResult && h(
       "div",
       { role: "status", className: saveResult === "saveFailed" || paused ? "gw-error" : "gw-pass" },
-      text(saveResult === "saveFailed" || !paused ? saveResult : "savedPaused")
+      text2(saveResult === "saveFailed" || !paused ? saveResult : "savedPaused")
     ),
     h(
       "div",
       { className: "gw-row" },
-      text("webhookURL"),
+      text2("webhookURL"),
       h("code", { className: "gw-grow" }, colab.webhookURL),
-      button(text("copyURL"), () => copyValue(colab.webhookURL), busy || pendingChannel)
+      button(text2("copyURL"), () => copyValue(colab.webhookURL), busy || pendingChannel)
     ),
     h(
       "div",
       { className: "gw-row" },
-      button(text("copy"), () => readKey(false), busy || !keyAvailable || confirm),
-      button(text("rotate"), () => {
+      button(text2("copy"), () => readKey(false), busy || !keyAvailable || confirm),
+      button(text2("rotate"), () => {
         reset();
         setConfirm(true);
       }, busy || !keyAvailable || confirm)
@@ -1493,19 +2612,19 @@ function ColabSettingsSection({ t, colab = colabDefaults, accounts, run, busy, d
       { className: "gw-row gw-confirm", role: "group", onKeyDown: (event) => {
         if (event.key === "Escape") setConfirm(false);
       } },
-      h("span", { className: "gw-grow" }, text("confirm")),
+      h("span", { className: "gw-grow" }, text2("confirm")),
       button(t("geminiWeb.cancel"), () => setConfirm(false), busy),
-      button(text("rotateNow"), rotate, busy, "gw-error")
+      button(text2("rotateNow"), rotate, busy, "gw-error")
     ),
     notice && h(
       "div",
       { className: "gw-row" },
-      h("span", { role: "status" }, text(notice.message)),
-      keyAvailable && notice.message === "blocked" && button(text("show"), () => readKey(true), busy),
+      h("span", { role: "status" }, text2(notice.message)),
+      keyAvailable && notice.message === "blocked" && button(text2("show"), () => readKey(true), busy),
       keyAvailable && notice.key && h("code", { className: "gw-grow" }, notice.key),
-      keyAvailable && notice.key && button(text("hide"), reset, false)
+      keyAvailable && notice.key && button(text2("hide"), reset, false)
     ),
-    h("div", { className: "gw-muted" }, text("privacy"))
+    h("div", { className: "gw-muted" }, text2("privacy"))
   );
 }
 function MeterBar({ label, value, max, unit, warnAt = 0.9 }) {
@@ -1549,7 +2668,7 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
     if (lastLaunchId) launchCard.current?.scrollIntoView({ block: "nearest" });
   }, [lastLaunchId]);
   const active = import_react.default.useRef(null);
-  const text = (name2) => t(`geminiWeb.colab.${name2}`);
+  const text2 = (name2) => t(`geminiWeb.colab.${name2}`);
   const run = async (body, { initial = false } = {}) => {
     if (active.current || tab.signal.aborted) return null;
     const controller = AbortController ? new AbortController() : void 0;
@@ -1594,14 +2713,14 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
   const busy = pending || tab.signal.aborted;
   const sendText = async (content, insertedKey, copiedKey) => {
     if (insertIntoChat(inputActions, phase, content)) {
-      setNotice(text(insertedKey));
+      setNotice(text2(insertedKey));
       return;
     }
     try {
       await navigator.clipboard.writeText(content);
-      setNotice(text(copiedKey));
+      setNotice(text2(copiedKey));
     } catch {
-      setNotice(text("copyFailed"));
+      setNotice(text2("copyFailed"));
     }
   };
   const loadTemplate = async () => {
@@ -1634,20 +2753,20 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       downloadOutput
     });
     if (result?.colab?.launched) setLastLaunchId(result.colab.launched.id);
-    else if (result) setNotice(text("launchedNotice"));
+    else if (result) setNotice(text2("launchedNotice"));
   };
   const openColab = (url) => h("a", {
     className: "gw-link",
     href: url || "https://colab.research.google.com/",
     target: "_blank",
     rel: "noopener noreferrer"
-  }, text(url ? "openNotebook" : "openColab"));
+  }, text2(url ? "openNotebook" : "openColab"));
   const unconfirmed = colab.browserBlocker || colab.runs.some((r) => r.status === "pending" || r.blocker) || colab.alerts.some((a) => a.code === "HEARTBEAT_LOST");
   const budgetPct = colab.budgetUnits > 0 ? Math.max(0, Math.min(100, Math.round(colab.computeUnits / colab.budgetUnits * 100))) : null;
   const trackerHref = safeTrackerUrl(colab.trackerUrl);
   return h(
     "section",
-    { className: "alps-gemini alps-colab", "aria-label": text("tabTitle") },
+    { className: "alps-gemini alps-colab", "aria-label": text2("tabTitle") },
     h("style", null, settings_default),
     h(
       "div",
@@ -1655,20 +2774,20 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       h(
         "div",
         { className: "gw-row" },
-        h("strong", { className: "gw-grow" }, text("tabTitle")),
+        h("strong", { className: "gw-grow" }, text2("tabTitle")),
         h(
           "span",
           { className: `gw-badge ${colab.running ? "gw-badge-ok" : ""}` },
-          colab.running ? text("running") : colab.enabled ? text("stopped") : t("geminiWeb.off")
+          colab.running ? text2("running") : colab.enabled ? text2("stopped") : t("geminiWeb.off")
         )
       ),
       h(
         "div",
         { className: "gw-row" },
-        button(text("sync"), () => run({ action: "colab-sync" }), busy || !colab.enabled, "gw-primary"),
-        button(text("refresh"), () => run({ action: "status" }), busy),
-        colab.runs.some((r) => ["completed", "crashed", "disconnected", "blocked"].includes(r.status)) && button(text("clear"), () => run({ action: "colab-clear" }), busy),
-        trackerHref && h("a", { href: trackerHref, target: "_blank", rel: "noopener noreferrer", className: "gw-link" }, text("openTracker"))
+        button(text2("sync"), () => run({ action: "colab-sync" }), busy || !colab.enabled, "gw-primary"),
+        button(text2("refresh"), () => run({ action: "status" }), busy),
+        colab.runs.some((r) => ["completed", "crashed", "disconnected", "blocked"].includes(r.status)) && button(text2("clear"), () => run({ action: "colab-clear" }), busy),
+        trackerHref && h("a", { href: trackerHref, target: "_blank", rel: "noopener noreferrer", className: "gw-link" }, text2("openTracker"))
       ),
       colab.lastSyncedAt > 0 && h(
         "div",
@@ -1676,12 +2795,12 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
         t("geminiWeb.colab.lastSynced", { time: new Date(colab.lastSyncedAt).toLocaleString() })
       )
     ),
-    !colab.enabled && h("div", { className: "gw-callout" }, text("enableHint")),
+    !colab.enabled && h("div", { className: "gw-callout" }, text2("enableHint")),
     colab.enabled && colab.browserBlocker && h(
       "div",
       { className: "gw-alert gw-alert-warn", role: "alert" },
-      h("strong", null, text(`block.${colab.browserBlocker}`)),
-      h("div", null, text("reviewBrowser")),
+      h("strong", null, text2(`block.${colab.browserBlocker}`)),
+      h("div", null, text2("reviewBrowser")),
       openColab()
     ),
     h(
@@ -1690,9 +2809,9 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       h(
         "div",
         { className: "gw-stat" },
-        h("div", { className: "gw-muted" }, text("remainingUnits")),
+        h("div", { className: "gw-muted" }, text2("remainingUnits")),
         h("strong", null, `${colab.computeUnits} CU`),
-        h("div", { className: "gw-muted" }, text(colab.unitsSource !== "browser" ? "sourceEstimated" : colab.browserBlocker ? "lastBalance" : "sourceBrowser")),
+        h("div", { className: "gw-muted" }, text2(colab.unitsSource !== "browser" ? "sourceEstimated" : colab.browserBlocker ? "lastBalance" : "sourceBrowser")),
         budgetPct !== null && h(
           "div",
           { className: "gw-bar" },
@@ -1702,27 +2821,27 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       h(
         "div",
         { className: "gw-stat" },
-        h("div", { className: "gw-muted" }, text("burnRate")),
+        h("div", { className: "gw-muted" }, text2("burnRate")),
         h("strong", null, unconfirmed ? "\u2014" : `${colab.totalBurnRate} CU/h`),
-        h("div", { className: "gw-muted" }, unconfirmed ? text("unknownBurn") : colab.estimatedHoursLeft !== null ? t("geminiWeb.colab.hoursLeft", { hours: colab.estimatedHoursLeft }) : text("idleNoBurn"))
+        h("div", { className: "gw-muted" }, unconfirmed ? text2("unknownBurn") : colab.estimatedHoursLeft !== null ? t("geminiWeb.colab.hoursLeft", { hours: colab.estimatedHoursLeft }) : text2("idleNoBurn"))
       )
     ),
     problem(t, error || colab.error),
     notice && h("div", { role: "status", className: "gw-pass" }, notice),
     colab.alerts.length > 0 && h(
       "div",
-      { className: "gw-alerts", role: "region", "aria-label": text("alertsTitle") },
+      { className: "gw-alerts", role: "region", "aria-label": text2("alertsTitle") },
       colab.alerts.map((alert, index) => h(
         "div",
         {
           key: `${alert.runId}:${alert.code}:${index}`,
           className: `gw-alert ${alert.severity === "error" ? "gw-alert-err" : "gw-alert-warn"}`
         },
-        h("strong", null, `${alert.runName} \xB7 ${text(`alert.${alert.code}`)}`),
-        h("div", { className: "gw-muted" }, text(`alertHint.${alert.code}`))
+        h("strong", null, `${alert.runName} \xB7 ${text2(`alert.${alert.code}`)}`),
+        h("div", { className: "gw-muted" }, text2(`alertHint.${alert.code}`))
       ))
     ),
-    !colab.runs.length ? h("div", { className: "gw-muted gw-empty" }, text("emptyRuns")) : colab.runs.map((item) => {
+    !colab.runs.length ? h("div", { className: "gw-muted gw-empty" }, text2("emptyRuns")) : colab.runs.map((item) => {
       const hw = item.hardware || {};
       const tr = item.training;
       const confirming = confirmDisconnect === item.id;
@@ -1759,26 +2878,26 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
               units: Number(item.consumedUnits ?? 0).toFixed(2)
             })}`)
           ),
-          h("span", { className: `gw-badge gw-status-${badge}` }, text(`runStatus.${badge}`))
+          h("span", { className: `gw-badge gw-status-${badge}` }, text2(`runStatus.${badge}`))
         ),
         (blocked || waiting || item.blocker || stale) && h(
           "div",
           { className: "gw-colab-action", role: "status" },
-          item.blocker && h("strong", null, text(`block.${item.blocker}`)),
-          blocked && h("div", null, text(!link ? "noNotebook" : item.blocker ? "notSubmitted" : "blockCleared")),
-          waiting && h("div", null, text(item.blocker ? "checkBeforeRetry" : "waitingHint")),
+          item.blocker && h("strong", null, text2(`block.${item.blocker}`)),
+          blocked && h("div", null, text2(!link ? "noNotebook" : item.blocker ? "notSubmitted" : "blockCleared")),
+          waiting && h("div", null, text2(item.blocker ? "checkBeforeRetry" : "waitingHint")),
           h("div", { className: "gw-muted" }, t(`geminiWeb.colab.${blocked || waiting ? "attemptAt" : "updatedAt"}`, { time: new Date(item.updatedAt).toLocaleString() })),
           !!item.checkedAt && h("div", { className: "gw-muted" }, t("geminiWeb.colab.checkedAt", { time: new Date(item.checkedAt).toLocaleTimeString() })),
           h(
             "div",
             { className: "gw-row" },
             openColab(link),
-            link && button(text("recheck"), () => run({ action: "colab-sync", runId: item.id }), busy || !colab.enabled)
+            link && button(text2("recheck"), () => run({ action: "colab-sync", runId: item.id }), busy || !colab.enabled)
           )
         ),
-        h(MeterBar, { label: text("gpuUtil"), value: hw.gpuUtil, max: 100, unit: "%", warnAt: 1.1 }),
-        h(MeterBar, { label: text("vram"), value: hw.vramUsedMB, max: hw.vramTotalMB, unit: " MB", warnAt: 0.92 }),
-        h(MeterBar, { label: text("ram"), value: hw.ramUsedMB, max: hw.ramTotalMB, unit: " MB", warnAt: 0.92 }),
+        h(MeterBar, { label: text2("gpuUtil"), value: hw.gpuUtil, max: 100, unit: "%", warnAt: 1.1 }),
+        h(MeterBar, { label: text2("vram"), value: hw.vramUsedMB, max: hw.vramTotalMB, unit: " MB", warnAt: 0.92 }),
+        h(MeterBar, { label: text2("ram"), value: hw.ramUsedMB, max: hw.ramTotalMB, unit: " MB", warnAt: 0.92 }),
         pills.length > 0 && h(
           "div",
           { className: "gw-pills" },
@@ -1787,26 +2906,26 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
         tr?.lossHistory?.length > 1 && h(
           "div",
           { className: "gw-muted" },
-          `${text("lossTrend")}: ${tr.lossHistory.slice(-6).join(" \u2192 ")}`
+          `${text2("lossTrend")}: ${tr.lossHistory.slice(-6).join(" \u2192 ")}`
         ),
         item.checkpoint && h(
           "div",
           { className: item.checkpoint.driveMounted ? "gw-muted" : "gw-error" },
-          `${text("checkpoint")}: ${item.checkpoint.path || "-"} (${item.checkpoint.driveMounted ? text("driveOk") : text("driveMissing")})`
+          `${text2("checkpoint")}: ${item.checkpoint.path || "-"} (${item.checkpoint.driveMounted ? text2("driveOk") : text2("driveMissing")})`
         ),
         item.traceback && h("pre", { className: "gw-code" }, item.traceback),
         h(
           "div",
           { className: "gw-row" },
-          button(text("sendDiagnostic"), () => sendText(formatColabDiagnostic(item, colab.alerts), "diagInserted", "diagCopied"), busy),
-          !blocked && !waiting && item.status !== "disconnected" && button(text("disconnect"), () => setConfirmDisconnect(item.id), busy || confirming, "gw-error")
+          button(text2("sendDiagnostic"), () => sendText(formatColabDiagnostic(item, colab.alerts), "diagInserted", "diagCopied"), busy),
+          !blocked && !waiting && item.status !== "disconnected" && button(text2("disconnect"), () => setConfirmDisconnect(item.id), busy || confirming, "gw-error")
         ),
         confirming && h(
           "div",
           { className: "gw-row gw-confirm", role: "group" },
-          h("span", { className: "gw-grow" }, text("disconnectConfirm")),
+          h("span", { className: "gw-grow" }, text2("disconnectConfirm")),
           button(t("geminiWeb.cancel"), () => setConfirmDisconnect(null), busy),
-          button(text("disconnectNow"), async () => {
+          button(text2("disconnectNow"), async () => {
             setConfirmDisconnect(null);
             await run({ action: "colab-disconnect", runId: item.id });
           }, busy, "gw-error")
@@ -1816,11 +2935,11 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
     h(
       "details",
       { className: "gw-account gw-options", open: true },
-      h("summary", null, text("templatesTitle")),
+      h("summary", null, text2("templatesTitle")),
       h(
         "div",
         { className: "gw-grid-2" },
-        field(text("runName"), h("input", {
+        field(text2("runName"), h("input", {
           type: "text",
           maxLength: 120,
           placeholder: "Qwen-LoRA-Run",
@@ -1828,7 +2947,7 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
           value: runName,
           onChange: (e) => setRunName(e.target.value)
         })),
-        field(text("gpu"), h("select", {
+        field(text2("gpu"), h("select", {
           value: gpu,
           disabled: busy,
           onChange: (e) => setGpu(e.target.value)
@@ -1837,11 +2956,11 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       h(
         "div",
         { className: "gw-fields" },
-        field(text("templateKind"), h("select", {
+        field(text2("templateKind"), h("select", {
           value: templateKind,
           disabled: busy,
           onChange: (e) => setTemplateKind(e.target.value)
-        }, ["probe", "lora", "pytorch"].map((kind) => h("option", { key: kind, value: kind }, text(`template.${kind}`)))))
+        }, ["probe", "lora", "pytorch"].map((kind) => h("option", { key: kind, value: kind }, text2(`template.${kind}`)))))
       ),
       h(
         "div",
@@ -1851,30 +2970,30 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
           checked: highRam,
           disabled: busy,
           onChange: (e) => setHighRam(e.target.checked)
-        }), text("highRam")),
+        }), text2("highRam")),
         h("label", { className: "gw-check gw-check-chip" }, h("input", {
           type: "checkbox",
           checked: autoDisconnect,
           disabled: busy,
           onChange: (e) => setAutoDisconnect(e.target.checked)
-        }), text("templateAutoDisconnect")),
+        }), text2("templateAutoDisconnect")),
         h("label", { className: "gw-check gw-check-chip" }, h("input", {
           type: "checkbox",
           checked: mountDrive,
           disabled: busy,
           onChange: (e) => setMountDrive(e.target.checked)
-        }), text("templateMountDrive")),
+        }), text2("templateMountDrive")),
         h("label", { className: "gw-check gw-check-chip" }, h("input", {
           type: "checkbox",
           checked: downloadOutput,
           disabled: busy,
           onChange: (e) => setDownloadOutput(e.target.checked)
-        }), text("templateDownloadOutput"))
+        }), text2("templateDownloadOutput"))
       ),
       h(
         "div",
         { className: "gw-fields" },
-        field(text("packages"), h("input", {
+        field(text2("packages"), h("input", {
           type: "text",
           maxLength: 512,
           placeholder: "transformers peft accelerate datasets",
@@ -1882,7 +3001,7 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
           value: packages,
           onChange: (e) => setPackages(e.target.value)
         })),
-        field(text("notebookUrl"), h("input", {
+        field(text2("notebookUrl"), h("input", {
           type: "url",
           maxLength: 512,
           placeholder: "https://colab.research.google.com/...",
@@ -1894,34 +3013,34 @@ function ColabWorkbenchTab({ useTabInfo, t, useInput, inputActions }) {
       h(
         "div",
         { className: "gw-row" },
-        button(text("generateTemplate"), loadTemplate, busy),
-        scriptCode && button(text("copyTemplate"), () => copyValue(scriptCode, "templateCopied"), busy),
-        scriptCode && button(text("insertTemplate"), () => sendText(`\`\`\`python
+        button(text2("generateTemplate"), loadTemplate, busy),
+        scriptCode && button(text2("copyTemplate"), () => copyValue(scriptCode, "templateCopied"), busy),
+        scriptCode && button(text2("insertTemplate"), () => sendText(`\`\`\`python
 ${scriptCode}
 \`\`\``, "templateInserted", "templateCopied"), busy)
       ),
       templateTitle && h("div", { className: "gw-muted" }, templateTitle),
-      field(text("scriptCode"), h("textarea", {
+      field(text2("scriptCode"), h("textarea", {
         className: "gw-code-editor",
         rows: 8,
         disabled: busy,
-        placeholder: text("scriptPlaceholder"),
+        placeholder: text2("scriptPlaceholder"),
         value: scriptCode,
         onChange: (e) => setScriptCode(e.target.value)
       })),
       h(
         "div",
         { className: "gw-row" },
-        button(text("launchButton"), launchTraining, busy || !colab.enabled, "gw-primary gw-launch-cta")
+        button(text2("launchButton"), launchTraining, busy || !colab.enabled, "gw-primary gw-launch-cta")
       )
     )
   );
   async function copyValue(value, okKey) {
     try {
       await navigator.clipboard.writeText(value);
-      setNotice(text(okKey));
+      setNotice(text2(okKey));
     } catch {
-      setNotice(text("copyFailed"));
+      setNotice(text2("copyFailed"));
     }
   }
 }
@@ -2167,7 +3286,7 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
   if (values.editing === "chat") values.editing = "auto";
   const selected = enabledAccounts.some((a) => a.profile === values.profile);
   const settings = imageSettings(image, values, accounts);
-  const text = (name2) => t(`geminiWeb.image.${name2}`);
+  const text2 = (name2) => t(`geminiWeb.image.${name2}`);
   const [saveResult, setSaveResult] = import_react2.default.useState(null);
   const pendingChannel = values.profile !== image.profile || Number(values.port) !== image.port;
   const keyAvailable = image.running && !pendingChannel && !disabled;
@@ -2218,14 +3337,14 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
       setNotice({ message: "copyFailed" });
     }
   };
-  const readKey = async (reveal) => {
+  const readKey = async (reveal2) => {
     if (!keyAvailable || copying.current) return;
     reset();
     copying.current = true;
     const onImageKey = async (key2, signal) => {
       const current = () => !signal.aborted && copying.current;
       if (!current()) return;
-      if (reveal) return setNotice({ message: "manual", key: key2 });
+      if (reveal2) return setNotice({ message: "manual", key: key2 });
       try {
         await navigator.clipboard.writeText(key2);
         if (current()) setNotice({ message: "copied" });
@@ -2240,7 +3359,7 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
     reset();
     if (await run({ action: "image-rotate" }, { onFailure: setError })) setNotice({ message: "rotated" });
   };
-  const number = (key2, min, max) => field2(text(key2), h2("input", {
+  const number = (key2, min, max) => field2(text2(key2), h2("input", {
     type: "number",
     min,
     max,
@@ -2250,44 +3369,44 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
     value: values[key2],
     onChange: (e) => edit(key2, e.target.value)
   }));
-  const mode = (key2) => field2(text(key2), h2("select", {
+  const mode = (key2) => field2(text2(key2), h2("select", {
     disabled: busy,
     value: values[key2],
     onChange: (e) => edit(key2, e.target.value)
-  }, imageModes[key2].map((id2) => h2("option", { key: id2, value: id2 }, text(id2)))));
-  const stage = ["opening", "uploading", "submitting", "generating", "downloading", "verifying"].includes(image.stage) ? text(image.stage) : "";
+  }, imageModes[key2].map((id2) => h2("option", { key: id2, value: id2 }, text2(id2)))));
+  const stage = ["opening", "uploading", "submitting", "generating", "downloading", "verifying"].includes(image.stage) ? text2(image.stage) : "";
   const onToggle = (event) => {
     if (!event.currentTarget.open) reset();
   };
   const check = () => {
     reset();
-    return run({ action: "status" }, { onFailure: setError });
+    return run({ action: "image-check" }, { onFailure: setError });
   };
-  const status = image.running ? text("running") : image.enabled ? text("stopped") : t("geminiWeb.off");
+  const status = image.running ? text2("running") : image.enabled ? text2("stopped") : t("geminiWeb.off");
   return h2(
     "details",
     { className: "gw-account gw-options", onToggle },
-    h2("summary", null, text("title"), " \xB7 ", status),
+    h2("summary", null, text2("title"), " \xB7 ", status),
     h2(
       "div",
       { className: "gw-row" },
       h2("span", { className: "gw-grow", role: "status" }, t("geminiWeb.image.queue", { count: image.queue }), stage && ` \xB7 ${stage}`),
-      button2(text("check"), check, busy)
+      button2(text2("check"), check, busy)
     ),
-    problem2(t, error || image.error),
+    problem2(t, error || accounts.find((a) => a.profile === image.profile)?.error || image.error),
     image.enabled && image.generationReady === false && h2(
       "div",
       { className: "gw-error" },
       t("geminiWeb.image.generationPaused", { model: image.generation === "task" ? "4 Neon" : "4 Hydrogen" })
     ),
-    image.enabled && image.editingReady === false && h2("div", { className: "gw-error" }, text("editingPaused")),
-    paused && h2("div", { className: "gw-muted" }, text("retryNote")),
+    image.enabled && image.editingReady === false && h2("div", { className: "gw-error" }, text2("editingPaused")),
+    paused && h2("div", { className: "gw-muted" }, text2("retryNote")),
     h2(
       "div",
       { className: "gw-row" },
-      h2("strong", { className: "gw-grow" }, text("enabled")),
+      h2("strong", { className: "gw-grow" }, text2("enabled")),
       toggle2(
-        text("enabled"),
+        text2("enabled"),
         values.enabled,
         () => edit("enabled", !values.enabled),
         busy || !values.enabled && !enabledAccounts.length
@@ -2296,28 +3415,28 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
     h2(
       "div",
       { className: "gw-fields" },
-      field2(text("profile"), h2(
+      field2(text2("profile"), h2(
         "select",
         {
           disabled: busy || !enabledAccounts.length,
           value: selected ? values.profile : "",
           onChange: (e) => edit("profile", e.target.value)
         },
-        h2("option", { value: "", disabled: true }, text("choose")),
+        h2("option", { value: "", disabled: true }, text2("choose")),
         enabledAccounts.map((a) => h2("option", { key: a.profile, value: a.profile }, `${a.alias} \xB7 ${a.profile}`))
       )),
       number("port", 1024, 65535),
       number("timeout", 60, 1200)
     ),
-    !selected && h2("div", { className: "gw-muted" }, text("accountNote")),
+    !selected && h2("div", { className: "gw-muted" }, text2("accountNote")),
     h2("div", { className: "gw-fields" }, mode("generation"), mode("editing")),
-    h2("div", { className: "gw-muted" }, text("modeNote")),
-    h2("div", { className: "gw-muted" }, text("restartNote")),
-    pendingChannel && h2("div", { className: "gw-muted", role: "status" }, text("pendingChannel")),
+    h2("div", { className: "gw-muted" }, text2("modeNote")),
+    h2("div", { className: "gw-muted" }, text2("restartNote")),
+    pendingChannel && h2("div", { className: "gw-muted", role: "status" }, text2("pendingChannel")),
     h2(
       "div",
       { className: "gw-row" },
-      button2(text("save"), save, busy || !settings, "gw-primary"),
+      button2(text2("save"), save, busy || !settings, "gw-primary"),
       Object.keys(draft).length > 0 && button2(t("geminiWeb.cancel"), () => {
         reset();
         setDraft({});
@@ -2326,30 +3445,30 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
     saveResult && h2(
       "div",
       { role: "status", className: saveResult === "saveFailed" || paused ? "gw-error" : "gw-pass" },
-      text(saveResult === "saveFailed" || !paused ? saveResult : "savedPaused")
+      text2(saveResult === "saveFailed" || !paused ? saveResult : "savedPaused")
     ),
-    h2("strong", null, text("channel")),
-    h2("div", { className: "gw-muted" }, text("guide")),
-    h2("div", { className: "gw-muted" }, text("timeoutNote")),
+    h2("strong", null, text2("channel")),
+    h2("div", { className: "gw-muted" }, text2("guide")),
+    h2("div", { className: "gw-muted" }, text2("timeoutNote")),
     h2(
       "div",
       { className: "gw-row" },
-      text("baseURL"),
+      text2("baseURL"),
       h2("code", { className: "gw-grow" }, image.baseURL),
-      button2(text("copyURL"), () => copyValue(image.baseURL), busy || pendingChannel)
+      button2(text2("copyURL"), () => copyValue(image.baseURL), busy || pendingChannel)
     ),
     (image.models.length ? image.models : imageDefaults.models).map((model) => h2(
       "div",
       { className: "gw-row", key: model },
       h2("code", { className: "gw-grow" }, model),
-      button2(text("copyModel"), () => copyValue(model), busy, "", `${text("copyModel")} \xB7 ${model}`)
+      button2(text2("copyModel"), () => copyValue(model), busy, "", `${text2("copyModel")} \xB7 ${model}`)
     )),
-    h2("div", { className: "gw-muted" }, text("modelNote")),
+    h2("div", { className: "gw-muted" }, text2("modelNote")),
     h2(
       "div",
       { className: "gw-row" },
-      button2(text("copy"), () => readKey(false), busy || !keyAvailable || confirm),
-      button2(text("rotate"), () => {
+      button2(text2("copy"), () => readKey(false), busy || !keyAvailable || confirm),
+      button2(text2("rotate"), () => {
         reset();
         setConfirm(true);
       }, busy || !keyAvailable || confirm)
@@ -2359,20 +3478,20 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
       { className: "gw-row gw-confirm", role: "group", onKeyDown: (event) => {
         if (event.key === "Escape") setConfirm(false);
       } },
-      h2("span", { className: "gw-grow" }, text("confirm")),
+      h2("span", { className: "gw-grow" }, text2("confirm")),
       button2(t("geminiWeb.cancel"), () => setConfirm(false), busy),
-      button2(text("rotateNow"), rotate, busy, "gw-error")
+      button2(text2("rotateNow"), rotate, busy, "gw-error")
     ),
     notice && h2(
       "div",
       { className: "gw-row" },
-      h2("span", { role: "status" }, text(notice.message)),
-      keyAvailable && notice.message === "blocked" && button2(text("show"), () => readKey(true), busy),
+      h2("span", { role: "status" }, text2(notice.message)),
+      keyAvailable && notice.message === "blocked" && button2(text2("show"), () => readKey(true), busy),
       keyAvailable && notice.key && h2("code", { className: "gw-grow" }, notice.key),
-      keyAvailable && notice.key && button2(text("hide"), reset, false)
+      keyAvailable && notice.key && button2(text2("hide"), reset, false)
     ),
-    h2("div", { className: "gw-muted" }, text("privacy")),
-    h2("div", { className: "gw-muted" }, text("downloads"), image.outputDir && ` \xB7 ${image.outputDir}`)
+    h2("div", { className: "gw-muted" }, text2("privacy")),
+    h2("div", { className: "gw-muted" }, text2("downloads"), image.outputDir && ` \xB7 ${image.outputDir}`)
   );
 }
 function GeminiSettings({ t, disabled }) {
@@ -2408,7 +3527,7 @@ function GeminiSettings({ t, disabled }) {
       active.current = null;
     };
   }, [disabled]);
-  const available = data?.profiles.filter((id2) => !data.accounts.some((account) => account.profile === id2)) ?? [];
+  const available2 = data?.profiles.filter((id2) => !data.accounts.some((account) => account.profile === id2)) ?? [];
   const busy = disabled || !!pending;
   return h2(
     "section",
@@ -2423,7 +3542,7 @@ function GeminiSettings({ t, disabled }) {
     ),
     problem2(t, error || data?.error),
     data && !data.profiles.length && h2("div", { className: "gw-muted" }, t("geminiWeb.noProfiles")),
-    available.length > 0 && h2(BindAccount, { key: `bind:${available.join("|")}`, t, profiles: available, run, busy }),
+    available2.length > 0 && h2(BindAccount, { key: `bind:${available2.join("|")}`, t, profiles: available2, run, busy }),
     data?.accounts.map((account) => h2(Account, {
       key: `account:${account.profile}:${account.hint}:${account.mode}`,
       t,
@@ -2537,10 +3656,10 @@ async function callManagement(body) {
   if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
   return data;
 }
-function copyText(text, onCopied) {
-  if (!text) return;
+function copyText(text2, onCopied) {
+  if (!text2) return;
   if (navigator.clipboard?.writeText) {
-    void navigator.clipboard.writeText(text).then(onCopied).catch(() => {
+    void navigator.clipboard.writeText(text2).then(onCopied).catch(() => {
     });
   }
 }
@@ -2729,7 +3848,7 @@ function DshMcpSettings({ t, disabled }) {
     }, 2e3);
     return () => clearInterval(timer);
   }, [waitingAsync]);
-  const flashCopy = (key2, text) => copyText(text, () => {
+  const flashCopy = (key2, text2) => copyText(text2, () => {
     setCopiedKey(key2);
     setTimeout(() => setCopiedKey((cur) => cur === key2 ? "" : cur), 1800);
   });
@@ -3235,7 +4354,7 @@ __export(client_exports3, {
 var import_react4 = __toESM(require("react"), 1);
 
 // src/modules/wecom-bot/contract.js
-var MANAGEMENT_ROUTE2 = "/alps-dsh/wecom-bot/manage";
+var MANAGEMENT_ROUTE2 = "/api/alps-dsh/wecom-bot";
 var DEFAULT_WS_URL = "wss://openws.work.weixin.qq.com";
 var PERMISSIONS = Object.freeze(["default", "read-only", "workspace-write", "danger-full-access"]);
 var DELIVERY_MODES = Object.freeze(["steer", "queue"]);
@@ -3245,6 +4364,7 @@ var DEFAULT_SETTINGS2 = Object.freeze({
   wsUrl: DEFAULT_WS_URL,
   defaultCwd: "",
   permission: "default",
+  guestPermission: "read-only",
   deliveryMode: "steer",
   accessMode: "owner",
   ownerUserId: "",
@@ -3260,15 +4380,23 @@ var settings_default3 = ".wbot-panel {\n  margin: 0 0 18px;\n  padding: 14px 16p
 var inject3 = [];
 var h4 = import_react4.default.createElement;
 async function callManagement2(body) {
-  const response = await fetch(MANAGEMENT_ROUTE2.slice(1), {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
-  return data;
+  const maxAttempts = body?.action === "status" ? 4 : 1;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const response = await fetch(MANAGEMENT_ROUTE2.slice(1), {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (response.status === 404 && attempt < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
+      continue;
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    return data;
+  }
+  throw new Error("HTTP 404");
 }
 function statusBadgeInfo(connection, t) {
   const st = connection?.state || "unconfigured";
@@ -3306,6 +4434,7 @@ function WecomBotSettings({ t, disabled }) {
       wsUrl: s.wsUrl || DEFAULT_WS_URL,
       defaultCwd: s.defaultCwd || "",
       permission: s.permission || "default",
+      guestPermission: s.guestPermission || "read-only",
       deliveryMode: s.deliveryMode || "steer",
       accessMode: s.accessMode || "owner",
       ownerUserId: s.ownerUserId || "",
@@ -3351,7 +4480,17 @@ function WecomBotSettings({ t, disabled }) {
       "div",
       { className: "wbot-panel" },
       h4("style", null, settings_default3),
-      error ? h4("div", { className: "wbot-error", role: "alert" }, error) : h4("div", { className: "wbot-muted" }, t("settings.loading"))
+      error ? h4(
+        "div",
+        { className: "wbot-row" },
+        h4("div", { className: "wbot-error wbot-grow", role: "alert" }, error),
+        h4("button", {
+          type: "button",
+          className: "wbot-btn",
+          disabled: Boolean(disabled || busy),
+          onClick: () => run({ action: "status" })
+        }, t("wecomBot.refresh"))
+      ) : h4("div", { className: "wbot-muted" }, t("settings.loading"))
     );
   }
   const locked = Boolean(disabled || busy);
@@ -3360,6 +4499,9 @@ function WecomBotSettings({ t, disabled }) {
   const bindings = state.bindings || [];
   const activity = state.activity || [];
   const workspaces = state.workspaces || [];
+  const fallbackCwd = state.fallbackCwd || "";
+  const hostOutdated = !state.fallbackCwd || !("guestPermission" in savedSettings);
+  const cwdOptions = [...new Set([fallbackCwd, ...workspaces].filter(Boolean))];
   const save = () => run({
     action: "save",
     secret: draft.secret,
@@ -3369,6 +4511,7 @@ function WecomBotSettings({ t, disabled }) {
       wsUrl: draft.wsUrl,
       defaultCwd: draft.defaultCwd,
       permission: draft.permission,
+      guestPermission: draft.guestPermission,
       deliveryMode: draft.deliveryMode,
       accessMode: draft.accessMode,
       ownerUserId: draft.ownerUserId,
@@ -3415,6 +4558,7 @@ function WecomBotSettings({ t, disabled }) {
         onClick: () => run({ action: "disconnect" }, { keepDraft: true })
       }, t("wecomBot.disconnect"))
     ),
+    hostOutdated && h4("div", { className: "wbot-error", role: "alert" }, t("wecomBot.hostOutdated")),
     (error || state.connection?.lastError) && h4(
       "div",
       { className: "wbot-error", role: "alert" },
@@ -3501,14 +4645,14 @@ function WecomBotSettings({ t, disabled }) {
             type: "text",
             disabled: locked,
             list: "wbot-workspaces-list",
-            placeholder: workspaces[0] || t("wecomBot.defaultCwdPlaceholder"),
+            placeholder: fallbackCwd || t("wecomBot.defaultCwdPlaceholder"),
             value: draft.defaultCwd,
             onChange: (e) => setDraft((prev) => ({ ...prev, defaultCwd: e.target.value }))
           }),
-          workspaces.length > 0 && h4(
+          cwdOptions.length > 0 && h4(
             "datalist",
             { id: "wbot-workspaces-list" },
-            ...workspaces.map((ws) => h4("option", { key: ws, value: ws }))
+            ...cwdOptions.map((ws) => h4("option", { key: ws, value: ws }))
           )
         ),
         h4(
@@ -3525,6 +4669,23 @@ function WecomBotSettings({ t, disabled }) {
             h4("option", { value: "default" }, t("wecomBot.permDefault")),
             h4("option", { value: "read-only" }, t("wecomBot.permReadOnly")),
             h4("option", { value: "workspace-write" }, t("wecomBot.permWorkspaceWrite")),
+            h4("option", { value: "danger-full-access" }, t("wecomBot.permFullAccess"))
+          )
+        ),
+        h4(
+          "label",
+          { className: "wbot-field" },
+          t("wecomBot.guestPermission"),
+          h4(
+            "select",
+            {
+              disabled: locked,
+              value: draft.guestPermission,
+              onChange: (e) => setDraft((prev) => ({ ...prev, guestPermission: e.target.value }))
+            },
+            h4("option", { value: "read-only" }, t("wecomBot.permReadOnly")),
+            h4("option", { value: "workspace-write" }, t("wecomBot.permWorkspaceWrite")),
+            h4("option", { value: "default" }, t("wecomBot.permDefault")),
             h4("option", { value: "danger-full-access" }, t("wecomBot.permFullAccess"))
           )
         ),
@@ -3560,7 +4721,7 @@ function WecomBotSettings({ t, disabled }) {
           )
         )
       ),
-      draft.accessMode !== "all" && h4(
+      h4(
         "div",
         { className: "wbot-grid" },
         h4(
@@ -3584,7 +4745,7 @@ function WecomBotSettings({ t, disabled }) {
             onChange: (e) => setDraft((prev) => ({ ...prev, ownerUserId: e.target.value }))
           })
         ),
-        h4(
+        draft.accessMode !== "all" && h4(
           "label",
           { className: "wbot-field" },
           t("wecomBot.allowedUsers"),
@@ -3699,6 +4860,5883 @@ function WecomBotSettings({ t, disabled }) {
   );
 }
 
+// src/modules/tv-remote/client/index.js
+var client_exports4 = {};
+__export(client_exports4, {
+  TvRemoteSettings: () => TvRemoteSettings,
+  apply: () => apply4,
+  en: () => en5,
+  inject: () => inject4,
+  zh: () => zh5
+});
+var import_react6 = __toESM(require("react"), 1);
+
+// src/modules/tv-remote/contract.js
+var MANAGEMENT_ROUTE3 = "/api/alps-dsh/tv-remote";
+var REMOTE_MODELS = Object.freeze([
+  Object.freeze({ id: "chromecast-google-tv", vid: "18d1", pid: "9450" })
+]);
+var REMOTE_MODEL_IDS = Object.freeze(REMOTE_MODELS.map((m) => m.id));
+var STT_MODES = Object.freeze(["sensevoice-local", "sensevoice-fp32", "deepseek-cloud", "openai-http"]);
+function parseAiCorrectionRoute(value) {
+  if (value === "openai-chat") return { kind: "openai-chat", id: "openai-chat" };
+  if (typeof value === "string" && value.startsWith("dsh:") && !value.includes("\0")) {
+    const body = value.slice(4);
+    const sep = body.indexOf(":");
+    if (sep > 0 && sep <= 64) {
+      const provider = body.slice(0, sep).trim();
+      const model = body.slice(sep + 1).trim();
+      if (provider && !/\s/.test(provider) && model && model.length <= 160) {
+        return { kind: "dsh", provider, model, id: `dsh:${provider}:${model}` };
+      }
+    }
+  }
+  return { kind: "auto", id: "auto" };
+}
+var REMOTE_BUTTONS = Object.freeze([
+  { id: "voice", defaultHint: "\u8BED\u97F3\u9ED1\u952E" },
+  { id: "dpad_up", defaultHint: "\u65B9\u5411\u4E0A" },
+  { id: "dpad_down", defaultHint: "\u65B9\u5411\u4E0B" },
+  { id: "dpad_left", defaultHint: "\u65B9\u5411\u5DE6" },
+  { id: "dpad_right", defaultHint: "\u65B9\u5411\u53F3" },
+  { id: "select", defaultHint: "\u786E\u8BA4 (OK)" },
+  { id: "back", defaultHint: "\u8FD4\u56DE (\u2190)" },
+  { id: "home", defaultHint: "\u4E3B\u9875 (Home)" },
+  { id: "youtube", defaultHint: "YouTube" },
+  { id: "netflix", defaultHint: "Netflix" },
+  { id: "vol_up", defaultHint: "\u97F3\u91CF +" },
+  { id: "vol_down", defaultHint: "\u97F3\u91CF -" },
+  { id: "mute", defaultHint: "\u9759\u97F3" },
+  { id: "input", defaultHint: "\u8F93\u5165\u6E90" },
+  { id: "power", defaultHint: "\u7535\u6E90" }
+]);
+var REMOTE_BUTTON_IDS = Object.freeze(REMOTE_BUTTONS.map((b) => b.id));
+var REMOTE_ACTIONS = Object.freeze([
+  "none",
+  "voice.ptt",
+  "app.summon",
+  "app.minimize",
+  "context.prevAnchor",
+  "context.nextAnchor",
+  "context.scrollUp",
+  "context.scrollDown",
+  "context.confirmDouble",
+  "context.menu",
+  "context.read",
+  "context.up",
+  "context.down",
+  "context.left",
+  "context.right",
+  "context.confirm",
+  "context.back",
+  "question.prev",
+  "question.next",
+  "question.toggle",
+  "question.skip",
+  "session.prev",
+  "session.next",
+  "session.picker",
+  "session.new",
+  "session.newInWorkspace",
+  "session.repeatPrev",
+  "session.repeatNext",
+  "session.archive",
+  "workspace.picker",
+  "workspace.prev",
+  "workspace.next",
+  "chat.linkPrev",
+  "chat.linkNext",
+  "chat.linkOpen",
+  "chat.toggleLinkMode",
+  "chat.scrollUp",
+  "chat.scrollDown",
+  "chat.scrollTop",
+  "chat.scrollBottom",
+  "rightbar.toggle",
+  "rightbar.open",
+  "rightbar.close",
+  "rightbar.fullscreen",
+  "rightbar.tabPrev",
+  "rightbar.tabNext",
+  "hud.palette",
+  "agent.cancel",
+  "input.clear",
+  "session.rewind",
+  "session.undo",
+  "input.submit"
+]);
+var REMOTE_ACTION_SET = new Set(REMOTE_ACTIONS);
+var OLD_BINDINGS = Object.freeze({
+  voice: Object.freeze({ mode: "hold", hold: "voice.ptt", short: "none", long: "none", double: "none", allowBackground: true, repeat: false }),
+  dpad_up: Object.freeze({ mode: "press", hold: "none", short: "context.up", long: "none", double: "none", allowBackground: false, repeat: true }),
+  dpad_down: Object.freeze({ mode: "press", hold: "none", short: "context.down", long: "none", double: "none", allowBackground: false, repeat: true }),
+  dpad_left: Object.freeze({ mode: "press", hold: "none", short: "context.left", long: "none", double: "none", allowBackground: false, repeat: false }),
+  dpad_right: Object.freeze({ mode: "press", hold: "none", short: "context.right", long: "none", double: "none", allowBackground: false, repeat: false }),
+  select: Object.freeze({ mode: "press", hold: "none", short: "context.confirm", long: "chat.linkOpen", double: "none", allowBackground: false, repeat: false }),
+  back: Object.freeze({ mode: "press", hold: "none", short: "context.back", long: "rightbar.close", double: "none", allowBackground: false, repeat: false }),
+  home: Object.freeze({ mode: "press", hold: "none", short: "hud.palette", long: "app.summon", double: "none", allowBackground: true, repeat: false }),
+  youtube: Object.freeze({ mode: "press", hold: "none", short: "session.picker", long: "session.new", double: "none", allowBackground: false, repeat: false }),
+  netflix: Object.freeze({ mode: "press", hold: "none", short: "rightbar.toggle", long: "rightbar.fullscreen", double: "none", allowBackground: false, repeat: false }),
+  vol_up: Object.freeze({ mode: "press", hold: "none", short: "session.prev", long: "workspace.prev", double: "none", allowBackground: false, repeat: false }),
+  vol_down: Object.freeze({ mode: "press", hold: "none", short: "session.next", long: "workspace.next", double: "none", allowBackground: false, repeat: false }),
+  mute: Object.freeze({ mode: "press", hold: "none", short: "agent.cancel", long: "chat.toggleLinkMode", double: "none", allowBackground: false, repeat: false }),
+  input: Object.freeze({ mode: "press", hold: "none", short: "chat.linkNext", long: "rightbar.tabNext", double: "none", allowBackground: false, repeat: false }),
+  power: Object.freeze({ mode: "press", hold: "none", short: "app.summon", long: "session.archive", double: "none", allowBackground: true, repeat: false })
+});
+function press(short, long = "none", double = "none", allowBackground = false) {
+  return Object.freeze({ mode: "press", hold: "none", short, long, double, allowBackground, repeat: false });
+}
+var V1_BINDINGS = Object.freeze({
+  voice: OLD_BINDINGS.voice,
+  dpad_up: press("context.up", "context.scrollUp", "context.prevAnchor"),
+  dpad_down: press("context.down", "context.scrollDown", "context.nextAnchor"),
+  dpad_left: press("context.left"),
+  dpad_right: press("context.right"),
+  select: press("context.confirm", "context.menu", "context.confirmDouble"),
+  back: press("context.back", "context.read"),
+  home: press("hud.palette", "app.summon", "chat.scrollBottom", true),
+  youtube: press("session.new", "session.newInWorkspace", "session.archive"),
+  netflix: press("workspace.picker", "session.picker"),
+  vol_up: press("session.prev", "session.repeatPrev", "workspace.prev"),
+  vol_down: press("session.next", "session.repeatNext", "workspace.next"),
+  mute: press("agent.cancel"),
+  input: press("rightbar.toggle", "rightbar.fullscreen", "rightbar.tabNext"),
+  power: press("app.summon", "app.minimize", "none", true)
+});
+var V2_BINDINGS = Object.freeze({
+  ...V1_BINDINGS,
+  netflix: press("workspace.picker", "session.undo"),
+  mute: press("agent.cancel", "session.rewind")
+});
+var DEFAULT_BINDINGS = Object.freeze({
+  ...V2_BINDINGS,
+  dpad_up: press("context.up", "context.scrollUp"),
+  dpad_down: press("context.down", "context.scrollDown"),
+  home: press("hud.palette", "app.summon", "none", true)
+});
+var DEFAULT_SETTINGS3 = Object.freeze({
+  navigationVersion: 3,
+  remoteModel: "chromecast-google-tv",
+  remoteId: "",
+  receiverCId: "",
+  voiceButtonId: "voice",
+  voiceInteractionMode: "mode1",
+  remoteVid: "18d1",
+  remotePid: "9450",
+  acceptAnyBleRemote: false,
+  micSource: "auto",
+  sttMode: "sensevoice-local",
+  language: "auto",
+  aiCorrection: true,
+  aiCorrectionRoute: "auto",
+  aiCorrectionUrl: "https://api.deepseek.com/v1/chat/completions",
+  aiCorrectionModel: "deepseek-chat",
+  aiCorrectionApiKey: "",
+  customGlossary: "",
+  releaseAction: "draft",
+  slidingIntervalMs: 320,
+  longPressMs: 450,
+  doubleClickMs: 320,
+  openaiAsrUrl: "http://127.0.0.1:8000/v1/audio/transcriptions",
+  openaiAsrModel: "whisper-1",
+  openaiAsrApiKey: "",
+  bindings: DEFAULT_BINDINGS,
+  learnedKeys: Object.freeze({})
+});
+var PALETTE_ACTIONS = Object.freeze([
+  "session.picker",
+  "workspace.picker",
+  "session.new",
+  "session.newInWorkspace",
+  "session.archive",
+  "chat.scrollTop",
+  "chat.scrollBottom",
+  "rightbar.toggle",
+  "rightbar.fullscreen",
+  "rightbar.close",
+  "agent.cancel",
+  "input.clear",
+  "session.rewind",
+  "session.undo",
+  "input.submit"
+]);
+
+// src/modules/tv-remote/client/navigation.js
+var FLOW = "[data-chat-flow]";
+var ROW = "[data-chat-flow-kind]";
+var SCROLL = "[data-conversation-scroll]";
+var BLOCKED = '[hidden], [inert], [aria-hidden="true"], [aria-disabled="true"], [disabled], [data-unavailable], [data-turn-process-hidden], [data-turn-process-inline], [data-approval-key], [data-question-key], [data-text-interaction-surface], [role="dialog"], [contenteditable="true"]';
+var CONTROL = 'button, [role="button"], a[href], summary';
+var POINTS = `${ROW}, h1, h2, h3, h4, h5, h6, ${CONTROL}, img, pre, [data-code-block-content]`;
+var attr = (el, key2) => el?.getAttribute(key2);
+var all = (el, selector) => Array.from(el?.querySelectorAll?.(selector) ?? []);
+var rect = (el) => el.getBoundingClientRect();
+function visible2(el) {
+  if (!el || !el.isConnected || el.disabled || el.closest(BLOCKED)) return false;
+  if (el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false) return false;
+  const box = rect(el);
+  return box.width > 0 && box.height > 0;
+}
+function conversation(doc, sid) {
+  if (!sid) return null;
+  const roots = all(doc, SCROLL).filter((el) => {
+    const view = el.closest("[data-conversation-content]");
+    return attr(view, "data-conversation-variant") === "main" && attr(view, "data-conversation-session") === sid && visible2(el);
+  });
+  return roots.length === 1 ? roots[0] : null;
+}
+function readingBox(root) {
+  const { top, bottom } = rect(root);
+  const seat = Array.from(root.children).find((el) => el.hasAttribute("data-composer-seat"));
+  const end2 = visible2(seat) ? Math.min(bottom, rect(seat).top) : bottom;
+  return { top, bottom: end2, height: Math.max(0, end2 - top) };
+}
+function reachable(doc, root, el) {
+  if (doc.hidden || doc.hasFocus?.() === false) return false;
+  const box = rect(el), view = readingBox(root);
+  if (box.top >= view.bottom || box.bottom <= view.top) return false;
+  if (!doc.elementFromPoint) return true;
+  const x = box.left + box.width / 2;
+  const y = (Math.max(box.top, view.top) + Math.min(box.bottom, view.bottom)) / 2;
+  return el.contains(doc.elementFromPoint(x, y));
+}
+function anchorBox(el) {
+  if (visible2(el)) return el;
+  if (el.ownerDocument?.defaultView?.getComputedStyle(el).display !== "contents") return null;
+  return all(el, "*").find(visible2);
+}
+function fileTitle(el) {
+  if (el.tagName !== "BUTTON" || !attr(el, "title")) return null;
+  if (el.closest("[data-presented-file]")?.firstElementChild === el || el.closest("[data-text-interaction-source]") && attr(el, "tabindex") === "0" && el.firstElementChild?.tagName === "svg") return attr(el, "title");
+  return null;
+}
+function collect(root) {
+  const flows = all(root, FLOW).filter((el) => el.closest(SCROLL) === root && !el.parentElement?.closest(FLOW) && anchorBox(el));
+  if (flows.length !== 1) return [];
+  const minDepth = /* @__PURE__ */ new Map();
+  const points = [];
+  const indexes = /* @__PURE__ */ new Map();
+  for (const el of all(flows[0], POINTS)) {
+    if (el.closest(FLOW) !== flows[0] || el.closest("[data-composer-seat]")) continue;
+    const row = el.closest(ROW);
+    const type = attr(row, "data-chat-flow-kind");
+    const reply = type === "assistant-step" && attr(row, "data-chat-group-part") !== "reasoning";
+    let depth, link, signature, box = el;
+    if (el === row) {
+      if (!reply && !["user", "steering", "question-reply"].includes(type)) continue;
+      box = anchorBox(el);
+    } else if (/^H[1-6]$/.test(el.tagName)) {
+      if (!reply || el.closest('[data-markdown-variant="compact"], [data-turn-process-inline]')) continue;
+      box = anchorBox(el);
+      if (!box) continue;
+      depth = Number(el.tagName[1]);
+      minDepth.set(row, Math.min(minDepth.get(row) ?? 7, depth));
+    } else {
+      if (el.parentElement?.closest(`${CONTROL}, [data-code-block-content]`) || !visible2(el)) continue;
+      if (attr(el, "aria-busy") === "true" || el.tagName === "BUTTON" && el.form && el.type !== "button") continue;
+      const img = el.tagName === "IMG" ? el : el.querySelector("img");
+      const href = attr(el, "href");
+      const path = fileTitle(el);
+      link = !!(href || path || img || el.closest("[data-changed-files]"));
+      signature = JSON.stringify([href, path, attr(img, "src"), attr(el, "aria-label"), el.textContent?.slice(0, 100)]);
+    }
+    if (!box) continue;
+    const key2 = attr(row, "data-chat-flow-key");
+    const index = indexes.get(row) ?? 0;
+    indexes.set(row, index + 1);
+    points.push({ el: box, row, kind: signature ? "action" : "anchor", depth, key: key2, index, link, signature });
+  }
+  return points.filter((p) => !p.depth || p.depth === minDepth.get(p.row));
+}
+function resourceFor(el, doc, sid, cwd, mapFile) {
+  if (!sid || !cwd) return null;
+  try {
+    const href = attr(el, "href");
+    let path = fileTitle(el);
+    let hash = "";
+    if (href) {
+      const prefix2 = `dsh-resource://file/session/${encodeURIComponent(sid)}/`;
+      if (href.startsWith(prefix2)) path = decodeURIComponent(href.slice(prefix2.length).split(/[?#]/)[0]);
+      else if (/^file:\/\/\//i.test(href)) {
+        const url = new URL(href);
+        if (url.host) return null;
+        hash = url.hash;
+        path = decodeURIComponent(url.pathname);
+      } else return null;
+    } else if (!path) {
+      const src = attr(el.tagName === "IMG" ? el : el.querySelector("img"), "src");
+      if (!src) return null;
+      const image = new URL(src, doc.baseURI);
+      const media = new URL("api/file", doc.baseURI);
+      if (image.origin !== media.origin || image.pathname !== media.pathname) return null;
+      path = image.searchParams.get("path");
+    }
+    if (!path) return null;
+    path = path.replace(/\\/g, "/").replace(/^\/(?=[a-z]:\/)/i, "").replace(/^(?:\.\/)+/, "");
+    if (!path || path.startsWith("//") || path.endsWith("/") || path.split("/").includes("..") || /[:\x00-\x1f]/.test(path.replace(/^[a-z]:\//i, "")) || /\.(?:html?|xhtml)$/i.test(path)) return null;
+    if (!/^(?:[a-z]:)?\//i.test(path)) {
+      return { address: `dsh-resource://file/session/${encodeURIComponent(sid)}/${path.split("/").map(encodeURIComponent).join("/")}` };
+    }
+    if (path.startsWith("/") && !path.startsWith(`${cwd.replace(/\/+$/, "")}/`)) return null;
+    const encoded = path.split("/").map(encodeURIComponent).join("/").replace(/^([a-z])%3A/i, "$1:");
+    return mapFile(sid, `file://${encoded.startsWith("/") ? "" : "/"}${encoded}${hash}`, cwd);
+  } catch {
+    return null;
+  }
+}
+function sidebarAdapter(bar, doc, win) {
+  const mounted = (sid) => !!sid && bar?.mounted?.getSnapshot() === sid;
+  const tabs = (sid) => bar.tabsIn(sid);
+  const occurrence = (sid, tab) => bar.tabDomain?.occurrence(sid, tab);
+  function owns(item) {
+    const tab = tabs(item.sid).find((t) => t.id === item.id && t.contentId === item.address);
+    return !!tab && occurrence(item.sid, tab) === item.life && !item.life?.signal.aborted && item.life?.navigation.getSnapshot().revision === item.revision;
+  }
+  function preview(sid, target, previous) {
+    if (!mounted(sid) || !bar.tabsIn || !bar.closeIn || !bar.tabDomain?.occurrence) return null;
+    if (previous && (previous.sid !== sid || !owns(previous))) return null;
+    if (previous?.address === target.address && previous.line === target.params?.line) {
+      if (bar.active()?.id !== previous.id) bar.focus(previous.id);
+      if (!bar.isExpanded()) bar.toggleExpanded();
+      return previous;
+    }
+    const before = new Set(tabs(sid).map((t) => t.id));
+    const original = previous?.original ?? { id: bar.active()?.id, expanded: bar.isExpanded(), full: bar.isFullscreen() };
+    bar.openResource(target.address, {
+      kind: "text",
+      revealIfOpened: false,
+      ...previous && { replaceTab: previous.id },
+      ...target.params && { params: target.params }
+    });
+    const tab = bar.active();
+    if (!tab || before.has(tab.id) || tab.contentId !== target.address) return null;
+    const life = occurrence(sid, tab);
+    return {
+      sid,
+      id: tab.id,
+      address: target.address,
+      line: target.params?.line,
+      original,
+      life,
+      revision: life?.navigation.getSnapshot().revision
+    };
+  }
+  function restore(item) {
+    if (!item || !owns(item)) return;
+    const { sid, original } = item;
+    bar.closeIn(sid, item.id);
+    if (!mounted(sid)) return;
+    if (original.id && tabs(sid).some((t) => t.id === original.id)) bar.focus(original.id);
+    if (bar.isFullscreen() && !original.full) bar.exitFullscreen();
+    if (bar.isExpanded() !== original.expanded) bar.toggleExpanded();
+    if (original.full && !bar.isFullscreen()) bar.enterFullscreen();
+  }
+  function panel(sid) {
+    return all(doc, "[data-sidebar-right-session]").find((el) => attr(el, "data-sidebar-right-session") === sid && el.hasAttribute("data-sidebar-right-open") && visible2(el));
+  }
+  function scroller(sid) {
+    const id2 = bar.active()?.id;
+    const body = all(panel(sid), "div[data-sidebar-right-tab]").find((el) => attr(el, "data-sidebar-right-tab") === id2 && visible2(el));
+    if (!body) return null;
+    const content = body.querySelector("[data-textpreview-body]") ?? body;
+    let best = null, area = 0;
+    for (const el of [content, ...all(content, "*")]) {
+      if (el.scrollHeight <= el.clientHeight || el.clientWidth * el.clientHeight <= area || !visible2(el)) continue;
+      if (!["auto", "scroll", "overlay"].includes(win.getComputedStyle(el).overflowY)) continue;
+      area = el.clientWidth * el.clientHeight;
+      best = el;
+    }
+    return best;
+  }
+  function cycle(sid, delta) {
+    const ids = all(panel(sid), "[data-dockkit-tab]").filter((el) => el.closest("[data-dockkit-pane]")).map((el) => attr(el, "data-dockkit-tab"));
+    const order = ids.length ? ids : tabs(sid).map((tab) => tab.id);
+    const i = order.indexOf(bar.active()?.id);
+    if (i >= 0 && order.length > 1) bar.focus(order[(i + delta + order.length) % order.length]);
+  }
+  return { mounted, preview, restore, scroller, cycle };
+}
+function scroll(el, top) {
+  el.scrollTop = Math.max(0, Math.min(top, el.scrollHeight - el.clientHeight));
+}
+function nearest(points, root) {
+  const view = readingBox(root);
+  const middle = view.top + view.height / 2;
+  let best, distance = Infinity;
+  for (const p of points) {
+    const box = rect(p.el);
+    const y = p.kind === "anchor" ? box.top : box.top + box.height / 2;
+    if (Math.abs(y - middle) < distance) {
+      distance = Math.abs(y - middle);
+      best = p;
+    }
+  }
+  return best;
+}
+function sameRow(points, current, delta) {
+  if (current?.kind !== "action") return null;
+  const a = rect(current.el);
+  let best, distance = Infinity;
+  for (const p of points) {
+    if (p.kind !== "action" || p.row !== current.row) continue;
+    const b = rect(p.el);
+    const dx = (b.left - a.left) * delta;
+    if (dx <= 0 || dx >= distance || Math.abs((a.top + a.bottom - b.top - b.bottom) / 2) > Math.min(a.height, b.height) * 0.6) continue;
+    best = p;
+    distance = dx;
+  }
+  return best;
+}
+function createNavigation({
+  ctx,
+  doc,
+  win,
+  getSessionId,
+  getCwd,
+  onLeft,
+  onZone,
+  mark,
+  clearMark,
+  openMenu,
+  setTimer = setTimeout,
+  clearTimer = clearTimeout,
+  fileUrlToResourceAddress: fileUrlToResourceAddress2
+}) {
+  const bar = ctx?.sidebarRight;
+  const side = sidebarAdapter(bar, doc, win);
+  let zone = "center", selected, saved, temporary, dwell, hold, retry, disposed = false;
+  const getRoot = () => disposed ? null : conversation(doc, getSessionId());
+  const target = (p) => resourceFor(p.el, doc, getSessionId(), getCwd(), fileUrlToResourceAddress2);
+  const current = (points) => points.find((p) => p.el === selected?.el && p.signature === selected.signature);
+  function cancelMotion() {
+    if (hold) clearTimer(hold.timer);
+    if (dwell != null) clearTimer(dwell);
+    if (retry != null) clearTimer(retry);
+    hold = dwell = retry = null;
+  }
+  function setZone(next) {
+    zone = next;
+    onZone(next);
+    if (next === "center" && visible2(selected?.el)) mark(selected.el, selected.kind);
+    else clearMark();
+  }
+  function closePreview() {
+    const old = temporary;
+    temporary = null;
+    try {
+      side.restore(old);
+    } catch {
+    }
+  }
+  function select(p, root, move = true) {
+    selected = p;
+    if (!p) return clearMark();
+    if (move) {
+      const view = readingBox(root);
+      const box = rect(p.el);
+      if (p.kind === "anchor" || box.top < view.top || box.bottom > view.bottom) {
+        const offset = p.kind === "anchor" || box.height >= view.height ? view.height * 0.2 : (view.height - box.height) / 2;
+        scroll(root, root.scrollTop + box.top - view.top - offset);
+      }
+    }
+    mark(p.el, p.kind);
+    if (!move || !p.link) return;
+    const file = target(p);
+    if (!file) return;
+    const sid = getSessionId();
+    dwell = setTimer(() => {
+      dwell = null;
+      if (disposed || saved || selected !== p || getSessionId() !== sid || getRoot() !== root || !current(collect(root))) return;
+      if (target(p)?.address !== file.address || !reachable(doc, root, p.el)) return;
+      try {
+        temporary = side.preview(sid, file, temporary) ?? temporary;
+      } catch {
+      }
+    }, 300);
+  }
+  function longScroll(action, pressId, sid, root, delta) {
+    const right = zone === "rightbar";
+    const el = right ? side.scroller(sid) : root;
+    if (!el) return;
+    const job = hold = { action, pressId, sid, el, tab: right ? bar.active()?.id : null };
+    let speed = 8;
+    clearMark();
+    function step() {
+      if (hold !== job) return;
+      if (doc.hidden || doc.hasFocus?.() === false || getSessionId() !== sid || !el.isConnected || (right ? !side.mounted(sid) || !bar.isExpanded() || bar.active()?.id !== job.tab : getRoot() !== el)) return cancelMotion();
+      scroll(el, el.scrollTop + speed * delta);
+      speed = Math.min(85, speed + 1.5);
+      job.timer = setTimer(step, 24);
+    }
+    step();
+  }
+  function activate(p, root, sid) {
+    if (!p || p.kind === "anchor" || !reachable(doc, root, p.el)) return;
+    const file = p.link && target(p);
+    if (file) {
+      const opened = side.preview(sid, file, temporary);
+      if (!opened) return;
+      temporary = opened;
+      bar.enterFullscreen();
+      setZone("rightbar");
+    } else if (p.el.tagName === "PRE" || p.el.hasAttribute("data-code-block-content")) {
+      win.getSelection?.()?.selectAllChildren(p.el);
+    } else if (p.el.tagName !== "A" || /^https?:\/\//i.test(attr(p.el, "href"))) {
+      p.el.click();
+    }
+  }
+  function handle(action, msg = {}) {
+    if (disposed || saved) return false;
+    const sid = getSessionId();
+    if (msg.phase === "longEnd") {
+      if (!hold || hold.action !== action || hold.pressId !== msg.pressId) return false;
+      const job = hold;
+      cancelMotion();
+      if (zone === "center" && sid === job.sid && getRoot() === job.el) select(nearest(collect(job.el), job.el), job.el, false);
+      return true;
+    }
+    if (!/^(?:context|rightbar|chat)\./.test(action)) return false;
+    if (hold?.action === action && hold.pressId === msg.pressId && msg.phase === "long") return true;
+    cancelMotion();
+    if (action === "context.menu") {
+      openMenu();
+      return true;
+    }
+    const mounted = side.mounted(sid);
+    const root = getRoot();
+    const delta = /(?:Up|Top|Prev|\.up|prevAnchor|left)$/.test(action) ? -1 : 1;
+    try {
+      if (action.startsWith("rightbar.")) {
+        if (!mounted) return false;
+        switch (action) {
+          case "rightbar.close":
+          case "rightbar.toggle":
+            if (action === "rightbar.close" || bar.isExpanded()) {
+              closePreview();
+              if (bar.isFullscreen()) bar.exitFullscreen();
+              if (bar.isExpanded()) bar.toggleExpanded();
+              setZone("center");
+              return true;
+            }
+            break;
+          case "rightbar.open":
+            break;
+          case "rightbar.fullscreen":
+            if (bar.isFullscreen()) bar.exitFullscreen();
+            else bar.enterFullscreen();
+            setZone(bar.isExpanded() ? "rightbar" : "center");
+            return true;
+          case "rightbar.tabPrev":
+          case "rightbar.tabNext":
+            break;
+          default:
+            return false;
+        }
+        if (!bar.isExpanded()) bar.toggleExpanded();
+        if (action.startsWith("rightbar.tab")) side.cycle(sid, delta);
+        setZone("rightbar");
+        return true;
+      }
+      if (action === "context.back" || action === "context.read") {
+        if (mounted && bar.isFullscreen()) {
+          bar.exitFullscreen();
+          if (action === "context.back") {
+            if (!bar.isExpanded()) setZone("center");
+            return true;
+          }
+        }
+        if (temporary) closePreview();
+        else if (action === "context.back") {
+          if (mounted && bar.isExpanded() && (zone === "rightbar" || !selected)) bar.toggleExpanded();
+          else if (zone === "center") selected = null;
+        }
+        if (action === "context.read" && mounted && bar.isFullscreen()) bar.exitFullscreen();
+        setZone("center");
+        return true;
+      }
+      if (action.startsWith("chat.") || action === "context.confirmDouble") {
+        if (!root) return false;
+        if (mounted && bar.isFullscreen() && !action.startsWith("chat.link")) bar.exitFullscreen();
+        if (zone !== "center") setZone("center");
+      }
+      if (zone === "rightbar" && (!mounted || !bar.isExpanded())) setZone("center");
+      if ((action === "context.scrollUp" || action === "context.scrollDown") && msg.phase === "long") {
+        longScroll(action, msg.pressId, sid, root, delta);
+        return true;
+      }
+      if (zone === "rightbar") {
+        if (action === "context.left") {
+          if (bar.isFullscreen()) bar.exitFullscreen();
+          setZone("center");
+        } else if (action === "context.right") side.cycle(sid, 1);
+        else if (action === "context.confirm") return handle("rightbar.fullscreen");
+        else if (["context.up", "context.down", "context.scrollUp", "context.scrollDown", "context.prevAnchor", "context.nextAnchor"].includes(action)) {
+          const el = side.scroller(sid);
+          if (el) scroll(el, action.endsWith("Anchor") ? delta < 0 ? 0 : el.scrollHeight : el.scrollTop + delta * el.clientHeight * 0.65);
+        } else return false;
+        return true;
+      }
+      if (action === "context.left" || action === "context.right") {
+        const points2 = root ? collect(root) : [];
+        const p2 = current(points2);
+        const adjacent = sameRow(points2, p2, delta);
+        if (adjacent) select(adjacent, root);
+        else if (delta < 0) onLeft();
+        else if (mounted) {
+          const file = p2?.link && reachable(doc, root, p2.el) && target(p2);
+          if (file) temporary = side.preview(sid, file, temporary) ?? temporary;
+          return handle("rightbar.open");
+        }
+        return true;
+      }
+      if (!root) return false;
+      if (["chat.scrollTop", "chat.scrollBottom", "context.confirmDouble", "chat.scrollUp", "chat.scrollDown", "context.scrollUp", "context.scrollDown"].includes(action)) {
+        scroll(root, /(?:Up|Down)$/.test(action) ? root.scrollTop + delta * readingBox(root).height * 0.7 : delta < 0 ? 0 : root.scrollHeight);
+        select(nearest(collect(root), root), root, false);
+        return true;
+      }
+      const points = collect(root);
+      const p = current(points);
+      if (action === "context.confirm" || action === "chat.linkOpen") {
+        if (p && (action === "context.confirm" || p.link)) activate(p, root, sid);
+        else if (!selected && action === "context.confirm") select(nearest(points, root), root, false);
+        return true;
+      }
+      if (action === "chat.toggleLinkMode" && p?.link) {
+        select(null, root);
+        return true;
+      }
+      if (!["context.up", "context.down", "context.prevAnchor", "context.nextAnchor", "chat.linkPrev", "chat.linkNext", "chat.toggleLinkMode"].includes(action)) return false;
+      const view = readingBox(root);
+      const ordered = delta < 0 ? points.reverse() : points;
+      const options = ordered.slice(ordered.indexOf(p) + 1).filter((item) => action.startsWith("chat.") ? item.link : !action.endsWith("Anchor") || item.kind === "anchor");
+      const next = p ? options[0] : options.find((item) => delta < 0 ? rect(item.el).top < view.bottom : rect(item.el).top >= view.top - 1);
+      if (next) select(next, root);
+      else if (!p) select(options.at(-1), root);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function suspend() {
+    if (disposed || saved) return;
+    cancelMotion();
+    const sid = getSessionId();
+    const root = getRoot();
+    saved = { sid, top: root?.scrollTop, zone, full: side.mounted(sid) && bar.isFullscreen() };
+    if (saved.full) bar.exitFullscreen();
+    clearMark();
+  }
+  function resume() {
+    if (disposed || !saved) return;
+    const state = saved;
+    saved = null;
+    let attempts = 0;
+    function restore() {
+      retry = null;
+      const root = getRoot();
+      if (state.sid !== getSessionId() || !root) {
+        if (++attempts < 20) retry = setTimer(restore, 40);
+        else reset();
+        return;
+      }
+      const points = collect(root);
+      selected = current(points) ?? points.find((p) => p.key && p.key === selected?.key && p.index === selected.index && p.signature === selected.signature);
+      if (state.top != null) scroll(root, state.top);
+      if (state.full && side.mounted(state.sid)) bar.enterFullscreen();
+      setZone(state.zone);
+    }
+    restore();
+  }
+  function reset() {
+    cancelMotion();
+    closePreview();
+    selected = saved = null;
+    setZone("center");
+  }
+  return { handle, getRoot, hasPreview: () => Boolean(temporary), suspend, resume, reset, dispose() {
+    if (!disposed) reset();
+    disposed = true;
+  } };
+}
+
+// src/modules/tv-remote/client/gamepad-nav.js
+var MODAL_SELECTOR = '[role="dialog"], [aria-modal="true"]';
+var MENU_SELECTOR = '[role="menu"], [role="listbox"]';
+var POPUP_INTERACTIVE_SELECTOR = [
+  '[role="menuitem"]',
+  '[role="menuitemradio"]',
+  '[role="menuitemcheckbox"]',
+  '[role="option"]',
+  '[role="tab"]',
+  '[role="treeitem"]',
+  '[role="switch"]',
+  '[role="checkbox"]',
+  '[role="radio"]',
+  "button",
+  '[role="button"]',
+  "a[href]",
+  "summary",
+  'input:not([type="hidden"])',
+  "select",
+  "textarea"
+].join(", ");
+var HIDDEN_ANCESTOR = [
+  "[hidden]",
+  "[inert]",
+  '[aria-hidden="true"]',
+  '[aria-disabled="true"]',
+  "[data-unavailable]",
+  "[data-turn-process-hidden]",
+  "[data-approval-key]",
+  "[data-question-key]",
+  ".tvr-hud-layer",
+  ".tvr-settings",
+  ".tvr-diagram-modal"
+].join(", ");
+var attr2 = (el, key2) => el?.getAttribute?.(key2) ?? null;
+var all2 = (root, selector) => Array.from(root?.querySelectorAll?.(selector) ?? []);
+var rectOf = (el) => el?.getBoundingClientRect?.() ?? { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
+var isComposerCard = (el) => Boolean(el?.hasAttribute?.("data-composer-card"));
+var hasChildren = (parent, child) => Boolean(parent && child && parent !== child && parent.contains?.(child));
+function rectMetrics(box) {
+  const width = Number(box?.width) || 0;
+  const height = Number(box?.height) || 0;
+  const left = Number(box?.left) || 0;
+  const top = Number(box?.top) || 0;
+  const right = Number.isFinite(box?.right) ? box.right : left + width;
+  const bottom = Number.isFinite(box?.bottom) ? box.bottom : top + height;
+  return { left, top, right, bottom, width, height, cx: (left + right) / 2, cy: (top + bottom) / 2 };
+}
+function isNativeElement(el, win) {
+  return Boolean(
+    typeof Element !== "undefined" && el instanceof Element || win?.Element && el instanceof win.Element
+  );
+}
+function scrollElementBy(el, delta, win) {
+  if (!el || !Number.isFinite(delta) || delta === 0) return 0;
+  const before = Number(el.scrollTop) || 0;
+  if (isNativeElement(el, win)) {
+    el.scrollTop = before + delta;
+  } else {
+    const max = Math.max(0, (Number(el.scrollHeight) || 0) - (Number(el.clientHeight) || 0));
+    el.scrollTop = Math.max(0, Math.min(max, before + delta));
+  }
+  return (Number(el.scrollTop) || 0) - before;
+}
+function createGamepadNavigator({
+  ctx,
+  doc,
+  win,
+  getSessionId,
+  getWorkspaceId,
+  onZone,
+  mark,
+  clearMark,
+  canSubmitComposer,
+  onSubmitComposer,
+  onOpenSession,
+  setTimer = setTimeout,
+  clearTimer = clearTimeout
+} = {}) {
+  let focused = null;
+  let focusedKind = "composer";
+  let zone = "center";
+  let leftEntryMode = "explicit";
+  let lastLeftRowKey = null;
+  let disposed = false;
+  let holdTimer = null;
+  let holdRafId = null;
+  let holdOwner = null;
+  const scrollAnims = /* @__PURE__ */ new Map();
+  let syncTimer = null;
+  let retryTimer = null;
+  let revealTimer = null;
+  let activePopupEl = null;
+  let popupUserMoved = false;
+  let observer = null;
+  let observedPopup = null;
+  let attachedPopup = null;
+  let unsubPopup = null;
+  const openerStack = [];
+  const hasDom = () => Boolean(doc?.querySelectorAll);
+  function prefersReducedMotion() {
+    try {
+      return Boolean(win?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+    } catch {
+      return false;
+    }
+  }
+  function canAnimateScroll(el) {
+    return !disposed && isNativeElement(el, win) && typeof win?.requestAnimationFrame === "function" && typeof win?.cancelAnimationFrame === "function" && !prefersReducedMotion();
+  }
+  function notifyReaderIntent(el) {
+    if (!el || !isNativeElement(el, win)) return;
+    const Evt = win?.Event ?? globalThis.Event;
+    if (typeof Evt !== "function") return;
+    try {
+      el.dispatchEvent?.(new Evt("beforematch"));
+    } catch {
+    }
+  }
+  function stopScrollAnim(el) {
+    const anim = scrollAnims.get(el);
+    if (!anim) return;
+    if (anim.rafId != null) {
+      try {
+        win?.cancelAnimationFrame?.(anim.rafId);
+      } catch {
+      }
+    }
+    scrollAnims.delete(el);
+  }
+  function stopAllScrollAnims() {
+    for (const el of [...scrollAnims.keys()]) stopScrollAnim(el);
+  }
+  function currentTargetTop(el) {
+    const anim = scrollAnims.get(el);
+    return anim ? anim.targetTop : Number(el?.scrollTop) || 0;
+  }
+  function nowMs() {
+    return win?.performance?.now?.() ?? globalThis.performance?.now?.() ?? Date.now();
+  }
+  function scrollByDelta(el, delta) {
+    if (!el) return false;
+    scrollElementBy(el, delta, win);
+    return true;
+  }
+  function scrollToEdge(el, edge) {
+    if (!el) return false;
+    const max = Math.max(0, (Number(el.scrollHeight) || 0) - (Number(el.clientHeight) || 0));
+    if (edge === "top") el.scrollTop = 0;
+    else el.scrollTop = isNativeElement(el, win) ? Math.max(Number(el.scrollHeight) || 0, max + 2) : max;
+    return true;
+  }
+  function smoothScrollTo(el, targetTop, { tauMs = 42, edge = null } = {}) {
+    if (!el) return false;
+    notifyReaderIntent(el);
+    const max = Math.max(0, (Number(el.scrollHeight) || 0) - (Number(el.clientHeight) || 0));
+    const clamped = edge === "top" ? 0 : edge === "bottom" ? max : Math.max(0, Math.min(max, targetTop));
+    if (!canAnimateScroll(el)) {
+      stopScrollAnim(el);
+      if (edge === "top" || edge === "bottom") return scrollToEdge(el, edge);
+      el.scrollTop = clamped;
+      return true;
+    }
+    const cur = Number(el.scrollTop) || 0;
+    const diff = clamped - cur;
+    if (Math.abs(diff) <= 1 && edge !== "bottom") {
+      stopScrollAnim(el);
+      el.scrollTop = clamped;
+      return true;
+    }
+    const kick = Math.sign(diff) * Math.max(1, Math.min(Math.abs(diff), Math.abs(diff) * 0.18));
+    el.scrollTop = cur + kick;
+    const existing = scrollAnims.get(el);
+    if (existing) {
+      existing.targetTop = clamped;
+      existing.tauMs = tauMs;
+      existing.edge = edge;
+      existing.lastTs = nowMs();
+      return true;
+    }
+    const anim = { targetTop: clamped, tauMs, edge, lastTs: nowMs(), rafId: null };
+    scrollAnims.set(el, anim);
+    const step = (ts) => {
+      if (disposed || scrollAnims.get(el) !== anim) return;
+      anim.rafId = null;
+      const frameTs = Number.isFinite(ts) ? ts : nowMs();
+      const dt = Math.max(4, Math.min(48, frameTs - anim.lastTs));
+      anim.lastTs = frameTs;
+      const liveMax = Math.max(0, (Number(el.scrollHeight) || 0) - (Number(el.clientHeight) || 0));
+      const goal = anim.edge === "bottom" ? liveMax : Math.max(0, Math.min(liveMax, anim.targetTop));
+      const nowTop = Number(el.scrollTop) || 0;
+      const rem = goal - nowTop;
+      if (Math.abs(rem) <= 1) {
+        if (anim.edge === "top" || anim.edge === "bottom") scrollToEdge(el, anim.edge);
+        else el.scrollTop = goal;
+        scrollAnims.delete(el);
+        return;
+      }
+      const alpha = 1 - Math.exp(-dt / anim.tauMs);
+      const next = nowTop + rem * alpha;
+      el.scrollTop = Math.abs(goal - next) <= 0.8 ? goal : next;
+      const actual = Number(el.scrollTop) || 0;
+      if (Math.abs(actual - nowTop) < 0.25 && Math.abs(goal - nowTop) > 1) {
+        scrollAnims.delete(el);
+        return;
+      }
+      if (Math.abs(goal - actual) <= 1) {
+        if (anim.edge === "top" || anim.edge === "bottom") scrollToEdge(el, anim.edge);
+        else el.scrollTop = goal;
+        scrollAnims.delete(el);
+        return;
+      }
+      anim.rafId = win.requestAnimationFrame(step);
+    };
+    anim.rafId = win.requestAnimationFrame(step);
+    return true;
+  }
+  function smoothScrollBy(el, delta, { tauMs = 42 } = {}) {
+    if (!el || !Number.isFinite(delta) || delta === 0) return false;
+    if (!canAnimateScroll(el)) {
+      notifyReaderIntent(el);
+      return scrollByDelta(el, delta);
+    }
+    const cur = Number(el.scrollTop) || 0;
+    const existing = scrollAnims.get(el);
+    const base = existing && Math.sign(existing.targetTop - cur) === Math.sign(delta) ? existing.targetTop : cur;
+    return smoothScrollTo(el, base + delta, { tauMs });
+  }
+  function clearSyncTimer() {
+    if (syncTimer !== null) clearTimer(syncTimer);
+    syncTimer = null;
+  }
+  function clearRetryTimer() {
+    if (retryTimer !== null) clearTimer(retryTimer);
+    retryTimer = null;
+  }
+  function clearRevealTimer() {
+    if (revealTimer !== null) clearTimer(revealTimer);
+    revealTimer = null;
+  }
+  function stopHold(pressId) {
+    if (!holdOwner) return false;
+    if (pressId != null && holdOwner.pressId !== pressId) return false;
+    if (holdTimer !== null) clearTimer(holdTimer);
+    holdTimer = null;
+    if (holdRafId !== null) {
+      try {
+        win?.cancelAnimationFrame?.(holdRafId);
+      } catch {
+      }
+      holdRafId = null;
+    }
+    holdOwner = null;
+    return true;
+  }
+  function disconnectObserver() {
+    if (observer) {
+      try {
+        observer.disconnect();
+      } catch {
+      }
+      observer = null;
+      observedPopup = null;
+    }
+  }
+  function detachCommandPopup() {
+    if (unsubPopup) {
+      try {
+        unsubPopup();
+      } catch {
+      }
+      unsubPopup = null;
+    }
+    attachedPopup = null;
+  }
+  function setZone(next) {
+    if (next && next !== zone) {
+      zone = next;
+      onZone?.(next);
+    }
+  }
+  function setFocus(el, kind = "action") {
+    focused = el ?? null;
+    focusedKind = kind;
+    if (focused) {
+      if (zone === "left") {
+        const key2 = attr2(focused, "data-row-key");
+        if (key2) lastLeftRowKey = key2;
+      }
+      mark?.(focused, kind);
+    } else {
+      clearMark?.();
+    }
+  }
+  function pushOpener(el) {
+    if (!el || openerStack.at(-1) === el) return;
+    openerStack.push(el);
+    if (openerStack.length > 8) openerStack.shift();
+  }
+  function findScrollport(el) {
+    if (!el || el.closest?.("[data-composer-seat]")) return null;
+    let p = el.parentElement;
+    while (p && p !== doc?.body && p !== doc?.documentElement) {
+      if (p.matches?.("[data-sidebar-list-area], [data-conversation-scroll], [data-sidebar-scrollport], [data-question-scroll]")) return p;
+      if ((p.scrollHeight ?? 0) > (p.clientHeight ?? 0) + 4) {
+        const overflow = win?.getComputedStyle?.(p)?.overflowY;
+        if (["auto", "scroll", "overlay"].includes(overflow)) return p;
+      }
+      p = p.parentElement;
+    }
+    return null;
+  }
+  function revealElement(el) {
+    if (!el) return;
+    const listArea = el.closest?.("[data-sidebar-list-area]") ?? null;
+    const sidebarViewport = el.closest?.("[data-sidebar-scrollport]") ?? null;
+    if (listArea && sidebarViewport && listArea !== sidebarViewport) {
+      const vBox = rectMetrics(rectOf(sidebarViewport));
+      const lBox = rectMetrics(rectOf(listArea));
+      const eBox2 = rectMetrics(rectOf(el));
+      const visTop = Math.max(vBox.top, lBox.top);
+      const visBottom = Math.min(vBox.bottom, lBox.bottom);
+      if (eBox2.bottom > visBottom - 10) {
+        const needed = eBox2.bottom - visBottom + 16;
+        const moved1 = scrollElementBy(sidebarViewport, needed, win);
+        if ((Number(sidebarViewport.scrollHeight) || 0) - (Number(sidebarViewport.clientHeight) || 0) - (Number(sidebarViewport.scrollTop) || 0) < 2) {
+          scrollToEdge(sidebarViewport, "bottom");
+        }
+        const vBox2 = rectMetrics(rectOf(sidebarViewport));
+        const lBox2 = rectMetrics(rectOf(listArea));
+        const eBox22 = rectMetrics(rectOf(el));
+        const shifted = Math.abs(eBox22.top - eBox2.top) > 0.5 || Math.abs(lBox2.top - lBox.top) > 0.5;
+        const rest = shifted ? eBox22.bottom - Math.min(vBox2.bottom, lBox2.bottom) + 16 : needed - moved1;
+        if (rest > 0) scrollElementBy(listArea, rest, win);
+      } else if (eBox2.top < visTop + 10) {
+        const needed = eBox2.top - visTop - 16;
+        const moved1 = scrollElementBy(listArea, needed, win);
+        const vBox2 = rectMetrics(rectOf(sidebarViewport));
+        const lBox2 = rectMetrics(rectOf(listArea));
+        const eBox22 = rectMetrics(rectOf(el));
+        const shifted = Math.abs(eBox22.top - eBox2.top) > 0.5;
+        const rest = shifted ? eBox22.top - Math.max(vBox2.top, lBox2.top) - 16 : needed - moved1;
+        if (rest < 0) scrollElementBy(sidebarViewport, rest, win);
+      }
+      return;
+    }
+    const port = findScrollport(el);
+    if (!port) return;
+    const pBox = rectMetrics(rectOf(port));
+    const eBox = rectMetrics(rectOf(el));
+    if (eBox.top < pBox.top + 10) {
+      const delta = eBox.top - pBox.top - 16;
+      if (canAnimateScroll(port)) smoothScrollBy(port, delta, { tauMs: 30 });
+      else scrollElementBy(port, delta, win);
+    } else if (eBox.bottom > pBox.bottom - 10) {
+      const delta = eBox.bottom - pBox.bottom + 16;
+      if (canAnimateScroll(port)) smoothScrollBy(port, delta, { tauMs: 30 });
+      else scrollElementBy(port, delta, win);
+    }
+  }
+  function isVisible(el, { ignoreScrollClip = false } = {}) {
+    if (!el || !el.isConnected || el.disabled) return false;
+    if (el.closest?.(HIDDEN_ANCESTOR)) return false;
+    if (el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false) return false;
+    if (win?.getComputedStyle) {
+      const style = win.getComputedStyle(el);
+      if (style?.display === "none" || style?.visibility === "hidden") return false;
+      if (style?.opacity !== void 0 && style.opacity !== "" && Number.parseFloat(style.opacity) <= 0.05) return false;
+    }
+    const box = rectMetrics(rectOf(el));
+    if (box.width < 6 || box.height < 6) return false;
+    if (!ignoreScrollClip && win?.innerHeight > 0 && win?.innerWidth > 0) {
+      if (box.bottom <= 2 || box.top >= win.innerHeight - 2 || box.right <= 2 || box.left >= win.innerWidth - 2) return false;
+    }
+    if (!ignoreScrollClip) {
+      const scroller = findScrollport(el);
+      if (scroller) {
+        const sBox = rectMetrics(rectOf(scroller));
+        if (Math.min(box.bottom, sBox.bottom) - Math.max(box.top, sBox.top) < 6) return false;
+      }
+    }
+    return true;
+  }
+  function ensureObserver() {
+    if (observer || !hasDom()) return;
+    const Observer = win?.MutationObserver ?? globalThis.MutationObserver;
+    if (typeof Observer !== "function" || !doc.body) return;
+    try {
+      observer = new Observer(() => {
+        if (!disposed) schedulePopupSync();
+      });
+      observer.observe(doc.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["disabled", "aria-disabled", "aria-selected", "hidden", "open"]
+      });
+      observedPopup = doc.body;
+    } catch {
+      observer = null;
+      observedPopup = null;
+    }
+  }
+  function findMainConversation() {
+    if (!hasDom()) return null;
+    const sid = getSessionId?.();
+    const list = all2(doc, "[data-conversation-content]").filter((el) => attr2(el, "data-conversation-variant") === "main" && el.isConnected);
+    if (sid) {
+      const matched = list.find((el) => attr2(el, "data-conversation-session") === sid);
+      if (matched) return matched;
+    }
+    return list.length === 1 ? list[0] : list[0] ?? null;
+  }
+  function findMainConversationScroller() {
+    if (!hasDom()) return null;
+    const mainConv = findMainConversation();
+    const scroller = mainConv?.querySelector?.("[data-conversation-scroll]") ?? doc.querySelector?.("[data-conversation-scroll]") ?? null;
+    return scroller ?? mainConv ?? null;
+  }
+  function resolveColumns() {
+    if (!hasDom()) return {};
+    const rightbarRoot = doc.querySelector?.("[data-rightbar-col]") ?? doc.querySelector?.("[data-sidebar-right-session][data-sidebar-right-open]") ?? null;
+    const mainConv = findMainConversation();
+    const centerRoot = doc.querySelector?.("[data-global-panel]")?.parentElement ?? mainConv?.parentElement ?? mainConv ?? null;
+    const frame = doc.querySelector?.("[data-rightbar-col]")?.parentElement ?? null;
+    const sidebarRoot = (frame ? Array.from(frame.children ?? []).find((ch) => ch !== rightbarRoot && !ch.contains?.(centerRoot) && !ch.hasAttribute?.("data-sidebar-mask") && !ch.hasAttribute?.("data-shell-bottom") && !ch.hasAttribute?.("data-shell-overlay") && !ch.hasAttribute?.("data-side")) : null) ?? doc.querySelector?.("[data-sidebar-col]") ?? doc.querySelector?.("[data-sidebar-scrollport]")?.parentElement ?? null;
+    return { sidebarRoot, mainConv, centerRoot, rightbarRoot };
+  }
+  function getComposerCard() {
+    if (!hasDom()) return null;
+    const mainConv = findMainConversation();
+    const card = mainConv?.querySelector?.("[data-composer-card]") ?? doc.querySelector?.("[data-composer-card]") ?? null;
+    return card && isVisible(card) ? card : null;
+  }
+  function getCommandPopup() {
+    const sid = getSessionId?.();
+    if (!sid) {
+      detachCommandPopup();
+      return null;
+    }
+    const actx = ctx?.sessions?.scope?.(sid);
+    if (!actx) {
+      detachCommandPopup();
+      return null;
+    }
+    let popup = null;
+    try {
+      popup = ctx?.get?.("commandUi")?.popupFor?.(actx) ?? null;
+    } catch {
+      popup = null;
+    }
+    if (popup !== attachedPopup) {
+      detachCommandPopup();
+      attachedPopup = popup;
+      if (typeof popup?.state?.subscribe === "function") {
+        try {
+          unsubPopup = popup.state.subscribe(() => {
+            if (!disposed) schedulePopupSync();
+          });
+        } catch {
+          unsubPopup = null;
+        }
+      }
+    }
+    return popup;
+  }
+  function isCommandPopupOpen(popup = getCommandPopup()) {
+    return Boolean(popup?.state?.getSnapshot?.()?.open);
+  }
+  function activeModalDialog() {
+    if (!hasDom()) return null;
+    const layers = all2(doc, MODAL_SELECTOR).filter((el) => !el.closest?.(".tvr-hud-layer") && !el.closest?.(".tvr-settings") && !el.closest?.(".tvr-diagram-modal") && isVisible(el, { ignoreScrollClip: true }));
+    return layers.length ? layers[layers.length - 1] : null;
+  }
+  function activeMenuLayer() {
+    if (!hasDom()) return null;
+    const layers = all2(doc, MENU_SELECTOR).filter((el) => !el.closest?.(".tvr-hud-layer") && !el.closest?.(".tvr-settings") && !el.closest?.(".tvr-diagram-modal") && isVisible(el, { ignoreScrollClip: true }));
+    return layers.length ? layers[layers.length - 1] : null;
+  }
+  function activePopupLayer() {
+    return activeModalDialog() ?? (isCommandPopupOpen() ? null : activeMenuLayer());
+  }
+  function hasPopup() {
+    return Boolean(activeModalDialog() || isCommandPopupOpen() || activeMenuLayer());
+  }
+  function collectPopupItems(popup) {
+    if (!popup) return [];
+    const raw = all2(popup, POPUP_INTERACTIVE_SELECTOR).filter((el) => isVisible(el, { ignoreScrollClip: true }));
+    return raw.filter((el, i) => !raw.some((other, j) => i !== j && hasChildren(el, other))).map((el) => ({ el, box: rectMetrics(rectOf(el)), kind: attr2(el, "role")?.startsWith("option") ? "option" : "action" }));
+  }
+  function isPrimaryPopupItem(el) {
+    return /primary/i.test(String(el?.className || ""));
+  }
+  function isSelectedPopupItem(el) {
+    return attr2(el, "aria-selected") === "true" || attr2(el, "aria-checked") === "true" || el?.hasAttribute?.("data-highlighted");
+  }
+  function pickPreferredPopupItem(items) {
+    if (!items.length) return null;
+    return items.find((i) => isSelectedPopupItem(i.el)) ?? items.find((i) => isPrimaryPopupItem(i.el)) ?? items[0];
+  }
+  function syncCommandPopupFocus() {
+    if (!hasDom()) return false;
+    const overlay = doc.querySelector?.("[data-composer-overlay]") ?? null;
+    const selected = all2(overlay ?? doc, '[role="option"][aria-selected="true"]').find((el) => isVisible(el, { ignoreScrollClip: true }));
+    const fallback = selected ?? all2(overlay ?? doc, '[role="option"]').find((el) => isVisible(el, { ignoreScrollClip: true })) ?? (overlay ? all2(overlay, '[role="listbox"]').find((el) => isVisible(el, { ignoreScrollClip: true })) : null) ?? (overlay && isVisible(overlay, { ignoreScrollClip: true }) ? overlay : null);
+    if (fallback) {
+      revealElement(fallback);
+      setFocus(fallback, "option");
+      return true;
+    }
+    return false;
+  }
+  function syncPopupFocus() {
+    syncTimer = null;
+    if (disposed || !hasDom()) return;
+    const modal = activeModalDialog();
+    if (modal) {
+      if (activePopupEl !== modal) {
+        activePopupEl = modal;
+        popupUserMoved = false;
+      }
+      const items = collectPopupItems(modal);
+      const preferred = pickPreferredPopupItem(items);
+      const curInside = focused && modal.contains?.(focused) && isVisible(focused, { ignoreScrollClip: true });
+      const shouldPromotePrimary = !popupUserMoved && preferred && preferred.el !== focused && (isPrimaryPopupItem(preferred.el) || isSelectedPopupItem(preferred.el));
+      if (!curInside || shouldPromotePrimary) {
+        if (preferred) setFocus(preferred.el, preferred.kind);
+        else setFocus(modal, "action");
+      }
+      return;
+    }
+    const cmdPopup = getCommandPopup();
+    if (isCommandPopupOpen(cmdPopup)) {
+      if (activePopupEl !== "command-popup") {
+        activePopupEl = "command-popup";
+        popupUserMoved = false;
+      }
+      syncCommandPopupFocus();
+      return;
+    }
+    const menu = activeMenuLayer();
+    if (menu) {
+      if (activePopupEl !== menu) {
+        activePopupEl = menu;
+        popupUserMoved = false;
+      }
+      const items = collectPopupItems(menu);
+      const preferred = pickPreferredPopupItem(items);
+      const curInside = focused && menu.contains?.(focused) && isVisible(focused, { ignoreScrollClip: true });
+      if (!curInside && preferred) setFocus(preferred.el, preferred.kind);
+      return;
+    }
+    if (activePopupEl !== null) {
+      activePopupEl = null;
+      popupUserMoved = false;
+      while (openerStack.length) {
+        const prev = openerStack.pop();
+        if (prev && isVisible(prev)) {
+          setFocus(prev, isComposerCard(prev) ? "composer" : zone === "left" ? "list" : zone === "rightbar" ? "tab" : "action");
+          return;
+        }
+      }
+      if (zone === "center") enterCenter();
+      else if (zone === "left") enterLeft();
+      else if (zone === "rightbar") enterRightbar();
+    }
+  }
+  function schedulePopupSync() {
+    ensureObserver();
+    clearSyncTimer();
+    syncTimer = setTimer(syncPopupFocus, 32);
+  }
+  function moveInPopup(popup, dir) {
+    const items = collectPopupItems(popup);
+    if (!items.length) return true;
+    popupUserMoved = true;
+    const idx = items.findIndex((i) => i.el === focused);
+    if (idx < 0) {
+      const target = pickPreferredPopupItem(items) ?? items[0];
+      revealElement(target.el);
+      setFocus(target.el, target.kind);
+      return true;
+    }
+    if (dir === "up" || dir === "left") {
+      const next = items[(idx - 1 + items.length) % items.length];
+      revealElement(next.el);
+      setFocus(next.el, next.kind);
+    } else {
+      const next = items[(idx + 1) % items.length];
+      revealElement(next.el);
+      setFocus(next.el, next.kind);
+    }
+    return true;
+  }
+  function collectLeftRows(sidebarRoot) {
+    const root = sidebarRoot ?? doc.querySelector?.("[data-sidebar-scrollport]") ?? null;
+    if (!root) return [];
+    const treeitems = all2(root, '[role="treeitem"], button[data-row-key^="overflow:"]').filter((el) => isVisible(el, { ignoreScrollClip: true })).sort((a, b) => rectMetrics(rectOf(a)).top - rectMetrics(rectOf(b)).top);
+    if (treeitems.length) return treeitems;
+    return all2(root, 'button, [role="button"], a[href]').filter((el) => isVisible(el, { ignoreScrollClip: true })).sort((a, b) => rectMetrics(rectOf(a)).top - rectMetrics(rectOf(b)).top);
+  }
+  function isSidebarCollapsed() {
+    return Boolean(doc?.querySelector?.("[data-sidebar-collapsed]"));
+  }
+  function expandSidebar() {
+    const layout = typeof ctx?.get === "function" ? ctx.get("layout") : ctx?.layout;
+    layout?.toggleSidebar?.();
+  }
+  function findRightbarTabs(rightbarRoot) {
+    if (!rightbarRoot) return [];
+    const dockTabs = all2(rightbarRoot, "[data-dockkit-tab]").filter((el) => el.closest?.("[data-dockkit-pane]") && isVisible(el, { ignoreScrollClip: true }));
+    if (dockTabs.length) return dockTabs;
+    return all2(rightbarRoot, '[role="tab"]').filter((el) => isVisible(el, { ignoreScrollClip: true }));
+  }
+  function findRightbarScroller() {
+    const { rightbarRoot } = resolveColumns();
+    if (!rightbarRoot) return null;
+    const activeId = ctx?.sidebarRight?.active?.()?.id;
+    const bodies = all2(rightbarRoot, "div[data-sidebar-right-tab]").filter((el) => isVisible(el, { ignoreScrollClip: true }));
+    const activeBody = (activeId ? bodies.find((el) => attr2(el, "data-sidebar-right-tab") === activeId) : null) ?? bodies[0] ?? rightbarRoot;
+    const content = activeBody?.querySelector?.("[data-textpreview-body]") ?? activeBody;
+    let best = null;
+    let area = 0;
+    for (const el of [content, ...all2(content, "*")]) {
+      if (!el || (Number(el.scrollHeight) || 0) <= (Number(el.clientHeight) || 0) + 4) continue;
+      const a = (Number(el.clientWidth) || 1) * (Number(el.clientHeight) || 1);
+      if (a <= area || !isVisible(el, { ignoreScrollClip: true })) continue;
+      const ov = win?.getComputedStyle?.(el)?.overflowY;
+      if (ov && !["auto", "scroll", "overlay"].includes(ov)) continue;
+      area = a;
+      best = el;
+    }
+    if (best) return best;
+    if ((Number(rightbarRoot.scrollHeight) || 0) > (Number(rightbarRoot.clientHeight) || 0) + 4) return rightbarRoot;
+    return null;
+  }
+  function startHold(action, msg, tickFn) {
+    const pressId = msg?.pressId;
+    if (!Number.isSafeInteger(pressId)) {
+      tickFn();
+      return true;
+    }
+    stopHold();
+    const owner = { pressId, action };
+    holdOwner = owner;
+    tickFn();
+    const interval = action.startsWith("context.scroll") && zone === "left" ? 115 : 60;
+    const step = () => {
+      if (disposed || holdOwner !== owner) return;
+      holdTimer = null;
+      if (!tickFn()) {
+        stopHold(pressId);
+        return;
+      }
+      holdTimer = setTimer(step, interval);
+    };
+    holdTimer = setTimer(step, interval);
+    return true;
+  }
+  function startLeftHold(action, msg, delta) {
+    const pressId = msg?.pressId;
+    if (!Number.isSafeInteger(pressId)) return stepLeft(delta) || true;
+    stopHold();
+    const owner = { pressId, action };
+    holdOwner = owner;
+    stepLeft(delta);
+    let ticks = 0;
+    const step = () => {
+      if (disposed || holdOwner !== owner) return;
+      holdTimer = null;
+      if (!stepLeft(delta)) {
+        stopHold(pressId);
+        return;
+      }
+      ticks += 1;
+      holdTimer = setTimer(step, Math.max(64, 92 - ticks * 5));
+    };
+    holdTimer = setTimer(step, 92);
+    return true;
+  }
+  function visibleReadingHeight(el) {
+    const rawH = Number(el?.clientHeight) || 480;
+    if (!el) return rawH;
+    const sBox = rectMetrics(rectOf(el));
+    if (sBox.height <= 0) return rawH;
+    const mainConv = findMainConversation();
+    const seat = mainConv?.querySelector?.("[data-composer-seat]") ?? doc?.querySelector?.("[data-composer-seat]") ?? null;
+    if (seat && isVisible(seat, { ignoreScrollClip: true })) {
+      const seatBox = rectMetrics(rectOf(seat));
+      if (seatBox.top > sBox.top + 80 && seatBox.top < sBox.bottom) {
+        return Math.max(160, seatBox.top - sBox.top);
+      }
+    }
+    return rawH;
+  }
+  function startContinuousScroll(getScroller, dir, action, msg) {
+    const el = getScroller();
+    if (!el) return false;
+    stopScrollAnim(el);
+    notifyReaderIntent(el);
+    const pressId = msg?.pressId;
+    if (!Number.isSafeInteger(pressId)) {
+      return smoothScrollBy(el, dir * 120);
+    }
+    if (!canAnimateScroll(el)) {
+      let speed = 1;
+      return startHold(action, msg, () => {
+        const scroller = getScroller();
+        if (!scroller) return false;
+        const prev = Number(scroller.scrollTop) || 0;
+        scrollByDelta(scroller, dir * Math.round(90 * speed));
+        speed = Math.min(2.8, speed + 0.14);
+        return scroller.scrollTop !== prev;
+      });
+    }
+    stopHold();
+    const owner = { pressId, action };
+    holdOwner = owner;
+    scrollElementBy(el, dir * 14, win);
+    const startTs = nowMs();
+    let lastTs = startTs;
+    let carry = 0;
+    const frame = (ts) => {
+      if (disposed || holdOwner !== owner) return;
+      holdRafId = null;
+      const scroller = getScroller();
+      if (!scroller) {
+        stopHold(pressId);
+        return;
+      }
+      const frameTs = Number.isFinite(ts) ? ts : nowMs();
+      const dt = Math.max(4, Math.min(48, frameTs - lastTs));
+      lastTs = frameTs;
+      const heldMs = Math.max(0, frameTs - startTs);
+      const ramp = Math.min(1, heldMs / 1350);
+      const speed = 560 + (1850 - 560) * ramp * ramp;
+      const want = dir * speed * (dt / 1e3) + carry;
+      const stepPx = Math.abs(want) >= 1 ? Math.trunc(want) : 0;
+      if (stepPx !== 0) {
+        const moved = scrollElementBy(scroller, stepPx, win);
+        carry = want - stepPx;
+        if (moved === 0) {
+          stopHold(pressId);
+          return;
+        }
+      } else {
+        carry = want;
+      }
+      holdRafId = win.requestAnimationFrame(frame);
+    };
+    holdRafId = win.requestAnimationFrame(frame);
+    return true;
+  }
+  function measureAnchorBox(el) {
+    if (!el || !el.isConnected || el.closest?.(HIDDEN_ANCESTOR)) return null;
+    if (isVisible(el, { ignoreScrollClip: true })) return el;
+    if (win?.getComputedStyle?.(el)?.display === "contents") {
+      return all2(el, "*").find((ch) => isVisible(ch, { ignoreScrollClip: true })) ?? null;
+    }
+    return null;
+  }
+  function collectChatAnchors(scroller) {
+    const rawTop = Number(scroller?.scrollTop) || 0;
+    const maxScroll = Math.max(0, (Number(scroller?.scrollHeight) || 0) - (Number(scroller?.clientHeight) || 0));
+    const curTop = currentTargetTop(scroller);
+    if (!scroller || maxScroll <= 0) return { anchors: [], maxScroll, curTop };
+    const outerFlow = all2(scroller, "[data-chat-flow]").find((f) => !f.parentElement?.closest?.("[data-chat-flow]")) ?? scroller;
+    const rows = [];
+    for (const row of all2(outerFlow, "[data-chat-flow-kind]")) {
+      if (outerFlow !== scroller && row.closest?.("[data-chat-flow]") !== outerFlow) continue;
+      if (row.closest?.("[data-composer-seat]")) continue;
+      const boxEl = measureAnchorBox(row);
+      if (boxEl) rows.push({ row, boxEl });
+    }
+    if (!rows.length) return { anchors: [], maxScroll, curTop };
+    const sBox = rectMetrics(rectOf(scroller));
+    const readH = visibleReadingHeight(scroller);
+    const topFor = (boxEl) => Math.max(0, Math.min(maxScroll, Math.round(rawTop + (rectMetrics(rectOf(boxEl)).top - sBox.top) - 20)));
+    const groups2 = [];
+    let current = null;
+    let lastTurnAttr = null;
+    for (const item of rows) {
+      const turnAttr = attr2(item.row, "data-chat-turn");
+      const kind = attr2(item.row, "data-chat-flow-kind");
+      const startsNew = turnAttr !== null ? !current || turnAttr !== lastTurnAttr : !current || ["user", "steering", "question-reply"].includes(kind);
+      if (startsNew) {
+        current = [];
+        groups2.push(current);
+        lastTurnAttr = turnAttr;
+      }
+      current.push(item);
+    }
+    const rawAnchors = [];
+    const splitGap = Math.max(120, readH * 0.36);
+    for (const group of groups2) {
+      const firstBox = group[0].boxEl;
+      const firstTop = topFor(firstBox);
+      rawAnchors.push(firstTop);
+      const replyRows = group.filter(
+        (item) => attr2(item.row, "data-chat-flow-kind") === "assistant-step" && attr2(item.row, "data-chat-group-part") !== "reasoning"
+      );
+      const mainReplyBox = replyRows.at(-1)?.boxEl ?? null;
+      if (mainReplyBox && mainReplyBox !== firstBox) {
+        const replyTop = topFor(mainReplyBox);
+        if (replyTop - firstTop > splitGap) rawAnchors.push(replyTop);
+      }
+    }
+    rawAnchors.sort((a, b) => a - b);
+    const anchors = [];
+    for (const pos of rawAnchors) {
+      if (!anchors.length || pos - anchors[anchors.length - 1] > 24) anchors.push(pos);
+    }
+    return { anchors, maxScroll, curTop };
+  }
+  function stepChatAnchor(dir) {
+    const scroller = findMainConversationScroller();
+    if (!scroller) return false;
+    const { anchors, maxScroll, curTop } = collectChatAnchors(scroller);
+    if (dir < 0) {
+      const target2 = [...anchors].reverse().find((a) => a < curTop - 24);
+      if (target2 !== void 0) return smoothScrollTo(scroller, target2, { tauMs: 55 });
+      return smoothScrollTo(scroller, 0, { tauMs: 55, edge: "top" });
+    }
+    const target = anchors.find((a) => a > curTop + 24);
+    if (target !== void 0 && target < maxScroll - 24) return smoothScrollTo(scroller, target, { tauMs: 55 });
+    return smoothScrollTo(scroller, maxScroll, { tauMs: 55, edge: "bottom" });
+  }
+  function toggleLatestReplyOrBottom() {
+    stopHold();
+    clearRetryTimer();
+    if (zone !== "center") return enterCenter(true);
+    const composer = getComposerCard();
+    if (composer && focused !== composer) setFocus(composer, "composer");
+    const scroller = findMainConversationScroller();
+    if (!scroller) return Boolean(composer);
+    const { anchors, maxScroll, curTop } = collectChatAnchors(scroller);
+    if (maxScroll <= 16) return true;
+    if (maxScroll - curTop > 48) {
+      return smoothScrollTo(scroller, maxScroll, { tauMs: 55, edge: "bottom" });
+    }
+    const target = [...anchors].reverse().find((a) => a < maxScroll - 48);
+    if (target !== void 0) return smoothScrollTo(scroller, target, { tauMs: 55 });
+    return smoothScrollTo(scroller, 0, { tauMs: 55, edge: "top" });
+  }
+  function enterCenter(scrollToBottom = false) {
+    stopHold();
+    clearRetryTimer();
+    leftEntryMode = "explicit";
+    setZone("center");
+    if (!hasDom()) {
+      setFocus(null);
+      return true;
+    }
+    ensureObserver();
+    const composer = getComposerCard();
+    if (composer) setFocus(composer, "composer");
+    else setFocus(null);
+    const scroller = findMainConversationScroller();
+    if (scrollToBottom && scroller) smoothScrollTo(scroller, Math.max(0, (Number(scroller.scrollHeight) || 0) - (Number(scroller.clientHeight) || 0)), { tauMs: 55, edge: "bottom" });
+    return Boolean(composer || scroller);
+  }
+  function enterLeft(attempt = 0) {
+    stopHold();
+    clearRetryTimer();
+    leftEntryMode = "explicit";
+    if (!hasDom()) {
+      setZone("left");
+      return true;
+    }
+    ensureObserver();
+    if (isSidebarCollapsed()) {
+      expandSidebar();
+      if (attempt === 0) {
+        retryTimer = setTimer(() => {
+          retryTimer = null;
+          enterLeft(1);
+        }, 140);
+        return true;
+      }
+    }
+    const { sidebarRoot } = resolveColumns();
+    const rows = collectLeftRows(sidebarRoot);
+    if (!rows.length) {
+      if (attempt === 0) {
+        retryTimer = setTimer(() => {
+          retryTimer = null;
+          enterLeft(1);
+        }, 140);
+        return true;
+      }
+      return false;
+    }
+    const activeSid = getSessionId?.();
+    const activeWsId = activeSid ? getWorkspaceId?.(activeSid) : null;
+    if (activeWsId && (!lastLeftRowKey || lastLeftRowKey === "session:" + activeSid) && attempt < 2) {
+      const wsRow = all2(sidebarRoot, '[role="treeitem"]').find((el) => attr2(el, "data-row-key") === "workspace:" + activeWsId);
+      if (wsRow && attr2(wsRow, "aria-expanded") === "false") {
+        wsRow.click?.();
+        retryTimer = setTimer(() => {
+          retryTimer = null;
+          enterLeft(attempt + 1);
+        }, 45);
+        return true;
+      }
+    }
+    const target = (lastLeftRowKey ? rows.find((el) => attr2(el, "data-row-key") === lastLeftRowKey) : null) ?? rows.find((el) => attr2(el, "role") === "treeitem" && attr2(el, "aria-selected") === "true") ?? rows.find((el) => attr2(el, "role") === "treeitem") ?? rows[0];
+    setZone("left");
+    revealElement(target);
+    setFocus(target, "list");
+    return true;
+  }
+  function enterRightbar(attempt = 0) {
+    stopHold();
+    clearRetryTimer();
+    leftEntryMode = "explicit";
+    if (!hasDom()) return false;
+    ensureObserver();
+    const bar = ctx?.sidebarRight;
+    if (bar?.toggleExpanded && !bar.isExpanded?.()) bar.toggleExpanded();
+    const { rightbarRoot } = resolveColumns();
+    const tabs = findRightbarTabs(rightbarRoot);
+    const activeId = bar?.active?.()?.id;
+    const tab = (activeId ? tabs.find((el) => attr2(el, "data-dockkit-tab") === activeId) : null) ?? tabs.find((el) => attr2(el, "aria-selected") === "true") ?? tabs[0];
+    const target = tab ?? (rightbarRoot && isVisible(rightbarRoot, { ignoreScrollClip: true }) ? rightbarRoot : null);
+    if (!target) {
+      if (attempt === 0) {
+        retryTimer = setTimer(() => {
+          retryTimer = null;
+          enterRightbar(1);
+        }, 140);
+        return true;
+      }
+      return false;
+    }
+    setZone("rightbar");
+    setFocus(target, tab ? "tab" : "action");
+    return true;
+  }
+  function cycleRightbarTab(delta, exitOnLeftEdge = true) {
+    const { rightbarRoot } = resolveColumns();
+    const tabs = findRightbarTabs(rightbarRoot);
+    const bar = ctx?.sidebarRight;
+    const activeId = bar?.active?.()?.id;
+    let idx = activeId ? tabs.findIndex((el) => attr2(el, "data-dockkit-tab") === activeId) : -1;
+    if (idx < 0) idx = tabs.findIndex((el) => attr2(el, "aria-selected") === "true");
+    if (idx < 0) idx = tabs.indexOf(focused);
+    if (idx < 0) idx = 0;
+    if (exitOnLeftEdge && delta < 0 && (tabs.length <= 1 || idx <= 0)) {
+      if (bar?.isFullscreen?.()) bar.exitFullscreen?.();
+      return enterCenter();
+    }
+    if (tabs.length > 1) {
+      const nextIdx = (idx + delta + tabs.length) % tabs.length;
+      const nextTab = tabs[nextIdx];
+      const tabId = attr2(nextTab, "data-dockkit-tab");
+      if (tabId && typeof bar?.focus === "function") bar.focus(tabId);
+      else nextTab.click?.();
+      setZone("rightbar");
+      setFocus(nextTab, "tab");
+    }
+    return true;
+  }
+  function scrollChatToEdge(edge) {
+    const scroller = findMainConversationScroller();
+    return scrollToEdge(scroller, edge);
+  }
+  function resolveLeftIndex(rows) {
+    let idx = rows.indexOf(focused);
+    if (idx < 0 && lastLeftRowKey) idx = rows.findIndex((el) => attr2(el, "data-row-key") === lastLeftRowKey);
+    if (idx < 0) idx = rows.findIndex((el) => attr2(el, "aria-selected") === "true");
+    return idx;
+  }
+  function stepLeft(delta) {
+    const { sidebarRoot } = resolveColumns();
+    const rows = collectLeftRows(sidebarRoot);
+    if (!rows.length) return false;
+    const idx = resolveLeftIndex(rows);
+    const nextIdx = idx < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, idx + delta));
+    const target = rows[nextIdx];
+    if (idx === 0 && nextIdx === 0 && delta < 0) {
+      const sidebarViewport = target.closest?.("[data-sidebar-scrollport]");
+      const listArea = target.closest?.("[data-sidebar-list-area]");
+      if (sidebarViewport && (Number(sidebarViewport.scrollTop) || 0) > 0 && (Number(listArea?.scrollTop) || 0) <= 1) {
+        scrollToEdge(sidebarViewport, "top");
+        return true;
+      }
+    }
+    const ahead = rows[nextIdx + (delta < 0 ? -1 : 1)];
+    if (ahead && Math.abs(rectMetrics(rectOf(ahead)).top - rectMetrics(rectOf(target)).top) <= 64) {
+      revealElement(ahead);
+    }
+    revealElement(target);
+    setFocus(target, "list");
+    return nextIdx !== idx || idx < 0;
+  }
+  function jumpLeftWorkspace(delta) {
+    const { sidebarRoot } = resolveColumns();
+    const rows = collectLeftRows(sidebarRoot);
+    if (!rows.length) return false;
+    const curIdx = resolveLeftIndex(rows);
+    const wsIndices = [];
+    for (let i = 0; i < rows.length; i++) {
+      if ((attr2(rows[i], "data-row-key") || "").startsWith("workspace:")) wsIndices.push(i);
+    }
+    let nextIdx;
+    if (wsIndices.length) {
+      if (delta < 0) {
+        nextIdx = [...wsIndices].reverse().find((i) => i < (curIdx < 0 ? rows.length : curIdx)) ?? 0;
+      } else {
+        nextIdx = wsIndices.find((i) => i > (curIdx < 0 ? -1 : curIdx)) ?? rows.length - 1;
+      }
+    } else {
+      nextIdx = delta < 0 ? 0 : rows.length - 1;
+    }
+    revealElement(rows[nextIdx]);
+    setFocus(rows[nextIdx], "list");
+    return true;
+  }
+  function rememberActiveSession(sessionId) {
+    if (sessionId) lastLeftRowKey = "session:" + sessionId;
+  }
+  function findAncestorWorkspaceIds(wsId) {
+    if (!wsId) return [];
+    const items = ctx?.workspaces?.list?.getSnapshot?.()?.items ?? [];
+    const targetWs = items.find((w) => (w.workspaceId ?? w.id) === wsId);
+    if (!targetWs?.path) return [];
+    const norm = (p) => {
+      const s = String(p).replace(/\\/g, "/").replace(/\/+$/, "");
+      return /^[a-z]:/i.test(s) ? s.toLowerCase() : s;
+    };
+    const targetPath = norm(targetWs.path);
+    return items.map((w) => ({ id: w.workspaceId ?? w.id, path: w.path ? norm(w.path) : "" })).filter((w) => w.id && w.id !== wsId && w.path && targetPath.startsWith(w.path + "/")).sort((a, b) => a.path.length - b.path.length).map((w) => w.id);
+  }
+  function collectLeftDomRows() {
+    if (!hasDom()) return [];
+    const { sidebarRoot } = resolveColumns();
+    const root = sidebarRoot ?? doc.querySelector?.("[data-sidebar-list-area]") ?? doc.querySelector?.("[data-sidebar-scrollport]") ?? null;
+    if (!root) return [];
+    const out = [];
+    for (const el of all2(root, '[role="treeitem"], button[data-row-key^="overflow:"]')) {
+      const key2 = attr2(el, "data-row-key") || "";
+      if (!key2 || !isVisible(el, { ignoreScrollClip: true })) continue;
+      if (key2.startsWith("workspace:")) {
+        out.push({ kind: "workspace", id: key2.slice("workspace:".length), el, expanded: attr2(el, "aria-expanded") !== "false" });
+      } else if (key2.startsWith("session:")) {
+        out.push({ kind: "session", id: key2.slice("session:".length), el });
+      } else if (key2.startsWith("overflow:")) {
+        out.push({ kind: "overflow", id: key2.slice("overflow:".length), el });
+      }
+    }
+    return out;
+  }
+  function syncActiveSession(sessionId, workspaceId, { focusRow = false, volumeFollow = false } = {}) {
+    if (focusRow) leftEntryMode = volumeFollow ? "volume" : "explicit";
+    if (sessionId) lastLeftRowKey = "session:" + sessionId;
+    else if (workspaceId) lastLeftRowKey = "workspace:" + workspaceId;
+    if (!hasDom()) return false;
+    const attemptSync = (attempt = 0) => {
+      clearRevealTimer();
+      if (disposed || isSidebarCollapsed()) return;
+      const { sidebarRoot } = resolveColumns();
+      if (!sidebarRoot) {
+        if (attempt < 2) revealTimer = setTimer(() => {
+          revealTimer = null;
+          attemptSync(attempt + 1);
+        }, 50);
+        return;
+      }
+      const wsId = workspaceId || (sessionId ? getWorkspaceId?.(sessionId) : null);
+      const treeitems = all2(sidebarRoot, '[role="treeitem"]');
+      let clickedCollapsed = false;
+      for (const ancId of findAncestorWorkspaceIds(wsId)) {
+        const ancEl = treeitems.find((el) => attr2(el, "data-row-key") === "workspace:" + ancId);
+        if (ancEl && attr2(ancEl, "aria-expanded") === "false") {
+          ancEl.click?.();
+          clickedCollapsed = true;
+        }
+      }
+      const wsEl = wsId ? treeitems.find((el) => attr2(el, "data-row-key") === "workspace:" + wsId) ?? null : null;
+      if (wsEl && attr2(wsEl, "aria-expanded") === "false") {
+        wsEl.click?.();
+        clickedCollapsed = true;
+      }
+      if (clickedCollapsed && attempt < 3) {
+        revealTimer = setTimer(() => {
+          revealTimer = null;
+          attemptSync(attempt + 1);
+        }, 45);
+        return;
+      }
+      const sessEl = (sessionId ? treeitems.find((el) => attr2(el, "data-row-key") === "session:" + sessionId) : null) ?? treeitems.find((el) => attr2(el, "aria-selected") === "true") ?? null;
+      if (!sessEl && sessionId && attempt < 3) {
+        revealTimer = setTimer(() => {
+          revealTimer = null;
+          attemptSync(attempt + 1);
+        }, 45);
+        return;
+      }
+      const row = sessEl ?? wsEl;
+      if (row) {
+        const key2 = attr2(row, "data-row-key");
+        if (key2) lastLeftRowKey = key2;
+        if (wsEl && sessEl && Math.abs(rectMetrics(rectOf(sessEl)).top - rectMetrics(rectOf(wsEl)).top) <= 88) {
+          revealElement(wsEl);
+          revealElement(sessEl);
+        } else {
+          revealElement(row);
+        }
+        if (focusRow || zone === "left") {
+          setZone("left");
+          setFocus(row, "list");
+        } else if (zone === "center") {
+          const comp = getComposerCard();
+          if (comp && focused !== comp) setFocus(comp, "composer");
+        }
+      }
+    };
+    if (isSidebarCollapsed()) {
+      if (!focusRow) return false;
+      expandSidebar();
+      setZone("left");
+      clearRevealTimer();
+      revealTimer = setTimer(() => {
+        revealTimer = null;
+        attemptSync(1);
+      }, 140);
+      return true;
+    }
+    if (focusRow) setZone("left");
+    attemptSync(0);
+    return true;
+  }
+  function activate() {
+    if (!hasDom()) return false;
+    ensureObserver();
+    const modal = activeModalDialog();
+    if (modal) {
+      const items = collectPopupItems(modal);
+      if (!focused || !modal.contains?.(focused) || !isVisible(focused, { ignoreScrollClip: true })) {
+        const preferred = pickPreferredPopupItem(items);
+        if (!preferred) return false;
+        setFocus(preferred.el, preferred.kind);
+      }
+      if (!isVisible(focused, { ignoreScrollClip: true })) return false;
+      pushOpener(focused);
+      focused.click?.();
+      schedulePopupSync();
+      return true;
+    }
+    const cmdPopup = getCommandPopup();
+    if (isCommandPopupOpen(cmdPopup)) {
+      const s = cmdPopup.state.getSnapshot();
+      if (s.confirming !== null) {
+        cmdPopup.acknowledge?.(true);
+        void cmdPopup.confirm?.();
+      } else if (s.status === "failed") {
+        cmdPopup.retry?.();
+      } else {
+        void cmdPopup.select?.(s.active ?? 0);
+      }
+      schedulePopupSync();
+      return true;
+    }
+    const menu = activeMenuLayer();
+    if (menu) {
+      const items = collectPopupItems(menu);
+      if (!focused || !menu.contains?.(focused) || !isVisible(focused, { ignoreScrollClip: true })) {
+        const preferred = pickPreferredPopupItem(items);
+        if (!preferred) return false;
+        setFocus(preferred.el, preferred.kind);
+      }
+      if (!isVisible(focused, { ignoreScrollClip: true })) return false;
+      focused.click?.();
+      schedulePopupSync();
+      return true;
+    }
+    if (zone === "left") {
+      if (!focused || !isVisible(focused, { ignoreScrollClip: true })) {
+        if (!enterLeft()) return false;
+      }
+      const rowKey = attr2(focused, "data-row-key") || "";
+      if (rowKey.startsWith("overflow:")) {
+        const { sidebarRoot } = resolveColumns();
+        const prevIdx = Math.max(0, resolveLeftIndex(collectLeftRows(sidebarRoot)));
+        focused.click?.();
+        clearRetryTimer();
+        retryTimer = setTimer(() => {
+          retryTimer = null;
+          if (disposed || zone !== "left") return;
+          const rows = collectLeftRows(resolveColumns().sidebarRoot);
+          if (!rows.length) return;
+          const next = rows[Math.min(prevIdx, rows.length - 1)];
+          revealElement(next);
+          setFocus(next, "list");
+        }, 40);
+        return true;
+      }
+      if (rowKey.startsWith("workspace:")) {
+        const wasCollapsed = attr2(focused, "aria-expanded") === "false";
+        focused.click?.();
+        if (wasCollapsed) {
+          clearRevealTimer();
+          revealTimer = setTimer(() => {
+            revealTimer = null;
+            if (disposed || zone !== "left") return;
+            const rows = collectLeftRows(resolveColumns().sidebarRoot);
+            const wsIdx = rows.findIndex((r) => attr2(r, "data-row-key") === rowKey);
+            if (wsIdx >= 0) {
+              revealElement(rows[Math.min(rows.length - 1, wsIdx + 3)]);
+              revealElement(rows[wsIdx]);
+            }
+          }, 45);
+        }
+        schedulePopupSync();
+        return true;
+      }
+      if (rowKey.startsWith("session:")) {
+        const sid = rowKey.slice("session:".length);
+        onOpenSession?.(sid);
+        if (typeof focused.click === "function") focused.click();
+        else if (sid && typeof ctx?.uiWorkspace?.openSession === "function") ctx.uiWorkspace.openSession(sid);
+        enterCenter();
+        return true;
+      }
+      focused.click?.();
+      enterCenter();
+      return true;
+    }
+    if (zone === "rightbar") {
+      const bar = ctx?.sidebarRight;
+      if (!bar?.isFullscreen) return false;
+      if (bar.isFullscreen()) bar.exitFullscreen?.();
+      else bar.enterFullscreen?.();
+      return true;
+    }
+    const composer = getComposerCard();
+    if (composer && focused !== composer) setFocus(composer, "composer");
+    if (canSubmitComposer?.()) return Boolean(onSubmitComposer?.("enter"));
+    if (composer && (!getSessionId?.() || /WorkspaceTrigger/i.test(String(composer.className || "")))) {
+      composer.click?.();
+      schedulePopupSync();
+      return true;
+    }
+    return false;
+  }
+  function openContextMenu() {
+    if (!hasDom()) return false;
+    if (zone === "left" && focused && isVisible(focused, { ignoreScrollClip: true })) {
+      const rowKey = attr2(focused, "data-row-key") || "";
+      if (rowKey.startsWith("workspace:") && ctx?.uiWorkspace?.startSession) {
+        onOpenSession?.(null);
+        ctx.uiWorkspace.startSession(rowKey.slice("workspace:".length));
+        enterCenter();
+        return true;
+      }
+      if (rowKey.startsWith("session:") && ctx?.uiWorkspace?.startSession) {
+        const wsId = getWorkspaceId?.(rowKey.slice("session:".length));
+        if (wsId) {
+          onOpenSession?.(null);
+          ctx.uiWorkspace.startSession(wsId);
+          enterCenter();
+          return true;
+        }
+      }
+    }
+    const target = focused && isVisible(focused, { ignoreScrollClip: true }) ? focused : getComposerCard();
+    if (!target) return false;
+    if (attr2(target, "role") === "treeitem") {
+      const trigger = all2(target, '[aria-haspopup="menu"], button').find((el) => isVisible(el, { ignoreScrollClip: true }));
+      if (trigger) {
+        pushOpener(target);
+        trigger.click?.();
+        schedulePopupSync();
+        return true;
+      }
+    }
+    const box = rectMetrics(rectOf(target));
+    const Ctor = win?.MouseEvent ?? globalThis.MouseEvent;
+    if (Ctor) {
+      target.dispatchEvent?.(new Ctor("contextmenu", {
+        bubbles: true,
+        cancelable: true,
+        button: 2,
+        buttons: 2,
+        clientX: box.cx,
+        clientY: box.cy
+      }));
+    }
+    schedulePopupSync();
+    return true;
+  }
+  function dismissLayer() {
+    if (!hasDom()) {
+      if (zone !== "center") {
+        setZone("center");
+        setFocus(null);
+        return "to-center";
+      }
+      if (focused) {
+        setFocus(null);
+        return "cleared-focus";
+      }
+      return false;
+    }
+    const modal = activeModalDialog();
+    if (modal) {
+      const KeyEvt = win?.KeyboardEvent ?? globalThis.KeyboardEvent;
+      if (KeyEvt) {
+        const active = doc.activeElement && modal.contains?.(doc.activeElement) ? doc.activeElement : modal;
+        active.dispatchEvent?.(new KeyEvt("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+        if (active !== modal) {
+          modal.dispatchEvent?.(new KeyEvt("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+        }
+      }
+      if (modal.isConnected && isVisible(modal, { ignoreScrollClip: true })) {
+        const cancelBtn = all2(modal, 'button, [role="button"]').find((el) => {
+          if (!isVisible(el, { ignoreScrollClip: true })) return false;
+          const label = String(attr2(el, "aria-label") || el.textContent || "").trim();
+          return /^(?:取消|关闭|Cancel|Close)$/i.test(label);
+        });
+        cancelBtn?.click?.();
+      }
+      schedulePopupSync();
+      return "popup";
+    }
+    const cmdPopup = getCommandPopup();
+    if (isCommandPopupOpen(cmdPopup)) {
+      const s = cmdPopup.state.getSnapshot();
+      if (s.confirming !== null) {
+        cmdPopup.cancelConfirmation?.();
+        schedulePopupSync();
+        return "popup-confirm";
+      }
+      cmdPopup.dismiss?.({ focusComposer: true });
+      activePopupEl = null;
+      popupUserMoved = false;
+      enterCenter();
+      return "popup";
+    }
+    const menu = activeMenuLayer();
+    if (menu) {
+      const KeyEvt = win?.KeyboardEvent ?? globalThis.KeyboardEvent;
+      if (KeyEvt) {
+        const active = doc.activeElement && menu.contains?.(doc.activeElement) ? doc.activeElement : menu;
+        active.dispatchEvent?.(new KeyEvt("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+        if (active !== menu) {
+          menu.dispatchEvent?.(new KeyEvt("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+        }
+      }
+      schedulePopupSync();
+      return "popup";
+    }
+    if (ctx?.sidebarRight?.isFullscreen?.()) {
+      ctx.sidebarRight.exitFullscreen();
+      return "fullscreen";
+    }
+    if (zone !== "center") {
+      enterCenter();
+      return "to-center";
+    }
+    return false;
+  }
+  function handle(action, msg = {}) {
+    if (disposed || !hasDom()) return false;
+    ensureObserver();
+    if (msg.phase === "longEnd" && (action === "context.scrollUp" || action === "context.scrollDown")) {
+      return stopHold(msg.pressId);
+    }
+    const modal = activeModalDialog();
+    if (modal) {
+      if (action === "context.up" || action === "context.scrollUp" || action === "context.prevAnchor") return moveInPopup(modal, "up");
+      if (action === "context.down" || action === "context.scrollDown" || action === "context.nextAnchor") return moveInPopup(modal, "down");
+      if (action === "context.left") return moveInPopup(modal, "left");
+      if (action === "context.right") return moveInPopup(modal, "right");
+      return false;
+    }
+    const cmdPopup = getCommandPopup();
+    if (isCommandPopupOpen(cmdPopup)) {
+      if (action === "context.up" || action === "context.scrollUp") {
+        cmdPopup.move?.(-1);
+        syncCommandPopupFocus();
+        return true;
+      }
+      if (action === "context.down" || action === "context.scrollDown") {
+        cmdPopup.move?.(1);
+        syncCommandPopupFocus();
+        return true;
+      }
+      if (action === "context.prevAnchor") {
+        cmdPopup.highlight?.(0);
+        syncCommandPopupFocus();
+        return true;
+      }
+      if (action === "context.nextAnchor") {
+        const rendered = all2(doc.querySelector?.("[data-composer-overlay]") ?? doc, '[role="option"]').length;
+        const n = rendered || (cmdPopup.state.getSnapshot()?.options?.length ?? 0);
+        if (n > 0) cmdPopup.highlight?.(n - 1);
+        syncCommandPopupFocus();
+        return true;
+      }
+      if (action === "context.left" || action === "context.right") return true;
+      return false;
+    }
+    const menu = activeMenuLayer();
+    if (menu) {
+      if (action === "context.up" || action === "context.scrollUp" || action === "context.prevAnchor") return moveInPopup(menu, "up");
+      if (action === "context.down" || action === "context.scrollDown" || action === "context.nextAnchor") return moveInPopup(menu, "down");
+      if (action === "context.left") return moveInPopup(menu, "left");
+      if (action === "context.right") return moveInPopup(menu, "right");
+      return false;
+    }
+    if (zone === "left" && leftEntryMode === "volume") {
+      if ([
+        "context.up",
+        "context.down",
+        "context.scrollUp",
+        "context.scrollDown",
+        "context.prevAnchor",
+        "context.nextAnchor",
+        "chat.scrollUp",
+        "chat.scrollDown",
+        "chat.scrollTop",
+        "chat.scrollBottom"
+      ].includes(action)) {
+        enterCenter(false);
+      } else if (action === "context.left") {
+        leftEntryMode = "explicit";
+        return true;
+      }
+    }
+    if (zone === "left") {
+      switch (action) {
+        case "context.up":
+          return stepLeft(-1) || true;
+        case "context.down":
+          return stepLeft(1) || true;
+        case "context.scrollUp":
+          return startLeftHold(action, msg, -1);
+        case "context.scrollDown":
+          return startLeftHold(action, msg, 1);
+        case "context.prevAnchor":
+          return jumpLeftWorkspace(-1);
+        case "context.nextAnchor":
+          return jumpLeftWorkspace(1);
+        case "context.left": {
+          const rowKey = attr2(focused, "data-row-key") || "";
+          if (rowKey.startsWith("workspace:") && attr2(focused, "aria-expanded") === "true") {
+            focused.click?.();
+            schedulePopupSync();
+            return true;
+          }
+          if (rowKey.startsWith("session:")) {
+            const { sidebarRoot } = resolveColumns();
+            const rows = collectLeftRows(sidebarRoot);
+            const idx = rows.indexOf(focused);
+            for (let i = idx - 1; i >= 0; i--) {
+              if ((attr2(rows[i], "data-row-key") || "").startsWith("workspace:")) {
+                revealElement(rows[i]);
+                setFocus(rows[i], "list");
+                return true;
+              }
+            }
+          }
+          return true;
+        }
+        case "context.right":
+          return enterCenter();
+        default:
+          return false;
+      }
+    }
+    if (zone === "rightbar") {
+      const scroller = () => findRightbarScroller();
+      const stepSize = (el) => Math.round(Math.max(120, Math.min(320, (Number(el?.clientHeight) || 400) * 0.36)));
+      switch (action) {
+        case "context.up": {
+          const el = scroller();
+          return el ? smoothScrollBy(el, -stepSize(el)) : false;
+        }
+        case "context.down": {
+          const el = scroller();
+          return el ? smoothScrollBy(el, stepSize(el)) : false;
+        }
+        case "context.scrollUp":
+          return startContinuousScroll(scroller, -1, action, msg);
+        case "context.scrollDown":
+          return startContinuousScroll(scroller, 1, action, msg);
+        case "context.prevAnchor": {
+          const el = scroller();
+          return el ? smoothScrollTo(el, 0, { tauMs: 55, edge: "top" }) : false;
+        }
+        case "context.nextAnchor": {
+          const el = scroller();
+          return el ? smoothScrollTo(el, Math.max(0, (Number(el.scrollHeight) || 0) - (Number(el.clientHeight) || 0)), { tauMs: 55, edge: "bottom" }) : false;
+        }
+        case "context.right":
+          return cycleRightbarTab(1, false);
+        case "context.left":
+          return cycleRightbarTab(-1, true);
+        default:
+          return false;
+      }
+    }
+    const composer = getComposerCard();
+    if (composer && focused !== composer) setFocus(composer, "composer");
+    const chatScroller = () => findMainConversationScroller();
+    const chatStep = (el) => Math.round(Math.max(130, Math.min(340, visibleReadingHeight(el) * 0.36)));
+    switch (action) {
+      case "context.up":
+      case "chat.scrollUp": {
+        const el = chatScroller();
+        return el ? smoothScrollBy(el, -chatStep(el)) : false;
+      }
+      case "context.down":
+      case "chat.scrollDown": {
+        const el = chatScroller();
+        return el ? smoothScrollBy(el, chatStep(el)) : false;
+      }
+      case "context.scrollUp":
+        return startContinuousScroll(chatScroller, -1, action, msg);
+      case "context.scrollDown":
+        return startContinuousScroll(chatScroller, 1, action, msg);
+      case "context.prevAnchor":
+        return stepChatAnchor(-1);
+      case "context.nextAnchor":
+        return stepChatAnchor(1);
+      case "chat.scrollTop": {
+        const el = chatScroller();
+        return el ? smoothScrollTo(el, 0, { tauMs: 55, edge: "top" }) : false;
+      }
+      case "chat.scrollBottom": {
+        const el = chatScroller();
+        return el ? smoothScrollTo(el, Math.max(0, (Number(el.scrollHeight) || 0) - (Number(el.clientHeight) || 0)), { tauMs: 55, edge: "bottom" }) : false;
+      }
+      case "context.left":
+        return enterLeft();
+      case "context.right":
+        return enterRightbar();
+      default:
+        return false;
+    }
+  }
+  function reset() {
+    stopHold();
+    stopAllScrollAnims();
+    clearSyncTimer();
+    clearRetryTimer();
+    clearRevealTimer();
+    disconnectObserver();
+    detachCommandPopup();
+    openerStack.length = 0;
+    activePopupEl = null;
+    popupUserMoved = false;
+    focused = null;
+    focusedKind = "composer";
+    zone = "center";
+    leftEntryMode = "explicit";
+    lastLeftRowKey = null;
+  }
+  return {
+    hasDom,
+    hasPopup,
+    getZone: () => zone,
+    isComposerCard,
+    enterCenter,
+    focusComposer: enterCenter,
+    enterLeft,
+    focusSidebar: enterLeft,
+    enterRightbar,
+    focusRightbar: enterRightbar,
+    cycleRightbarTab,
+    scrollChatToEdge,
+    toggleLatestReplyOrBottom,
+    schedulePopupSync,
+    collectLeftDomRows,
+    rememberActiveSession,
+    syncActiveSession,
+    activate,
+    openContextMenu,
+    dismissLayer,
+    handle,
+    reset,
+    dispose() {
+      disposed = true;
+      reset();
+    }
+  };
+}
+
+// src/modules/tv-remote/client/requests.js
+function one(root, selector) {
+  const nodes = root?.querySelectorAll?.(selector);
+  return nodes?.length === 1 ? nodes[0] : null;
+}
+function named(buttons, name2, aria = false) {
+  if (!name2) return null;
+  const matches = buttons.filter((el) => (aria ? el.getAttribute("aria-label") : el.textContent?.trim()) === name2);
+  return matches.length === 1 ? matches[0] : null;
+}
+function available(el) {
+  if (!el?.isConnected || el.disabled || el.readOnly || el.closest('[hidden], [inert], [aria-hidden="true"], [aria-disabled="true"], [aria-busy="true"]')) return false;
+  if (el.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) === false) return false;
+  const box = el.getBoundingClientRect();
+  return box.width > 0 && box.height > 0;
+}
+function exposed(doc, el) {
+  if (!available(el)) return false;
+  const { left, top, width, height } = el.getBoundingClientRect();
+  const hit = doc.elementFromPoint?.(left + width / 2, top + height / 2);
+  return !!hit && (hit === el || el.contains(hit));
+}
+function readCard(ctx, root, request2) {
+  const content = root?.closest?.("[data-conversation-content]");
+  if (content?.getAttribute("data-conversation-variant") !== "main" || content.getAttribute("data-conversation-session") !== request2.sessionId) return null;
+  const seat = one(root, ":scope > [data-composer-seat]");
+  const card = one(seat, "[data-approval-key], [data-question-key]");
+  if (!available(card) || card.getAttribute(`data-${request2.kind}-key`) !== request2.key) return null;
+  const t = ctx.locale?.bind?.(request2.kind);
+  if (!t) return null;
+  if (request2.kind === "approval") {
+    if (request2.answerable !== true || card.getAttribute("aria-busy") !== "false") return null;
+    const detail = one(card, "[data-approval-scroll]");
+    const actions3 = detail?.nextElementSibling;
+    if (!actions3 || actions3.querySelector('input, [role="checkbox"]')) return null;
+    const buttons2 = [...actions3.querySelectorAll("button")];
+    const allow = named(buttons2, t("allowOnce"));
+    const reject = named(buttons2, t("reject"));
+    if (buttons2.length !== 2 || !allow || !reject || allow === reject) return null;
+    return { card, detail, allow, reject };
+  }
+  if (request2.questions.some((q) => q.intent?.kind === "approval" || q.intent?.kind === "plan-review")) return null;
+  const state = request2.snapshot?.();
+  if (state?.closed !== false || !["waterfall", "rpc"].includes(state.channel)) return null;
+  if (state.autoReject?.remainingMs <= 0 || state.countdown?.running && state.countdown.remainingMs <= 0) return null;
+  const section = one(card, ":scope > section");
+  const title = section?.getAttribute("aria-labelledby");
+  const index = request2.questions.findIndex((_, i) => title === `question-${request2.key}-${i}`);
+  const body = one(section, ":scope > [data-question-scroll]");
+  const footer = one(section, ":scope > footer");
+  if (index < 0 || !body || !footer) return null;
+  const question = request2.questions[index];
+  const group = one(body, question.multiSelect ? ':scope > [role="group"]' : ':scope > [role="radiogroup"]');
+  const field3 = one(group, "textarea");
+  if (!available(field3)) return null;
+  const role = question.multiSelect ? "checkbox" : "radio";
+  const options = [...group.querySelectorAll(`:scope > [data-option-row] > button[role="${role}"]`)];
+  if (options.length !== (question.options?.length ?? 0)) return null;
+  const buttons = [...footer.querySelectorAll("button")];
+  return {
+    card,
+    body,
+    field: field3,
+    index,
+    options,
+    t,
+    prev: named(buttons, t("nav.prev"), true),
+    next: named(buttons, t("nav.next"), true),
+    skip: named(buttons, t("action.skip")),
+    submit: named(buttons, t("submit"))
+  };
+}
+function appendAnswer(win, field3, text2) {
+  const setter = Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype, "value")?.set;
+  if (!setter) return;
+  const base = field3.value;
+  setter.call(field3, base + (base && !/\s$/.test(base) ? " " : "") + text2);
+  field3.dispatchEvent(new win.Event("input", { bubbles: true }));
+}
+function reveal(body, el) {
+  const view = body.getBoundingClientRect();
+  const box = el.getBoundingClientRect();
+  if (box.top < view.top) body.scrollTop += box.top - view.top;
+  else if (box.bottom > view.bottom) body.scrollTop += box.bottom - view.bottom;
+}
+function createRequestController({ ctx, doc, win, getSessionId, getRoot, mark, clearMark, onTakeover, onRestore, onHint, showToast, t }) {
+  const source = ctx?.uiSession?.pendingInteractions;
+  const voices = /* @__PURE__ */ new Map();
+  const presses = /* @__PURE__ */ new Map();
+  let current = null;
+  let paused = false;
+  let selected = 0;
+  let page = -1;
+  let marked = null;
+  let disposed = false;
+  let observing = null;
+  let unsubscribeCard;
+  let frame;
+  const observer = win?.MutationObserver ? new win.MutationObserver(refresh) : null;
+  const focused = () => doc?.hasFocus?.() === true && !doc.hidden;
+  const isActive = () => !!current && !paused && !disposed;
+  function elected() {
+    const id2 = getSessionId();
+    const req = id2 && source?.getSnapshot?.()?.get(id2);
+    if (!req || req.sessionId !== id2 || !req.key) return null;
+    if (req.kind === "approval" && req.answerable === true) return req;
+    if (req.kind === "question" && req.review === void 0 && req.questions?.length && req.snapshot?.().closed === false) return req;
+    return null;
+  }
+  function cancelRoute() {
+    if (frame !== void 0) win.cancelAnimationFrame(frame);
+    frame = void 0;
+  }
+  function reset() {
+    cancelRoute();
+    presses.clear();
+    for (const id2 of voices.keys()) voices.set(id2, null);
+    if (marked) clearMark();
+    marked = null;
+    page = -1;
+    selected = 0;
+    observing = null;
+    observer?.disconnect();
+  }
+  function suspend() {
+    if (!isActive()) return;
+    paused = true;
+    reset();
+    onRestore();
+  }
+  function highlight(view) {
+    let target;
+    if (view?.allow) target = selected ? view.reject : view.allow;
+    else if (view) {
+      if (page !== view.index) {
+        page = view.index;
+        selected = Math.max(0, view.options.findIndex((el) => el.getAttribute("aria-checked") === "true"));
+      }
+      target = view.options[selected] ?? view.field;
+    }
+    if (!available(target)) target = null;
+    onHint?.(!target ? "unavailable" : view.allow ? selected ? "reject" : "once" : "question");
+    if (target === marked) return;
+    if (marked) clearMark();
+    marked = target;
+    if (target) {
+      if (view.body) reveal(view.body, target);
+      mark(target);
+    }
+  }
+  function readCurrent() {
+    if (disposed) return null;
+    const next = elected();
+    if (current !== next) {
+      const restore = isActive();
+      unsubscribeCard?.();
+      reset();
+      current = next;
+      paused = false;
+      unsubscribeCard = current?.subscribe?.(refresh);
+      if (restore) onRestore();
+      if (current) onTakeover();
+    }
+    if (!isActive()) return null;
+    const root = getRoot();
+    const seat = one(root, ":scope > [data-composer-seat]") || root;
+    if (seat !== observing) {
+      observer?.disconnect();
+      observing = seat;
+      if (seat) observer?.observe(seat, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["aria-labelledby", "aria-busy", "disabled", "data-approval-key", "data-question-key"]
+      });
+    }
+    const view = focused() ? readCard(ctx, root, current) : null;
+    for (const [id2, target] of voices) {
+      if (target && (target.field !== view?.field || target.index !== view.index)) voices.set(id2, null);
+    }
+    highlight(view);
+    return view;
+  }
+  function refresh(key2) {
+    const view = readCurrent();
+    if (!current || disposed || key2?.edge !== "down" || !Number.isSafeInteger(key2.pressId)) return view;
+    cancelRoute();
+    if (key2.buttonId && key2.dshForeground !== false && focused()) {
+      if (key2.buttonId === "select" && view?.body && marked) reveal(view.body, marked);
+      presses.set(key2.pressId, {
+        button: key2.buttonId,
+        card: view?.card,
+        index: view?.index,
+        target: marked,
+        paused,
+        visible: exposed(doc, marked)
+      });
+      if (presses.size > 32) presses.delete(presses.keys().next().value);
+    }
+    return view;
+  }
+  function takePress(msg, view, needsTarget) {
+    if (msg.physical !== true || msg.repeat) return false;
+    const ids = msg.phase === "double" ? [msg.firstPressId, msg.pressId] : [msg.pressId];
+    return ids.every((id2) => {
+      const press2 = presses.get(id2);
+      presses.delete(id2);
+      return press2 && press2.button === msg.buttonId && press2.paused === paused && press2.card === view?.card && press2.index === view?.index && (!needsTarget || paused || press2.visible && press2.target === marked);
+    });
+  }
+  function click(el) {
+    if (exposed(doc, el)) el.click();
+  }
+  function submit(view, request2, destination) {
+    if (view.options.length) {
+      if (exposed(doc, marked)) marked.dispatchEvent(new win.KeyboardEvent("keydown", {
+        key: "Enter",
+        code: "Enter",
+        bubbles: true,
+        cancelable: true
+      }));
+      return;
+    }
+    const firstOption = request2.questions.findIndex((q) => q.options?.length);
+    const goal = destination ?? (firstOption < 0 ? 0 : firstOption);
+    if (view.index === goal) {
+      if (!view.field.value.trim()) {
+        showToast?.(view.t("error.incomplete"));
+        return;
+      }
+      if (goal === request2.questions.length - 1) {
+        click(view.submit);
+        return;
+      }
+    }
+    const step = view.index > goal ? -1 : 1;
+    const pager = step > 0 ? view.next : view.prev;
+    if (!exposed(doc, pager)) return;
+    pager.click();
+    frame = win.requestAnimationFrame(() => {
+      frame = void 0;
+      const next = refresh();
+      if (current === request2 && next?.card === view.card && next.index === view.index + step) {
+        submit(next, request2, view.index === goal ? goal + 1 : goal);
+      }
+    });
+  }
+  function handle(action, msg = {}) {
+    if (disposed) return false;
+    cancelRoute();
+    const previous = current;
+    const view = refresh();
+    if (!current) return !!previous && (action.startsWith("context.") || action.startsWith("question."));
+    if (action === "input.submit" || action === "voice.doubleTap" || action.startsWith("approval.") || action === "question.submit") return true;
+    const confirm = action === "context.confirm" && msg.buttonId === "select" && msg.phase === "short";
+    const double = action === "context.confirmDouble" && msg.buttonId === "select" && msg.phase === "double";
+    if (paused && !confirm && !double) return action.startsWith("question.");
+    if (!action.startsWith("context.") && !action.startsWith("question.")) {
+      return !["session.prev", "session.next", "workspace.prev", "workspace.next", "app.summon"].includes(action);
+    }
+    if (!focused() || previous !== current) return true;
+    if (!view && !paused && (confirm || double)) showToast?.(t?.("tvRemote.hud.failed"));
+    if (!takePress(msg, view, confirm || double || action === "question.toggle")) return true;
+    if (paused) {
+      paused = false;
+      onTakeover();
+      refresh();
+      return true;
+    }
+    if (action === "context.back") {
+      suspend();
+      return true;
+    }
+    if (!view || !double && msg.phase !== "short") return true;
+    if (view.allow) {
+      if (action === "context.left" || action === "context.right") {
+        selected = action === "context.left" ? 1 : 0;
+        highlight(view);
+      } else if (action === "context.up" || action === "context.down") {
+        view.detail.scrollTop += action === "context.up" ? -180 : 180;
+      } else if (confirm) click(marked);
+    } else if (action === "context.up" || action === "context.down") {
+      const count = view.options.length;
+      if (count) selected = (selected + (action === "context.up" ? -1 : 1) + count) % count;
+      highlight(view);
+    } else if (action === "context.left" || action === "question.prev") click(view.prev);
+    else if (action === "context.right" || action === "question.next") click(view.next);
+    else if (confirm || action === "question.toggle") click(view.options[selected]);
+    else if (double) submit(view, current);
+    else if (action === "question.skip" && view.index < current.questions.length - 1) click(view.skip);
+    return true;
+  }
+  function handleVoice(msg) {
+    if (disposed) return false;
+    const id2 = msg.voiceId;
+    if (msg.action === "voice.doubleTap") return !!current || voices.has(id2);
+    if (msg.state === "recording") {
+      cancelRoute();
+      const view = refresh();
+      if (!current) return false;
+      if (msg.physical === true && Number.isSafeInteger(id2)) {
+        if (view?.field) reveal(view.body, view.field);
+        voices.set(id2, exposed(doc, view?.field) ? { field: view.field, index: view.index } : null);
+        if (voices.size > 32) voices.delete(voices.keys().next().value);
+      }
+      return true;
+    }
+    if (!voices.has(id2)) return !!current;
+    const target = voices.get(id2);
+    if (["cancelled", "error", "unprepared", "final"].includes(msg.state)) voices.delete(id2);
+    const text2 = msg.state === "final" && typeof msg.text === "string" && msg.text.trim();
+    if (target && text2 && msg.physical === true) {
+      const view = refresh();
+      if (view?.field === target.field && view.index === target.index && exposed(doc, view.field)) appendAnswer(win, view.field, text2);
+    }
+    return true;
+  }
+  const unsubscribe = source?.subscribe?.(refresh);
+  return {
+    refresh,
+    handle,
+    handleVoice,
+    isActive,
+    suspend,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      unsubscribe?.();
+      unsubscribeCard?.();
+      reset();
+      current = null;
+      voices.clear();
+    }
+  };
+}
+
+// src/modules/tv-remote/client/voice.js
+var SEND_DELAY = 420;
+var idle = () => ({ state: "idle", text: "", level: 0, error: "" });
+function joinDraft(baseDraft, speechText) {
+  const base = String(baseDraft || "");
+  const speech = String(speechText || "").trim();
+  if (!speech) return base;
+  if (!base.trim()) return speech;
+  return base + (/\s$/.test(base) ? "" : " ") + speech;
+}
+function createVoiceController({
+  ctx,
+  bridge,
+  patch,
+  getState,
+  showToast,
+  translate,
+  doc,
+  win,
+  setTimer = setTimeout,
+  clearTimer = clearTimeout,
+  scheduleSubmit = (fn) => setTimer(fn, 0)
+}) {
+  let batch = null;
+  let disposed = false;
+  let releaseTimer = null;
+  let tapTimer = null;
+  let submitTimer = null;
+  let hudTimer = null;
+  function clearHudTimer() {
+    if (hudTimer !== null) clearTimer(hudTimer);
+    hudTimer = null;
+  }
+  const preview = () => Boolean(doc?.querySelector?.(".tvr-settings") || doc?.querySelector?.(".tvr-diagram-modal"));
+  const foreground = () => !doc?.hidden && doc?.hasFocus?.() !== false && !win?.closed;
+  const draft = () => String(bridge.inputSnapshot?.draft ?? "");
+  const hasDraftAttachments = () => Array.isArray(bridge.inputSnapshot?.attachmentIds) && bridge.inputSnapshot.attachmentIds.length > 0;
+  const revision = () => bridge.inputActions?.captureInsertion?.()?.draftRev ?? bridge.inputSnapshot?.draftRev;
+  const attachments = () => JSON.stringify(bridge.inputSnapshot?.attachmentIds ?? []);
+  function resolveSubmitModeForSession(sessionId, gesture = "enter") {
+    const snap = sessionId ? ctx?.sessions?.binding?.(sessionId)?.session?.getSnapshot?.() : null;
+    const running = Boolean(snap?.running);
+    const steeringAvailable = !snap?.subagent || snap.subagent?.address?.mode === "continuable";
+    if (!running || !steeringAvailable) return "queue";
+    const rawPref = ctx?.get?.("configForms")?.get?.("ui-conversation")?.getSnapshot?.()?.value?.busyEnter;
+    const preferred = rawPref === "steer" ? "steer" : "queue";
+    return gesture === "accelerated" ? preferred === "queue" ? "steer" : "queue" : preferred;
+  }
+  function resolveInputShell(sessionId) {
+    if (!sessionId) return null;
+    const actx = ctx?.sessions?.scope?.(sessionId);
+    if (!actx) return null;
+    const conv = actx.get?.("conversation") ?? ctx?.get?.("conversation");
+    return conv?.input?.for?.(actx) ?? null;
+  }
+  function canPerformSubmit(actions3, sessionId) {
+    return typeof resolveInputShell(sessionId)?.submit === "function" || typeof actions3?.submit === "function";
+  }
+  function performSubmit(actions3, sessionId, gesture = "enter") {
+    const mode = resolveSubmitModeForSession(sessionId, gesture);
+    const shell = resolveInputShell(sessionId);
+    if (typeof shell?.submit === "function") {
+      shell.submit(mode, "enter");
+      return true;
+    }
+    if (typeof actions3?.submit === "function") {
+      actions3.submit(mode);
+      return true;
+    }
+    return false;
+  }
+  function begin() {
+    const { sessionId, inputActions: actions3, inputSnapshot: input } = bridge;
+    const base = draft();
+    batch = {
+      sessionId,
+      actions: actions3,
+      base,
+      expected: base,
+      rev: input?.draftRev ?? revision(),
+      attachments: attachments(),
+      preview: preview() || !sessionId || !actions3 || !input || !foreground(),
+      // Detect coordinates count each reference as one character, whereas the
+      // draft contains the expanded clipboard text. Never flatten reference chips.
+      offset: (input?.occurrences ?? []).reduce((n, ref) => n + ref.length - 1, 0),
+      parts: [],
+      tap: null,
+      send: null,
+      queued: false
+    };
+  }
+  function current(b) {
+    if (b !== batch || disposed || b.preview || preview() || !foreground()) return false;
+    const input = bridge.inputSnapshot;
+    if (!input || input.phase && input.phase !== "plain" || b.sessionId !== bridge.sessionId || b.actions !== bridge.inputActions || b.attachments !== attachments()) return false;
+    if (b.rev !== revision()) return false;
+    if (input.draftRev != null && input.draftRev < b.rev) return true;
+    return draft() === b.expected || input === b.staleInput && draft() === b.staleDraft;
+  }
+  function cancelSend() {
+    if (!disposed && getState().pendingSend) patch({ pendingSend: false });
+    if (releaseTimer !== null) clearTimer(releaseTimer);
+    if (submitTimer !== null) clearTimer(submitTimer);
+    releaseTimer = submitTimer = null;
+    batch.send = null;
+    batch.queued = false;
+  }
+  function clearTap() {
+    if (tapTimer !== null) clearTimer(tapTimer);
+    tapTimer = null;
+    batch.tap = null;
+  }
+  function drop() {
+    clearHudTimer();
+    if (!batch) return;
+    clearTap();
+    cancelSend();
+    batch = null;
+  }
+  function reset() {
+    drop();
+    if (!disposed && getState().voice.state !== "idle") patch({ voice: idle() });
+  }
+  function renderDraft(b) {
+    if (b.preview) return true;
+    if (!current(b)) return false;
+    const next = b.parts.reduce((text2, part) => joinDraft(text2, part.text), b.base);
+    if (next === b.expected) return true;
+    const { actions: actions3, expected } = b;
+    if (b.rev != null && typeof actions3.insertText === "function") {
+      const prefix2 = b.base.trim() ? b.base.length : 0;
+      const span = { start: prefix2 - b.offset, end: expected.length - b.offset, draftRev: b.rev };
+      if (!actions3.insertText(next.slice(prefix2), span)) return false;
+    } else {
+      if (b.offset || typeof actions3.setDraft !== "function") return false;
+      b.staleInput = bridge.inputSnapshot;
+      b.staleDraft = draft();
+      actions3.setDraft(next);
+      if (draft() === next) b.staleInput = null;
+    }
+    b.expected = next;
+    b.rev = revision();
+    return true;
+  }
+  function settle(b) {
+    if (b !== batch || b.tap || b.queued || b.parts.some((part) => !part.done)) return;
+    const send = b.send;
+    if (!current(b)) return drop();
+    if (!send) {
+      if (bridge.inputSnapshot.draftRev < b.rev) {
+        b.base = b.expected;
+        b.parts = [];
+      } else drop();
+      return;
+    }
+    if (releaseTimer !== null) return;
+    if (!b.expected.trim()) {
+      drop();
+      showToast(translate("tvRemote.hud.emptyDraft", "\u8F93\u5165\u6846\u4E3A\u7A7A"));
+      return;
+    }
+    b.queued = true;
+    const timer = scheduleSubmit(() => {
+      if (b !== batch || b.send !== send) return;
+      submitTimer = null;
+      b.queued = false;
+      if (b.tap || b.parts.some((part) => !part.done)) return;
+      const safe = current(b) && (draft() === b.expected || send.legacy && b.rev == null);
+      drop();
+      if (safe) performSubmit(b.actions, b.sessionId, send.gesture || "enter");
+    });
+    if (b === batch && b.queued) submitTimer = timer ?? null;
+  }
+  function release(b, part, msg) {
+    cancelSend();
+    part.released = true;
+    part.mode = msg.voiceMode ?? part.mode;
+    if (b.preview) return;
+    if (msg.releaseAction === "send" && msg.voiceId == null && !part.mode) {
+      b.send = { legacy: true };
+    } else if (part.mode === "mode2" || !part.mode && (msg.state === "finalizing" || msg.releaseAction === "mode2-delay")) {
+      b.send = { part, provisional: !part.mode && msg.state === "finalizing" };
+      releaseTimer = setTimer(() => {
+        if (b !== batch || b.send?.part !== part) return;
+        releaseTimer = null;
+        settle(b);
+      }, Number(msg.sendDelayMs) || SEND_DELAY);
+    }
+  }
+  function doubleTap(msg) {
+    if (msg.voiceId != null && msg.voiceId !== batch?.tap?.id) return;
+    if (!batch) begin();
+    const b = batch;
+    const keep = msg.voiceMode === "mode2" || b.tap?.mode === "mode2" || b.send?.part && !b.send.provisional;
+    clearTap();
+    cancelSend();
+    if (b.preview || preview()) {
+      showToast(translate("tvRemote.hud.doubleTapSendPreview", "\u4EC5\u9884\u89C8\uFF0C\u672A\u53D1\u9001"));
+    } else if (keep) {
+      showToast(translate("tvRemote.hud.mode2Kept", "\u5DF2\u4FDD\u7559\u5728\u8F93\u5165\u6846\uFF0C\u7EE7\u7EED\u957F\u6309\u53EF\u63A5\u7740\u8F93\u5165"));
+    } else {
+      b.send = { explicit: true };
+    }
+    settle(b);
+  }
+  function handle(msg) {
+    if (disposed) return;
+    if (msg.type === "action" && msg.action === "voice.doubleTap") return doubleTap(msg);
+    if (msg.type !== "voice") return;
+    const { state, voiceId: id2 } = msg;
+    if (state === "recording") {
+      if (batch && !current(batch)) reset();
+      if (!batch) begin();
+      if (batch.parts.some((part2) => !part2.released || id2 != null && id2 === part2.id)) return;
+      clearTap();
+      const b2 = batch;
+      b2.parts.push({ id: id2, mode: msg.voiceMode, text: "", released: false, done: false });
+      if (getState().voice.state !== "recording") {
+        clearHudTimer();
+        hudTimer = setTimer(() => {
+          hudTimer = null;
+          if (!disposed && b2 === batch && b2.parts.some((p) => !p.released && !p.done)) {
+            patch({ voice: { ...idle(), state: "recording", autoSend: !b2.preview && msg.voiceMode === "mode2" } });
+          }
+        }, 180);
+      }
+      return;
+    }
+    const b = batch;
+    const part = b?.parts.find((p) => p.id === id2 && (state === "cancelled" && id2 != null || !p.done && (!p.released || state === "polishing" || state === "final" || state === "error" || state === "unprepared")));
+    if (!part) {
+      if (!b && id2 == null && (state === "error" || state === "unprepared")) {
+        patch({ voice: { ...idle(), state, error: String(msg.error || "") } });
+      }
+      return;
+    }
+    if (!b.preview && !current(b)) return reset();
+    if (state === "level") {
+      if (getState().voice.state === "recording") {
+        patch({ voice: { ...getState().voice, level: Number(msg.level) || 0 } });
+      }
+      return;
+    }
+    if (state === "partial") {
+      part.text = String(msg.text || "").trim();
+      if (!renderDraft(b)) return reset();
+      if (part.text) {
+        clearHudTimer();
+        patch({ voice: { ...getState().voice, state: "recording", autoSend: !b.preview && part.mode === "mode2", text: part.text } });
+      } else if (getState().voice.state === "recording") {
+        patch({ voice: { ...getState().voice, text: "" } });
+      }
+      return;
+    }
+    if (state === "finalizing") {
+      clearHudTimer();
+      release(b, part, msg);
+      patch({ voice: { ...getState().voice, state } });
+      return;
+    }
+    if (state === "polishing") {
+      part.text = String(msg.text || "").trim();
+      if (!renderDraft(b)) return reset();
+      patch({ voice: { ...getState().voice, state: "finalizing", text: part.text } });
+      return;
+    }
+    if (state === "cancelled") {
+      clearHudTimer();
+      if (b.send?.part === part) cancelSend();
+      b.parts.splice(b.parts.indexOf(part), 1);
+      b.tap = part;
+      tapTimer = setTimer(() => {
+        if (b !== batch || b.tap !== part) return;
+        tapTimer = null;
+        b.tap = null;
+        settle(b);
+      }, (Number(msg.doubleClickMs) || 320) + 50);
+    } else if (state === "final" || state === "error" || state === "unprepared") {
+      clearHudTimer();
+      if (!part.released) release(b, part, msg);
+      else if (b.send?.part === part && b.send.provisional) {
+        if (msg.voiceMode === "mode2" || msg.releaseAction === "mode2-delay") b.send.provisional = false;
+        else release(b, part, msg);
+      }
+      part.done = true;
+      part.text = state === "final" ? String(msg.text || "").trim() : "";
+      if (!part.text) cancelSend();
+      if (state === "final" && (!part.text || b.preview)) {
+        showToast(part.text || (Number(msg.audioPackets) === 0 ? translate("tvRemote.hud.noAudio", "\u672A\u6536\u5230\u9065\u63A7\u5668\u9EA6\u514B\u98CE\u97F3\u9891\u5305") : translate("tvRemote.hud.noSpeech", "\u672A\u8BC6\u522B\u5230\u6709\u6548\u8BED\u97F3")));
+      }
+    } else return;
+    if (!renderDraft(b)) return reset();
+    const active = b.parts.findLast((p) => !p.done);
+    const voice = idle();
+    if (active) {
+      voice.state = active.released ? "finalizing" : "recording";
+      voice.text = active.text;
+    } else if (state === "error" || state === "unprepared") {
+      voice.state = state;
+      voice.error = String(msg.error || "");
+    }
+    patch({ voice, pendingSend: Boolean(b.send?.part && !b.send.provisional) });
+    settle(b);
+  }
+  function hasPendingParts() {
+    return Boolean(batch && current(batch) && batch.parts.some((p) => !p.done));
+  }
+  function submitWhenReady(gesture = "enter") {
+    if (disposed || preview() || !foreground()) return false;
+    if (batch && current(batch) && (batch.tap || batch.parts.some((p) => !p.done))) {
+      clearTap();
+      cancelSend();
+      batch.send = { explicit: true, gesture };
+      patch({ pendingSend: true });
+      settle(batch);
+      return true;
+    }
+    const hasContent = Boolean(draft().trim()) || hasDraftAttachments();
+    if (!hasContent || !canPerformSubmit(bridge.inputActions, bridge.sessionId)) return false;
+    const actions3 = bridge.inputActions;
+    const sid = bridge.sessionId;
+    drop();
+    return performSubmit(actions3, sid, gesture);
+  }
+  return { handle, reset, hasPendingParts, submitWhenReady, dispose() {
+    disposed = true;
+    drop();
+  } };
+}
+
+// src/modules/tv-remote/client/actions.js
+function fileUrlToResourceAddress(sessionId, href, sessionCwd) {
+  if (!sessionId || typeof href !== "string" || !/^file:\/\//i.test(href)) return null;
+  try {
+    const url = new URL(href);
+    if (url.host) return null;
+    let file = decodeURIComponent(url.pathname).replace(/\\/g, "/").replace(/^\/(?=[a-z]:\/)/i, "");
+    if (!file || file.includes("\0") || file.split("/").includes("..")) return null;
+    const line = Number(/^#L(\d+)/i.exec(url.hash)?.[1]);
+    const params = line > 0 && Number.isSafeInteger(line) ? { line } : void 0;
+    if (sessionCwd?.trim()) {
+      const prefix2 = sessionCwd.trim().replace(/\\/g, "/").replace(/\/+$/, "") + "/";
+      const insensitive = /^[a-z]:/i.test(prefix2);
+      if (!(insensitive ? file.toLowerCase().startsWith(prefix2.toLowerCase()) : file.startsWith(prefix2))) return null;
+      file = file.slice(prefix2.length);
+      if (!file) return null;
+    }
+    const encoded = file.split("/").map((p) => encodeURIComponent(p).replace(/%3A/gi, ":")).join("/");
+    return { address: `dsh-resource://file/session/${encodeURIComponent(sessionId)}/${encoded}`, params };
+  } catch {
+    return null;
+  }
+}
+var emptyVoice = () => ({ state: "idle", text: "", level: 0, error: "" });
+var terminalVoice = /* @__PURE__ */ new Set(["final", "error", "cancelled", "unprepared"]);
+function createRemoteActionController({
+  ctx,
+  t,
+  doc = globalThis.document,
+  win = globalThis.window,
+  scheduleSubmit,
+  setTimer = setTimeout,
+  clearTimer = clearTimeout,
+  onToast
+} = {}) {
+  const listeners = /* @__PURE__ */ new Set();
+  const bridge = {};
+  let state = {
+    remoteActive: false,
+    focusZone: "center",
+    focus: null,
+    sessionNav: null,
+    overlayMode: null,
+    overlayIndex: 0,
+    requestActive: false,
+    voice: emptyVoice(),
+    device: { connected: false, battery: null, channels: {} },
+    stt: { phase: "unknown" },
+    toast: ""
+  };
+  let disposed = false;
+  let toastTimer = null;
+  let archiveTarget = null;
+  let restoring = true;
+  const down = /* @__PURE__ */ new Set();
+  const presses = /* @__PURE__ */ new Map();
+  let barrier = 0;
+  let barrierAt = 0;
+  let highest = 0;
+  let blockedUntilRelease = false;
+  let cyclingPress = null;
+  let backRepeat = null;
+  let remoteNavigating = false;
+  let remoteNavFocusRow = false;
+  let remoteNavVolumeFollow = false;
+  let remoteNavTimer = null;
+  const foreground = () => !doc?.hidden && doc?.hasFocus?.() !== false;
+  const inSettings = () => Boolean(doc?.querySelector?.(".tvr-settings") || doc?.querySelector?.(".tvr-diagram-modal"));
+  const getSessions = () => bridge.sessionsSnapshot ?? ctx?.sessions?.list?.getSnapshot?.();
+  const getWorkspaces = () => bridge.workspacesSnapshot ?? ctx?.workspaces?.list?.getSnapshot?.();
+  const getSessionId = () => bridge.sessionId ?? Object.values(getSessions()?.byId ?? {}).find((s) => s?.retainedBy?.mainView > 0)?.id;
+  const getWorkspaceId = (id2) => {
+    const ws = getWorkspaces()?.items?.find((w) => w.sessionIds?.includes(id2));
+    return ws?.workspaceId ?? ws?.id ?? getSessions()?.byId?.[id2]?.workspaceId;
+  };
+  const getCwd = () => getSessions()?.byId?.[getSessionId()]?.cwd;
+  const translate = (key2, fallback) => {
+    const label = t?.(key2) ?? ctx?.locale?.t?.(key2);
+    return label && label !== key2 ? label : fallback;
+  };
+  function patch(next) {
+    if (disposed) return;
+    state = { ...state, ...next };
+    for (const fn of listeners) fn(state);
+  }
+  function showToast(text2) {
+    if (disposed || !text2) return;
+    if (toastTimer !== null) clearTimer(toastTimer);
+    patch({ toast: text2 });
+    onToast?.(text2);
+    toastTimer = setTimer(() => {
+      toastTimer = null;
+      patch({ toast: "" });
+    }, 2200);
+  }
+  function mark(el, kind = "action") {
+    if (el && state.focus?.el !== el) patch({ focus: { el, kind } });
+  }
+  function clearMark() {
+    if (state.focus) patch({ focus: null });
+  }
+  function stopBackRepeat(pressId) {
+    if (!backRepeat) return false;
+    if (pressId != null && backRepeat.pressId !== pressId) return false;
+    if (backRepeat.timer !== null) clearTimer(backRepeat.timer);
+    backRepeat = null;
+    return true;
+  }
+  function canEditComposer() {
+    const input = bridge.inputSnapshot;
+    const actions3 = bridge.inputActions;
+    if (!bridge.sessionId || !input || !actions3) return false;
+    if (input.phase && input.phase !== "plain" && input.phase !== "claimed") return false;
+    if (String(input.draft ?? "").length > 0) return true;
+    if (typeof actions3.insertText === "function" && typeof actions3.captureInsertion === "function") {
+      const captured = actions3.captureInsertion();
+      return Boolean(captured && Number.isInteger(captured.end) && captured.end > 0);
+    }
+    return false;
+  }
+  function deleteComposerBackward(msg) {
+    if (msg?.sampled || msg?.physical === false) return false;
+    const input = bridge.inputSnapshot;
+    const actions3 = bridge.inputActions;
+    if (!bridge.sessionId || !input || !actions3) return false;
+    if (input.phase && input.phase !== "plain" && input.phase !== "claimed") return false;
+    const draftText = String(input.draft ?? "");
+    const occs = Array.isArray(input.occurrences) ? input.occurrences : [];
+    const isSurrogatePair = (text2, pos) => {
+      if (pos < 2 || pos > text2.length) return false;
+      const hi = text2.charCodeAt(pos - 2);
+      const lo = text2.charCodeAt(pos - 1);
+      return hi >= 55296 && hi <= 56319 && lo >= 56320 && lo <= 57343;
+    };
+    if (typeof actions3.insertText === "function" && typeof actions3.captureInsertion === "function") {
+      const captured = actions3.captureInsertion();
+      if (!captured) return false;
+      const revMatches = input.draftRev == null || input.draftRev === captured.draftRev;
+      const chipOffset = occs.reduce((n, ref) => n + Math.max(0, (ref?.length ?? 1) - 1), 0);
+      let end2;
+      if (Number.isInteger(captured.start) && Number.isInteger(captured.end)) {
+        if (captured.start < captured.end) {
+          return Boolean(actions3.insertText("", { start: captured.start, end: captured.end, draftRev: captured.draftRev }));
+        }
+        end2 = captured.end;
+        if (end2 <= 0) {
+          if (revMatches && draftText.length - chipOffset > 0) end2 = draftText.length - chipOffset;
+          else return false;
+        }
+      } else {
+        end2 = draftText.length - chipOffset;
+        if (end2 <= 0) return false;
+      }
+      let step = 1;
+      if (end2 >= 2 && revMatches) {
+        let detectPos = 0;
+        let clipPos = 0;
+        let mapped = false;
+        let afterChip = false;
+        for (const ref of occs) {
+          const refStart = Number.isInteger(ref?.offset) ? ref.offset : null;
+          const refLen = Number.isInteger(ref?.length) && ref.length > 0 ? ref.length : 1;
+          if (refStart === null || refStart < clipPos) {
+            mapped = false;
+            break;
+          }
+          const gap = refStart - clipPos;
+          if (end2 <= detectPos + gap) {
+            clipPos += end2 - detectPos;
+            mapped = true;
+            break;
+          }
+          detectPos += gap;
+          clipPos = refStart;
+          if (end2 === detectPos + 1) {
+            afterChip = true;
+            mapped = true;
+            break;
+          }
+          detectPos += 1;
+          clipPos += refLen;
+        }
+        if (!mapped && !afterChip && occs.every((ref) => Number.isInteger(ref?.offset))) {
+          clipPos += end2 - detectPos;
+          mapped = true;
+        }
+        if (mapped && !afterChip && isSurrogatePair(draftText, clipPos)) step = 2;
+      }
+      const applied = Boolean(actions3.insertText("", { start: end2 - step, end: end2, draftRev: captured.draftRev }));
+      if (!applied && step === 2) {
+        return Boolean(actions3.insertText("", { start: end2 - 1, end: end2, draftRev: captured.draftRev }));
+      }
+      return applied;
+    }
+    if (occs.length === 0 && typeof actions3.setDraft === "function" && draftText.length > 0) {
+      const step = isSurrogatePair(draftText, draftText.length) ? 2 : 1;
+      actions3.setDraft(draftText.slice(0, -step));
+      return true;
+    }
+    return false;
+  }
+  function clearComposerDraft(msg) {
+    if (msg?.sampled || msg?.physical === false) return false;
+    let cleared = false;
+    if (state.voice.state !== "idle" || Boolean(state.pendingSend) || voice.hasPendingParts?.()) {
+      voice.reset();
+      cleared = true;
+    }
+    const input = bridge.inputSnapshot;
+    const actions3 = bridge.inputActions;
+    if (bridge.sessionId && input && actions3 && (!input.phase || input.phase === "plain" || input.phase === "claimed")) {
+      const draftText = String(input.draft ?? "");
+      const occs = Array.isArray(input.occurrences) ? input.occurrences : [];
+      const hasDraft = draftText.length > 0 || occs.length > 0 || Array.isArray(input.quotes) && input.quotes.length > 0 || canEditComposer();
+      if (hasDraft) {
+        if (typeof actions3.setDraft === "function") {
+          actions3.setDraft("");
+          actions3.persistDraft?.();
+          return true;
+        }
+        if (typeof actions3.insertText === "function" && typeof actions3.captureInsertion === "function") {
+          const cap = actions3.captureInsertion();
+          const chipOffset = occs.reduce((n, ref) => n + Math.max(0, (ref?.length ?? 1) - 1), 0);
+          const end2 = Math.max(cap?.end ?? 0, draftText.length - chipOffset);
+          if (cap && end2 > 0 && actions3.insertText("", { start: 0, end: end2, draftRev: cap.draftRev })) return true;
+        }
+      }
+    }
+    return cleared;
+  }
+  function triggerSlashCommand(commandName) {
+    const sid = getSessionId();
+    if (!sid) return false;
+    const actx = ctx?.sessions?.scope?.(sid);
+    if (commandName === "rewind" && actx) {
+      let popup = null;
+      try {
+        popup = ctx?.get?.("commandUi")?.popupFor?.(actx) ?? null;
+      } catch {
+      }
+      const snap = popup?.state?.getSnapshot?.();
+      if (snap?.open && snap.command === "my-dsh-rewind-picker") {
+        popup.dismiss?.({ focusComposer: true });
+        gamepadNav.enterCenter?.();
+        return true;
+      }
+    }
+    const triggers = actx ? ctx?.get?.("inputTriggers")?.sessionOf?.(actx) : null;
+    if (typeof triggers?.adjudicate !== "function") return false;
+    const ac = new AbortController();
+    void Promise.resolve(triggers.adjudicate(`/${commandName}`, ac.signal, { attachments: 0 })).then((out) => {
+      if (out !== void 0) gamepadNav.schedulePopupSync?.();
+      else failed();
+    }).catch(failed);
+    return true;
+  }
+  function blockPrevious() {
+    stopBackRepeat();
+    barrier = highest;
+    barrierAt = Date.now();
+    blockedUntilRelease = down.size > 0;
+    presses.clear();
+  }
+  function closeMenu() {
+    if (!state.overlayMode) return;
+    archiveTarget = null;
+    patch({ overlayMode: null, overlayIndex: 0 });
+    if (restoring) nav.resume();
+  }
+  function openMenu(mode = "context") {
+    voice.reset();
+    if (state.overlayMode) closeMenu();
+    nav.suspend();
+    patch({ overlayMode: mode, overlayIndex: 0 });
+  }
+  function openList(mode) {
+    voice.reset();
+    nav.suspend();
+    if (!sessions.open(mode)) {
+      nav.resume();
+      return false;
+    }
+    patch({ focusZone: "left" });
+    return true;
+  }
+  const voice = createVoiceController({
+    ctx,
+    bridge,
+    getState: () => state,
+    patch,
+    showToast,
+    translate,
+    doc,
+    win,
+    setTimer,
+    clearTimer,
+    scheduleSubmit
+  });
+  const sessions = createSessionNavigation({
+    ctx,
+    getSessionId,
+    getSessions,
+    getWorkspaces,
+    patch,
+    showToast,
+    t,
+    setTimer,
+    clearTimer,
+    onClose(committed) {
+      patch({ focusZone: "center" });
+      if (!restoring) return;
+      if (committed) nav.reset();
+      else nav.resume();
+    }
+  });
+  const nav = createNavigation({
+    ctx,
+    doc,
+    win,
+    getSessionId,
+    getCwd,
+    fileUrlToResourceAddress,
+    onLeft: () => openList("sessions"),
+    onZone: (focusZone) => patch({ focusZone }),
+    mark,
+    clearMark,
+    openMenu: () => openMenu("context"),
+    setTimer,
+    clearTimer,
+    showToast,
+    t
+  });
+  function clearRemoteNav() {
+    if (remoteNavTimer !== null) clearTimer(remoteNavTimer);
+    remoteNavTimer = null;
+    remoteNavigating = false;
+    remoteNavFocusRow = false;
+    remoteNavVolumeFollow = false;
+  }
+  function armRemoteNav({ focusRow = false, volumeFollow = false } = {}) {
+    clearRemoteNav();
+    remoteNavigating = true;
+    remoteNavFocusRow = Boolean(focusRow);
+    remoteNavVolumeFollow = Boolean(volumeFollow);
+    remoteNavTimer = setTimer(() => {
+      remoteNavTimer = null;
+      remoteNavigating = false;
+      remoteNavFocusRow = false;
+      remoteNavVolumeFollow = false;
+    }, 600);
+  }
+  const gamepadNav = createGamepadNavigator({
+    ctx,
+    doc,
+    win,
+    getSessionId,
+    getWorkspaceId,
+    onZone: (focusZone) => patch({ focusZone }),
+    mark,
+    clearMark,
+    canSubmitComposer: () => voice.hasPendingParts?.() || Boolean(bridge.inputSnapshot?.draft?.trim()) || Array.isArray(bridge.inputSnapshot?.attachmentIds) && bridge.inputSnapshot.attachmentIds.length > 0,
+    onSubmitComposer: (gesture = "enter") => voice.submitWhenReady(gesture),
+    onOpenSession: () => armRemoteNav(),
+    setTimer,
+    clearTimer
+  });
+  const requests = createRequestController({
+    ctx,
+    doc,
+    win,
+    getSessionId: () => bridge.sessionId,
+    getRoot: () => nav.getRoot(),
+    mark,
+    clearMark,
+    showToast,
+    t,
+    onHint(requestHint) {
+      if (state.requestHint !== requestHint) patch({ requestHint });
+    },
+    onTakeover() {
+      cyclingPress = null;
+      blockPrevious();
+      voice.reset();
+      sessions.close();
+      closeMenu();
+      nav.suspend();
+      patch({ requestActive: true, remoteActive: foreground() && !inSettings() });
+    },
+    onRestore() {
+      blockPrevious();
+      patch({ requestActive: false, requestHint: null, voice: emptyVoice() });
+      if (restoring) nav.resume();
+    }
+  });
+  function deactivateRemote() {
+    restoring = false;
+    clearRemoteNav();
+    try {
+      blockPrevious();
+      requests.suspend();
+      voice.reset();
+      sessions.close();
+      closeMenu();
+      gamepadNav.reset();
+      nav.reset();
+      if (toastTimer !== null) clearTimer(toastTimer);
+      toastTimer = null;
+      patch({ remoteActive: false, focusZone: "center", focus: null, toast: "", requestActive: false });
+    } finally {
+      restoring = true;
+    }
+  }
+  function clearBridge(sessionId) {
+    if (sessionId && sessionId !== bridge.sessionId) return;
+    if (remoteNavigating) {
+      stopBackRepeat();
+      if (!cyclingPress) blockPrevious();
+      requests.suspend();
+      voice.reset();
+      sessions.close();
+      closeMenu();
+      for (const key2 of Object.keys(bridge)) delete bridge[key2];
+      requests.refresh();
+      return;
+    }
+    deactivateRemote();
+    for (const key2 of Object.keys(bridge)) delete bridge[key2];
+    requests.refresh();
+  }
+  function setBridge(next) {
+    if (disposed) return;
+    const prevSid = bridge.sessionId;
+    const wasRemoteNav = remoteNavigating;
+    const wasFocusRow = remoteNavFocusRow;
+    const wasVolumeFollow = remoteNavVolumeFollow;
+    if (prevSid && prevSid !== next.sessionId) clearBridge(prevSid);
+    Object.assign(bridge, next);
+    if (cyclingPress && cyclingPress.to !== next.sessionId && cyclingPress.from !== next.sessionId) cyclingPress = null;
+    if (wasRemoteNav && next.sessionId && next.sessionId !== prevSid) {
+      clearRemoteNav();
+      gamepadNav.syncActiveSession?.(next.sessionId, getWorkspaceId(next.sessionId), { focusRow: wasFocusRow, volumeFollow: wasVolumeFollow });
+      if (!wasFocusRow && state.remoteActive && gamepadNav.hasDom() && state.focusZone === "center") gamepadNav.enterCenter(false);
+    } else if (next.sessionId && next.sessionId !== prevSid) {
+      gamepadNav.rememberActiveSession?.(next.sessionId);
+    }
+    requests.refresh();
+  }
+  function getOverlayItems() {
+    if (state.overlayMode === "archive") return [
+      { kind: "choice", id: "cancel", label: translate("tvRemote.modal.cancel", "\u53D6\u6D88") },
+      { kind: "choice", id: "confirm", label: translate("tvRemote.hud.confirmArchive", "\u786E\u8BA4\u5F52\u6863") }
+    ];
+    const ids = state.overlayMode === "context" ? ["chat.linkOpen", "chat.scrollTop", "chat.scrollBottom", "rightbar.toggle", "session.picker"] : PALETTE_ACTIONS;
+    return ids.map((id2) => ({ kind: "action", id: id2 }));
+  }
+  const failed = () => showToast(translate("tvRemote.hud.failed", "\u64CD\u4F5C\u672A\u5B8C\u6210"));
+  function pickOverlay(index) {
+    if (!state.overlayMode || disposed) return false;
+    const item = getOverlayItems()[index];
+    const target = archiveTarget;
+    closeMenu();
+    if (!item) return false;
+    if (item.kind === "action") return runAction(item.id);
+    if (item.id === "confirm" && target && getSessionId() === target && !inSettings() && foreground() && !requests.isActive()) {
+      void Promise.resolve(ctx.uiWorkspace.archiveSession(target)).catch(failed);
+    }
+    return true;
+  }
+  function menuAction(action) {
+    const count = getOverlayItems().length;
+    if (["context.back", "hud.palette"].includes(action)) closeMenu();
+    else if (action === "context.confirm") return pickOverlay(state.overlayIndex);
+    else if (["context.up", "context.down", "context.left", "context.right"].includes(action)) {
+      const delta = ["context.up", "context.left"].includes(action) ? -1 : 1;
+      patch({ overlayIndex: (state.overlayIndex + delta + count) % count });
+    }
+    return true;
+  }
+  function cycle(delta, acrossWorkspaces, msg) {
+    const snapshot = getSessions();
+    const ws = getWorkspaces();
+    const byId = snapshot?.byId ?? {};
+    let current = getSessionId();
+    const seenLineage = /* @__PURE__ */ new Set();
+    while (current && byId[current] && ["subagent", "side"].includes(byId[current].origin) && !seenLineage.has(current)) {
+      seenLineage.add(current);
+      current = byId[current].parentId || current;
+    }
+    const archived = new Set(ws?.archivedSessionIds);
+    const pinned = new Set(ws?.pinnedSessionIds);
+    const wsItems = ws?.items ?? [];
+    const ownerOf = (id3) => getWorkspaceId(id3) ?? "";
+    const allIds = snapshot?.ids ?? Object.keys(byId);
+    const isValidSession = (id3) => {
+      const s = byId[id3];
+      return Boolean(s?.id && !archived.has(s.id) && !s.archived && !["subagent", "side"].includes(s.origin));
+    };
+    const storeMembersOf = (wsKey) => {
+      const wsObj = wsKey ? wsItems.find((w) => (w.workspaceId ?? w.id) === wsKey) : null;
+      const seenIds = /* @__PURE__ */ new Set();
+      const raw = [];
+      const pushId = (id3) => {
+        if (!id3 || seenIds.has(id3) || !isValidSession(id3)) return;
+        seenIds.add(id3);
+        raw.push(byId[id3]);
+      };
+      if (wsObj?.sessionIds) for (const id3 of wsObj.sessionIds) pushId(id3);
+      for (const id3 of allIds) {
+        if (ownerOf(id3) === wsKey) pushId(id3);
+      }
+      const nonBlank = raw.filter((s) => !s.blank || s.id === current);
+      const chosen = nonBlank.length ? nonBlank : raw;
+      return [...chosen].sort((a, b) => Number(Boolean(b.blank && b.id === current)) - Number(Boolean(a.blank && a.id === current)) || Number(pinned.has(b.id)) - Number(pinned.has(a.id)) || (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+    };
+    const normPath = (p) => {
+      const s = String(p || "").replace(/\\/g, "/").replace(/\/+$/, "");
+      return /^[a-z]:/i.test(s) ? s.toLowerCase() : s;
+    };
+    const pathByWs = new Map(wsItems.map((w) => [w.workspaceId ?? w.id, normPath(w.path)]));
+    const storeWsKeys = wsItems.map((w) => w.workspaceId ?? w.id).filter(Boolean);
+    if (storeMembersOf("").length > 0) storeWsKeys.push("");
+    const domRows = gamepadNav.collectLeftDomRows?.() ?? [];
+    const domSessions = domRows.filter((r) => r.kind === "session").map((r) => r.id).filter(isValidSession);
+    const domWorkspaces = domRows.filter((r) => r.kind === "workspace");
+    let orderedSessions = [];
+    let orderedWorkspaces = [];
+    let firstSessionOf = (k) => storeMembersOf(k)[0]?.id;
+    if (domSessions.length > 0 && domWorkspaces.length === 0) {
+      const seen = new Set(domSessions);
+      orderedSessions = [
+        ...domSessions,
+        ...storeWsKeys.flatMap((k) => storeMembersOf(k).map((s) => s.id)).filter((id3) => !seen.has(id3))
+      ];
+      orderedWorkspaces = storeWsKeys.filter((k) => storeMembersOf(k).length > 0);
+    } else if (domWorkspaces.length > 0) {
+      const wsSeq = domWorkspaces.map((r) => r.id);
+      const childMap = /* @__PURE__ */ new Map();
+      for (const k of storeWsKeys) {
+        if (wsSeq.includes(k)) continue;
+        const p = pathByWs.get(k) || "";
+        let bestAnc = null;
+        let bestLen = -1;
+        if (p) {
+          for (const candidate of wsSeq) {
+            const cp = pathByWs.get(candidate) || "";
+            if (cp && p.startsWith(cp + "/") && cp.length > bestLen) {
+              bestAnc = candidate;
+              bestLen = cp.length;
+            }
+          }
+        }
+        if (bestAnc) {
+          const idx = wsSeq.indexOf(bestAnc);
+          wsSeq.splice(idx + 1, 0, k);
+          const list = childMap.get(bestAnc) ?? [];
+          list.push(k);
+          childMap.set(bestAnc, list);
+        } else {
+          wsSeq.push(k);
+        }
+      }
+      const renderedSessions = new Set(domSessions);
+      const emittedSessions = /* @__PURE__ */ new Set();
+      const firstSessionByWs = /* @__PURE__ */ new Map();
+      const emit = (id3, explicitWsKey) => {
+        if (!id3 || emittedSessions.has(id3) || !isValidSession(id3)) return;
+        emittedSessions.add(id3);
+        orderedSessions.push(id3);
+        const key2 = explicitWsKey !== void 0 ? explicitWsKey : ownerOf(id3);
+        if (!firstSessionByWs.has(key2)) firstSessionByWs.set(key2, id3);
+      };
+      const emitSubtree = (wsKey, onlyUnrendered) => {
+        for (const s of storeMembersOf(wsKey)) {
+          if (!onlyUnrendered || !renderedSessions.has(s.id)) emit(s.id, wsKey);
+        }
+        for (const childKey of childMap.get(wsKey) ?? []) emitSubtree(childKey, false);
+      };
+      for (const row of domRows) {
+        if (row.kind === "session") emit(row.id);
+        else if (row.kind === "overflow") emitSubtree(row.id, true);
+        else if (row.kind === "workspace" && !row.expanded) emitSubtree(row.id, false);
+      }
+      for (const wsKey of wsSeq) {
+        for (const s of storeMembersOf(wsKey)) emit(s.id, wsKey);
+      }
+      orderedWorkspaces = wsSeq.filter((k) => firstSessionByWs.has(k) || storeMembersOf(k).length > 0);
+      firstSessionOf = (k) => firstSessionByWs.get(k) ?? storeMembersOf(k)[0]?.id;
+    } else {
+      orderedWorkspaces = storeWsKeys.filter((k) => storeMembersOf(k).length > 0);
+      orderedSessions = storeWsKeys.flatMap((k) => storeMembersOf(k).map((s) => s.id));
+    }
+    const ownerKey = ownerOf(current);
+    const items = acrossWorkspaces ? orderedWorkspaces : orderedSessions;
+    if (!items.length) return false;
+    const from = items.indexOf(acrossWorkspaces ? ownerKey : current);
+    const nextIdx = from < 0 ? delta < 0 ? items.length - 1 : 0 : Math.max(0, Math.min(items.length - 1, from + delta));
+    const nextItem = items[nextIdx];
+    const id2 = acrossWorkspaces ? firstSessionOf(nextItem) : nextItem;
+    if (!id2) return false;
+    const targetWs = acrossWorkspaces ? nextItem || null : getWorkspaceId(id2) ?? null;
+    if (id2 !== current) {
+      voice.reset();
+      armRemoteNav({ focusRow: true, volumeFollow: true });
+      if (msg?.physical && down.has(msg.pressId)) cyclingPress = { from: current, to: id2, id: msg.pressId, action: msg.action };
+      ctx.uiWorkspace.openSession(id2);
+    }
+    gamepadNav.syncActiveSession?.(id2, targetWs, { focusRow: true, volumeFollow: true });
+    return true;
+  }
+  function runAction(action, msg = {}) {
+    if (disposed || !action || action === "none" || inSettings() || !foreground()) return false;
+    if (!state.remoteActive) patch({ remoteActive: true });
+    if (requests.handle(action, msg)) return true;
+    if (state.overlayMode === "archive") return menuAction(action);
+    const atComposerOrUnfocused = () => !gamepadNav.hasPopup() && !ctx?.sidebarRight?.isFullscreen?.() && (!state.focus || gamepadNav.isComposerCard(state.focus.el));
+    if (action === "context.read") {
+      stopBackRepeat();
+      if (msg.phase === "longEnd") return true;
+      const inCenterPlain = !gamepadNav.hasPopup() && !ctx?.sidebarRight?.isFullscreen?.() && state.focusZone === "center";
+      if (inCenterPlain && (state.voice.state !== "idle" || Boolean(state.pendingSend) || canEditComposer())) {
+        if (clearComposerDraft(msg)) return true;
+      }
+      sessions.close();
+      closeMenu();
+      if (gamepadNav.hasPopup() || ctx?.sidebarRight?.isFullscreen?.()) gamepadNav.dismissLayer();
+      return gamepadNav.hasDom() ? gamepadNav.enterCenter(true) : nav.handle(action, msg);
+    }
+    if (state.overlayMode) return menuAction(action);
+    if (state.sessionNav) return sessions.handle(action, msg);
+    if (action === "context.back") {
+      stopBackRepeat();
+      if (state.voice.state !== "idle" || Boolean(state.pendingSend)) {
+        voice.reset();
+        return true;
+      }
+      if (gamepadNav.hasDom()) {
+        if (gamepadNav.dismissLayer()) return true;
+        if (deleteComposerBackward(msg)) return true;
+        deactivateRemote();
+        return true;
+      }
+      if (atComposerOrUnfocused()) {
+        if (deleteComposerBackward(msg)) return true;
+        if (!ctx?.sidebarRight?.isExpanded?.()) {
+          deactivateRemote();
+          return true;
+        }
+      }
+    }
+    switch (action) {
+      case "context.confirm":
+        return gamepadNav.hasDom() ? gamepadNav.activate() : voice.submitWhenReady("enter");
+      case "context.confirmDouble":
+        if (!gamepadNav.hasPopup() && voice.submitWhenReady("accelerated")) return true;
+        return gamepadNav.hasDom() ? gamepadNav.toggleLatestReplyOrBottom() : nav.handle(action, msg);
+      case "context.menu":
+        return gamepadNav.openContextMenu();
+      case "hud.palette": {
+        const hadOverlay = gamepadNav.hasPopup() || Boolean(ctx?.sidebarRight?.isFullscreen?.());
+        if (gamepadNav.hasPopup()) gamepadNav.dismissLayer();
+        if (ctx?.sidebarRight?.isFullscreen?.()) ctx.sidebarRight.exitFullscreen?.();
+        if (gamepadNav.hasDom()) return hadOverlay ? gamepadNav.enterCenter(false) : gamepadNav.toggleLatestReplyOrBottom();
+        openMenu("palette");
+        return true;
+      }
+      case "session.picker":
+      case "workspace.picker":
+      case "session.newInWorkspace":
+        return gamepadNav.hasDom() ? gamepadNav.enterLeft() : openList(action === "workspace.picker" ? "workspaces" : action === "session.newInWorkspace" ? "newWorkspace" : "sessions");
+      case "session.prev":
+      case "session.repeatPrev":
+        return cycle(-1, false, msg);
+      case "session.next":
+      case "session.repeatNext":
+        return cycle(1, false, msg);
+      case "workspace.prev":
+        return cycle(-1, true);
+      case "workspace.next":
+        return cycle(1, true);
+      case "session.new": {
+        const targetWs = getWorkspaceId(getSessionId());
+        voice.reset();
+        armRemoteNav();
+        ctx.uiWorkspace.startSession(targetWs);
+        gamepadNav.syncActiveSession?.(null, targetWs);
+        return true;
+      }
+      case "session.archive": {
+        const id2 = bridge.sessionId;
+        if (!id2 || !ctx?.uiWorkspace?.archiveSession) return false;
+        openMenu("archive");
+        archiveTarget = id2;
+        patch({ archiveTitle: getSessions()?.byId?.[id2]?.title || id2 });
+        return true;
+      }
+      case "agent.cancel": {
+        const session = bridge.sessionId && ctx?.sessions?.binding?.(bridge.sessionId)?.session;
+        if (session?.getSnapshot?.()?.running) {
+          if (requests.isActive()) return false;
+          void session.cancel().then((r) => {
+            if (!r?.ok) failed();
+          }).catch(failed);
+          return true;
+        }
+        return clearComposerDraft(msg);
+      }
+      case "input.clear":
+        return clearComposerDraft(msg);
+      case "session.rewind":
+        voice.reset();
+        return triggerSlashCommand("rewind");
+      case "session.undo":
+        voice.reset();
+        return triggerSlashCommand("undo");
+      case "input.submit":
+        return voice.submitWhenReady("enter");
+      case "rightbar.toggle": {
+        const bar = ctx?.sidebarRight;
+        if (!bar?.toggleExpanded) return false;
+        bar.toggleExpanded();
+        if (bar.isExpanded?.()) gamepadNav.enterRightbar();
+        else gamepadNav.enterCenter();
+        return true;
+      }
+      case "rightbar.open": {
+        const bar = ctx?.sidebarRight;
+        if (!bar?.toggleExpanded) return false;
+        if (!bar.isExpanded?.()) bar.toggleExpanded();
+        return gamepadNav.enterRightbar();
+      }
+      case "rightbar.close": {
+        const bar = ctx?.sidebarRight;
+        if (!bar?.toggleExpanded) return false;
+        if (bar.isFullscreen?.()) bar.exitFullscreen?.();
+        if (bar.isExpanded?.()) bar.toggleExpanded();
+        return gamepadNav.enterCenter();
+      }
+      case "rightbar.fullscreen": {
+        const bar = ctx?.sidebarRight;
+        if (!bar?.isFullscreen) return false;
+        if (bar.isFullscreen()) bar.exitFullscreen?.();
+        else bar.enterFullscreen?.();
+        if (bar.isExpanded?.()) gamepadNav.enterRightbar();
+        else gamepadNav.enterCenter();
+        return true;
+      }
+      case "rightbar.tabPrev":
+      case "rightbar.tabNext":
+        if (gamepadNav.hasDom()) {
+          return gamepadNav.cycleRightbarTab(action === "rightbar.tabPrev" ? -1 : 1, false);
+        }
+        return nav.handle(action, msg);
+      case "app.summon":
+        return true;
+      default:
+        return gamepadNav.hasDom() ? gamepadNav.handle(action, msg) : nav.handle(action, msg);
+    }
+  }
+  function remember(key2) {
+    const id2 = key2?.pressId;
+    if (!Number.isSafeInteger(id2)) return;
+    if (key2.edge === "up") {
+      down.delete(id2);
+      stopBackRepeat(id2);
+      if (id2 === cyclingPress?.id) cyclingPress = null;
+      if (!down.size) blockedUntilRelease = false;
+      return;
+    }
+    if (key2.edge !== "down" || id2 <= highest) return;
+    highest = id2;
+    if (key2.buttonId) down.add(id2);
+    requests.refresh(key2);
+    if (blockedUntilRelease || id2 <= barrier || !foreground() || inSettings()) return;
+    presses.set(id2, {
+      session: getSessionId(),
+      foreground: key2.dshForeground === true,
+      ts: key2.ts,
+      button: key2.buttonId,
+      sampled: key2.source === "hid-poll"
+    });
+    if (presses.size > 64) presses.delete(presses.keys().next().value);
+  }
+  function validPress(msg) {
+    const id2 = msg.pressId;
+    if (cyclingPress && msg.physical && msg.phase === "repeat" && cyclingPress.id === id2 && cyclingPress.action === msg.action && down.has(id2) && cyclingPress.to === bridge.sessionId && !requests.isActive()) return true;
+    const press2 = presses.get(id2);
+    if (!press2 || id2 <= barrier || press2.button !== msg.buttonId || blockedUntilRelease) return false;
+    if (press2.sampled) {
+      if (!msg.sampled || msg.physical || requests.isActive() || state.overlayMode === "archive") return false;
+    } else if (!msg.physical) return false;
+    if (msg.firstPressId != null && presses.get(msg.firstPressId)?.button !== press2.button) return false;
+    if (requests.isActive() && (!press2.foreground || !Number.isFinite(press2.ts) || press2.ts <= barrierAt || Date.now() - press2.ts > 2e3)) return false;
+    return press2.session === getSessionId();
+  }
+  function handleServerEvent(msg) {
+    if (disposed || !msg) return;
+    if (msg.type === "input-reset" || msg.reset || msg.type === "device" && !msg.device?.connected) {
+      cyclingPress = null;
+      down.clear();
+      if (msg.reset) highest = 0;
+      if (msg.reset && requests.isActive()) blockPrevious();
+      else if (state.remoteActive || state.sessionNav || state.voice.state !== "idle" || presses.size) deactivateRemote();
+      else blockPrevious();
+    }
+    if (msg.type === "raw-key") return remember(msg.key);
+    if (msg.type === "snapshot-cancel" || msg.type === "remote-402-cancel" || msg.type === "direct-input-cancel") {
+      down.delete(msg.pressId);
+      stopBackRepeat(msg.pressId);
+      if (cyclingPress?.id === msg.pressId) cyclingPress = null;
+      presses.delete(msg.pressId);
+      if (!down.size) blockedUntilRelease = false;
+      return;
+    }
+    if (msg.type === "voice" || msg.action === "voice.doubleTap") {
+      if (inSettings()) {
+        voice.reset();
+        return;
+      }
+      if (state.overlayMode === "archive") return;
+      if (msg.state === "recording" || msg.action === "voice.doubleTap") {
+        if (!foreground()) return;
+        if (msg.pressId != null && !validPress(msg)) return;
+        patch({ remoteActive: true });
+        if (msg.state === "recording" && !requests.isActive()) gamepadNav.focusComposer();
+      }
+      if (requests.handleVoice(msg)) {
+        if (msg.state === "recording") patch({ voice: { ...emptyVoice(), state: "recording" } });
+        if (msg.state === "level") patch({ voice: { ...state.voice, level: msg.level } });
+        if (msg.state === "partial") patch({ voice: { ...state.voice, text: msg.text } });
+        if (terminalVoice.has(msg.state)) patch({ voice: emptyVoice() });
+        return;
+      }
+      return voice.handle(msg);
+    }
+    if (msg.type === "action") {
+      requests.refresh();
+      if (!validPress(msg)) return;
+      if (msg.phase === "repeat" && !/^(?:session\.(?:repeatPrev|repeatNext|prev|next)|context\.(?:up|down|left|right)|chat\.(?:scrollUp|scrollDown|linkNext|linkPrev)|rightbar\.tab(?:Prev|Next))$/.test(msg.action)) return;
+      runAction(msg.action, msg);
+    } else if (msg.type === "device" && msg.device) patch({ device: msg.device });
+    else if (msg.type === "stt" && msg.stt) patch({ stt: msg.stt });
+    else if (msg.type === "status-sync" && msg.status) {
+      patch({ device: msg.status.device || state.device, stt: msg.status.stt || state.stt });
+    }
+  }
+  function installDomGuards() {
+    if (!win?.addEventListener) return () => {
+    };
+    function leave(event) {
+      if (event.isTrusted === false || event.type !== "keydown" && event.target?.closest?.(".tvr-overlay-panel")) return;
+      if (event.type === "pointermove" && !event.movementX && !event.movementY) return;
+      cyclingPress = null;
+      if (state.remoteActive || presses.size || down.size || requests.isActive()) deactivateRemote();
+    }
+    const events = ["pointermove", "pointerdown", "wheel", "keydown", "blur"];
+    for (const event of events) win.addEventListener(event, leave, { capture: event !== "blur", passive: true });
+    return () => {
+      for (const event of events) win.removeEventListener(event, leave, event !== "blur");
+    };
+  }
+  return {
+    getState: () => state,
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    setBridge,
+    clearBridge,
+    getOverlayItems,
+    pickOverlay,
+    runAction,
+    handleServerEvent,
+    installDomGuards,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      stopBackRepeat();
+      clearRemoteNav();
+      requests.dispose();
+      voice.dispose();
+      sessions.dispose();
+      gamepadNav.dispose();
+      nav.dispose();
+      if (toastTimer !== null) clearTimer(toastTimer);
+      presses.clear();
+      down.clear();
+      listeners.clear();
+    }
+  };
+}
+
+// src/modules/tv-remote/client/voice-preview.js
+function nextVoicePreview(previous, event, foreground = true) {
+  if (!foreground) return null;
+  if (event.reset || event.type === "input-reset" || event.type === "device" && event.device?.connected === false) return null;
+  if (event.action === "voice.doubleTap") return { state: "preview", text: previous?.text || "" };
+  if (event.type !== "voice") return previous;
+  const { voiceId, state } = event;
+  if (state === "recording") return { voiceId, state, level: 0, text: "" };
+  if (!previous || previous.voiceId !== voiceId || !["recording", "finalizing"].includes(previous.state)) return previous;
+  switch (state) {
+    case "level":
+      return previous.state === "recording" ? { ...previous, level: Math.min(1, Math.max(0, Number(event.level) || 0) * 2.8) } : previous;
+    case "partial":
+      return { ...previous, text: String(event.text || "") };
+    case "finalizing":
+      return { ...previous, state, level: 0 };
+    case "polishing":
+      return { ...previous, state: "finalizing", text: String(event.text || "").trim() };
+    case "cancelled":
+      return null;
+    case "error":
+    case "unprepared":
+      return { state, error: String(event.error || "") };
+    case "final":
+      return {
+        state,
+        text: String(event.text ?? event.lastVoice?.text ?? "").trim(),
+        mic: event.mic ?? event.lastVoice?.mic,
+        packets: event.audioPackets ?? event.lastVoice?.audioPackets
+      };
+    default:
+      return previous;
+  }
+}
+
+// src/modules/tv-remote/client/remote-diagram.js
+var import_react5 = __toESM(require("react"), 1);
+
+// src/modules/tv-remote/client/callout-model.js
+var CALLOUT_GROUPS = Object.freeze([
+  // Left 6 callouts (leader lines terminate at x=4 inside 296x468 center SVG)
+  Object.freeze({ id: "dpad_ud", side: "left", buttons: ["dpad_up", "dpad_down"], labelY: 48, anchor: [124, 51], path: "M 124,51 L 96,48 L 4,48" }),
+  Object.freeze({ id: "dpad_left", side: "left", buttons: ["dpad_left"], labelY: 112, anchor: [99, 94], path: "M 99,94 L 68,112 L 4,112" }),
+  Object.freeze({ id: "back", side: "left", buttons: ["back"], labelY: 180, anchor: [101, 182], path: "M 101,182 L 70,180 L 4,180" }),
+  Object.freeze({ id: "home", side: "left", buttons: ["home"], labelY: 246, anchor: [101, 240], path: "M 101,240 L 70,246 L 4,246" }),
+  Object.freeze({ id: "youtube", side: "left", buttons: ["youtube"], labelY: 312, anchor: [101, 298], path: "M 101,298 L 70,312 L 4,312" }),
+  Object.freeze({ id: "power", side: "left", buttons: ["power"], labelY: 378, anchor: [101, 356], path: "M 101,356 L 70,378 L 4,378" }),
+  // Right 7 callouts (leader lines terminate at x=292 inside 296x468 center SVG)
+  Object.freeze({ id: "select", side: "right", buttons: ["select"], labelY: 42, anchor: [163, 79], path: "M 163,79 L 194,42 L 292,42" }),
+  Object.freeze({ id: "dpad_right", side: "right", buttons: ["dpad_right"], labelY: 102, anchor: [197, 94], path: "M 197,94 L 232,102 L 292,102" }),
+  Object.freeze({ id: "voice", side: "right", buttons: ["voice"], labelY: 162, anchor: [194, 176], path: "M 194,176 L 222,162 L 292,162" }),
+  Object.freeze({ id: "vol_ud", side: "right", buttons: ["vol_up", "vol_down"], labelY: 220, anchor: [222, 212], path: "M 222,212 L 252,220 L 292,220" }),
+  Object.freeze({ id: "mute", side: "right", buttons: ["mute"], labelY: 278, anchor: [195, 244], path: "M 195,244 L 232,278 L 292,278" }),
+  Object.freeze({ id: "netflix", side: "right", buttons: ["netflix"], labelY: 336, anchor: [195, 298], path: "M 195,298 L 232,336 L 292,336" }),
+  Object.freeze({ id: "input", side: "right", buttons: ["input"], labelY: 394, anchor: [195, 356], path: "M 195,356 L 232,394 L 292,394" })
+]);
+var LEFT_GROUPS = Object.freeze(CALLOUT_GROUPS.filter((g) => g.side === "left"));
+var RIGHT_GROUPS = Object.freeze(CALLOUT_GROUPS.filter((g) => g.side === "right"));
+function groupForButton(btnId) {
+  return CALLOUT_GROUPS.find((g) => g.buttons.includes(btnId)) || CALLOUT_GROUPS[0];
+}
+function shortActionLabel(action, t) {
+  if (!action || action === "none") return "";
+  const key2 = `tvRemote.short.${action}`;
+  const localized = t(key2);
+  if (localized && localized !== key2) return localized;
+  return t(`tvRemote.act.${action}`);
+}
+function summarizeSingle(id2, draft, t) {
+  if (draft.voiceButtonId !== "none" && draft.voiceButtonId === id2) {
+    return t("tvRemote.callout.voiceSummary");
+  }
+  const b = draft.bindings?.[id2] || DEFAULT_BINDINGS[id2] || {};
+  const parts = [];
+  if (b.short && b.short !== "none") parts.push(shortActionLabel(b.short, t));
+  if (b.long && b.long !== "none") parts.push(t("tvRemote.callout.longPrefix", { action: shortActionLabel(b.long, t) }));
+  if (b.double && b.double !== "none") parts.push(t("tvRemote.callout.doublePrefix", { action: shortActionLabel(b.double, t) }));
+  return parts.length ? parts.join(" \xB7 ") : t("tvRemote.callout.unbound");
+}
+function getCalloutTitle(group, draft, t) {
+  if (group.buttons.length === 1) return t(`tvRemote.btn.${group.buttons[0]}`);
+  return t(`tvRemote.callout.title.${group.id}`);
+}
+function summarizeCallout(group, draft, t) {
+  if (group.buttons.length === 1) {
+    return summarizeSingle(group.buttons[0], draft, t);
+  }
+  const [a, b] = group.buttons;
+  const hasVoice = draft.voiceButtonId === a || draft.voiceButtonId === b;
+  const ba = draft.bindings?.[a] || {};
+  const bb = draft.bindings?.[b] || {};
+  if (!hasVoice && group.id === "dpad_ud" && ba.short === "context.up" && ba.long === "context.scrollUp" && (ba.double || "none") === "none" && bb.short === "context.down" && bb.long === "context.scrollDown" && (bb.double || "none") === "none") {
+    return t("tvRemote.callout.dpadUdDefault");
+  }
+  if (!hasVoice && group.id === "vol_ud" && ba.short === "session.prev" && ba.long === "session.repeatPrev" && ba.double === "workspace.prev" && bb.short === "session.next" && bb.long === "session.repeatNext" && bb.double === "workspace.next") {
+    return t("tvRemote.callout.volUdDefault");
+  }
+  const symA = group.id === "dpad_ud" ? "\u2191" : "+";
+  const symB = group.id === "dpad_ud" ? "\u2193" : "\u2212";
+  return t("tvRemote.callout.pairSplit", {
+    a: symA,
+    b: symB,
+    sa: summarizeSingle(a, draft, t),
+    sb: summarizeSingle(b, draft, t)
+  });
+}
+
+// src/modules/tv-remote/client/remote-diagram.js
+var h5 = import_react5.default.createElement;
+var NORMAL_ACTIONS = REMOTE_ACTIONS.filter((a) => a !== "voice.ptt");
+var DPAD_PATHS = Object.freeze({
+  dpad_up: "M 112.6 58.6 A 50 50 0 0 1 183.4 58.6 L 163.6 78.4 A 22 22 0 0 0 132.4 78.4 Z",
+  dpad_right: "M 183.4 58.6 A 50 50 0 0 1 183.4 129.4 L 163.6 109.6 A 22 22 0 0 0 163.6 78.4 Z",
+  dpad_down: "M 183.4 129.4 A 50 50 0 0 1 112.6 129.4 L 132.4 109.6 A 22 22 0 0 0 163.6 109.6 Z",
+  dpad_left: "M 112.6 129.4 A 50 50 0 0 1 112.6 58.6 L 132.4 78.4 A 22 22 0 0 0 132.4 109.6 Z"
+});
+function CalloutEditorPopover({
+  group,
+  editingBtn,
+  setEditingBtn,
+  draft,
+  status,
+  disabled,
+  t,
+  onSaveBinding,
+  onSetVoiceButton,
+  onResetButton,
+  onArmLearn,
+  onClose
+}) {
+  const ref = (0, import_react5.useRef)(null);
+  const learning = status?.learnButtonId === editingBtn;
+  const isVoice = draft.voiceButtonId !== "none" && draft.voiceButtonId === editingBtn;
+  const binding = draft.bindings?.[editingBtn] || DEFAULT_BINDINGS[editingBtn] || {
+    mode: "press",
+    hold: "none",
+    short: "none",
+    long: "none",
+    double: "none",
+    allowBackground: false,
+    repeat: false
+  };
+  const stock = DEFAULT_BINDINGS[editingBtn] || {};
+  const canRepeat = !isVoice && binding.long === "none" && binding.double === "none";
+  const sideClass = group.side === "left" ? "anchor-right" : "anchor-left";
+  (0, import_react5.useLayoutEffect)(() => {
+    const el = ref.current;
+    if (!el) return;
+    const first = el.querySelector("select:enabled, button:enabled");
+    first?.focus?.({ preventScroll: true });
+  }, [editingBtn]);
+  (0, import_react5.useEffect)(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    const onDown = (e) => {
+      if (!ref.current || ref.current.contains(e.target)) return;
+      if (e.target.closest?.('[data-tvr-interactive="1"]')) return;
+      onClose();
+    };
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("pointerdown", onDown, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("pointerdown", onDown, true);
+    };
+  }, [onClose]);
+  return h5(
+    "div",
+    {
+      ref,
+      className: `tvr-popover ${sideClass}`,
+      role: "dialog",
+      "aria-label": t(`tvRemote.btn.${editingBtn}`)
+    },
+    h5(
+      "div",
+      { className: "tvr-popover-head" },
+      group.buttons.length > 1 ? h5(
+        "div",
+        { className: "tvr-pair-tabs", role: "tablist" },
+        group.buttons.map((btnId) => h5("button", {
+          key: btnId,
+          type: "button",
+          role: "tab",
+          className: `tvr-pair-tab${editingBtn === btnId ? " active" : ""}`,
+          "aria-selected": editingBtn === btnId,
+          onClick: () => setEditingBtn(btnId)
+        }, t(`tvRemote.btn.${btnId}`)))
+      ) : h5("strong", { className: "tvr-popover-title" }, t(`tvRemote.btn.${editingBtn}`)),
+      h5("button", {
+        type: "button",
+        className: "tvr-popover-close",
+        "aria-label": t("tvRemote.modal.cancel"),
+        onClick: onClose
+      }, "\xD7")
+    ),
+    h5(
+      "div",
+      { className: "tvr-popover-meta" },
+      isVoice ? h5("span", { className: "tvr-badge ok" }, t("tvRemote.callout.voiceBadge")) : h5("button", {
+        type: "button",
+        className: "tvr-btn-mini",
+        disabled,
+        onClick: () => onSetVoiceButton(editingBtn)
+      }, t("tvRemote.modal.setAsVoice")),
+      h5("button", {
+        type: "button",
+        className: "tvr-btn-mini",
+        disabled: disabled || draft.voiceButtonId === editingBtn && editingBtn !== "voice" || !isVoice && binding.short === stock.short && binding.long === stock.long && binding.double === stock.double && binding.allowBackground === stock.allowBackground && binding.repeat === stock.repeat,
+        onClick: () => onResetButton(editingBtn)
+      }, t("tvRemote.callout.resetOne"))
+    ),
+    isVoice ? h5(
+      "div",
+      { className: "tvr-popover-body" },
+      h5("p", { className: "tvr-popover-hint" }, t("tvRemote.callout.voiceHint")),
+      h5(
+        "label",
+        { className: "tvr-check-row" },
+        h5("input", {
+          type: "checkbox",
+          checked: Boolean(binding.allowBackground),
+          disabled,
+          onChange: (e) => onSaveBinding(editingBtn, "allowBackground", e.target.checked)
+        }),
+        h5("span", null, t("tvRemote.map.colBg"))
+      )
+    ) : h5(
+      "div",
+      { className: "tvr-popover-body" },
+      h5(
+        "label",
+        { className: "tvr-popover-field" },
+        h5("span", null, t("tvRemote.modal.shortPress")),
+        h5("select", {
+          value: binding.short || "none",
+          disabled,
+          onChange: (e) => onSaveBinding(editingBtn, "short", e.target.value)
+        }, NORMAL_ACTIONS.map((act) => h5("option", { key: act, value: act }, t(`tvRemote.act.${act}`))))
+      ),
+      h5(
+        "label",
+        { className: "tvr-popover-field" },
+        h5("span", null, t("tvRemote.modal.longPress")),
+        h5("select", {
+          value: binding.long || "none",
+          disabled,
+          onChange: (e) => onSaveBinding(editingBtn, "long", e.target.value)
+        }, NORMAL_ACTIONS.map((act) => h5("option", { key: act, value: act }, t(`tvRemote.act.${act}`))))
+      ),
+      h5(
+        "label",
+        { className: "tvr-popover-field" },
+        h5("span", null, t("tvRemote.modal.doubleClick")),
+        h5("select", {
+          value: binding.double || "none",
+          disabled,
+          onChange: (e) => onSaveBinding(editingBtn, "double", e.target.value)
+        }, NORMAL_ACTIONS.map((act) => h5("option", { key: act, value: act }, t(`tvRemote.act.${act}`))))
+      ),
+      h5(
+        "div",
+        { className: "tvr-popover-checks" },
+        h5(
+          "label",
+          { className: "tvr-check-row" },
+          h5("input", {
+            type: "checkbox",
+            checked: Boolean(binding.allowBackground),
+            disabled,
+            onChange: (e) => onSaveBinding(editingBtn, "allowBackground", e.target.checked)
+          }),
+          h5("span", null, t("tvRemote.map.colBg"))
+        ),
+        h5(
+          "label",
+          { className: "tvr-check-row" },
+          h5("input", {
+            type: "checkbox",
+            checked: Boolean(binding.repeat),
+            disabled: disabled || !canRepeat,
+            onChange: (e) => onSaveBinding(editingBtn, "repeat", e.target.checked)
+          }),
+          h5("span", null, t("tvRemote.callout.repeatShort"))
+        )
+      ),
+      h5(
+        "div",
+        { className: "tvr-popover-learn" },
+        h5("button", {
+          type: "button",
+          className: `tvr-btn-mini${learning ? " active" : ""}`,
+          disabled,
+          onClick: () => onArmLearn(learning ? null : editingBtn)
+        }, t(learning ? "tvRemote.map.cancelLearn" : "tvRemote.callout.learnSignal")),
+        learning && h5("span", { className: "tvr-muted", role: "status" }, t("tvRemote.map.learning")),
+        learning && status?.lastRawKey?.signature && h5("span", { className: "tvr-muted" }, status.lastRawKey.signature)
+      )
+    ),
+    editingBtn === "select" && (isVoice || binding.short !== "context.confirm" || binding.double !== "context.confirmDouble") && h5("p", { className: "tvr-popover-warn", role: "status" }, t("tvRemote.callout.okHint"))
+  );
+}
+function renderVoicePill(preview, t) {
+  if (!preview || preview.state === "idle") return null;
+  if (preview.state === "recording") {
+    const pct = Math.min(100, Math.round((Number(preview.level) || 0) * 100));
+    return h5(
+      "span",
+      { className: "tvr-voice-inline recording" },
+      h5("span", { className: "tvr-voice-inline-dot" }),
+      h5("span", null, preview.text ? preview.text.slice(-24) : t("tvRemote.hud.recording")),
+      h5(
+        "span",
+        { className: "tvr-voice-inline-bar" },
+        h5("span", { style: { width: `${Math.max(10, pct)}%` } })
+      )
+    );
+  }
+  if (preview.state === "finalizing") {
+    return h5("span", { className: "tvr-voice-inline" }, t("tvRemote.hud.finalizing"));
+  }
+  if (preview.state === "error") {
+    return h5("span", { className: "tvr-voice-inline error" }, preview.error || t("tvRemote.voice.testFailed"));
+  }
+  if (preview.state === "final" && preview.text) {
+    return h5(
+      "span",
+      { className: "tvr-voice-inline done", dir: "auto" },
+      t("tvRemote.callout.voicePreviewText", { text: preview.text.slice(0, 48) })
+    );
+  }
+  if (preview.state === "final" && !preview.text) {
+    return h5("span", { className: "tvr-voice-inline" }, t(preview.packets === 0 ? "tvRemote.voice.lastNoAudio" : "tvRemote.hud.noSpeech"));
+  }
+  return null;
+}
+function RemoteSvg({
+  draft,
+  connected,
+  recording,
+  recentBtnId,
+  hoveredGroupId,
+  editingBtn,
+  setHoveredGroupId,
+  onSelectButton,
+  t
+}) {
+  const editingGroupId = editingBtn ? groupForButton(editingBtn).id : null;
+  const recentGroupId = recentBtnId ? groupForButton(recentBtnId).id : null;
+  const voiceBtnId = draft.voiceButtonId || "voice";
+  const stateClasses = (id2, base = "") => {
+    const cls = base ? [base] : [];
+    if (editingBtn === id2) cls.push("is-selected");
+    if (recentBtnId === id2) cls.push("is-live");
+    if (recording && voiceBtnId === id2) cls.push("is-recording");
+    return cls.join(" ");
+  };
+  const hitProps = (id2, groupId) => ({
+    role: "button",
+    tabIndex: 0,
+    "data-tvr-interactive": "1",
+    "data-btn-id": id2,
+    "aria-label": t(`tvRemote.btn.${id2}`),
+    "aria-pressed": editingBtn === id2,
+    onMouseEnter: () => setHoveredGroupId(groupId),
+    onMouseLeave: () => setHoveredGroupId((cur) => cur === groupId ? null : cur),
+    onClick: () => onSelectButton(id2),
+    onKeyDown: (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onSelectButton(id2);
+      }
+    }
+  });
+  const renderCalloutLines = (group) => {
+    const active = editingGroupId === group.id || hoveredGroupId === group.id;
+    const live = recentGroupId === group.id || recording && group.buttons.includes(voiceBtnId);
+    const isVoiceRec = recording && group.buttons.includes(voiceBtnId);
+    const [ax, ay] = group.anchor;
+    const endX = group.side === "left" ? 4 : 292;
+    const cls = `tvr-leader${active ? " is-active" : ""}${live ? " is-live" : ""}${isVoiceRec ? " is-recording" : ""}`;
+    return h5(
+      "g",
+      { key: group.id, className: cls },
+      h5("path", { className: "tvr-leader-path", d: group.path, fill: "none" }),
+      h5("circle", { className: "tvr-leader-halo", cx: ax, cy: ay, r: active || live ? 5.5 : 3.6 }),
+      h5("circle", { className: "tvr-leader-dot", cx: ax, cy: ay, r: 1.85 }),
+      h5("circle", { className: "tvr-leader-end", cx: endX, cy: group.labelY, r: 2 })
+    );
+  };
+  const isVoiceCap = (id2) => voiceBtnId === id2;
+  const capFill = (id2) => isVoiceCap(id2) ? "url(#tvr-black-cap)" : "url(#tvr-white-cap)";
+  const iconStroke = (id2) => isVoiceCap(id2) ? "#f5f6f8" : "#58606d";
+  return h5(
+    "svg",
+    {
+      className: "tvr-remote-svg",
+      viewBox: "0 0 296 468",
+      role: "group",
+      "aria-label": t("tvRemote.callout.diagramLabel")
+    },
+    h5(
+      "defs",
+      null,
+      h5(
+        "linearGradient",
+        { id: "tvr-shell-grad", x1: "0%", y1: "0%", x2: "100%", y2: "100%" },
+        h5("stop", { offset: "0%", stopColor: "#ffffff" }),
+        h5("stop", { offset: "38%", stopColor: "#f5f6f8" }),
+        h5("stop", { offset: "78%", stopColor: "#eaedf1" }),
+        h5("stop", { offset: "100%", stopColor: "#dde1e7" })
+      ),
+      h5(
+        "linearGradient",
+        { id: "tvr-shell-edge", x1: "0%", y1: "0%", x2: "100%", y2: "0%" },
+        h5("stop", { offset: "0%", stopColor: "#ffffff", stopOpacity: "0.95" }),
+        h5("stop", { offset: "50%", stopColor: "#e4e7ec", stopOpacity: "0.45" }),
+        h5("stop", { offset: "100%", stopColor: "#b9c0cc", stopOpacity: "0.85" })
+      ),
+      h5(
+        "radialGradient",
+        { id: "tvr-dpad-bowl", cx: "50%", cy: "46%", r: "56%" },
+        h5("stop", { offset: "0%", stopColor: "#f8f9fb" }),
+        h5("stop", { offset: "62%", stopColor: "#e8ebf0" }),
+        h5("stop", { offset: "92%", stopColor: "#d7dbe2" }),
+        h5("stop", { offset: "100%", stopColor: "#cfd4dc" })
+      ),
+      h5(
+        "linearGradient",
+        { id: "tvr-ok-cap", x1: "20%", y1: "0%", x2: "80%", y2: "100%" },
+        h5("stop", { offset: "0%", stopColor: "#ffffff" }),
+        h5("stop", { offset: "100%", stopColor: "#e4e7ed" })
+      ),
+      h5(
+        "linearGradient",
+        { id: "tvr-white-cap", x1: "18%", y1: "0%", x2: "82%", y2: "100%" },
+        h5("stop", { offset: "0%", stopColor: "#ffffff" }),
+        h5("stop", { offset: "100%", stopColor: "#e7eaef" })
+      ),
+      h5(
+        "linearGradient",
+        { id: "tvr-black-cap", x1: "20%", y1: "0%", x2: "80%", y2: "100%" },
+        h5("stop", { offset: "0%", stopColor: "#373b44" }),
+        h5("stop", { offset: "45%", stopColor: "#20232a" }),
+        h5("stop", { offset: "100%", stopColor: "#121418" })
+      ),
+      h5(
+        "linearGradient",
+        { id: "tvr-rocker-grad", x1: "0%", y1: "0%", x2: "100%", y2: "0%" },
+        h5("stop", { offset: "0%", stopColor: "#d5dae2" }),
+        h5("stop", { offset: "45%", stopColor: "#f4f6f9" }),
+        h5("stop", { offset: "100%", stopColor: "#cbd0d8" })
+      ),
+      h5(
+        "radialGradient",
+        { id: "tvr-stage-glow", cx: "50%", cy: "50%", r: "50%" },
+        h5("stop", { offset: "0%", stopColor: "#ffffff", stopOpacity: "0.075" }),
+        h5("stop", { offset: "48%", stopColor: "#60a5fa", stopOpacity: "0.03" }),
+        h5("stop", { offset: "100%", stopColor: "#000000", stopOpacity: "0" })
+      ),
+      h5(
+        "filter",
+        { id: "tvr-body-shadow", x: "-34%", y: "-14%", width: "168%", height: "134%" },
+        h5("feDropShadow", { dx: "0", dy: "20", stdDeviation: "16", floodColor: "#000000", floodOpacity: "0.72" }),
+        h5("feDropShadow", { dx: "0", dy: "4", stdDeviation: "4", floodColor: "#000000", floodOpacity: "0.46" })
+      ),
+      h5(
+        "filter",
+        { id: "tvr-cap-shadow", x: "-30%", y: "-30%", width: "160%", height: "170%" },
+        h5("feDropShadow", { dx: "0", dy: "2", stdDeviation: "1.8", floodColor: "#222834", floodOpacity: "0.18" })
+      ),
+      h5(
+        "filter",
+        { id: "tvr-led-green", x: "-200%", y: "-200%", width: "500%", height: "500%" },
+        h5("feGaussianBlur", { stdDeviation: "2.2", result: "blur" }),
+        h5("feMerge", null, h5("feMergeNode", { in: "blur" }), h5("feMergeNode", { in: "SourceGraphic" }))
+      )
+    ),
+    // Subtle studio backlight behind the snow-white body
+    h5("ellipse", { cx: 148, cy: 234, rx: 126, ry: 222, fill: "url(#tvr-stage-glow)", pointerEvents: "none" }),
+    // Side volume rocker behind right shell contour
+    h5(
+      "g",
+      { className: "tvr-svg-rocker" },
+      h5("rect", { x: 214, y: 176, width: 7.5, height: 72, rx: 3.75, fill: "url(#tvr-rocker-grad)", stroke: "#b8bec9", strokeWidth: "0.7" }),
+      h5("rect", {
+        ...hitProps("vol_up", "vol_ud"),
+        className: stateClasses("vol_up", "tvr-svg-btn tvr-rocker-hit"),
+        x: 212,
+        y: 175,
+        width: 11,
+        height: 36,
+        rx: 3.5
+      }),
+      h5("rect", {
+        ...hitProps("vol_down", "vol_ud"),
+        className: stateClasses("vol_down", "tvr-svg-btn tvr-rocker-hit"),
+        x: 212,
+        y: 213,
+        width: 11,
+        height: 36,
+        rx: 3.5
+      }),
+      h5("line", { x1: 214.5, y1: 212, x2: 221, y2: 212, stroke: "#b6bcc6", strokeWidth: "0.8" })
+    ),
+    // Main Chromecast Snow White capsule body
+    h5(
+      "g",
+      { filter: "url(#tvr-body-shadow)" },
+      h5("rect", {
+        x: 80,
+        y: 16,
+        width: 136,
+        height: 436,
+        rx: 68,
+        fill: "url(#tvr-shell-grad)",
+        stroke: "url(#tvr-shell-edge)",
+        strokeWidth: "1.2"
+      })
+    ),
+    // Subtle inner specular rim
+    h5("rect", {
+      x: 83.5,
+      y: 19.5,
+      width: 129,
+      height: 429,
+      rx: 64.5,
+      fill: "none",
+      stroke: "rgba(255,255,255,0.65)",
+      strokeWidth: "1"
+    }),
+    // Concave D-pad dish
+    h5("circle", { cx: 148, cy: 94, r: 50, fill: "url(#tvr-dpad-bowl)", stroke: "#d2d6de", strokeWidth: "1" }),
+    h5("circle", { cx: 148, cy: 94, r: 48.5, fill: "none", stroke: "rgba(255,255,255,0.75)", strokeWidth: "0.8" }),
+    ["dpad_up", "dpad_down", "dpad_left", "dpad_right"].map((dir) => h5("path", {
+      key: dir,
+      ...hitProps(dir, dir === "dpad_up" || dir === "dpad_down" ? "dpad_ud" : dir),
+      className: stateClasses(dir, "tvr-svg-btn tvr-dpad-wedge"),
+      d: DPAD_PATHS[dir]
+    })),
+    // Tactile D-pad micro-dots
+    h5("circle", { cx: 148, cy: 59, r: 1.8, fill: "#9aa2af", pointerEvents: "none" }),
+    h5("circle", { cx: 148, cy: 129, r: 1.8, fill: "#9aa2af", pointerEvents: "none" }),
+    h5("circle", { cx: 113, cy: 94, r: 1.8, fill: "#9aa2af", pointerEvents: "none" }),
+    h5("circle", { cx: 183, cy: 94, r: 1.8, fill: "#9aa2af", pointerEvents: "none" }),
+    // Center convex OK button
+    h5(
+      "g",
+      { ...hitProps("select", "select"), className: stateClasses("select", "tvr-svg-btn") },
+      h5("circle", { cx: 148, cy: 94, r: 21, fill: isVoiceCap("select") ? "url(#tvr-black-cap)" : "url(#tvr-ok-cap)", stroke: isVoiceCap("select") ? "#1c1f25" : "#cfd4dc", strokeWidth: "1", filter: "url(#tvr-cap-shadow)" }),
+      h5("circle", { cx: 148, cy: 94, r: 19.5, fill: "none", stroke: isVoiceCap("select") ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.85)", strokeWidth: "0.8" }),
+      isVoiceCap("select") && h5("path", {
+        d: "M148 86 a3 3 0 0 1 3 3 v5 a3 3 0 0 1 -6 0 v-5 a3 3 0 0 1 3 -3 z M142.5 93.5 a5.5 5.5 0 0 0 11 0 M148 99 v3.5",
+        fill: "none",
+        stroke: "#f5f6f8",
+        strokeWidth: "1.5",
+        strokeLinecap: "round"
+      })
+    ),
+    // Row 1: Back (left) + Voice (right, obsidian black)
+    h5(
+      "g",
+      { ...hitProps("back", "back"), className: stateClasses("back", "tvr-svg-btn") },
+      h5("circle", { cx: 120, cy: 182, r: 19, fill: capFill("back"), stroke: isVoiceCap("back") ? "#1c1f25" : "#d2d6de", strokeWidth: "0.9", filter: "url(#tvr-cap-shadow)" }),
+      h5("path", { d: "M126 182 H114.5 M119 177.5 L114.2 182 L119 186.5", fill: "none", stroke: iconStroke("back"), strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" })
+    ),
+    h5(
+      "g",
+      { ...hitProps("voice", "voice"), className: stateClasses("voice", "tvr-svg-btn") },
+      h5("circle", { cx: 176, cy: 182, r: 19, fill: capFill("voice"), stroke: isVoiceCap("voice") ? "#181a20" : "#d2d6de", strokeWidth: "0.9", filter: "url(#tvr-cap-shadow)" }),
+      h5("circle", { cx: 176, cy: 182, r: 17.5, fill: "none", stroke: isVoiceCap("voice") ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.8)", strokeWidth: "0.8" }),
+      // Minimal Google Assistant dots / mic mark
+      h5("path", { d: "M176 174.5 a2.8 2.8 0 0 1 2.8 2.8 v4.5 a2.8 2.8 0 0 1 -5.6 0 v-4.5 a2.8 2.8 0 0 1 2.8 -2.8 z M170.8 181.2 a5.2 5.2 0 0 0 10.4 0 M176 186.5 v3", fill: "none", stroke: iconStroke("voice"), strokeWidth: "1.5", strokeLinecap: "round" })
+    ),
+    // Row 2: Home (left) + Mute (right)
+    h5(
+      "g",
+      { ...hitProps("home", "home"), className: stateClasses("home", "tvr-svg-btn") },
+      h5("circle", { cx: 120, cy: 240, r: 19, fill: capFill("home"), stroke: isVoiceCap("home") ? "#1c1f25" : "#d2d6de", strokeWidth: "0.9", filter: "url(#tvr-cap-shadow)" }),
+      h5("path", { d: "M113 240.5 L120 234 L127 240.5 M115.2 239.2 V246 H124.8 V239.2", fill: "none", stroke: iconStroke("home"), strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" })
+    ),
+    h5(
+      "g",
+      { ...hitProps("mute", "mute"), className: stateClasses("mute", "tvr-svg-btn") },
+      h5("circle", { cx: 176, cy: 240, r: 19, fill: capFill("mute"), stroke: isVoiceCap("mute") ? "#1c1f25" : "#d2d6de", strokeWidth: "0.9", filter: "url(#tvr-cap-shadow)" }),
+      h5("path", { d: "M169.5 238 H172.3 L176.2 234.8 V245.2 L172.3 242 H169.5 Z M179.2 237.6 L183.4 242.4 M183.4 237.6 L179.2 242.4", fill: "none", stroke: iconStroke("mute"), strokeWidth: "1.4", strokeLinecap: "round", strokeLinejoin: "round" })
+    ),
+    // Row 3: YouTube (left) + Netflix (right) pill buttons
+    h5(
+      "g",
+      { ...hitProps("youtube", "youtube"), className: stateClasses("youtube", "tvr-svg-btn") },
+      h5("circle", { cx: 120, cy: 298, r: 19, fill: capFill("youtube"), stroke: isVoiceCap("youtube") ? "#1c1f25" : "#d2d6de", strokeWidth: "0.9", filter: "url(#tvr-cap-shadow)" }),
+      h5("rect", { x: 110.5, y: 291.5, width: 19, height: 13, rx: 3.5, fill: isVoiceCap("youtube") ? "#f5f6f8" : "#2a2e35" }),
+      h5("path", { d: "M118 294.7 L123.6 298 L118 301.3 Z", fill: isVoiceCap("youtube") ? "#1b1d22" : "#ffffff" })
+    ),
+    h5(
+      "g",
+      { ...hitProps("netflix", "netflix"), className: stateClasses("netflix", "tvr-svg-btn") },
+      h5("circle", { cx: 176, cy: 298, r: 19, fill: capFill("netflix"), stroke: isVoiceCap("netflix") ? "#1c1f25" : "#d2d6de", strokeWidth: "0.9", filter: "url(#tvr-cap-shadow)" }),
+      h5("path", { d: "M171.2 304.5 V291.5 H174.1 L178.1 299.6 V291.5 H180.8 V304.5 H178 L173.9 296.4 V304.5 Z", fill: "#d62828" })
+    ),
+    // Row 4: Power (left) + Input (right)
+    h5(
+      "g",
+      { ...hitProps("power", "power"), className: stateClasses("power", "tvr-svg-btn") },
+      h5("circle", { cx: 120, cy: 356, r: 19, fill: capFill("power"), stroke: isVoiceCap("power") ? "#1c1f25" : "#d2d6de", strokeWidth: "0.9", filter: "url(#tvr-cap-shadow)" }),
+      h5("path", { d: "M120 349.5 V355.5 M115.6 352.2 A 6 6 0 1 0 124.4 352.2", fill: "none", stroke: iconStroke("power"), strokeWidth: "1.5", strokeLinecap: "round" })
+    ),
+    h5(
+      "g",
+      { ...hitProps("input", "input"), className: stateClasses("input", "tvr-svg-btn") },
+      h5("circle", { cx: 176, cy: 356, r: 19, fill: capFill("input"), stroke: isVoiceCap("input") ? "#1c1f25" : "#d2d6de", strokeWidth: "0.9", filter: "url(#tvr-cap-shadow)" }),
+      h5("rect", { x: 169.5, y: 350.5, width: 13, height: 11, rx: 2, fill: "none", stroke: iconStroke("input"), strokeWidth: "1.4" }),
+      h5("path", { d: "M167.8 356 H175.6 M173.2 353.6 L175.8 356 L173.2 358.4", fill: "none", stroke: iconStroke("input"), strokeWidth: "1.35", strokeLinecap: "round", strokeLinejoin: "round" })
+    ),
+    // Subtle Google G mark + status LED pinhole
+    h5("circle", { cx: 148, cy: 398, r: 3.5, fill: "none", stroke: "#b9c0cc", strokeWidth: "1.2" }),
+    h5("line", { x1: 148, y1: 398, x2: 151.6, y2: 398, stroke: "#b9c0cc", strokeWidth: "1.2", strokeLinecap: "round" }),
+    h5("circle", {
+      cx: 148,
+      cy: 422,
+      r: 2.3,
+      fill: recording ? "#3b82f6" : connected ? "#22c55e" : "#c6ccd6",
+      filter: recording || connected ? "url(#tvr-led-green)" : void 0,
+      className: recording ? "tvr-led-pulse" : void 0
+    }),
+    // Non-crossing callout leader lines on top so anchor dots remain crisp
+    h5(
+      "g",
+      { className: "tvr-leaders", pointerEvents: "none" },
+      CALLOUT_GROUPS.map(renderCalloutLines)
+    )
+  );
+}
+function RemoteCalloutDiagram({
+  draft,
+  status,
+  preview,
+  disabled,
+  t,
+  onSaveBinding,
+  onSetVoiceButton,
+  onResetButton,
+  onArmLearn
+}) {
+  const [editingBtn, setEditingBtn] = (0, import_react5.useState)(null);
+  const [hoveredGroupId, setHoveredGroupId] = (0, import_react5.useState)(null);
+  const [flashBtnId, setFlashBtnId] = (0, import_react5.useState)(null);
+  const seenRawTs = (0, import_react5.useRef)(status?.lastRawKey?.ts ?? null);
+  const seenLastBtn = (0, import_react5.useRef)(status?.pairStatus?.last ?? null);
+  const lastRawTs = status?.lastRawKey?.ts ?? null;
+  const lastRawBtn = status?.lastRawKey?.buttonId ?? null;
+  const pairLast = status?.pairStatus?.last ?? null;
+  (0, import_react5.useEffect)(() => {
+    let nextBtn = null;
+    if (lastRawTs !== null && lastRawTs !== seenRawTs.current) {
+      seenRawTs.current = lastRawTs;
+      if (REMOTE_BUTTON_IDS.includes(lastRawBtn)) nextBtn = lastRawBtn;
+    }
+    if (pairLast !== seenLastBtn.current) {
+      seenLastBtn.current = pairLast;
+      if (!nextBtn && pairLast && REMOTE_BUTTON_IDS.includes(pairLast)) nextBtn = pairLast;
+    }
+    if (!nextBtn) return;
+    setFlashBtnId(nextBtn);
+    const timer = setTimeout(() => {
+      setFlashBtnId((cur) => cur === nextBtn ? null : cur);
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [lastRawTs, lastRawBtn, pairLast]);
+  const dev = status?.device || {};
+  const recording = Boolean(status?.recording || preview?.state === "recording");
+  const recentBtnId = status?.pairStatus?.held || flashBtnId || null;
+  const voiceBtnId = draft.voiceButtonId || "voice";
+  const editingGroup = editingBtn ? groupForButton(editingBtn) : null;
+  const openGroup = (group) => {
+    setEditingBtn((cur) => {
+      if (cur && group.buttons.includes(cur)) return null;
+      return group.buttons[0];
+    });
+  };
+  const selectButton = (btnId) => {
+    if (!REMOTE_BUTTON_IDS.includes(btnId)) return;
+    setEditingBtn((cur) => cur === btnId ? null : btnId);
+  };
+  const closeEditor = () => {
+    if (status?.learnButtonId) onArmLearn(null);
+    setEditingBtn(null);
+  };
+  const renderCallout = (group) => {
+    const isEditing = Boolean(editingGroup && editingGroup.id === group.id);
+    const isHovered = hoveredGroupId === group.id;
+    const isLive = recentBtnId && group.buttons.includes(recentBtnId);
+    const ownsVoice = group.buttons.includes(voiceBtnId);
+    const cls = `tvr-callout ${group.side}${isEditing ? " is-active" : ""}${isHovered ? " is-hover" : ""}${isLive ? " is-live" : ""}${ownsVoice && recording ? " is-recording" : ""}`;
+    return h5(
+      "div",
+      {
+        key: group.id,
+        className: cls,
+        style: { top: `${group.labelY}px` }
+      },
+      h5(
+        "button",
+        {
+          type: "button",
+          className: "tvr-callout-btn",
+          "data-tvr-interactive": "1",
+          "data-callout-id": group.id,
+          "aria-expanded": isEditing,
+          onMouseEnter: () => setHoveredGroupId(group.id),
+          onMouseLeave: () => setHoveredGroupId((cur) => cur === group.id ? null : cur),
+          onClick: () => openGroup(group)
+        },
+        h5("span", { className: "tvr-callout-title" }, getCalloutTitle(group, draft, t)),
+        h5("span", { className: "tvr-callout-desc" }, summarizeCallout(group, draft, t))
+      ),
+      ownsVoice && renderVoicePill(preview, t)
+    );
+  };
+  return h5(
+    "div",
+    { className: `tvr-diagram${disabled ? " is-disabled" : ""}` },
+    h5("div", { className: "tvr-callout-col left" }, LEFT_GROUPS.map(renderCallout)),
+    h5(
+      "div",
+      { className: "tvr-diagram-center" },
+      h5(RemoteSvg, {
+        draft,
+        connected: Boolean(dev.connected),
+        recording,
+        recentBtnId,
+        hoveredGroupId,
+        editingBtn,
+        setHoveredGroupId,
+        onSelectButton: selectButton,
+        t
+      })
+    ),
+    h5("div", { className: "tvr-callout-col right" }, RIGHT_GROUPS.map(renderCallout)),
+    editingBtn && editingGroup && h5(CalloutEditorPopover, {
+      group: editingGroup,
+      editingBtn,
+      setEditingBtn,
+      draft,
+      status,
+      disabled,
+      t,
+      onSaveBinding,
+      onSetVoiceButton,
+      onResetButton,
+      onArmLearn,
+      onClose: closeEditor
+    })
+  );
+}
+
+// src/modules/tv-remote/client/hud.css
+var hud_default = `.tvr-hud-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 20px;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.tvr-voice-banner {
+  pointer-events: none;
+  max-width: min(680px, 92vw);
+  min-width: 240px;
+  margin-bottom: 84px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent);
+  background: var(--dsw-alias-bg-layer-1, #141821);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tvr-voice-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tvr-voice-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--dsw-alias-state-error-primary);
+  flex: none;
+}
+
+.tvr-voice-meter {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  overflow: hidden;
+}
+
+.tvr-voice-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--dsw-alias-brand-primary);
+  transition: width 80ms linear;
+}
+
+.tvr-voice-text {
+  font-size: 17px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.tvr-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--dsw-alias-label-primary);
+  color: var(--dsw-alias-bg-base);
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.tvr-pill {
+  position: fixed;
+  top: auto;
+  bottom: 14px;
+  right: 18px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-bg-layer-1, #141821);
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  pointer-events: none;
+}
+
+.tvr-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 36%, transparent);
+}
+
+.tvr-overlay-panel {
+  width: min(520px, 90vw);
+  max-height: 76vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--dsw-alias-bg-layer-1, #141821);
+  color: var(--dsw-alias-label-primary);
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--dsw-alias-label-primary) 32%, transparent);
+  overflow: hidden;
+}
+
+.tvr-overlay-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-weight: 600;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.tvr-overlay-meta {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.72;
+}
+
+.tvr-overlay-list {
+  padding: 8px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tvr-overlay-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tvr-overlay-item.selected {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, transparent);
+  outline: 2px solid var(--dsw-alias-brand-primary);
+}
+
+.tvr-focus {
+  position: fixed;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 2px solid var(--dsw-alias-brand-primary);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);
+}
+.tvr-focus[data-glide="1"] {
+  transition:
+    top 90ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 90ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 90ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 90ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 90ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tvr-focus.anchor {
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 80%, transparent);
+}
+.tvr-focus.recording {
+  border: 1.5px solid rgba(96, 165, 250, 0.9);
+  background: radial-gradient(
+    120% 140% at 50% 100%,
+    rgba(59, 130, 246, 0.085) 0%,
+    rgba(96, 165, 250, 0.025) 65%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 14px 1px rgba(59, 130, 246, 0.34),
+    0 0 30px 4px rgba(96, 165, 250, 0.16),
+    inset 0 0 14px rgba(96, 165, 250, 0.10);
+  animation: tvr-record-breathe 2.6s ease-in-out infinite;
+}
+.tvr-focus.recording::before,
+.tvr-focus.recording::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1.25px solid rgba(125, 185, 255, 0.52);
+  box-shadow: 0 0 14px 1px rgba(96, 165, 250, 0.24);
+  opacity: 0;
+  animation: tvr-record-ripple 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+.tvr-focus.recording::after {
+  animation-delay: -1.3s;
+}
+.tvr-focus.finalizing {
+  border: 1.5px solid rgba(96, 165, 250, 0.72);
+  background: rgba(59, 130, 246, 0.035);
+  box-shadow:
+    0 0 10px 1px rgba(59, 130, 246, 0.22),
+    0 0 22px 2px rgba(96, 165, 250, 0.10);
+}
+@keyframes tvr-record-breathe {
+  0%, 100% {
+    border-color: rgba(96, 165, 250, 0.82);
+    box-shadow:
+      0 0 12px 1px rgba(59, 130, 246, 0.28),
+      0 0 26px 3px rgba(96, 165, 250, 0.13),
+      inset 0 0 12px rgba(96, 165, 250, 0.08);
+  }
+  50% {
+    border-color: rgba(147, 197, 253, 0.96);
+    box-shadow:
+      0 0 18px 2px rgba(59, 130, 246, 0.42),
+      0 0 38px 6px rgba(96, 165, 250, 0.20),
+      inset 0 0 16px rgba(147, 197, 253, 0.13);
+  }
+}
+@keyframes tvr-record-ripple {
+  0% {
+    inset: -1px;
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.52;
+  }
+  100% {
+    inset: -9px;
+    opacity: 0;
+  }
+}
+.tvr-overlay-header { overflow-wrap: anywhere; gap: 12px; }
+.tvr-overlay-item { flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tvr-focus[data-glide="1"] {
+    transition: none;
+  }
+  .tvr-focus.recording,
+  .tvr-focus.recording::before,
+  .tvr-focus.recording::after {
+    animation: none;
+  }
+  .tvr-focus.recording::before,
+  .tvr-focus.recording::after {
+    display: none;
+  }
+}
+`;
+
+// src/modules/tv-remote/client/settings.css
+var settings_default4 = ".tvr-settings {\n  margin: 8px 0 18px;\n  padding: 14px 16px;\n  border-radius: 14px;\n  border: 1px solid color-mix(in srgb, currentColor 11%, transparent);\n  background: color-mix(in srgb, currentColor 2.5%, transparent);\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  font-size: 13px;\n  min-width: 0;\n}\n\n.tvr-topbar {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 12px;\n}\n\n.tvr-open-diagram-btn {\n  flex: none;\n}\n\n.tvr-ai-toggle.is-on {\n  border-color: color-mix(in srgb, #3b82f6 55%, transparent);\n  background: color-mix(in srgb, #3b82f6 14%, transparent);\n  color: #60a5fa;\n}\n\n.tvr-ai-config-row {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px 14px;\n  min-width: 0;\n}\n\n.tvr-ai-model-group {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n  max-width: 100%;\n}\n\n.tvr-ai-model-select {\n  max-width: min(320px, 100%);\n}\n\n.tvr-glossary-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex: 1 1 240px;\n  min-width: 0;\n}\n\n.tvr-glossary-label {\n  flex: none;\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n}\n\n.tvr-glossary-input {\n  flex: 1;\n  min-width: 0;\n  height: 28px;\n  padding: 0 9px;\n  border-radius: 7px;\n  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);\n  background: var(--dsw-alias-bg-layer-1);\n  color: inherit;\n  font-size: 12px;\n}\n\n.tvr-diagram-modal {\n  width: min(880px, calc(100vw - 32px));\n  max-width: none;\n  max-height: none;\n  margin: auto;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-primary);\n  overflow: visible;\n}\n\n.tvr-diagram-modal:not([open]) {\n  display: none;\n}\n\n.tvr-diagram-modal::backdrop {\n  background: rgba(0, 0, 0, 0.74);\n  backdrop-filter: blur(8px);\n}\n\n.tvr-diagram-modal-surface {\n  color-scheme: dark;\n  width: 100%;\n  max-height: calc(100vh - 32px);\n  overflow-y: auto;\n  overflow-x: hidden;\n  box-sizing: border-box;\n  padding: 18px 26px 24px;\n  border-radius: 18px;\n  border: 1px solid rgba(255, 255, 255, 0.11);\n  background: radial-gradient(ellipse 360px 460px at 50% 54%, #151a24 0%, #0b0d12 58%, #07080b 100%);\n  color: #f1f5f9;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 32px 80px rgba(0, 0, 0, 0.78);\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  container-type: inline-size;\n}\n\n.tvr-diagram-modal-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 8px 12px;\n  padding-bottom: 13px;\n  border-bottom: 1px solid rgba(255, 255, 255, 0.08);\n}\n\n.tvr-diagram-modal-title-col {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  min-width: 0;\n}\n\n.tvr-diagram-modal-title-wrap {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px 10px;\n  min-width: 0;\n}\n\n.tvr-diagram-modal-title {\n  font-size: 15px;\n  font-weight: 600;\n  color: #f8fafc;\n  letter-spacing: 0.01em;\n}\n\n.tvr-diagram-modal-hint {\n  font-size: 11.5px;\n  color: #737d8f;\n}\n\n.tvr-diagram-modal-surface .tvr-conn-pill {\n  background: rgba(255, 255, 255, 0.07);\n  color: #94a3b8;\n  border: 1px solid rgba(255, 255, 255, 0.08);\n}\n\n.tvr-diagram-modal-surface .tvr-conn-pill.ok {\n  background: rgba(16, 185, 129, 0.14);\n  color: #34d399;\n  border-color: rgba(52, 211, 153, 0.28);\n}\n\n.tvr-diagram-modal-surface .tvr-badge {\n  background: rgba(255, 255, 255, 0.07);\n  color: #cbd5e1;\n  border: 1px solid rgba(255, 255, 255, 0.08);\n}\n\n.tvr-modal-reset-btn {\n  height: 28px;\n  padding: 0 11px;\n  border-radius: 7px;\n  font-size: 12px;\n  border: 1px solid rgba(255, 255, 255, 0.13);\n  background: rgba(255, 255, 255, 0.045);\n  color: #cbd5e1;\n}\n\n.tvr-modal-reset-btn:hover:not(:disabled) {\n  background: rgba(255, 255, 255, 0.1);\n  color: #f8fafc;\n  border-color: rgba(255, 255, 255, 0.22);\n}\n\n.tvr-diagram-modal-surface .tvr-popover-close {\n  width: 28px;\n  height: 28px;\n  border-radius: 7px;\n  color: #94a3b8;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.tvr-diagram-modal-surface .tvr-popover-close:hover {\n  background: rgba(255, 255, 255, 0.1);\n  color: #f8fafc;\n}\n\n.tvr-diagram-modal-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  flex: none;\n}\n\n.tvr-diagram-modal-body {\n  min-width: 0;\n  width: 100%;\n}\n\n.tvr-topbar-group {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px 8px;\n  min-width: 0;\n}\n\n.tvr-pill-select {\n  height: 28px;\n  max-width: min(260px, 100%);\n  padding: 0 9px;\n  border-radius: 8px;\n  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);\n  background: var(--dsw-alias-bg-layer-1);\n  color: inherit;\n  font-size: 12px;\n  min-width: 0;\n  cursor: pointer;\n}\n\n.tvr-pill-select:disabled {\n  opacity: 0.55;\n  cursor: default;\n}\n\n.tvr-conn-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 999px;\n  font-size: 11px;\n  color: var(--dsw-alias-label-secondary);\n  background: color-mix(in srgb, currentColor 6%, transparent);\n  white-space: nowrap;\n}\n\n.tvr-conn-pill.ok {\n  color: var(--dsw-alias-state-success-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);\n}\n\n.tvr-status-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: currentColor;\n  flex: none;\n}\n\n.tvr-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 2px 8px;\n  border-radius: 999px;\n  font-size: 11px;\n  background: color-mix(in srgb, currentColor 8%, transparent);\n  white-space: nowrap;\n}\n\n.tvr-badge.ok {\n  color: var(--dsw-alias-state-success-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);\n}\n\n.tvr-btn,\n.tvr-btn-mini {\n  height: 28px;\n  padding: 0 11px;\n  border-radius: 7px;\n  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);\n  background: transparent;\n  color: inherit;\n  font-size: 12px;\n  cursor: pointer;\n  white-space: nowrap;\n}\n\n.tvr-btn-mini {\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 6px;\n  font-size: 11px;\n}\n\n.tvr-btn.primary {\n  border-color: transparent;\n  background: var(--dsw-alias-brand-primary);\n  color: var(--dsw-alias-bg-base);\n}\n\n.tvr-btn.ghost {\n  border-color: transparent;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.tvr-btn.ghost:hover:not(:disabled),\n.tvr-btn-mini:hover:not(:disabled),\n.tvr-btn:hover:not(:disabled) {\n  background: color-mix(in srgb, currentColor 7%, transparent);\n}\n\n.tvr-btn.primary:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 88%, var(--dsw-alias-label-primary));\n}\n\n.tvr-btn.active,\n.tvr-btn-mini.active {\n  border-color: var(--dsw-alias-state-error-primary);\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.tvr-btn:disabled,\n.tvr-btn-mini:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n\n.tvr-muted {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.tvr-error-line {\n  font-size: 12px;\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.tvr-notice-strip {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px 10px;\n  padding: 8px 11px;\n  border-radius: 9px;\n  border: 1px solid color-mix(in srgb, currentColor 11%, transparent);\n  background: var(--dsw-alias-bg-layer-1);\n  font-size: 12px;\n}\n\n.tvr-openai-row {\n  display: grid;\n  grid-template-columns: minmax(180px, 1.5fr) minmax(110px, 0.8fr) minmax(130px, 1fr);\n  gap: 8px;\n  width: 100%;\n}\n\n.tvr-openai-row input {\n  height: 28px;\n  padding: 0 8px;\n  border-radius: 6px;\n  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);\n  background: var(--dsw-alias-bg-base);\n  color: inherit;\n  font-size: 12px;\n  min-width: 0;\n}\n\n.tvr-diagram {\n  position: relative;\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 296px minmax(0, 1fr);\n  align-items: start;\n  width: 100%;\n  max-width: 100%;\n  box-sizing: border-box;\n  margin: 4px auto 2px;\n  min-height: 468px;\n}\n\n.tvr-diagram.is-disabled {\n  opacity: 0.72;\n}\n\n.tvr-callout-col {\n  position: relative;\n  height: 468px;\n  min-width: 0;\n}\n\n.tvr-diagram-center {\n  width: 296px;\n  height: 468px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  user-select: none;\n}\n\n.tvr-remote-svg {\n  width: 296px;\n  height: 468px;\n  overflow: visible;\n  display: block;\n}\n\n.tvr-svg-btn {\n  cursor: pointer;\n  outline: none;\n  transform-box: fill-box;\n  transform-origin: center;\n  transition: transform 90ms ease, filter 120ms ease, opacity 120ms ease;\n}\n\n.tvr-svg-btn:hover {\n  filter: brightness(1.03);\n}\n\n.tvr-svg-btn:active {\n  transform: scale(0.96);\n}\n\n.tvr-svg-btn.is-selected {\n  filter: drop-shadow(0 0 7px rgba(96, 165, 250, 0.82));\n}\n\n.tvr-svg-btn.is-live {\n  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.88));\n}\n\n.tvr-svg-btn.is-recording {\n  filter: drop-shadow(0 0 9px rgba(96, 165, 250, 0.88));\n}\n\n.tvr-dpad-wedge {\n  fill: transparent;\n  stroke: transparent;\n}\n\n.tvr-dpad-wedge:hover {\n  fill: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);\n}\n\n.tvr-dpad-wedge.is-selected {\n  fill: color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, transparent);\n  stroke: color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent);\n  stroke-width: 1;\n}\n\n.tvr-dpad-wedge.is-live {\n  fill: color-mix(in srgb, var(--dsw-alias-state-success-primary) 24%, transparent);\n}\n\n.tvr-rocker-hit {\n  fill: transparent;\n}\n\n.tvr-rocker-hit:hover {\n  fill: color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);\n}\n\n.tvr-rocker-hit.is-selected {\n  fill: color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, transparent);\n}\n\n.tvr-rocker-hit.is-live {\n  fill: color-mix(in srgb, var(--dsw-alias-state-success-primary) 35%, transparent);\n}\n\n.tvr-leader-path {\n  stroke: rgba(148, 163, 184, 0.46);\n  stroke-width: 1.15;\n  transition: stroke 120ms ease, stroke-width 120ms ease;\n}\n\n.tvr-leader-halo {\n  fill: rgba(255, 255, 255, 0.92);\n  stroke: rgba(100, 116, 139, 0.48);\n  stroke-width: 0.9;\n  transition: stroke 120ms ease, fill 120ms ease, r 120ms ease;\n}\n\n.tvr-leader-dot {\n  fill: #64748b;\n  transition: fill 120ms ease;\n}\n\n.tvr-leader-end {\n  fill: rgba(148, 163, 184, 0.72);\n  transition: fill 120ms ease;\n}\n\n.tvr-leader.is-active .tvr-leader-path {\n  stroke: #60a5fa;\n  stroke-width: 1.7;\n}\n\n.tvr-leader.is-active .tvr-leader-halo {\n  fill: rgba(59, 130, 246, 0.22);\n  stroke: #60a5fa;\n}\n\n.tvr-leader.is-active .tvr-leader-dot,\n.tvr-leader.is-active .tvr-leader-end {\n  fill: #60a5fa;\n}\n\n.tvr-leader.is-live .tvr-leader-path {\n  stroke: #34d399;\n  stroke-width: 1.8;\n}\n\n.tvr-leader.is-live .tvr-leader-halo {\n  fill: rgba(16, 185, 129, 0.22);\n  stroke: #34d399;\n}\n\n.tvr-leader.is-live .tvr-leader-dot,\n.tvr-leader.is-live .tvr-leader-end {\n  fill: #34d399;\n}\n\n.tvr-leader.is-recording .tvr-leader-path {\n  stroke: #3b82f6;\n  stroke-width: 1.8;\n}\n\n.tvr-leader.is-recording .tvr-leader-dot,\n.tvr-leader.is-recording .tvr-leader-end {\n  fill: #3b82f6;\n}\n\n.tvr-led-pulse {\n  animation: tvr-led-blink 0.9s ease-in-out infinite;\n}\n\n@keyframes tvr-led-blink {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0.35; }\n}\n\n.tvr-callout {\n  position: absolute;\n  left: 0;\n  right: 0;\n  transform: translateY(-50%);\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n}\n\n.tvr-callout.left {\n  align-items: flex-end;\n  text-align: right;\n  padding-right: 4px;\n}\n\n.tvr-callout.right {\n  align-items: flex-start;\n  text-align: left;\n  padding-left: 4px;\n}\n\n.tvr-callout-btn {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  max-width: 100%;\n  padding: 6px 10px;\n  border-radius: 9px;\n  border: 1px solid transparent;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n  text-align: inherit;\n  align-items: inherit;\n  transition: background 110ms ease, border-color 110ms ease;\n}\n\n.tvr-callout-btn:hover,\n.tvr-callout.is-hover .tvr-callout-btn {\n  background: rgba(255, 255, 255, 0.055);\n  border-color: rgba(255, 255, 255, 0.13);\n}\n\n.tvr-callout.is-active .tvr-callout-btn {\n  background: rgba(59, 130, 246, 0.15);\n  border-color: rgba(96, 165, 250, 0.52);\n}\n\n.tvr-callout.is-live .tvr-callout-btn {\n  background: rgba(16, 185, 129, 0.15);\n  border-color: rgba(52, 211, 153, 0.5);\n}\n\n.tvr-callout.is-recording .tvr-callout-btn {\n  background: color-mix(in srgb, #3b82f6 12%, transparent);\n  border-color: color-mix(in srgb, #60a5fa 50%, transparent);\n}\n\n.tvr-callout-title {\n  font-size: 13px;\n  font-weight: 600;\n  line-height: 1.25;\n  color: #f1f5f9;\n}\n\n.tvr-callout-desc {\n  font-size: 11.5px;\n  line-height: 1.3;\n  color: #8b95a7;\n  overflow-wrap: anywhere;\n}\n\n.tvr-voice-inline {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  max-width: 100%;\n  padding: 2px 7px;\n  border-radius: 999px;\n  font-size: 10.5px;\n  line-height: 1.35;\n  background: color-mix(in srgb, currentColor 6%, transparent);\n  color: var(--dsw-alias-label-secondary);\n}\n\n.tvr-voice-inline.recording {\n  background: color-mix(in srgb, #3b82f6 14%, transparent);\n  color: #60a5fa;\n}\n\n.tvr-voice-inline.done {\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent);\n  color: var(--dsw-alias-label-primary);\n}\n\n.tvr-voice-inline.error {\n  color: var(--dsw-alias-state-error-primary, #ef4444);\n}\n\n.tvr-voice-inline-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: #3b82f6;\n  box-shadow: 0 0 6px rgba(96, 165, 250, 0.7);\n  flex: none;\n  animation: tvr-led-blink 1.4s ease-in-out infinite;\n}\n\n.tvr-voice-inline-bar {\n  display: inline-block;\n  width: 34px;\n  height: 4px;\n  border-radius: 999px;\n  background: color-mix(in srgb, currentColor 18%, transparent);\n  overflow: hidden;\n  flex: none;\n}\n\n.tvr-voice-inline-bar > span {\n  display: block;\n  height: 100%;\n  background: #3b82f6;\n  border-radius: 999px;\n  transition: width 70ms linear;\n}\n\n.tvr-popover {\n  position: absolute;\n  top: 50%;\n  transform: translateY(-50%);\n  width: 264px;\n  max-width: calc(100% - 16px);\n  z-index: 20;\n  padding: 12px 13px;\n  border-radius: 12px;\n  border: 1px solid rgba(255, 255, 255, 0.15);\n  background: #131720;\n  color: #f1f5f9;\n  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.tvr-popover.anchor-left {\n  left: 6px;\n}\n\n.tvr-popover.anchor-right {\n  right: 6px;\n}\n\n.tvr-popover-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.tvr-popover-title {\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.tvr-pair-tabs {\n  display: inline-flex;\n  gap: 3px;\n  padding: 2px;\n  border-radius: 7px;\n  background: rgba(255, 255, 255, 0.06);\n}\n\n.tvr-pair-tab {\n  border: 0;\n  background: transparent;\n  color: #94a3b8;\n  font-size: 11px;\n  font-weight: 500;\n  padding: 3px 9px;\n  border-radius: 5px;\n  cursor: pointer;\n}\n\n.tvr-pair-tab.active {\n  background: #232a38;\n  color: #f8fafc;\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);\n}\n\n.tvr-popover-close {\n  width: 24px;\n  height: 24px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 17px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.tvr-popover-close:hover {\n  background: color-mix(in srgb, currentColor 8%, transparent);\n  color: inherit;\n}\n\n.tvr-popover-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n}\n\n.tvr-popover-body {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.tvr-popover-field {\n  display: grid;\n  grid-template-columns: 34px 1fr;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  color: #94a3b8;\n}\n\n.tvr-popover-field select {\n  height: 28px;\n  padding: 0 7px;\n  border-radius: 6px;\n  border: 1px solid rgba(255, 255, 255, 0.15);\n  background: #0c0f16;\n  color: #f1f5f9;\n  font-size: 12px;\n  min-width: 0;\n  max-width: 100%;\n}\n\n.tvr-popover .tvr-btn-mini {\n  border-color: rgba(255, 255, 255, 0.15);\n  background: rgba(255, 255, 255, 0.04);\n  color: #e2e8f0;\n}\n\n.tvr-popover .tvr-btn-mini:hover:not(:disabled) {\n  background: rgba(255, 255, 255, 0.1);\n}\n\n.tvr-popover-checks {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 12px;\n  padding-top: 2px;\n}\n\n.tvr-check-row {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  font-size: 11.5px;\n  color: #94a3b8;\n  cursor: pointer;\n}\n\n.tvr-popover-learn {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n  padding-top: 4px;\n  border-top: 1px solid rgba(255, 255, 255, 0.08);\n}\n\n.tvr-popover .tvr-muted,\n.tvr-popover-hint,\n.tvr-popover-warn {\n  margin: 0;\n  font-size: 11.5px;\n  line-height: 1.45;\n  color: #94a3b8;\n}\n\n.tvr-popover-warn {\n  color: var(--dsw-alias-state-warning-primary, #d97706);\n}\n\n.tvr-footer-bar {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 8px 12px;\n  padding-top: 8px;\n  border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent);\n}\n\n.tvr-troubleshoot {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  min-width: 0;\n}\n\n.tvr-troubleshoot summary {\n  cursor: pointer;\n  user-select: none;\n  padding: 4px 0;\n}\n\n.tvr-troubleshoot-body {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px 10px;\n  padding: 8px 10px;\n  margin-top: 6px;\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  border: 1px solid color-mix(in srgb, currentColor 10%, transparent);\n}\n\n.tvr-settings button:focus-visible,\n.tvr-settings select:focus-visible,\n.tvr-diagram-modal button:focus-visible,\n.tvr-diagram-modal select:focus-visible,\n.tvr-svg-btn:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: 2px;\n}\n\n@container (max-width: 660px) {\n  .tvr-diagram {\n    grid-template-columns: 1fr 1fr;\n    grid-template-rows: auto auto;\n    min-height: 0;\n    gap: 8px 10px;\n  }\n  .tvr-diagram-center {\n    grid-column: 1 / -1;\n    grid-row: 1;\n    width: 100%;\n    height: auto;\n  }\n  .tvr-remote-svg {\n    width: min(240px, 100%);\n    height: auto;\n  }\n  .tvr-leaders {\n    display: none;\n  }\n  .tvr-callout-col {\n    height: auto;\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n  }\n  .tvr-callout {\n    position: static;\n    transform: none;\n    align-items: stretch;\n    text-align: left;\n    padding: 0;\n  }\n  .tvr-callout.left {\n    align-items: stretch;\n    text-align: left;\n    padding-right: 0;\n  }\n  .tvr-callout-btn {\n    border-color: color-mix(in srgb, currentColor 10%, transparent);\n    align-items: flex-start;\n  }\n  .tvr-popover.anchor-left,\n  .tvr-popover.anchor-right {\n    left: 50%;\n    right: auto;\n    top: 220px;\n    transform: translate(-50%, -50%);\n  }\n}\n\n@media (max-width: 720px) {\n  .tvr-diagram {\n    grid-template-columns: 1fr 1fr;\n    grid-template-rows: auto auto;\n    min-height: 0;\n    gap: 8px 10px;\n  }\n  .tvr-diagram-center {\n    grid-column: 1 / -1;\n    grid-row: 1;\n    width: 100%;\n    height: auto;\n  }\n  .tvr-remote-svg {\n    width: min(240px, 100%);\n    height: auto;\n  }\n  .tvr-leaders {\n    display: none;\n  }\n  .tvr-callout-col {\n    height: auto;\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n  }\n  .tvr-callout {\n    position: static;\n    transform: none;\n    align-items: stretch;\n    text-align: left;\n    padding: 0;\n  }\n  .tvr-callout.left {\n    align-items: stretch;\n    text-align: left;\n    padding-right: 0;\n  }\n  .tvr-callout-btn {\n    border-color: color-mix(in srgb, currentColor 10%, transparent);\n    align-items: flex-start;\n  }\n  .tvr-popover.anchor-left,\n  .tvr-popover.anchor-right {\n    left: 50%;\n    right: auto;\n    top: 220px;\n    transform: translate(-50%, -50%);\n  }\n  .tvr-openai-row {\n    grid-template-columns: 1fr;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .tvr-svg-btn,\n  .tvr-leader-path,\n  .tvr-leader-halo,\n  .tvr-callout-btn,\n  .tvr-voice-inline-bar > span {\n    transition: none;\n  }\n  .tvr-led-pulse,\n  .tvr-voice-inline-dot {\n    animation: none;\n  }\n}\n";
+
+// src/modules/tv-remote/client/index.js
+var inject4 = ["slots", "locale", "sessions", "workspaces", "uiWorkspace", "sidebarRight", "remote", "uiSession"];
+var h6 = import_react6.default.createElement;
+async function callManagement3(body, signal) {
+  const url = globalThis.document?.baseURI ? new URL(MANAGEMENT_ROUTE3.slice(1), globalThis.document.baseURI) : MANAGEMENT_ROUTE3.slice(1);
+  const response = await fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  return data;
+}
+function subscribeEvents(onMessage, signal) {
+  let active = true;
+  let retryTimer = null;
+  let sinceSeq = -1;
+  function waitWithAbort(ms) {
+    return new Promise((resolve) => {
+      const done = () => {
+        signal.removeEventListener("abort", done);
+        if (retryTimer) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+        resolve();
+      };
+      retryTimer = setTimeout(done, ms);
+      signal.addEventListener("abort", done, { once: true });
+    });
+  }
+  async function loop() {
+    while (active && !signal.aborted) {
+      const startedAt = Date.now();
+      try {
+        const data = await callManagement3({ action: "poll", sinceSeq, waitMs: 12e3 }, signal);
+        if (!active || signal.aborted) return;
+        if (Number.isInteger(data?.seq)) sinceSeq = data.seq;
+        const events = Array.isArray(data?.events) ? data.events : [];
+        for (const ev of events) {
+          try {
+            onMessage(ev);
+          } catch {
+          }
+        }
+        if (events.length === 0 && Date.now() - startedAt < 200) {
+          await waitWithAbort(100);
+        }
+      } catch {
+        if (!active || signal.aborted) return;
+        await waitWithAbort(1200);
+      }
+    }
+  }
+  void loop();
+  return () => {
+    active = false;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  };
+}
+function ComposerBridge({ sessionId, useInput, inputActions, useSessions, useWorkspaces, controller }) {
+  const marker = (0, import_react6.useRef)(null);
+  const inputSnapshot = typeof useInput === "function" ? useInput((s) => s) : null;
+  const sessionsSnapshot = typeof useSessions === "function" ? useSessions((s) => s) : null;
+  const workspacesSnapshot = typeof useWorkspaces === "function" ? useWorkspaces((s) => s) : null;
+  (0, import_react6.useLayoutEffect)(() => {
+    if (!marker.current?.closest('[data-conversation-variant="main"]')) return;
+    return () => controller.clearBridge(sessionId);
+  }, [controller, sessionId]);
+  (0, import_react6.useLayoutEffect)(() => {
+    if (!marker.current?.closest('[data-conversation-variant="main"]')) return;
+    controller.setBridge({
+      sessionId,
+      inputSnapshot,
+      inputActions,
+      sessionsSnapshot,
+      workspacesSnapshot
+    });
+  }, [controller, sessionId, inputSnapshot, inputActions, sessionsSnapshot, workspacesSnapshot]);
+  return h6("span", { hidden: true, ref: marker });
+}
+function findClipPorts(target) {
+  if (!target || target.closest?.("[data-composer-seat]")) return [];
+  const ports = [];
+  let cur = target.parentElement;
+  while (cur && cur !== document.body && cur !== document.documentElement) {
+    if (cur.matches?.("[data-sidebar-list-area], [data-sidebar-scrollport], [data-question-scroll], [data-conversation-scroll]")) {
+      ports.push(cur);
+    } else if (cur.matches?.('[role="listbox"], [role="menu"], [role="dialog"], [data-composer-overlay]')) {
+      const ov = window.getComputedStyle?.(cur)?.overflowY;
+      if (["auto", "scroll", "hidden", "clip"].includes(ov)) ports.push(cur);
+    }
+    cur = cur.parentElement;
+  }
+  return ports;
+}
+function FocusMarker({ focus }) {
+  const ref = (0, import_react6.useRef)(null);
+  const lastElRef = (0, import_react6.useRef)(null);
+  (0, import_react6.useLayoutEffect)(() => {
+    const node = ref.current;
+    const target = focus.el;
+    const ports = findClipPorts(target);
+    const lastPortTops = ports.map((p) => Number(p.scrollTop) || 0);
+    const moved = Boolean(lastElRef.current && lastElRef.current !== target);
+    let glideUntil = moved ? (globalThis.performance?.now?.() ?? Date.now()) + 95 : 0;
+    lastElRef.current = target;
+    let frame;
+    function paint(allowGlide = false) {
+      frame = null;
+      if (!target.isConnected) {
+        node.hidden = true;
+        return;
+      }
+      if (allowGlide) node.dataset.glide = "1";
+      else delete node.dataset.glide;
+      const box = target.getBoundingClientRect();
+      let clipTop = 0;
+      let clipBottom = window.innerHeight;
+      let clipLeft = 0;
+      let clipRight = window.innerWidth;
+      for (const port of ports) {
+        const bounds = port.getBoundingClientRect();
+        clipTop = Math.max(clipTop, bounds.top);
+        clipBottom = Math.min(clipBottom, bounds.bottom);
+        clipLeft = Math.max(clipLeft, bounds.left);
+        clipRight = Math.min(clipRight, bounds.right);
+      }
+      const top = Math.max(clipTop, box.top - 2);
+      const bottom = Math.min(clipBottom, box.bottom + 2);
+      const left = Math.max(clipLeft, box.left - 3);
+      const right = Math.min(clipRight, box.right + 3);
+      const radius = window.getComputedStyle?.(target)?.borderRadius;
+      node.hidden = bottom <= top || right <= left || !box.width || !box.height;
+      Object.assign(node.style, {
+        top: top + "px",
+        left: left + "px",
+        width: Math.max(0, right - left) + "px",
+        height: Math.max(0, bottom - top) + "px",
+        borderRadius: radius && radius !== "0px" ? radius : "8px"
+      });
+    }
+    const update = () => {
+      if (frame != null) return;
+      frame = requestAnimationFrame(() => {
+        let portScrolled = false;
+        for (let i = 0; i < ports.length; i++) {
+          const top = Number(ports[i].scrollTop) || 0;
+          if (Math.abs(top - lastPortTops[i]) > 0.5) {
+            lastPortTops[i] = top;
+            portScrolled = true;
+          }
+        }
+        if (portScrolled) glideUntil = 0;
+        const now = globalThis.performance?.now?.() ?? Date.now();
+        paint(!portScrolled && now < glideUntil);
+      });
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(target);
+    for (const port of ports) observer.observe(port);
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    const settleTimer = setTimeout(update, 220);
+    paint(moved);
+    return () => {
+      clearTimeout(settleTimer);
+      observer.disconnect();
+      if (frame != null) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, [focus]);
+  return h6("div", { ref, "aria-hidden": true, className: `tvr-focus ${focus.kind || "action"}` });
+}
+function RemoteHud({ controller, t }) {
+  const snapshot = (0, import_react6.useSyncExternalStore)(controller.subscribe, controller.getState, controller.getState);
+  const items = snapshot.overlayMode === "archive" ? controller.getOverlayItems() : [];
+  const voiceActive = snapshot.voice.state === "recording" || snapshot.voice.state === "finalizing";
+  const voiceEl = voiceActive ? snapshot.requestActive && document.querySelector("[data-question-key] textarea") || document.querySelector('[data-conversation-content][data-conversation-variant="main"] [data-composer-card]') || snapshot.focus?.el : null;
+  const activeFocus = voiceActive && voiceEl ? { el: voiceEl, kind: snapshot.voice.state } : snapshot.remoteActive && snapshot.focus?.el ? snapshot.focus : null;
+  return h6(
+    "div",
+    { className: "tvr-hud-layer" },
+    h6("style", null, hud_default),
+    activeFocus && h6(FocusMarker, { focus: activeFocus }),
+    snapshot.overlayMode === "archive" && h6(
+      "div",
+      { className: "tvr-overlay-backdrop" },
+      h6(
+        "div",
+        { className: "tvr-overlay-panel", role: "dialog", "aria-modal": "true" },
+        h6(
+          "div",
+          { className: "tvr-overlay-header" },
+          h6("span", null, t("tvRemote.hud.archive", { title: snapshot.archiveTitle })),
+          h6("span", { className: "tvr-overlay-meta" }, t("tvRemote.hud.closeHint"))
+        ),
+        h6(
+          "div",
+          { className: "tvr-overlay-list" },
+          items.map((item, idx) => h6("button", {
+            key: `${item.kind}:${item.id}`,
+            type: "button",
+            className: `tvr-overlay-item${idx === snapshot.overlayIndex ? " selected" : ""}`,
+            ref: idx === snapshot.overlayIndex ? (el) => el?.scrollIntoView({ block: "nearest" }) : void 0,
+            onClick: () => controller.pickOverlay(idx)
+          }, h6("span", null, item.label)))
+        )
+      )
+    )
+  );
+}
+function remoteError(t, error) {
+  switch (error.message) {
+    case "Receiver busy":
+      return t("tvRemote.physical.busy");
+    case "Remote no longer paired":
+      return t("tvRemote.physical.missing");
+    case "Remote inventory unavailable":
+      return t("tvRemote.physical.unavailable");
+    case "Receiver unavailable":
+      return t("tvRemote.physical.failed");
+    case "Input repair unavailable":
+      return t("tvRemote.setup.stale");
+    case "Button preview unavailable":
+      return t("tvRemote.physical.elsewhere");
+    default:
+      return error.message;
+  }
+}
+function RemoteDiagramModal({
+  draft,
+  status,
+  preview,
+  disabled,
+  locked,
+  connLabel,
+  selected,
+  dev,
+  t,
+  modalRef,
+  onSaveBinding,
+  onSetVoiceButton,
+  onResetButton,
+  onArmLearn,
+  onResetAll,
+  onClose
+}) {
+  const onCloseRef = (0, import_react6.useRef)(onClose);
+  onCloseRef.current = onClose;
+  (0, import_react6.useLayoutEffect)(() => {
+    const el = modalRef.current;
+    if (!el) return;
+    const previous = typeof document !== "undefined" ? document.activeElement : null;
+    if (typeof el.showModal === "function" && !el.open) {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute?.("open", "");
+      }
+    }
+    return () => {
+      if (el.open && typeof el.close === "function") {
+        try {
+          el.close();
+        } catch {
+        }
+      }
+      if (previous?.isConnected && typeof previous.focus === "function") {
+        try {
+          previous.focus({ preventScroll: true });
+        } catch {
+        }
+      }
+    };
+  }, [modalRef]);
+  return h6(
+    "dialog",
+    {
+      ref: modalRef,
+      className: "tvr-diagram-modal",
+      "aria-label": t("tvRemote.topbar.diagramModalTitle"),
+      onCancel: (e) => {
+        e.preventDefault();
+        if (modalRef.current?.querySelector?.(".tvr-popover")) return;
+        onCloseRef.current?.();
+      },
+      onMouseDown: (e) => {
+        if (e.target !== e.currentTarget) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) onClose();
+      }
+    },
+    h6(
+      "div",
+      { className: "tvr-diagram-modal-surface" },
+      h6(
+        "div",
+        { className: "tvr-diagram-modal-head" },
+        h6(
+          "div",
+          { className: "tvr-diagram-modal-title-col" },
+          h6(
+            "div",
+            { className: "tvr-diagram-modal-title-wrap" },
+            h6("strong", { className: "tvr-diagram-modal-title" }, t("tvRemote.topbar.diagramModalTitle")),
+            selected && h6(
+              "span",
+              { className: `tvr-conn-pill${dev.connected ? " ok" : ""}` },
+              h6("span", { className: "tvr-status-dot" }),
+              connLabel
+            ),
+            selected && dev.connected && dev.battery != null && h6("span", { className: "tvr-badge" }, `${dev.battery}%`)
+          ),
+          h6("span", { className: "tvr-diagram-modal-hint" }, t("tvRemote.topbar.diagramModalHint"))
+        ),
+        h6(
+          "div",
+          { className: "tvr-diagram-modal-actions" },
+          h6("button", {
+            type: "button",
+            className: "tvr-btn tvr-modal-reset-btn",
+            disabled: locked,
+            onClick: onResetAll
+          }, t("tvRemote.topbar.resetAll")),
+          h6("button", {
+            type: "button",
+            className: "tvr-popover-close",
+            "aria-label": t("tvRemote.modal.cancel"),
+            onClick: onClose
+          }, "\xD7")
+        )
+      ),
+      h6(
+        "div",
+        { className: "tvr-diagram-modal-body" },
+        h6(RemoteCalloutDiagram, {
+          draft,
+          status,
+          preview,
+          disabled,
+          t,
+          onSaveBinding,
+          onSetVoiceButton,
+          onResetButton,
+          onArmLearn
+        })
+      )
+    )
+  );
+}
+function TvRemoteSettings({ t, disabled }) {
+  const [status, setStatus] = (0, import_react6.useState)(null);
+  const [preview, setPreview] = (0, import_react6.useState)(null);
+  const [busy, setBusy] = (0, import_react6.useState)(false);
+  const [error, setError] = (0, import_react6.useState)("");
+  const [openaiDraft, setOpenaiDraft] = (0, import_react6.useState)(null);
+  const [aiOpenaiDraft, setAiOpenaiDraft] = (0, import_react6.useState)(null);
+  const [glossaryDraft, setGlossaryDraft] = (0, import_react6.useState)(null);
+  const [diagramOpen, setDiagramOpen] = (0, import_react6.useState)(false);
+  const settingsRoot = (0, import_react6.useRef)(null);
+  const diagramModalRef = (0, import_react6.useRef)(null);
+  const learning = (0, import_react6.useRef)(null);
+  const remoteId = status?.settings?.remoteId || "";
+  (0, import_react6.useEffect)(() => {
+    setPreview(null);
+  }, [remoteId]);
+  (0, import_react6.useEffect)(() => {
+    const abort = new AbortController();
+    const clearPreview = () => setPreview(null);
+    window.addEventListener("blur", clearPreview);
+    document.addEventListener("visibilitychange", clearPreview);
+    void callManagement3({ action: "status" }, abort.signal).then((data) => {
+      if (!abort.signal.aborted) setStatus((prev) => prev ?? data);
+    }).catch((err) => {
+      if (!abort.signal.aborted) setError(err.message);
+    });
+    const offSse = subscribeEvents((msg) => {
+      if (msg.type === "voice" || msg.action === "voice.doubleTap" || msg.type === "input-reset" || msg.type === "device" || msg.reset) {
+        const isShown = (el) => !!el && !el.closest('[hidden], [inert], [aria-hidden="true"]') && el.checkVisibility?.({ visibilityProperty: true }) !== false;
+        const visible3 = !document.hidden && document.hasFocus() && (isShown(settingsRoot.current) || isShown(diagramModalRef.current));
+        setPreview((prev) => nextVoicePreview(prev, msg, visible3));
+      }
+      if (msg.type === "status-sync" && msg.status) setStatus(msg.status);
+      else if (msg.type === "input-reset" || msg.type === "voice" && ["recording", "finalizing", "cancelled", "unprepared"].includes(msg.state)) {
+        setStatus((prev) => prev ? { ...prev, recording: msg.type === "voice" && msg.state === "recording" } : prev);
+      } else if (msg.type === "learned" && msg.status) {
+        learning.current = null;
+        setStatus(msg.status);
+      } else if (msg.type === "remotes") {
+        setStatus((prev) => prev ? { ...prev, pairedRemotes: msg.pairedRemotes, pairingError: msg.pairingError } : prev);
+      } else if (msg.type === "button-pairs" && msg.pairStatus) {
+        setStatus((prev) => prev ? { ...prev, pairStatus: msg.pairStatus, testing: msg.testing } : prev);
+      } else if (msg.type === "device" && msg.device) {
+        if (!msg.device.connected && learning.current) learning.current = null;
+        setStatus((prev) => prev ? { ...prev, device: msg.device, learnButtonId: msg.device.connected ? prev.learnButtonId : null } : prev);
+      } else if (msg.type === "stt" && msg.stt) {
+        setStatus((prev) => prev ? { ...prev, stt: msg.stt } : prev);
+      } else if (msg.type === "raw-key" && msg.key) {
+        setStatus((prev) => prev ? { ...prev, lastRawKey: msg.key } : prev);
+      } else if (msg.type === "diag" && msg.diagCounters) {
+        setStatus((prev) => prev ? { ...prev, diagCounters: msg.diagCounters } : prev);
+      }
+    }, abort.signal);
+    return () => {
+      abort.abort();
+      offSse();
+      window.removeEventListener("blur", clearPreview);
+      document.removeEventListener("visibilitychange", clearPreview);
+      if (learning.current) void callManagement3({ action: "armLearn", buttonId: null }).catch(() => {
+      });
+    };
+  }, [t]);
+  const callAction = async (payload) => {
+    if (disabled || busy) return null;
+    setBusy(true);
+    setError("");
+    try {
+      const next = await callManagement3(payload);
+      if (next?.settings) setStatus(next);
+      return next;
+    } catch (err) {
+      setError(remoteError(t, err));
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const instantSave = async (patch) => {
+    if (disabled) return;
+    setError("");
+    setStatus((prev) => prev ? {
+      ...prev,
+      settings: {
+        ...prev.settings,
+        ...patch,
+        bindings: patch.bindings ? { ...prev.settings.bindings, ...patch.bindings } : prev.settings.bindings
+      }
+    } : prev);
+    try {
+      const next = await callManagement3({ action: "saveSettings", settings: patch });
+      if (next?.settings) setStatus(next);
+    } catch (err) {
+      setError(remoteError(t, err));
+      try {
+        const fresh = await callManagement3({ action: "status" });
+        if (fresh?.settings) setStatus(fresh);
+      } catch {
+      }
+    }
+  };
+  const handleSelectRemote = async (id2, e) => {
+    const trusted = Boolean(e?.nativeEvent?.isTrusted ?? e?.isTrusted);
+    const next = await callAction({ action: "selectRemote", id: id2 });
+    if (!next || !id2 || !trusted) return;
+    const chosen = next.pairedRemotes?.find((r) => r.id === id2);
+    if (chosen?.revision === "011B" && next.settings?.receiverCId !== id2) {
+      try {
+        const updated = await callManagement3({ action: "setReceiverC", id: id2, enabled: true });
+        if (updated?.settings) setStatus(updated);
+      } catch (err) {
+        setError(remoteError(t, err));
+      }
+    }
+  };
+  const saveBindingField = (btnId, field3, value) => {
+    if (!status?.settings) return;
+    const cur = status.settings.bindings?.[btnId] || DEFAULT_BINDINGS[btnId];
+    const nextBtn = { ...cur, [field3]: value };
+    if (nextBtn.long !== "none" || nextBtn.double !== "none") nextBtn.repeat = false;
+    void instantSave({ bindings: { ...status.settings.bindings, [btnId]: nextBtn } });
+  };
+  const setVoiceButton = (btnId) => {
+    if (!status?.settings) return;
+    const prevVoice = status.settings.voiceButtonId;
+    const nextBindings = { ...status.settings.bindings };
+    if (prevVoice && prevVoice !== "none" && prevVoice !== btnId && nextBindings[prevVoice]) {
+      nextBindings[prevVoice] = { ...nextBindings[prevVoice], mode: "press", hold: "none" };
+    }
+    if (nextBindings[btnId]) {
+      nextBindings[btnId] = { ...nextBindings[btnId], mode: "hold", hold: "voice.ptt" };
+    }
+    void instantSave({ voiceButtonId: btnId, bindings: nextBindings });
+  };
+  const resetButton = (btnId) => {
+    if (!status?.settings) return;
+    const curVoice = status.settings.voiceButtonId;
+    const nextBindings = { ...status.settings.bindings, [btnId]: { ...DEFAULT_BINDINGS[btnId] } };
+    if (btnId === "voice" && curVoice && curVoice !== "voice") {
+      if (nextBindings[curVoice]) {
+        nextBindings[curVoice] = { ...nextBindings[curVoice], mode: "press", hold: "none" };
+      }
+      void instantSave({ voiceButtonId: "voice", bindings: nextBindings });
+      return;
+    }
+    if (curVoice === btnId) return;
+    void instantSave({ bindings: nextBindings });
+  };
+  const resetAllBindings = () => {
+    if (learning.current) armLearn(null);
+    void callAction({ action: "resetBindings" });
+  };
+  const armLearn = (buttonId) => {
+    learning.current = buttonId;
+    setStatus((prev) => prev ? { ...prev, learnButtonId: buttonId } : prev);
+    void callManagement3({ action: "armLearn", buttonId, defer: false }).catch((err) => {
+      if (learning.current !== buttonId) return;
+      learning.current = null;
+      setStatus((prev) => prev ? { ...prev, learnButtonId: null } : prev);
+      setError(remoteError(t, err));
+    });
+  };
+  if (!status?.settings) {
+    return h6(
+      "div",
+      { className: "tvr-settings" },
+      h6("style", null, settings_default4),
+      error ? h6("div", { className: "tvr-error-line", role: "alert" }, error) : h6("div", { className: "tvr-muted" }, t("tvRemote.main.loading"))
+    );
+  }
+  const settings = status.settings;
+  const dev = status.device || {};
+  const ch = dev.channels || {};
+  const stt = status.stt || {};
+  const remotes = status.pairedRemotes || [];
+  const selected = remotes.find((remote) => remote.id === remoteId);
+  const useC = Boolean(selected && settings.receiverCId === selected.id);
+  const locked = disabled || busy;
+  const isLocalStt = settings.sttMode === "sensevoice-local" || settings.sttMode === "sensevoice-fp32";
+  const modelNeedsPrompt = isLocalStt && ["unprepared", "downloading", "preparing", "failed"].includes(stt.phase);
+  const modelText = stt.phase === "downloading" ? t("tvRemote.model.downloading", { resource: stt.resource, percent: stt.percent || 0 }) : stt.phase === "failed" ? t("tvRemote.model.failed", { error: stt.error || "" }) : stt.phase === "preparing" ? t("tvRemote.model.preparing") : t(settings.sttMode === "sensevoice-fp32" ? "tvRemote.topbar.modelNeededFp32" : "tvRemote.topbar.modelNeededInt8");
+  const connLabel = dev.initializing ? t("tvRemote.topbar.connecting") : dev.connected ? t("tvRemote.status.connected") : t("tvRemote.topbar.sleeping");
+  const currentOpenai = openaiDraft || {
+    openaiAsrUrl: settings.openaiAsrUrl || "",
+    openaiAsrModel: settings.openaiAsrModel || "",
+    openaiAsrApiKey: settings.openaiAsrApiKey || ""
+  };
+  const commitOpenai = () => {
+    if (!openaiDraft) return;
+    const patch = { ...openaiDraft };
+    setOpenaiDraft(null);
+    void instantSave(patch);
+  };
+  const currentAiOpenai = aiOpenaiDraft || {
+    aiCorrectionUrl: settings.aiCorrectionUrl || "",
+    aiCorrectionModel: settings.aiCorrectionModel || "",
+    aiCorrectionApiKey: settings.aiCorrectionApiKey || ""
+  };
+  const commitAiOpenai = () => {
+    if (!aiOpenaiDraft) return;
+    const patch = { ...aiOpenaiDraft };
+    setAiOpenaiDraft(null);
+    void instantSave(patch);
+  };
+  const llmCatalog = status.llmCatalog || { routes: [], autoRoute: null };
+  const llmRoutes = Array.isArray(llmCatalog.routes) ? llmCatalog.routes : [];
+  const parsedRoute = parseAiCorrectionRoute(settings.aiCorrectionRoute);
+  const llmGroups = [];
+  for (const r of llmRoutes) {
+    let group = llmGroups.find((g) => g.provider === r.provider);
+    if (!group) {
+      group = { provider: r.provider, label: r.providerLabel || r.provider, models: [] };
+      llmGroups.push(group);
+    }
+    group.models.push(r);
+  }
+  const missingSelectedModel = parsedRoute.kind === "dsh" && !llmRoutes.some((r) => r.id === parsedRoute.id);
+  const currentGlossary = glossaryDraft !== null ? glossaryDraft : settings.customGlossary || "";
+  const commitGlossary = () => {
+    if (glossaryDraft === null) return;
+    const next = glossaryDraft.trim();
+    setGlossaryDraft(null);
+    if (next !== (settings.customGlossary || "")) void instantSave({ customGlossary: next });
+  };
+  return h6(
+    "div",
+    { className: "tvr-settings", ref: settingsRoot },
+    h6("style", null, settings_default4),
+    h6(
+      "div",
+      { className: "tvr-topbar" },
+      h6(
+        "div",
+        { className: "tvr-topbar-group" },
+        h6(
+          "select",
+          {
+            className: "tvr-pill-select",
+            value: remoteId,
+            "aria-label": t("tvRemote.topbar.selectRemote"),
+            disabled: locked || !remoteId && !remotes.length,
+            onChange: (e) => {
+              void handleSelectRemote(e.target.value, e);
+            }
+          },
+          h6("option", { value: "" }, t(remoteId ? "tvRemote.main.deselect" : "tvRemote.main.placeholder")),
+          remoteId && !selected && h6("option", { value: remoteId, disabled: true }, t("tvRemote.main.missing")),
+          remotes.map((remote) => h6(
+            "option",
+            { key: remote.id, value: remote.id },
+            `${remote.name} \xB7 ${remote.suffix}`
+          ))
+        ),
+        selected && h6(
+          "span",
+          { className: `tvr-conn-pill${dev.connected ? " ok" : ""}` },
+          h6("span", { className: "tvr-status-dot" }),
+          connLabel
+        ),
+        selected && dev.connected && dev.battery != null && h6("span", { className: "tvr-badge" }, `${dev.battery}%`),
+        h6("button", {
+          type: "button",
+          className: "tvr-btn-mini",
+          disabled: locked,
+          onClick: () => {
+            void callAction({ action: "refreshRemotes" });
+          }
+        }, t("tvRemote.main.refresh")),
+        selected?.canEnable && h6("button", {
+          type: "button",
+          className: "tvr-btn-mini primary",
+          disabled: locked,
+          onClick: (e) => {
+            if (!e.isTrusted) return;
+            void callAction({ action: "enableSelectedInput", id: selected.id });
+          }
+        }, t("tvRemote.topbar.enableKeys")),
+        selected && !selected.canEnable && selected.revision === "011B" && !useC && h6("button", {
+          type: "button",
+          className: "tvr-btn-mini primary",
+          disabled: locked || dev.initializing || status.recording || Boolean(status.learnButtonId),
+          onClick: (e) => {
+            if (!e.isTrusted) return;
+            void callAction({ action: "setReceiverC", id: selected.id, enabled: true });
+          }
+        }, t("tvRemote.topbar.enable402"))
+      ),
+      h6(
+        "div",
+        { className: "tvr-topbar-group" },
+        h6(
+          "select",
+          {
+            className: "tvr-pill-select",
+            value: settings.sttMode,
+            "aria-label": t("tvRemote.topbar.engine"),
+            disabled,
+            onChange: (e) => {
+              void instantSave({ sttMode: e.target.value });
+            }
+          },
+          h6("option", { value: "deepseek-cloud" }, t("tvRemote.topbar.sttDeepseek")),
+          h6("option", { value: "sensevoice-fp32" }, t("tvRemote.topbar.sttFp32")),
+          h6("option", { value: "sensevoice-local" }, t("tvRemote.topbar.sttInt8")),
+          h6("option", { value: "openai-http" }, t("tvRemote.topbar.sttOpenai"))
+        ),
+        h6(
+          "select",
+          {
+            className: "tvr-pill-select",
+            value: settings.language,
+            "aria-label": t("tvRemote.topbar.lang"),
+            disabled,
+            onChange: (e) => {
+              void instantSave({ language: e.target.value });
+            }
+          },
+          h6("option", { value: "auto" }, t("tvRemote.topbar.langAuto")),
+          h6("option", { value: "zh" }, t("tvRemote.topbar.langZh")),
+          h6("option", { value: "en" }, t("tvRemote.topbar.langEn"))
+        ),
+        h6(
+          "select",
+          {
+            className: "tvr-pill-select",
+            value: settings.micSource,
+            "aria-label": t("tvRemote.topbar.mic"),
+            disabled,
+            onChange: (e) => {
+              void instantSave({ micSource: e.target.value });
+            }
+          },
+          h6("option", { value: "auto" }, t("tvRemote.topbar.micAuto")),
+          h6("option", { value: "remote-atvv" }, t("tvRemote.topbar.micRemote")),
+          h6("option", { value: "system-mic" }, t("tvRemote.topbar.micSystem"))
+        ),
+        h6("button", {
+          type: "button",
+          className: `tvr-btn-mini tvr-ai-toggle${settings.aiCorrection ? " is-on" : ""}`,
+          "aria-pressed": Boolean(settings.aiCorrection),
+          title: t("tvRemote.topbar.aiCorrectionHint"),
+          disabled,
+          onClick: () => {
+            void instantSave({ aiCorrection: !settings.aiCorrection });
+          }
+        }, t("tvRemote.topbar.aiCorrection")),
+        h6("button", {
+          type: "button",
+          className: "tvr-btn primary tvr-open-diagram-btn",
+          disabled,
+          onClick: () => setDiagramOpen(true)
+        }, t("tvRemote.topbar.openDiagram"))
+      )
+    ),
+    settings.aiCorrection && h6(
+      "div",
+      { className: "tvr-ai-config-row" },
+      h6(
+        "div",
+        { className: "tvr-ai-model-group" },
+        h6("label", { className: "tvr-glossary-label", htmlFor: "tvr-ai-model-select" }, t("tvRemote.topbar.aiModelLabel")),
+        h6(
+          "select",
+          {
+            id: "tvr-ai-model-select",
+            className: "tvr-pill-select tvr-ai-model-select",
+            value: settings.aiCorrectionRoute || "auto",
+            disabled,
+            onChange: (e) => {
+              void instantSave({ aiCorrectionRoute: e.target.value });
+            }
+          },
+          h6(
+            "option",
+            { value: "auto" },
+            llmCatalog.autoRoute?.label ? t("tvRemote.topbar.aiModelAutoWith", { model: llmCatalog.autoRoute.label }) : t("tvRemote.topbar.aiModelAuto")
+          ),
+          missingSelectedModel && h6(
+            "option",
+            { value: parsedRoute.id },
+            t("tvRemote.topbar.aiModelUnavailable", { model: `${parsedRoute.provider} / ${parsedRoute.model}` })
+          ),
+          llmGroups.map((group) => h6(
+            "optgroup",
+            { key: group.provider, label: group.label },
+            group.models.map((r) => h6(
+              "option",
+              { key: r.id, value: r.id },
+              r.modelLabel === r.model ? r.model : `${r.modelLabel} (${r.model})`
+            ))
+          )),
+          h6("option", { value: "openai-chat" }, t("tvRemote.topbar.aiModelCustom"))
+        ),
+        h6("button", {
+          type: "button",
+          className: "tvr-btn-mini",
+          title: t("tvRemote.topbar.refreshModels"),
+          "aria-label": t("tvRemote.topbar.refreshModels"),
+          disabled: locked,
+          onClick: () => {
+            void callAction({ action: "refreshLlmModels" });
+          }
+        }, "\u21BB")
+      ),
+      h6(
+        "div",
+        { className: "tvr-glossary-row" },
+        h6("label", { className: "tvr-glossary-label", htmlFor: "tvr-glossary-input" }, t("tvRemote.topbar.glossaryLabel")),
+        h6("input", {
+          id: "tvr-glossary-input",
+          type: "text",
+          className: "tvr-glossary-input",
+          placeholder: t("tvRemote.topbar.glossaryPlaceholder"),
+          value: currentGlossary,
+          maxLength: 600,
+          disabled,
+          onChange: (e) => setGlossaryDraft(e.target.value),
+          onBlur: commitGlossary,
+          onKeyDown: (e) => {
+            if (e.key === "Enter") {
+              e.currentTarget.blur();
+            }
+          }
+        })
+      )
+    ),
+    settings.aiCorrection && settings.aiCorrectionRoute === "openai-chat" && h6(
+      "div",
+      { className: "tvr-notice-strip" },
+      h6(
+        "div",
+        { className: "tvr-openai-row" },
+        h6("input", {
+          type: "text",
+          "aria-label": t("tvRemote.topbar.aiOpenaiUrl"),
+          placeholder: t("tvRemote.topbar.aiOpenaiUrl"),
+          value: currentAiOpenai.aiCorrectionUrl,
+          disabled,
+          onChange: (e) => setAiOpenaiDraft({ ...currentAiOpenai, aiCorrectionUrl: e.target.value }),
+          onBlur: commitAiOpenai,
+          onKeyDown: (e) => {
+            if (e.key === "Enter") {
+              e.currentTarget.blur();
+            }
+          }
+        }),
+        h6("input", {
+          type: "text",
+          "aria-label": t("tvRemote.topbar.aiOpenaiModel"),
+          placeholder: t("tvRemote.topbar.aiOpenaiModel"),
+          value: currentAiOpenai.aiCorrectionModel,
+          disabled,
+          onChange: (e) => setAiOpenaiDraft({ ...currentAiOpenai, aiCorrectionModel: e.target.value }),
+          onBlur: commitAiOpenai,
+          onKeyDown: (e) => {
+            if (e.key === "Enter") {
+              e.currentTarget.blur();
+            }
+          }
+        }),
+        h6("input", {
+          type: "password",
+          "aria-label": t("tvRemote.voice.openaiKey"),
+          placeholder: t("tvRemote.voice.openaiKey"),
+          value: currentAiOpenai.aiCorrectionApiKey,
+          disabled,
+          onChange: (e) => setAiOpenaiDraft({ ...currentAiOpenai, aiCorrectionApiKey: e.target.value }),
+          onBlur: commitAiOpenai,
+          onKeyDown: (e) => {
+            if (e.key === "Enter") {
+              e.currentTarget.blur();
+            }
+          }
+        })
+      )
+    ),
+    settings.aiCorrection && settings.aiCorrectionRoute !== "openai-chat" && llmRoutes.length === 0 && h6(
+      "div",
+      { className: "tvr-notice-strip", role: "status" },
+      h6("span", { className: "tvr-muted" }, t("tvRemote.topbar.aiNeedModel"))
+    ),
+    settings.sttMode === "deepseek-cloud" && stt.deepseekAvailable === false && h6(
+      "div",
+      { className: "tvr-notice-strip", role: "status" },
+      h6("span", { className: "tvr-muted" }, t("tvRemote.topbar.cloudNeedAuth"))
+    ),
+    modelNeedsPrompt && h6(
+      "div",
+      { className: "tvr-notice-strip", role: "status" },
+      h6("span", { className: "tvr-muted" }, modelText),
+      stt.phase === "downloading" || stt.phase === "preparing" ? h6("button", { type: "button", className: "tvr-btn-mini", disabled: locked, onClick: () => {
+        void callAction({ action: "cancelPrepare" });
+      } }, t("tvRemote.model.cancelBtn")) : h6("button", { type: "button", className: "tvr-btn-mini primary", disabled: locked, onClick: () => {
+        void callAction({ action: "prepareModel" });
+      } }, t("tvRemote.topbar.downloadModel"))
+    ),
+    settings.sttMode === "openai-http" && h6(
+      "div",
+      { className: "tvr-notice-strip" },
+      h6(
+        "div",
+        { className: "tvr-openai-row" },
+        h6("input", {
+          type: "text",
+          "aria-label": t("tvRemote.voice.openaiUrl"),
+          placeholder: t("tvRemote.voice.openaiUrl"),
+          value: currentOpenai.openaiAsrUrl,
+          disabled,
+          onChange: (e) => setOpenaiDraft({ ...currentOpenai, openaiAsrUrl: e.target.value }),
+          onBlur: commitOpenai,
+          onKeyDown: (e) => {
+            if (e.key === "Enter") {
+              e.currentTarget.blur();
+            }
+          }
+        }),
+        h6("input", {
+          type: "text",
+          "aria-label": t("tvRemote.voice.openaiModel"),
+          placeholder: t("tvRemote.voice.openaiModel"),
+          value: currentOpenai.openaiAsrModel,
+          disabled,
+          onChange: (e) => setOpenaiDraft({ ...currentOpenai, openaiAsrModel: e.target.value }),
+          onBlur: commitOpenai,
+          onKeyDown: (e) => {
+            if (e.key === "Enter") {
+              e.currentTarget.blur();
+            }
+          }
+        }),
+        h6("input", {
+          type: "password",
+          "aria-label": t("tvRemote.voice.openaiKey"),
+          placeholder: t("tvRemote.voice.openaiKey"),
+          value: currentOpenai.openaiAsrApiKey,
+          disabled,
+          onChange: (e) => setOpenaiDraft({ ...currentOpenai, openaiAsrApiKey: e.target.value }),
+          onBlur: commitOpenai,
+          onKeyDown: (e) => {
+            if (e.key === "Enter") {
+              e.currentTarget.blur();
+            }
+          }
+        })
+      )
+    ),
+    error && h6("div", { className: "tvr-error-line", role: "alert" }, error),
+    diagramOpen && h6(RemoteDiagramModal, {
+      draft: settings,
+      status,
+      preview,
+      disabled,
+      locked,
+      connLabel,
+      selected,
+      dev,
+      t,
+      modalRef: diagramModalRef,
+      onSaveBinding: saveBindingField,
+      onSetVoiceButton: setVoiceButton,
+      onResetButton: resetButton,
+      onArmLearn: armLearn,
+      onResetAll: resetAllBindings,
+      onClose: () => {
+        if (learning.current) armLearn(null);
+        setDiagramOpen(false);
+      }
+    }),
+    h6(
+      "div",
+      { className: "tvr-footer-bar" },
+      h6(
+        "details",
+        { className: "tvr-troubleshoot" },
+        h6("summary", null, t("tvRemote.topbar.troubleshoot")),
+        h6(
+          "div",
+          { className: "tvr-troubleshoot-body" },
+          h6("span", { className: `tvr-badge${ch.atvv ? " ok" : ""}` }, "ATVV"),
+          h6("span", { className: `tvr-badge${ch.hidCol02 ? " ok" : ""}` }, "HID"),
+          selected?.revision === "011B" && h6("span", { className: `tvr-badge${ch.remote402 ? " ok" : ""}` }, `402 \xB7 ${dev.receiverC || "off"}`),
+          selected && h6("button", {
+            type: "button",
+            className: "tvr-btn-mini",
+            disabled: locked,
+            onClick: () => {
+              void callAction({ action: "reconnect" });
+            }
+          }, t("tvRemote.device.reconnect")),
+          selected?.revision === "011B" && h6("button", {
+            type: "button",
+            className: "tvr-btn-mini",
+            disabled: locked || dev.initializing || status.recording || Boolean(status.learnButtonId),
+            onClick: (e) => {
+              if (!e.isTrusted) return;
+              void callAction({ action: "setReceiverC", id: selected.id, enabled: !useC });
+            }
+          }, t(useC ? "tvRemote.c.disable" : "tvRemote.c.enable")),
+          status.lastRawKey?.signature && h6("span", { className: "tvr-muted" }, `${status.lastRawKey.source} \xB7 ${status.lastRawKey.signature}`)
+        )
+      ),
+      h6("button", {
+        type: "button",
+        className: "tvr-btn ghost",
+        disabled: locked,
+        onClick: resetAllBindings
+      }, t("tvRemote.topbar.resetAll"))
+    )
+  );
+}
+function apply4(ctx) {
+  const t = ctx.locale.bind(SETTINGS_NS);
+  const controller = createRemoteActionController({ ctx, t });
+  ctx.effect(() => {
+    const abort = new AbortController();
+    const offGuards = controller.installDomGuards();
+    const offEvents = subscribeEvents((msg) => controller.handleServerEvent(msg), abort.signal);
+    return () => {
+      abort.abort();
+      offEvents();
+      offGuards();
+      controller.dispose();
+    };
+  }, "tv-remote: events and DOM guards");
+  for (const name2 of ["conversation.composer.dock", "conversation.hero.options"]) {
+    ctx.effect(() => ctx.slots.inject(name2, () => ctx.slots.register({
+      name: name2,
+      id: "alps-dsh-tv-remote-bridge",
+      inject: () => ({ controller })
+    }, ComposerBridge)), "tv-remote: " + name2);
+  }
+  ctx.effect(() => ctx.slots.inject("shell.overlay", () => ctx.slots.register({
+    name: "shell.overlay",
+    id: "alps-dsh-tv-remote-hud",
+    order: 90,
+    locale: SETTINGS_NS,
+    inject: () => ({ controller, t })
+  }, RemoteHud)), "tv-remote: HUD overlay");
+}
+
 // src/platform/preferences.js
 async function setModuleEnabled(form, key2, enabled) {
   if (!SWITCHES.some((module2) => module2.configKey === key2) || typeof enabled !== "boolean") {
@@ -3708,16 +10746,16 @@ async function setModuleEnabled(form, key2, enabled) {
 }
 
 // src/platform/settings.css
-var settings_default4 = ".mydsh-settings{box-sizing:border-box;max-width:780px;margin:0 auto;padding:28px 28px 48px;color:var(--dsw-alias-label-primary)}\n.mydsh-settings h1{margin:0 0 10px;font-size:22px;line-height:30px;font-weight:600}\n.mydsh-settings h2{margin:30px 0 4px;font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-tertiary)}\n.mydsh-description{margin:0;font-size:13px;line-height:21px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2)}\n.mydsh-module-option{padding-block:12px;padding-inline-start:20px}\n.mydsh-module-copy{min-width:0}\n.mydsh-module-title{font-size:14px;line-height:22px;font-weight:500}\n.mydsh-module-copy p{margin:4px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-switch{display:flex;align-items:center;flex:none;width:36px;height:22px;padding:2px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-3);cursor:pointer;transition:background 120ms ease}\n.mydsh-switch-thumb{display:block;width:18px;height:18px;border-radius:50%;background:var(--dsw-alias-switch-thumb);transform:translateX(0);transition:transform 120ms ease}\n.mydsh-switch[aria-checked=true]{background:var(--dsw-alias-state-business-primary)}\n.mydsh-switch[aria-checked=true] .mydsh-switch-thumb{transform:translateX(14px)}\n.mydsh-switch:disabled{opacity:.5;cursor:default}\n.mydsh-switch:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:3px}\n.mydsh-notice,.mydsh-error{margin:14px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module-copy .mydsh-error{color:var(--dsw-alias-state-error-primary)}\n@media(max-width:600px){.mydsh-settings{padding:20px 16px 32px}.mydsh-module{gap:16px}}\n@media(prefers-reduced-motion:reduce){.mydsh-switch,.mydsh-switch-thumb{transition:none}}\n";
+var settings_default5 = ".mydsh-settings{box-sizing:border-box;max-width:780px;margin:0 auto;padding:28px 28px 48px;color:var(--dsw-alias-label-primary)}\n.mydsh-settings h1{margin:0 0 10px;font-size:22px;line-height:30px;font-weight:600}\n.mydsh-settings h2{margin:30px 0 4px;font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-tertiary)}\n.mydsh-description{margin:0;font-size:13px;line-height:21px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2)}\n.mydsh-module-option{padding-block:12px;padding-inline-start:20px}\n.mydsh-module-copy{min-width:0}\n.mydsh-module-title{font-size:14px;line-height:22px;font-weight:500}\n.mydsh-module-copy p{margin:4px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-switch{display:flex;align-items:center;flex:none;width:36px;height:22px;padding:2px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-3);cursor:pointer;transition:background 120ms ease}\n.mydsh-switch-thumb{display:block;width:18px;height:18px;border-radius:50%;background:var(--dsw-alias-switch-thumb);transform:translateX(0);transition:transform 120ms ease}\n.mydsh-switch[aria-checked=true]{background:var(--dsw-alias-state-business-primary)}\n.mydsh-switch[aria-checked=true] .mydsh-switch-thumb{transform:translateX(14px)}\n.mydsh-switch:disabled{opacity:.5;cursor:default}\n.mydsh-switch:focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:3px}\n.mydsh-notice,.mydsh-error{margin:14px 0 0;font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary)}\n.mydsh-module-copy .mydsh-error{color:var(--dsw-alias-state-error-primary)}\n@media(max-width:600px){.mydsh-settings{padding:20px 16px 32px}.mydsh-module{gap:16px}}\n@media(prefers-reduced-motion:reduce){.mydsh-switch,.mydsh-switch-thumb{transition:none}}\n";
 
 // src/platform/SettingsPage.js
-var h5 = import_react5.default.createElement;
+var h7 = import_react7.default.createElement;
 function SettingsPage({ usePreferences, saveSwitch, t }) {
   const snapshot = usePreferences((value) => value);
-  const [busyKey, setBusyKey] = import_react5.default.useState(null);
-  const [noticeKey, setNoticeKey] = import_react5.default.useState(null);
-  const [error, setError] = import_react5.default.useState("");
-  const pending = import_react5.default.useRef(false);
+  const [busyKey, setBusyKey] = import_react7.default.useState(null);
+  const [noticeKey, setNoticeKey] = import_react7.default.useState(null);
+  const [error, setError] = import_react7.default.useState("");
+  const pending = import_react7.default.useRef(false);
   const ready = snapshot.status === "ready";
   const save = async (key2, enabled) => {
     if (pending.current || !ready || !snapshot.writable) return;
@@ -3735,35 +10773,35 @@ function SettingsPage({ usePreferences, saveSwitch, t }) {
       setBusyKey(null);
     }
   };
-  return h5(
+  return h7(
     "section",
     { className: "mydsh-settings" },
-    h5("style", null, settings_default4),
-    h5("h1", null, t("settings.title")),
-    h5("p", { className: "mydsh-description" }, t("settings.description")),
-    !ready ? h5(
+    h7("style", null, settings_default5),
+    h7("h1", null, t("settings.title")),
+    h7("p", { className: "mydsh-description" }, t("settings.description")),
+    !ready ? h7(
       "p",
       { role: "status", className: "mydsh-notice" },
       t(snapshot.status === "loading" ? "settings.loading" : "settings.unavailable")
     ) : null,
-    ready && !snapshot.writable ? h5("p", { className: "mydsh-notice" }, t("settings.readOnly")) : null,
-    h5("h2", null, t("settings.modules")),
+    ready && !snapshot.writable ? h7("p", { className: "mydsh-notice" }, t("settings.readOnly")) : null,
+    h7("h2", null, t("settings.modules")),
     ...MODULES.flatMap((module2) => {
       const checked = isModuleEnabled(snapshot, module2);
       const title = t(module2.titleKey);
       const descriptionId = "mydsh-description-" + module2.id;
-      const row = h5(
+      const row = h7(
         "div",
         { key: module2.id, className: "mydsh-module" },
-        h5(
+        h7(
           "div",
           { className: "mydsh-module-copy" },
-          h5("div", { className: "mydsh-module-title" }, title),
-          h5("p", { id: descriptionId }, t(module2.descriptionKey)),
-          busyKey === module2.configKey ? h5("p", { role: "status" }, t("settings.saving")) : null,
-          error && noticeKey === module2.configKey ? h5("p", { className: "mydsh-error", role: "alert" }, error) : null
+          h7("div", { className: "mydsh-module-title" }, title),
+          h7("p", { id: descriptionId }, t(module2.descriptionKey)),
+          busyKey === module2.configKey ? h7("p", { role: "status" }, t("settings.saving")) : null,
+          error && noticeKey === module2.configKey ? h7("p", { className: "mydsh-error", role: "alert" }, error) : null
         ),
-        h5("button", {
+        h7("button", {
           type: "button",
           role: "switch",
           className: "mydsh-switch",
@@ -3773,16 +10811,19 @@ function SettingsPage({ usePreferences, saveSwitch, t }) {
           "aria-busy": busyKey === module2.configKey,
           disabled: !ready || !snapshot.writable || busyKey !== null,
           onClick: () => save(module2.configKey, !checked)
-        }, h5("span", { className: "mydsh-switch-thumb" }))
+        }, h7("span", { className: "mydsh-switch-thumb" }))
       );
       if (module2.id === "geminiWeb" && checked) {
-        return [row, h5(GeminiSettings, { key: "geminiWebSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
+        return [row, h7(GeminiSettings, { key: "geminiWebSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
       }
       if (module2.id === "dshMcp" && checked) {
-        return [row, h5(DshMcpSettings, { key: "dshMcpSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
+        return [row, h7(DshMcpSettings, { key: "dshMcpSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
       }
       if (module2.id === "wecomBot" && checked) {
-        return [row, h5(WecomBotSettings, { key: "wecomBotSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
+        return [row, h7(WecomBotSettings, { key: "wecomBotSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
+      }
+      if (module2.id === "tvRemote" && checked) {
+        return [row, h7(TvRemoteSettings, { key: "tvRemoteSettings", t, disabled: !ready || !snapshot.writable || busyKey === module2.configKey })];
       }
       return [row];
     })
@@ -3859,27 +10900,27 @@ function createModuleManager(ctx, preferences2, definitions) {
 }
 
 // src/modules/rewind/client.js
-var client_exports4 = {};
-__export(client_exports4, {
+var client_exports5 = {};
+__export(client_exports5, {
   HEADER_ACTIONS: () => HEADER_ACTIONS,
-  apply: () => apply4,
+  apply: () => apply5,
   createInstallContext: () => createInstallContext,
-  inject: () => inject4,
+  inject: () => inject5,
   name: () => name
 });
 
 // third-party/rewind/src/client/index.jsx
-var import_react8 = __toESM(require("react"), 1);
+var import_react10 = __toESM(require("react"), 1);
 var import_react_dom2 = require("react-dom");
 
 // src/modules/rewind/primitives.jsx
-var import_react6 = __toESM(require("react"), 1);
+var import_react8 = __toESM(require("react"), 1);
 var import_react_dom = require("react-dom");
 function Button({ size = "md", variant = "default", className = "", children, ...props }) {
-  return /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", ...props, className: `my-dsh-rewind-button my-dsh-rewind-button--${size} my-dsh-rewind-button--${variant} ${className}` }, children);
+  return /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", ...props, className: `my-dsh-rewind-button my-dsh-rewind-button--${size} my-dsh-rewind-button--${variant} ${className}` }, children);
 }
 function Tooltip({ label, children }) {
-  return import_react6.default.isValidElement(children) ? import_react6.default.cloneElement(children, { title: children.props.title ?? label }) : /* @__PURE__ */ import_react6.default.createElement("span", { title: label }, children);
+  return import_react8.default.isValidElement(children) ? import_react8.default.cloneElement(children, { title: children.props.title ?? label }) : /* @__PURE__ */ import_react8.default.createElement("span", { title: label }, children);
 }
 var modalStack = [];
 var focusableSelector = 'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -3928,23 +10969,23 @@ function manageModalFocus(dialog, close, doc = document) {
   };
 }
 function Modal({ open, title, closeLabel = "\u5173\u95ED", onClose, footer, children }) {
-  const titleId = (0, import_react6.useId)(), dialogRef = (0, import_react6.useRef)(null), closeRef = (0, import_react6.useRef)(onClose);
+  const titleId = (0, import_react8.useId)(), dialogRef = (0, import_react8.useRef)(null), closeRef = (0, import_react8.useRef)(onClose);
   closeRef.current = onClose;
-  (0, import_react6.useLayoutEffect)(() => {
+  (0, import_react8.useLayoutEffect)(() => {
     if (!open || !dialogRef.current) return;
     return manageModalFocus(dialogRef.current, () => closeRef.current?.());
   }, [open]);
   if (!open || typeof document === "undefined") return null;
   return (0, import_react_dom.createPortal)(
-    /* @__PURE__ */ import_react6.default.createElement("div", { className: "my-dsh-rewind-backdrop", onClick: (event) => {
+    /* @__PURE__ */ import_react8.default.createElement("div", { className: "my-dsh-rewind-backdrop", onClick: (event) => {
       if (event.target === event.currentTarget) closeRef.current?.();
-    } }, /* @__PURE__ */ import_react6.default.createElement("section", { ref: dialogRef, className: "my-dsh-rewind-modal", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, tabIndex: -1 }, /* @__PURE__ */ import_react6.default.createElement("header", { className: "my-dsh-rewind-modal-header" }, /* @__PURE__ */ import_react6.default.createElement("h2", { id: titleId }, title), /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "ghost", "aria-label": closeLabel, onClick: () => closeRef.current?.() }, "\xD7")), /* @__PURE__ */ import_react6.default.createElement("div", { className: "my-dsh-rewind-modal-body" }, children), footer && /* @__PURE__ */ import_react6.default.createElement("footer", { className: "my-dsh-rewind-modal-footer" }, footer))),
+    } }, /* @__PURE__ */ import_react8.default.createElement("section", { ref: dialogRef, className: "my-dsh-rewind-modal", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, tabIndex: -1 }, /* @__PURE__ */ import_react8.default.createElement("header", { className: "my-dsh-rewind-modal-header" }, /* @__PURE__ */ import_react8.default.createElement("h2", { id: titleId }, title), /* @__PURE__ */ import_react8.default.createElement(Button, { variant: "ghost", "aria-label": closeLabel, onClick: () => closeRef.current?.() }, "\xD7")), /* @__PURE__ */ import_react8.default.createElement("div", { className: "my-dsh-rewind-modal-body" }, children), footer && /* @__PURE__ */ import_react8.default.createElement("footer", { className: "my-dsh-rewind-modal-footer" }, footer))),
     document.body
   );
 }
 
 // third-party/rewind/src/client/slot-decoration.mjs
-var import_react7 = require("react");
+var import_react9 = require("react");
 var decoration = Symbol.for("opencu.slot-decoration.v1");
 var componentDecoration = Symbol.for("opencu.slot-component-decoration.v1");
 var refreshEntry = Symbol.for("opencu.slot-refresh.v1");
@@ -3994,7 +11035,7 @@ function decorateSlotComponent(slots, name2, accepts, decorate) {
         let changed2 = false;
         for (const entry of entries) {
           let Decorated = function(props) {
-            return (0, import_react7.createElement)(state.active ? component : unwrapInactive(state.previous), props);
+            return (0, import_react9.createElement)(state.active ? component : unwrapInactive(state.previous), props);
           };
           if (!accepts(entry.options.key, entry) || entry.component?.[refreshEntry] || installed.has(entry)) continue;
           const previous = entry.component, component = decorate(entry);
@@ -4041,19 +11082,19 @@ function decorateSlotComponent(slots, name2, accepts, decorate) {
 function installEntryPoints(ctx, { api: api2, handlers, subscribe, states: states2 }) {
   ctx.inject(["commandUi"], (scope) => {
     const ui = scope.commandUi, decorations = /* @__PURE__ */ new Map(), timers = /* @__PURE__ */ new Set();
-    const available = (id2) => {
+    const available2 = (id2) => {
       const session = ctx.sessions.binding(id2)?.session.getSnapshot();
       return !!handlers.get(id2) && session && !session.removed && (!session.subagent || session.subagent.address.mode === "continuable");
     };
     const later = (id2, run) => {
       const timer = setTimeout(() => {
         timers.delete(timer);
-        if (available(id2)) run();
+        if (available2(id2)) run();
       }, 0);
       timers.add(timer);
     };
     const open = (id2, pages = [void 0]) => {
-      if (!available(id2) || handlers.get(id2).blocked()) return;
+      if (!available2(id2) || handlers.get(id2).blocked()) return;
       const popup = ui.popupFor(ctx.sessions.scope(id2));
       popup.open("my-dsh-rewind-picker", {
         searchLabels: () => ({ placeholder: "\u641C\u7D22\u672C\u9875\u6D88\u606F", empty: "\u8FD8\u6CA1\u6709\u53EF\u64A4\u56DE\u7684\u7528\u6237\u6D88\u606F", noResults: "\u672C\u9875\u6CA1\u6709\u5339\u914D\u7684\u6D88\u606F" }),
@@ -4081,7 +11122,7 @@ function installEntryPoints(ctx, { api: api2, handlers, subscribe, states: state
         try {
           decorations.set(name2, ui.decorate({
             name: name2,
-            available: (session) => available(session.sessionId),
+            available: (session) => available2(session.sessionId),
             ui: { kind: "action", run: (session) => later(session.sessionId, () => name2 === "rewind" ? open(session.sessionId) : handlers.get(session.sessionId)?.inspect({ undo: true })) }
           }));
         } catch (error) {
@@ -4105,7 +11146,7 @@ function installEntryPoints(ctx, { api: api2, handlers, subscribe, states: state
         resolve: (context) => {
           const target = context.target, region = target?.closest("[data-conversation-region]");
           const occurrence = target?.closest("[data-conversation-session]"), id2 = occurrence?.dataset.conversationSession;
-          if (!id2 || !region || !occurrence.contains(region) || !available(id2) || handlers.get(id2).blocked() || target.closest("[data-approval-key],iframe,.xterm,[inert]")) return;
+          if (!id2 || !region || !occurrence.contains(region) || !available2(id2) || handlers.get(id2).blocked() || target.closest("[data-approval-key],iframe,.xterm,[inert]")) return;
           const binding = ctx.sessions.binding(id2);
           if (binding.session.getSnapshot().running || ui.popupFor(ctx.sessions.scope(id2)).state.getSnapshot().open) return;
           return { id: id2, region, binding, open: () => open(id2) };
@@ -4168,6 +11209,7 @@ function visibleGroup(group, nodes, state) {
 
 // third-party/rewind/src/client/index.jsx
 var EMPTY = { revision: 0, hiddenRanges: [], undoAvailable: false };
+var EMPTY_NODES = /* @__PURE__ */ new Map();
 var contains2 = (ranges, seq) => Number.isFinite(seq) && ranges.some((r) => seq >= r.start && seq <= r.end);
 async function api(operation, data, raw = false, signal) {
   const r = await fetch(`/api/my-dsh-rewind/${operation}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data), signal });
@@ -4189,11 +11231,12 @@ function install(ctx) {
     return () => listeners.delete(fn);
   };
   installEntryPoints(ctx, { api, handlers, subscribe, states: states2 });
-  const useStateOf = (id2) => (0, import_react8.useSyncExternalStore)(subscribe, () => states2.get(id2) || EMPTY);
-  const load = async (id2) => {
+  const useStateOf = (id2) => (0, import_react10.useSyncExternalStore)(subscribe, () => states2.get(id2) || EMPTY);
+  const load = async (id2, signal) => {
     try {
-      update(id2, await api("state", { sessionId: id2 }));
+      update(id2, await api("state", { sessionId: id2 }, false, signal));
     } catch (error) {
+      if (signal?.aborted) return;
       update(id2, { ...states2.get(id2) || EMPTY, error: error.message });
     }
   };
@@ -4213,46 +11256,52 @@ function install(ctx) {
   ctx.slots.inject("conversation.view", () => decorateSlotComponent(ctx.slots, "conversation.view", () => true, (original) => {
     const Original = original.component;
     return function RewindView(props) {
-      const state = useStateOf(props.sessionId), useProjection = (0, import_react8.useMemo)(() => projectionAdapter(props, state), [props.useProjection, state]);
-      const transform = (0, import_react8.useMemo)(() => {
+      const state = useStateOf(props.sessionId), hasHiddenTurns = Boolean(state.hiddenTurns?.length), hasHidden = Boolean(hasHiddenTurns || state.hiddenSteps);
+      const useProjection = (0, import_react10.useMemo)(() => hasHidden ? projectionAdapter(props, state) : props.useProjection, [props.useProjection, state, hasHidden]);
+      const useChat = (0, import_react10.useMemo)(() => {
+        if (!hasHiddenTurns) return props.useChat;
         const cache = /* @__PURE__ */ new WeakMap();
-        return (snapshot) => ({ ...snapshot, navigation: { ...snapshot.navigation, items: () => {
+        const transform = (snapshot) => ({ ...snapshot, navigation: { ...snapshot.navigation, items: () => {
           const items = snapshot.navigation.items();
           if (!cache.has(items)) cache.set(items, items.filter((t) => !state.hiddenTurns?.includes(t.turn)));
           return cache.get(items);
         } } });
-      }, [state]);
-      const useChat = (selector) => props.useChat((snapshot) => selector(transform(snapshot)));
-      return /* @__PURE__ */ import_react8.default.createElement(Original, { ...props, useProjection, useChat });
+        return (selector) => props.useChat((snapshot) => selector(transform(snapshot)));
+      }, [props.useChat, state, hasHiddenTurns]);
+      return /* @__PURE__ */ import_react10.default.createElement(Original, { ...props, useProjection, useChat });
     };
   }));
   ctx.slots.inject("conversation.composer.dock", () => decorateSlotComponent(ctx.slots, "conversation.composer.dock", () => true, (original) => {
     const Original = original.component;
     return function RewindStats(props) {
-      const state = useStateOf(props.sessionId), useProjection = (0, import_react8.useMemo)(() => props.useProjection ? projectionAdapter(props, state) : void 0, [props.useProjection, state]);
-      return /* @__PURE__ */ import_react8.default.createElement(Original, { ...props, ...useProjection ? { useProjection } : {} });
+      const state = useStateOf(props.sessionId), hasHidden = Boolean(state.hiddenTurns?.length || state.hiddenSteps);
+      const useProjection = (0, import_react10.useMemo)(() => props.useProjection && (hasHidden ? projectionAdapter(props, state) : props.useProjection), [props.useProjection, state, hasHidden]);
+      return /* @__PURE__ */ import_react10.default.createElement(Original, { ...props, ...useProjection ? { useProjection } : {} });
     };
   }));
   ctx.slots.inject("conversation.chat.flow", () => decorateSlotComponent(ctx.slots, "conversation.chat.flow", () => true, (original) => {
     const Original = original.component;
     return function RewindFlow(props) {
-      const state = useStateOf(props.sessionId), nodes = props.useChat((s) => s.nodes), ranges = state.hiddenRanges;
-      const useChatGroup = (key2, selector) => props.useChatGroup(key2, (group) => {
-        return selector(visibleGroup(group, nodes, state));
-      });
-      const entries = ranges.length ? props.entries.filter((e) => e.kind !== "node" || !hiddenNode(nodes.get(e.key), state)) : props.entries;
-      return /* @__PURE__ */ import_react8.default.createElement(Original, { ...props, entries, useChatGroup });
+      const state = useStateOf(props.sessionId), hasHidden = Boolean(state.hiddenRanges?.length || state.hiddenTurns?.length);
+      const nodes = props.useChat((s) => hasHidden ? s.nodes : EMPTY_NODES);
+      const useChatGroup = (0, import_react10.useMemo)(() => hasHidden ? (key2, selector) => props.useChatGroup(key2, (group) => selector(visibleGroup(group, nodes, state))) : props.useChatGroup, [props.useChatGroup, hasHidden, nodes, state]);
+      const entries = (0, import_react10.useMemo)(() => hasHidden ? props.entries.filter((e) => e.kind !== "node" || !hiddenNode(nodes.get(e.key), state)) : props.entries, [props.entries, hasHidden, nodes, state]);
+      return /* @__PURE__ */ import_react10.default.createElement(Original, { ...props, entries, useChatGroup });
     };
   }));
   function Controls2(props) {
-    const id2 = props.sessionId, state = useStateOf(id2), nodesRef = (0, import_react8.useRef)();
-    nodesRef.current = props.useChat((s) => s.nodes);
-    const [targets, setTargets] = (0, import_react8.useState)([]), [dialog, setDialog] = (0, import_react8.useState)(null), [plan, setPlan] = (0, import_react8.useState)(null), [error, setError] = (0, import_react8.useState)(""), [busy, setBusy] = (0, import_react8.useState)(false), [pendingDraft, setPendingDraft] = (0, import_react8.useState)(null);
-    (0, import_react8.useEffect)(() => {
+    const id2 = props.sessionId, state = useStateOf(id2), nodesRef = (0, import_react10.useRef)(EMPTY_NODES);
+    props.useChat((s) => {
+      nodesRef.current = s.nodes;
+      return 0;
+    });
+    const [targets, setTargets] = (0, import_react10.useState)([]), [dialog, setDialog] = (0, import_react10.useState)(null), [plan, setPlan] = (0, import_react10.useState)(null), [error, setError] = (0, import_react10.useState)(""), [busy, setBusy] = (0, import_react10.useState)(false), [pendingDraft, setPendingDraft] = (0, import_react10.useState)(null);
+    (0, import_react10.useEffect)(() => {
       setPendingDraft(state.pendingDraft?.draft || null);
     }, [state.pendingDraft]);
-    (0, import_react8.useEffect)(() => {
-      void load(id2);
+    (0, import_react10.useEffect)(() => {
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      void load(id2, controller?.signal);
       let timer;
       const source = ctx.sessions.binding(id2).eventSource;
       let lastSeq = source.getSnapshot().entries.at(-1)?.event?.seq ?? -1;
@@ -4267,38 +11316,67 @@ function install(ctx) {
         lastSeq = (entries.at(-1)?.event || entries.at(-1))?.seq ?? lastSeq;
         if (changed2) {
           clearTimeout(timer);
-          timer = setTimeout(() => void load(id2), 60);
+          timer = setTimeout(() => void load(id2, controller?.signal), 60);
         }
       });
       return () => {
+        controller?.abort();
         clearTimeout(timer);
         unsub();
       };
     }, [id2]);
-    (0, import_react8.useLayoutEffect)(() => {
-      let queued = false, disposed = false;
+    (0, import_react10.useEffect)(() => {
+      if (typeof document === "undefined" || typeof MutationObserver !== "function") return;
+      const scheduleFrame = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
+      const cancelFrame = typeof cancelAnimationFrame === "function" ? cancelAnimationFrame : clearTimeout;
+      const flowKindSelector = '[data-chat-flow-kind="user"],[data-chat-flow-kind="steering"]';
+      const rowSelector = '[data-chat-anchor-key][data-chat-flow-kind="user"],[data-chat-anchor-key][data-chat-flow-kind="steering"]';
+      let frameId = null, disposed = false;
       const scan = () => {
-        queued = false;
+        frameId = null;
         if (disposed) return;
+        const roots = [...document.querySelectorAll("[data-conversation-session]")].filter((el) => el.dataset?.conversationSession === id2);
         const found = [];
-        for (const row of document.querySelectorAll('[data-chat-anchor-key][data-chat-flow-kind="user"],[data-chat-anchor-key][data-chat-flow-kind="steering"]')) {
-          if (row.closest("[data-conversation-session]")?.dataset.conversationSession !== id2) continue;
-          const node = nodesRef.current.get(row.dataset.chatAnchorKey), seq = node?.data?.seq ?? node?.anchorSeq, container2 = row.querySelector('[data-clock="start"]');
-          if (container2 && Number.isSafeInteger(seq) && !contains2(state.hiddenRanges, seq)) found.push({ container: container2, seq });
+        for (const root of roots) {
+          for (const row of root.querySelectorAll(rowSelector)) {
+            if (row.closest("[data-conversation-session]") !== root) continue;
+            const node = nodesRef.current?.get(row.dataset.chatAnchorKey), seq = node?.data?.seq ?? node?.anchorSeq, container2 = row.querySelector('[data-clock="start"]');
+            if (container2 && Number.isSafeInteger(seq) && !contains2(state.hiddenRanges, seq)) found.push({ container: container2, seq });
+          }
         }
         setTargets((old) => old.length === found.length && old.every((x, i) => x.container === found[i].container && x.seq === found[i].seq) ? old : found);
       };
-      const rowSelector = '[data-chat-flow-kind="user"],[data-chat-flow-kind="steering"]';
-      const observer = new MutationObserver((records) => {
-        if (!queued && records.some((r) => r.target.matches?.('[data-clock="start"]') || [...r.addedNodes, ...r.removedNodes].some((n) => n.nodeType === 1 && (n.matches?.(rowSelector) || n.querySelector?.(rowSelector))))) {
-          queued = true;
-          queueMicrotask(scan);
+      const queueScan = () => {
+        if (!disposed && frameId === null) frameId = scheduleFrame(scan);
+      };
+      const relevant = (record) => {
+        if (record.type === "attributes") return true;
+        const target = record.target;
+        if (target?.nodeType === 1) {
+          if (target.matches?.('[data-clock="start"]')) return true;
+          const enclosingRow = target.closest?.("[data-chat-anchor-key]");
+          if (enclosingRow) return Boolean(enclosingRow.matches?.(flowKindSelector));
         }
+        for (const list of [record.addedNodes, record.removedNodes]) {
+          for (const n of list) {
+            if (n.nodeType === 1 && (n.matches?.(flowKindSelector) || n.querySelector?.(flowKindSelector))) return true;
+          }
+        }
+        return false;
+      };
+      const observer = new MutationObserver((records) => {
+        if (frameId === null && records.some(relevant)) queueScan();
       });
-      observer.observe(document.body, { childList: true, subtree: true });
-      scan();
+      const contentRoots = [...document.querySelectorAll("[data-conversation-content]")];
+      if (contentRoots.length) {
+        for (const root of contentRoots) observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-conversation-session"] });
+      } else if (document.body) {
+        observer.observe(document.body, { childList: true, subtree: true });
+      }
+      queueScan();
       return () => {
         disposed = true;
+        if (frameId !== null) cancelFrame(frameId);
         observer.disconnect();
       };
     }, [id2, state.hiddenRanges]);
@@ -4315,9 +11393,9 @@ function install(ctx) {
         setBusy(false);
       }
     };
-    const actionsRef = (0, import_react8.useRef)();
+    const actionsRef = (0, import_react10.useRef)();
     actionsRef.current = { inspect, blocked: () => !!dialog || busy };
-    (0, import_react8.useEffect)(() => {
+    (0, import_react10.useEffect)(() => {
       const handler = { inspect: (next) => actionsRef.current.inspect(next), blocked: () => actionsRef.current.blocked() };
       handlers.set(id2, handler);
       return () => {
@@ -4383,16 +11461,16 @@ function install(ctx) {
         setBusy(false);
       }
     };
-    const action = /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement("span", { "data-rewind-plus-status": true }, state.undoAvailable && /* @__PURE__ */ import_react8.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => inspect({ undo: true }) }, "\u64A4\u9500\u64A4\u56DE"), pendingDraft && /* @__PURE__ */ import_react8.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
+    const action = /* @__PURE__ */ import_react10.default.createElement(import_react10.default.Fragment, null, /* @__PURE__ */ import_react10.default.createElement("span", { "data-rewind-plus-status": true }, state.undoAvailable && /* @__PURE__ */ import_react10.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => inspect({ undo: true }) }, "\u64A4\u9500\u64A4\u56DE"), pendingDraft && /* @__PURE__ */ import_react10.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
       void restore(pendingDraft, input(id2).state.getSnapshot().draftRev).catch((e) => setError(e.message));
-    } }, "\u56DE\u586B\u64A4\u56DE\u5185\u5BB9"), state.warning && /* @__PURE__ */ import_react8.default.createElement("span", { role: "status", style: { fontSize: 12 } }, state.warning), state.error && /* @__PURE__ */ import_react8.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
+    } }, "\u56DE\u586B\u64A4\u56DE\u5185\u5BB9"), state.warning && /* @__PURE__ */ import_react10.default.createElement("span", { role: "status", style: { fontSize: 12 } }, state.warning), state.error && /* @__PURE__ */ import_react10.default.createElement(Button, { size: "sm", variant: "ghost", onClick: () => {
       void api("recover", { sessionId: id2 }).then((result) => update(id2, result.state)).catch(() => load(id2));
-    }, title: state.error }, "\u6062\u590D\u4E2D\u65AD\u64CD\u4F5C \xB7 \u91CD\u8BD5"), !dialog && error && /* @__PURE__ */ import_react8.default.createElement("span", { role: "alert" }, error)), targets.map(({ container: container2, seq }) => (0, import_react_dom2.createPortal)(/* @__PURE__ */ import_react8.default.createElement(Tooltip, { label: "\u64A4\u56DE\u5230\u53D1\u9001\u6B64\u6D88\u606F\u4E4B\u524D", side: "bottom" }, /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", className: container2.querySelector("button")?.className, "aria-label": "\u64A4\u56DE", "data-rewind-plus-action": true, onClick: () => inspect({ seq }) }, /* @__PURE__ */ import_react8.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.7", "aria-hidden": "true" }, /* @__PURE__ */ import_react8.default.createElement("path", { d: "M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12", transform: "translate(0 -2)" })))), container2, `${id2}:${seq}`)), /* @__PURE__ */ import_react8.default.createElement(Modal, { open: !!dialog, title: dialog?.undo ? "\u786E\u5B9A\u64A4\u9500\u4E0A\u6B21\u64A4\u56DE\uFF1F" : "\u786E\u5B9A\u64A4\u56DE\u5230\u8FD9\u6761\u6D88\u606F\u4E4B\u524D\uFF1F", closeLabel: "\u53D6\u6D88", onClose: () => {
+    }, title: state.error }, "\u6062\u590D\u4E2D\u65AD\u64CD\u4F5C \xB7 \u91CD\u8BD5"), !dialog && error && /* @__PURE__ */ import_react10.default.createElement("span", { role: "alert" }, error)), targets.map(({ container: container2, seq }) => (0, import_react_dom2.createPortal)(/* @__PURE__ */ import_react10.default.createElement(Tooltip, { label: "\u64A4\u56DE\u5230\u53D1\u9001\u6B64\u6D88\u606F\u4E4B\u524D", side: "bottom" }, /* @__PURE__ */ import_react10.default.createElement("button", { type: "button", className: container2.querySelector("button")?.className, "aria-label": "\u64A4\u56DE", "data-rewind-plus-action": true, onClick: () => inspect({ seq }) }, /* @__PURE__ */ import_react10.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.7", "aria-hidden": "true" }, /* @__PURE__ */ import_react10.default.createElement("path", { d: "M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12", transform: "translate(0 -2)" })))), container2, `${id2}:${seq}`)), /* @__PURE__ */ import_react10.default.createElement(Modal, { open: !!dialog, title: dialog?.undo ? "\u786E\u5B9A\u64A4\u9500\u4E0A\u6B21\u64A4\u56DE\uFF1F" : "\u786E\u5B9A\u64A4\u56DE\u5230\u8FD9\u6761\u6D88\u606F\u4E4B\u524D\uFF1F", closeLabel: "\u53D6\u6D88", onClose: () => {
       if (!busy) setDialog(null);
-    }, footer: /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement(Button, { variant: "ghost", disabled: busy, onClick: () => setDialog(null) }, "\u53D6\u6D88"), /* @__PURE__ */ import_react8.default.createElement(Button, { variant: "primary", disabled: busy || !plan?.canApply, onClick: confirm }, busy ? "\u5904\u7406\u4E2D\u2026" : dialog?.undo ? "\u786E\u8BA4\u6062\u590D" : "\u786E\u8BA4\u64A4\u56DE")) }, plan?.reason && /* @__PURE__ */ import_react8.default.createElement("p", { role: "alert" }, plan.reason), plan && !plan.canApply && /* @__PURE__ */ import_react8.default.createElement(Button, { disabled: busy, onClick: () => inspect() }, "\u91CD\u65B0\u68C0\u67E5"), error && /* @__PURE__ */ import_react8.default.createElement("p", { role: "alert" }, error)));
+    }, footer: /* @__PURE__ */ import_react10.default.createElement(import_react10.default.Fragment, null, /* @__PURE__ */ import_react10.default.createElement(Button, { variant: "ghost", disabled: busy, onClick: () => setDialog(null) }, "\u53D6\u6D88"), /* @__PURE__ */ import_react10.default.createElement(Button, { variant: "primary", disabled: busy || !plan?.canApply, onClick: confirm }, busy ? "\u5904\u7406\u4E2D\u2026" : dialog?.undo ? "\u786E\u8BA4\u6062\u590D" : "\u786E\u8BA4\u64A4\u56DE")) }, plan?.reason && /* @__PURE__ */ import_react10.default.createElement("p", { role: "alert" }, plan.reason), plan && !plan.canApply && /* @__PURE__ */ import_react10.default.createElement(Button, { disabled: busy, onClick: () => inspect() }, "\u91CD\u65B0\u68C0\u67E5"), error && /* @__PURE__ */ import_react10.default.createElement("p", { role: "alert" }, error)));
     return action;
   }
-  ctx.slots.register({ name: "conversation.session.header.actions", id: "my-dsh-rewind-controls", order: 95 }, (props) => /* @__PURE__ */ import_react8.default.createElement(Controls2, { key: props.sessionId, ...props }));
+  ctx.slots.register({ name: "conversation.session.header.actions", id: "my-dsh-rewind-controls", order: 95 }, (props) => /* @__PURE__ */ import_react10.default.createElement(Controls2, { key: props.sessionId, ...props }));
 }
 
 // src/modules/rewind/styles.css
@@ -4400,7 +11478,7 @@ var styles_default = ".my-dsh-rewind-button {\n  appearance: none;\n  display: i
 
 // src/modules/rewind/client.js
 var name = "my-dsh-rewind-client";
-var inject4 = ["slots", "sessions", "conversation"];
+var inject5 = ["slots", "sessions", "conversation"];
 var HEADER_ACTIONS = "conversation.session.header.actions";
 function createInstallContext(ctx) {
   const slots = new Proxy(ctx.slots, {
@@ -4423,7 +11501,7 @@ function createInstallContext(ctx) {
     }
   });
 }
-function apply4(ctx) {
+function apply5(ctx) {
   ctx.effect(() => {
     const style = document.createElement("style");
     style.dataset.myDshRewind = "";
@@ -4437,10 +11515,10 @@ function apply4(ctx) {
 // src/modules/godot-web/index.js
 var godot_web_exports = {};
 __export(godot_web_exports, {
-  apply: () => apply5,
-  inject: () => inject5
+  apply: () => apply6,
+  inject: () => inject6
 });
-var import_react10 = __toESM(require("react"), 1);
+var import_react12 = __toESM(require("react"), 1);
 var import_react_dom3 = require("react-dom");
 
 // src/modules/godot-web/mount.js
@@ -4522,11 +11600,11 @@ function settingsPosition(anchor2, viewportWidth, maxWidth = 240) {
 }
 
 // src/modules/godot-web/web-frame.js
-var import_react9 = __toESM(require("react"), 1);
-var { createElement: h6, useRef: useRef3, useLayoutEffect: useLayoutEffect3 } = import_react9.default;
+var import_react11 = __toESM(require("react"), 1);
+var { createElement: h8, useRef: useRef5, useLayoutEffect: useLayoutEffect4 } = import_react11.default;
 function GodotWebFrame({ url, active, title, onReady, onExit }) {
-  const frame = useRef3(null);
-  useLayoutEffect3(() => {
+  const frame = useRef5(null);
+  useLayoutEffect4(() => {
     const node = frame.current;
     let observer;
     const timer = setTimeout(() => {
@@ -4566,7 +11644,7 @@ function GodotWebFrame({ url, active, title, onReady, onExit }) {
       clearTimeout(timer);
     };
   }, [url, onReady]);
-  useLayoutEffect3(() => {
+  useLayoutEffect4(() => {
     const node = frame.current;
     node.inert = !active;
     if (!active) return;
@@ -4587,10 +11665,10 @@ function GodotWebFrame({ url, active, title, onReady, onExit }) {
       keyboardTarget?.removeEventListener("keydown", handleKey, true);
     };
   }, [active, onExit]);
-  return h6(
+  return h8(
     "div",
     { className: "alps-godot-web-stage" },
-    h6("iframe", {
+    h8("iframe", {
       ref: frame,
       src: url,
       title,
@@ -4642,11 +11720,11 @@ function writeWallpaperStrength(storage, strength) {
 var godot_web_default = "/* DSH 0.2.2\u20130.3.0: only the main Conversation in Hero or Chat opts in (with or without factory slot wrapper). */\n.alps-godot-seat, .alps-godot-scope { display: none; }\n@scope ([data-phase='hero'] > [data-conversation-content][data-content-phase='hero'],\n        [data-phase='hero'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='hero'],\n        [data-phase='active'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]),\n        [data-phase='active'] > [data-slot-factory='conversation.content'] > [data-conversation-content][data-content-phase='active']:has([data-chat-flow]))\n        to ([data-conversation-content]) {\n  .alps-godot-scope {\n    display: block; position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px;\n    visibility: hidden; pointer-events: none;\n  }\n}\n\n@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  /* AppFrame paints its theme ground below the positioned underlay. The\n     overlay, controls and columns keep their native order above it. These\n     paint-only rules never apply to a different view or an opaque modal. */\n  @scope (:has(> [data-shell-overlay]):not([data-rightbar-fullscreen]):has(> .alps-godot-seat[data-godot-wallpaper][open])) {\n    :scope { isolation: isolate; }\n\n    :scope > .alps-godot-seat[data-godot-wallpaper][open] {\n      display: block; position: absolute; inset: 0; z-index: -1;\n      width: auto; height: auto; max-width: none; max-height: none;\n      margin: 0; padding: 0; border: 0; overflow: clip;\n      background: transparent; pointer-events: none; -webkit-app-region: initial;\n    }\n    :scope > .alps-godot-seat > .alps-godot-web-stage {\n      opacity: clamp(0, var(--godot-strength, .55), 1);\n    }\n\n    /* These frames paint above the underlay. The opacity control blends the\n       program once against the shell's theme background. Drawer chrome and\n       independent panels have their own backgrounds. */\n    :scope > :has(> div > [data-slot='main']),\n    :scope > [data-rightbar-col],\n    :scope > [data-shell-bottom],\n    [data-slot='main'] [data-phase]:has(> [data-conversation-content] .alps-godot-scope, > [data-slot-factory='conversation.content'] > [data-conversation-content] .alps-godot-scope),\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']),\n    :scope:not([data-sidebar-drawer]) > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] > *,\n    :scope > [data-rightbar-col] [data-sidebar-right-panel='push'][data-sidebar-right-open]\n      [data-dockkit-host='dock'][data-dockkit-pane],\n    html[data-windows-titlebar] :scope::before {\n      background: transparent;\n    }\n  }\n}\n\n/* One iframe stays mounted when the dialog is promoted to the top layer. */\n.alps-godot-web-stage { position: absolute; inset: 0; }\n.alps-godot-web-stage > iframe {\n  position: absolute; inset: 0;\n  width: 100%; height: 100%;\n  border: 0; display: block;\n}\n.alps-godot-seat:not([data-godot-full]) .alps-godot-web-stage,\n.alps-godot-web-stage > iframe[data-active='false'] { pointer-events: none; }\n.alps-godot-entry-icon { display: none; }\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-label { display: none; }\n.alps-godot-entry[data-godot-compact] .alps-godot-entry-icon { display: inline; }\n.alps-godot-entry[data-godot-compact] > .alps-godot-entry-trigger { width: 34px; padding-inline: 0; }\n.alps-godot-entry button:disabled { opacity: .55; cursor: default; }\n.alps-godot-seat[data-godot-full][open] {\n  display: block; position: fixed; inset: 0; margin: 0; border: 0; padding: 0;\n  width: 100%; height: 100%; max-width: none; max-height: none; overflow: clip;\n  background: #000; color: var(--dsw-alias-label-primary); outline: none;\n}\n.alps-godot-seat[data-godot-full]::backdrop { background: #000; }\n.alps-godot-exit {\n  position: absolute; inset-block-start: 12px; inset-inline-start: 50%;\n  translate: -50% 0; z-index: 1; padding: 7px 12px;\n  border: 1px solid var(--dsw-alias-border-l3); border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);\n  font: inherit; cursor: pointer; -webkit-app-region: no-drag;\n}\n.alps-godot-exit:hover { background: var(--dsw-alias-bg-layer-2); }\n.alps-godot-entry { display: inline-flex; gap: 4px; align-items: center; z-index: 0; white-space: nowrap; }\n.alps-godot-entry-hero { position: absolute; inset-block-start: 9px; inset-inline-end: 12px; }\n.alps-godot-entry button {\n  box-sizing: border-box; min-height: 28px; padding: 3px 8px; border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); font: inherit; font-size: 12px; cursor: pointer;\n  -webkit-app-region: no-drag;\n}\n.alps-godot-entry button:hover { background: var(--dsw-alias-bg-layer-2, #ecefed); }\n.alps-godot-settings {\n  position: fixed; inset: var(--godot-settings-top, 40px) var(--godot-settings-right, 12px) auto auto; margin: 0;\n  box-sizing: border-box; width: min(240px, calc(100vw - 16px)); padding: 12px; border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #242a2c);\n  border: 1px solid var(--dsw-alias-border-l3, #b8c1c0); box-shadow: 0 6px 22px #0003;\n  font-size: 13px; white-space: normal;\n  max-height: max(0px, calc(100dvh - var(--godot-settings-top, 40px) - 8px));\n  overflow-y: auto; overscroll-behavior: contain;\n}\n.alps-godot-entry-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }\n.alps-godot-settings .alps-godot-enter { width: 100%; margin-block-end: 10px; }\n.alps-godot-settings label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; }\n.alps-godot-settings input { grid-column: 1 / -1; width: 100%; margin: 0; }\n.alps-godot-strength-value { font-variant-numeric: tabular-nums; }\n.alps-godot-settings p { margin: 6px 0 0; }\n@media (pointer: coarse) { .alps-godot-entry button { min-height: 36px; } }\n";
 
 // src/modules/godot-web/index.js
-var { createElement: h7, useCallback, useId: useId2, useLayoutEffect: useLayoutEffect4, useMemo: useMemo2, useRef: useRef4, useState: useState2, useSyncExternalStore: useSyncExternalStore2 } = import_react10.default;
+var { createElement: h9, useCallback, useId: useId2, useLayoutEffect: useLayoutEffect5, useMemo: useMemo2, useRef: useRef6, useState: useState4, useSyncExternalStore: useSyncExternalStore3 } = import_react12.default;
 var INS = "alpsGodotWeb";
 var FRAME = "conversation.hero.frame";
 var HEADER = "conversation.session.header.utilities";
-var zh5 = {
+var zh7 = {
   background: "\u80CC\u666F",
   enter: "\u6253\u5F00\u7A0B\u5E8F",
   exit: "\u8FD4\u56DE\u804A\u5929",
@@ -4657,7 +11735,7 @@ var zh5 = {
   preferenceFailed: "\u672A\u80FD\u4FDD\u5B58\u80CC\u666F\u4E0D\u900F\u660E\u5EA6\u3002",
   retry: "\u91CD\u8BD5\u52A0\u8F7D"
 };
-var en5 = {
+var en7 = {
   background: "Background",
   enter: "Open program",
   exit: "Back to chat",
@@ -4697,9 +11775,9 @@ function createAccess() {
   };
 }
 function Controls({ anchor: anchor2, t, hero }) {
-  const popover = useRef4(null), opener = useRef4(null);
+  const popover = useRef6(null), opener = useRef6(null);
   const popoverId = useId2();
-  const [isOpen, setOpen] = useState2(false);
+  const [isOpen, setOpen] = useState4(false);
   const toggle3 = (event) => {
     const panel = popover.current;
     if (panel.matches(":popover-open")) {
@@ -4716,10 +11794,10 @@ function Controls({ anchor: anchor2, t, hero }) {
     popover.current.hidePopover();
     anchor2.enter(opener.current);
   };
-  return h7(
+  return h9(
     "div",
     { className: `alps-godot-entry${hero ? " alps-godot-entry-hero" : ""}`, "data-godot-compact": anchor2.compact ? "" : void 0 },
-    h7(
+    h9(
       "button",
       {
         ref: opener,
@@ -4731,11 +11809,11 @@ function Controls({ anchor: anchor2, t, hero }) {
         "aria-expanded": isOpen,
         "aria-controls": popoverId
       },
-      h7("span", { className: "alps-godot-entry-label" }, t("background")),
-      h7("span", { className: "alps-godot-entry-icon", "aria-hidden": true }, "\u25A7"),
-      h7("span", { "aria-hidden": true }, "\u25BE")
+      h9("span", { className: "alps-godot-entry-label" }, t("background")),
+      h9("span", { className: "alps-godot-entry-icon", "aria-hidden": true }, "\u25A7"),
+      h9("span", { "aria-hidden": true }, "\u25BE")
     ),
-    h7(
+    h9(
       "div",
       {
         id: popoverId,
@@ -4746,19 +11824,19 @@ function Controls({ anchor: anchor2, t, hero }) {
         "data-window-drag-exclude": "",
         onToggle: (event) => setOpen(event.nativeEvent.newState === "open")
       },
-      h7("button", {
+      h9("button", {
         type: "button",
         className: "alps-godot-enter",
         onClick: enter,
         disabled: !anchor2.ready,
         title: t(anchor2.ready ? "enter" : anchor2.failed ? "unavailable" : "loading")
       }, t("enter")),
-      h7(
+      h9(
         "label",
         null,
-        h7("span", null, t("strength")),
-        h7("span", { className: "alps-godot-strength-value", "aria-hidden": true }, `${anchor2.strength}%`),
-        h7("input", {
+        h9("span", null, t("strength")),
+        h9("span", { className: "alps-godot-strength-value", "aria-hidden": true }, `${anchor2.strength}%`),
+        h9("input", {
           type: "range",
           min: 0,
           max: 100,
@@ -4768,22 +11846,22 @@ function Controls({ anchor: anchor2, t, hero }) {
           onChange: (event) => anchor2.change(Number(event.target.value))
         })
       ),
-      !anchor2.ready && h7("p", { role: "status" }, t(anchor2.failed ? "unavailable" : "loading")),
-      anchor2.failed && h7("button", { type: "button", onClick: anchor2.retry }, t("retry")),
-      anchor2.warning && h7("p", { role: "status" }, t("preferenceFailed"))
+      !anchor2.ready && h9("p", { role: "status" }, t(anchor2.failed ? "unavailable" : "loading")),
+      anchor2.failed && h9("button", { type: "button", onClick: anchor2.retry }, t("retry")),
+      anchor2.warning && h9("p", { role: "status" }, t("preferenceFailed"))
     )
   );
 }
 function GodotWeb({ t, access, mount }) {
-  const anchorTarget = useSyncExternalStore2(mount.subscribe, mount.snapshot, mount.snapshot);
+  const anchorTarget = useSyncExternalStore3(mount.subscribe, mount.snapshot, mount.snapshot);
   const eligible = anchorTarget !== null;
   const compact = anchorTarget?.compact ?? false;
-  const [frame, setFrame] = useState2(null), [started, setStarted] = useState2(false);
-  const shellAnchor = useRef4(null);
-  const [ready, setReady] = useState2(false), [full, setFull] = useState2(false), [failed, setFailed] = useState2(false);
-  const [strength, setStrength] = useState2(readStrength), [warning, setWarning] = useState2(false);
-  const [url, setUrl] = useState2(null), [attempt, setAttempt] = useState2(0);
-  const dialog = useRef4(null), opener = useRef4(null);
+  const [frame, setFrame] = useState4(null), [started, setStarted] = useState4(false);
+  const shellAnchor = useRef6(null);
+  const [ready, setReady] = useState4(false), [full, setFull] = useState4(false), [failed, setFailed] = useState4(false);
+  const [strength, setStrength] = useState4(readStrength), [warning, setWarning] = useState4(false);
+  const [url, setUrl] = useState4(null), [attempt, setAttempt] = useState4(0);
+  const dialog = useRef6(null), opener = useRef6(null);
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
   const enter = useCallback((trigger) => {
     opener.current = trigger;
@@ -4803,14 +11881,14 @@ function GodotWeb({ t, access, mount }) {
       setWarning(true);
     }
   }, []);
-  useLayoutEffect4(() => {
+  useLayoutEffect5(() => {
     setFrame(godotWebFrame(shellAnchor.current));
   }, []);
-  useLayoutEffect4(() => {
+  useLayoutEffect5(() => {
     if (eligible) setStarted(true);
     else setFull(false);
   }, [eligible]);
-  useLayoutEffect4(() => {
+  useLayoutEffect5(() => {
     if (!started) return;
     const controller = new AbortController();
     setReady(false);
@@ -4830,22 +11908,22 @@ function GodotWeb({ t, access, mount }) {
     () => ({ enter, change, strength, warning, compact, ready, failed, retry }),
     [enter, change, strength, warning, compact, ready, failed, retry]
   );
-  useLayoutEffect4(() => {
+  useLayoutEffect5(() => {
     if (!dialog.current) return;
     if (!presentGodotWeb(dialog.current, full, opener.current)) setFull(false);
     if (!full) opener.current = null;
   }, [full, frame]);
-  useLayoutEffect4(() => {
+  useLayoutEffect5(() => {
     const node = dialog.current;
     return () => {
       if (node?.matches(":modal")) node.close();
     };
   }, [frame]);
-  useLayoutEffect4(() => {
+  useLayoutEffect5(() => {
     if (eligible) return access.register(anchor2);
   }, [access, anchor2, eligible]);
   const wallpaper = frame && showsGodotWebWallpaper({ eligible, ready, compact, full, strength });
-  const game = h7(
+  const game = h9(
     "dialog",
     {
       ref: dialog,
@@ -4865,21 +11943,21 @@ function GodotWeb({ t, access, mount }) {
       onKeyDownCapture: full ? (event) => exitGodotWebOnEscape(event, exit) : void 0,
       style: { "--godot-strength": strength / 100 }
     },
-    url && h7(GodotWebFrame, { key: attempt, url, active: full, title: t("roomTitle"), onReady, onExit: exit }),
-    full && h7("button", { type: "button", className: "alps-godot-exit", onClick: exit }, t("exit"))
+    url && h9(GodotWebFrame, { key: attempt, url, active: full, title: t("roomTitle"), onReady, onExit: exit }),
+    full && h9("button", { type: "button", className: "alps-godot-exit", onClick: exit }, t("exit"))
   );
-  return h7(
-    import_react10.default.Fragment,
+  return h9(
+    import_react12.default.Fragment,
     null,
-    h7("style", null, godot_web_default),
-    h7("span", { ref: shellAnchor, hidden: true }),
+    h9("style", null, godot_web_default),
+    h9("span", { ref: shellAnchor, hidden: true }),
     frame ? (0, import_react_dom3.createPortal)(game, frame) : game
   );
 }
 function ChatAnchor({ children, hero, t, access, mount }) {
-  const probe = useRef4(null);
-  const anchor2 = useSyncExternalStore2(access.subscribe, access.snapshot, access.snapshot);
-  useLayoutEffect4(() => {
+  const probe = useRef6(null);
+  const anchor2 = useSyncExternalStore3(access.subscribe, access.snapshot, access.snapshot);
+  useLayoutEffect5(() => {
     const node = probe.current, body = node.closest("[data-conversation-content]");
     const parent = body?.parentElement;
     const phase = parent?.matches("[data-phase]") ? parent : parent?.matches('[data-slot-factory="conversation.content"]') && parent.parentElement?.matches("[data-phase]") ? parent.parentElement : null;
@@ -4904,43 +11982,43 @@ function ChatAnchor({ children, hero, t, access, mount }) {
       registration?.dispose();
     };
   }, [mount]);
-  return h7(
-    import_react10.default.Fragment,
+  return h9(
+    import_react12.default.Fragment,
     null,
-    h7("span", { ref: probe, className: "alps-godot-scope", "aria-hidden": true }),
+    h9("span", { ref: probe, className: "alps-godot-scope", "aria-hidden": true }),
     children,
-    hero && anchor2 && h7(Controls, { anchor: anchor2, t, hero: true })
+    hero && anchor2 && h9(Controls, { anchor: anchor2, t, hero: true })
   );
 }
-var inject5 = ["slots", "locale"];
-function apply5(ctx) {
+var inject6 = ["slots", "locale"];
+function apply6(ctx) {
   const access = createAccess();
   const mount = createGodotWebAnchors();
-  ctx.effect(() => ctx.locale.register(INS, { zh: zh5, en: en5 }), "godot-web: dictionary");
+  ctx.effect(() => ctx.locale.register(INS, { zh: zh7, en: en7 }), "godot-web: dictionary");
   ctx.slots.inject("shell.overlay", () => ctx.slots.register(
     { name: "shell.overlay", id: "alps-godot-web-runtime", locale: INS },
-    (props) => h7(GodotWeb, { ...props, access, mount })
+    (props) => h9(GodotWeb, { ...props, access, mount })
   ));
   ctx.slots.inject(FRAME, () => ctx.slots.register(
     { name: FRAME, id: "alps-godot-web", order: -60, locale: INS },
-    (props) => h7(ChatAnchor, { ...props, access, mount })
+    (props) => h9(ChatAnchor, { ...props, access, mount })
   ));
   ctx.slots.inject(HEADER, () => ctx.slots.register(
     { name: HEADER, id: "alps-godot-web-edit", order: 50, locale: INS },
     function HeaderEdit({ t }) {
-      const anchor2 = useSyncExternalStore2(access.subscribe, access.snapshot, access.snapshot);
-      return anchor2 ? h7(Controls, { anchor: anchor2, t }) : null;
+      const anchor2 = useSyncExternalStore3(access.subscribe, access.snapshot, access.snapshot);
+      return anchor2 ? h9(Controls, { anchor: anchor2, t }) : null;
     }
   ));
 }
 
 // src/modules/input-history/client.js
-var client_exports5 = {};
-__export(client_exports5, {
-  apply: () => apply6,
-  inject: () => inject6
+var client_exports6 = {};
+__export(client_exports6, {
+  apply: () => apply7,
+  inject: () => inject7
 });
-var import_react11 = __toESM(require("react"), 1);
+var import_react13 = __toESM(require("react"), 1);
 
 // src/modules/input-history/history.js
 function sentMessages(chat) {
@@ -4951,8 +12029,8 @@ function sentMessages(chat) {
     if (node?.visibility !== "visible" || node.kind !== "user" && node.kind !== "steering") continue;
     const { source, seq, content } = node.data ?? {};
     if (source?.kind !== "user" || !Number.isSafeInteger(seq) || !Array.isArray(content)) continue;
-    const text = content.filter((part) => part?.type === "text" && typeof part.text === "string").map((part) => part.text).join("\n");
-    if (text.trim()) messages.push({ key: key2, seq, text });
+    const text2 = content.filter((part) => part?.type === "text" && typeof part.text === "string").map((part) => part.text).join("\n");
+    if (text2.trim()) messages.push({ key: key2, seq, text: text2 });
   }
   return messages.sort((a, b) => b.seq - a.seq);
 }
@@ -4993,14 +12071,17 @@ var SLOT2 = "conversation.composer.dock";
 var COMPOSER = "[data-composer-seat]";
 var EDITOR = '[data-composer-input][contenteditable="true"][data-phase="plain"]';
 function HistoryKeys({ useChat, useInput, inputActions, cursors }) {
-  const marker = (0, import_react11.useRef)(null);
-  const latest = (0, import_react11.useRef)(null);
-  const chat = useChat((snapshot) => snapshot);
-  const input = useInput((snapshot) => snapshot);
-  (0, import_react11.useLayoutEffect)(() => {
-    latest.current = { chat, input };
-  }, [chat, input]);
-  (0, import_react11.useLayoutEffect)(() => {
+  const marker = (0, import_react13.useRef)(null);
+  const latest = (0, import_react13.useRef)({ chat: void 0, input: void 0 });
+  useChat((snapshot) => {
+    latest.current.chat = snapshot;
+    return 0;
+  });
+  useInput((snapshot) => {
+    latest.current.input = snapshot;
+    return 0;
+  });
+  (0, import_react13.useLayoutEffect)(() => {
     const seat = marker.current?.closest(COMPOSER);
     if (!seat || typeof inputActions?.captureInsertion !== "function" || typeof inputActions.setDraft !== "function") return;
     let cursor = cursors.get(inputActions);
@@ -5021,16 +12102,16 @@ function HistoryKeys({ useChat, useInput, inputActions, cursors }) {
       const editor = editorOf(event);
       if (!editor || editor.ownerDocument.activeElement !== editor || editor.matches('[data-composer-composing], [aria-disabled="true"]')) return;
       if (seat.querySelector('[data-composer-overlay] [role="listbox"]')) return;
-      const { chat: chat2, input: input2 } = latest.current ?? {};
-      if (input2?.phase !== "plain" || input2.occurrences.length || input2.attachmentIds.length || editor.querySelector("[data-composer-quote]")) return;
+      const { chat, input } = latest.current ?? {};
+      if (input?.phase !== "plain" || input.occurrences.length || input.attachmentIds.length || editor.querySelector("[data-composer-quote]")) return;
       const selection = inputActions.captureInsertion();
-      if (selection.start !== selection.end || selection.draftRev !== input2.draftRev) return;
+      if (selection.start !== selection.end || selection.draftRev !== input.draftRev) return;
       const direction = event.key === "ArrowUp" ? "older" : "newer";
-      const next = cursor.move(direction, () => sentMessages(chat2), input2.draft, selection.start === 0);
+      const next = cursor.move(direction, () => sentMessages(chat), input.draft, selection.start === 0);
       if (next === void 0) return;
       event.preventDefault();
       event.stopPropagation();
-      if (next !== input2.draft) inputActions.setDraft(next);
+      if (next !== input.draft) inputActions.setDraft(next);
     }
     seat.addEventListener("keydown", keydown, true);
     seat.addEventListener("beforeinput", onInput);
@@ -5039,31 +12120,31 @@ function HistoryKeys({ useChat, useInput, inputActions, cursors }) {
       seat.removeEventListener("beforeinput", onInput);
     };
   }, [inputActions, cursors]);
-  return import_react11.default.createElement("span", { ref: marker, hidden: true });
+  return import_react13.default.createElement("span", { ref: marker, hidden: true });
 }
 function ComposerHistory(props) {
   if (!props.sessionId || typeof props.useChat !== "function" || typeof props.useInput !== "function") return null;
-  return import_react11.default.createElement(HistoryKeys, { ...props, key: props.sessionId });
+  return import_react13.default.createElement(HistoryKeys, { ...props, key: props.sessionId });
 }
-var inject6 = ["slots"];
-function apply6(ctx) {
+var inject7 = ["slots"];
+function apply7(ctx) {
   const cursors = /* @__PURE__ */ new WeakMap();
   ctx.slots.inject(SLOT2, () => ctx.slots.register(
     { name: SLOT2, id: "alps-dsh-input-history" },
-    (props) => import_react11.default.createElement(ComposerHistory, { ...props, cursors })
+    (props) => import_react13.default.createElement(ComposerHistory, { ...props, cursors })
   ));
 }
 
 // src/modules/ui-prototype/client.js
-var client_exports6 = {};
-__export(client_exports6, {
-  apply: () => apply7,
-  inject: () => inject7
+var client_exports7 = {};
+__export(client_exports7, {
+  apply: () => apply8,
+  inject: () => inject8
 });
-var import_react13 = __toESM(require("react"), 1);
+var import_react15 = __toESM(require("react"), 1);
 
 // src/modules/ui-prototype/Editor.jsx
-var import_react12 = __toESM(require("react"), 1);
+var import_react14 = __toESM(require("react"), 1);
 
 // src/modules/ui-prototype/model.js
 var CANVAS_WIDTH = 800;
@@ -5150,10 +12231,10 @@ function normalizeLayout(layout) {
 function legacyNote(node, pageNames) {
   const labels2 = { box: "\u5BB9\u5668", text: "\u6587\u672C", button: "\u6309\u94AE", input: "\u8F93\u5165\u6846", image: "\u56FE\u7247\u5360\u4F4D", list: "\u5217\u8868" };
   if (!Object.hasOwn(labels2, node.type)) invalid();
-  const text = string(node.text, 800).trim();
+  const text2 = string(node.text, 800).trim();
   const notes = string(node.notes, 400).trim();
   const target = pageNames.get(node.target);
-  return [labels2[node.type], text, notes, target && `\u70B9\u51FB\u540E\u8DF3\u8F6C\u81F3\u300C${target}\u300D`].filter(Boolean).join("\n").slice(0, MAX_NOTE_LENGTH);
+  return [labels2[node.type], text2, notes, target && `\u70B9\u51FB\u540E\u8DF3\u8F6C\u81F3\u300C${target}\u300D`].filter(Boolean).join("\n").slice(0, MAX_NOTE_LENGTH);
 }
 function normalizeContainer(node, pageNames) {
   const containerId = id(node?.id);
@@ -5280,16 +12361,16 @@ function groupByParent(nodes) {
   }
   return parents;
 }
-function placeFreeAxis(position, size, dock, available, fill) {
-  if (available === void 0) return [position, size];
-  if (dock === "stretch") return [0, Math.max(MIN_NODE_SIZE, available)];
-  const slack = Math.max(0, available - size);
+function placeFreeAxis(position, size, dock, available2, fill) {
+  if (available2 === void 0) return [position, size];
+  if (dock === "stretch") return [0, Math.max(MIN_NODE_SIZE, available2)];
+  const slack = Math.max(0, available2 - size);
   if (dock === "start") return [0, size];
   if (dock === "center") return [slack / 2, size];
   if (dock === "end") return [slack, size];
-  return [position, fill ? Math.max(MIN_NODE_SIZE, available - position) : size];
+  return [position, fill ? Math.max(MIN_NODE_SIZE, available2 - position) : size];
 }
-function place(children, layout, sizes, available) {
+function place(children, layout, sizes, available2) {
   const { mode, gap, padding } = layout;
   let cursor = padding;
   let contentWidth = 0;
@@ -5297,8 +12378,8 @@ function place(children, layout, sizes, available) {
   const frames = children.map((node, index) => {
     const size = sizes[index];
     const fill = node.sizing === "fill";
-    const [left, width] = mode === "free" ? placeFreeAxis(node.x, size.width, node.dockX, available?.width, fill) : [0, size.width];
-    const [top, height] = mode === "free" ? placeFreeAxis(node.y, size.height, node.dockY, available?.height, fill) : [0, size.height];
+    const [left, width] = mode === "free" ? placeFreeAxis(node.x, size.width, node.dockX, available2?.width, fill) : [0, size.width];
+    const [top, height] = mode === "free" ? placeFreeAxis(node.y, size.height, node.dockY, available2?.height, fill) : [0, size.height];
     const x = mode === "horizontal" ? cursor : padding + left;
     const y = mode === "vertical" ? cursor : padding + top;
     contentWidth = Math.max(contentWidth, x + width + padding);
@@ -5335,10 +12416,10 @@ function computeLayout(page) {
       const fills = children.filter((node) => node.sizing === "fill");
       const fixed = children.reduce((total, node, index) => total + (node.sizing === "fill" ? 0 : sizes[index][axis]), 0);
       const weight = fills.reduce((total, node) => total + (node.weight ?? 1), 0);
-      const available = (horizontal ? innerWidth2 : innerHeight2) - fixed - Math.max(0, children.length - 1) * layout.gap;
+      const available2 = (horizontal ? innerWidth2 : innerHeight2) - fixed - Math.max(0, children.length - 1) * layout.gap;
       children.forEach((node, index) => {
         if (node.sizing !== "fill") return;
-        const main = Math.max(MIN_NODE_SIZE, available * (node.weight ?? 1) / weight);
+        const main = Math.max(MIN_NODE_SIZE, available2 * (node.weight ?? 1) / weight);
         sizes[index] = horizontal ? { width: main, height: Math.max(MIN_NODE_SIZE, innerHeight2) } : { width: Math.max(MIN_NODE_SIZE, innerWidth2), height: main };
       });
     }
@@ -5366,7 +12447,7 @@ function snapAxis(start2, size, parentSize, siblings, positionKey, sizeKey, resi
     if (resizeEdge === "start") start2 = fixedEdge - size;
   }
   const offsets = { start: 0, center: size / 2, end: size };
-  let nearest;
+  let nearest2;
   let locked;
   function consider(edge2, target2, parent = false) {
     if (!Number.isFinite(target2) || resizeEdge && resizeEdge !== edge2) return;
@@ -5381,8 +12462,8 @@ function snapAxis(start2, size, parentSize, siblings, positionKey, sizeKey, resi
       locked = { edge: edge2, target: target2 };
     }
     if (distance > SNAP_DISTANCE) return;
-    const preferred = !nearest || distance < nearest.distance || distance === nearest.distance && (parent && !nearest.parent || parent === nearest.parent && target2 < nearest.target);
-    if (preferred) nearest = { edge: edge2, target: target2, distance, parent };
+    const preferred = !nearest2 || distance < nearest2.distance || distance === nearest2.distance && (parent && !nearest2.parent || parent === nearest2.parent && target2 < nearest2.target);
+    if (preferred) nearest2 = { edge: edge2, target: target2, distance, parent };
   }
   consider("start", 0, true);
   consider("center", parentSize / 2, true);
@@ -5397,7 +12478,7 @@ function snapAxis(start2, size, parentSize, siblings, positionKey, sizeKey, resi
     consider("end", siblingEnd);
     consider("center", siblingStart + siblingSize / 2);
   }
-  const selected = locked ?? nearest;
+  const selected = locked ?? nearest2;
   if (!selected) return { start: start2, size };
   const { edge, target } = selected;
   const lock = { edge, target };
@@ -5446,15 +12527,15 @@ var integer = (value, min, max) => Math.min(max, Math.max(min, Math.round(value)
 var changed = (object, patch) => Object.keys(patch).some((key2) => object[key2] !== patch[key2]);
 var updateNode = (page, id2, patch) => ({ ...page, nodes: page.nodes.map((node) => node.id === id2 ? { ...node, ...patch } : node) });
 function InlineName({ label, value, onCommit, onEditState, ...props }) {
-  const draft = (0, import_react12.useRef)(null);
-  const [text, setText] = (0, import_react12.useState)(null);
-  return /* @__PURE__ */ import_react12.default.createElement(
+  const draft = (0, import_react14.useRef)(null);
+  const [text2, setText] = (0, import_react14.useState)(null);
+  return /* @__PURE__ */ import_react14.default.createElement(
     "input",
     {
       ...props,
       "aria-label": label,
       title: label,
-      value: text ?? value,
+      value: text2 ?? value,
       onChange: (event) => {
         if (draft.current === null) onEditState?.(true);
         draft.current = event.target.value.replace(/\0/g, "");
@@ -5488,7 +12569,7 @@ function containerName(node, label, page) {
 function Hierarchy({ page, parentId = "", selectedId, onSelect, label, depth = 0 }) {
   const children = childrenOf(page, parentId);
   if (!children.length) return null;
-  return /* @__PURE__ */ import_react12.default.createElement("ul", { className: "ap-editor__tree" }, children.map((node) => /* @__PURE__ */ import_react12.default.createElement("li", { key: node.id }, /* @__PURE__ */ import_react12.default.createElement(
+  return /* @__PURE__ */ import_react14.default.createElement("ul", { className: "ap-editor__tree" }, children.map((node) => /* @__PURE__ */ import_react14.default.createElement("li", { key: node.id }, /* @__PURE__ */ import_react14.default.createElement(
     "button",
     {
       type: "button",
@@ -5498,10 +12579,10 @@ function Hierarchy({ page, parentId = "", selectedId, onSelect, label, depth = 0
       onClick: () => onSelect(node.id)
     },
     containerName(node, label, page)
-  ), /* @__PURE__ */ import_react12.default.createElement(Hierarchy, { ...{ page, selectedId, onSelect, label }, parentId: node.id, depth: depth + 1 }))));
+  ), /* @__PURE__ */ import_react14.default.createElement(Hierarchy, { ...{ page, selectedId, onSelect, label }, parentId: node.id, depth: depth + 1 }))));
 }
-function viewportStyle(box, scroll) {
-  if (!scroll) return { overflow: "clip" };
+function viewportStyle(box, scroll2) {
+  if (!scroll2) return { overflow: "clip" };
   const overflowX = box.scrollWidth > box.width;
   const overflowY = box.scrollHeight > box.height;
   return {
@@ -5513,13 +12594,13 @@ function viewportStyle(box, scroll) {
 }
 function InsertionMarker({ drop }) {
   if (!drop?.marker) return null;
-  return /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__insertion", "data-free": drop.free, style: drop.marker, "aria-hidden": "true" });
+  return /* @__PURE__ */ import_react14.default.createElement("span", { className: "ap-editor__insertion", "data-free": drop.free, style: drop.marker, "aria-hidden": "true" });
 }
 function SnapGuides({ guide, scale }) {
   if (!guide) return null;
   const { lines, bounds, stretch } = guide;
   const thickness = 1 / scale;
-  return /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, lines.x >= 0 && lines.x <= bounds.width && /* @__PURE__ */ import_react12.default.createElement(
+  return /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, lines.x >= 0 && lines.x <= bounds.width && /* @__PURE__ */ import_react14.default.createElement(
     "span",
     {
       className: "ap-editor__snap-guide",
@@ -5531,7 +12612,7 @@ function SnapGuides({ guide, scale }) {
         width: thickness
       }
     }
-  ), lines.y >= 0 && lines.y <= bounds.height && /* @__PURE__ */ import_react12.default.createElement(
+  ), lines.y >= 0 && lines.y <= bounds.height && /* @__PURE__ */ import_react14.default.createElement(
     "span",
     {
       className: "ap-editor__snap-guide",
@@ -5543,7 +12624,7 @@ function SnapGuides({ guide, scale }) {
         height: thickness
       }
     }
-  ), stretch && /* @__PURE__ */ import_react12.default.createElement(
+  ), stretch && /* @__PURE__ */ import_react14.default.createElement(
     "span",
     {
       className: "ap-editor__snap-label",
@@ -5557,7 +12638,7 @@ var ANCHOR_PRESET_AXES = ["free", "start", "center", "end", "stretch"];
 var ANCHOR_NAMES_X = { start: "dockLeft", center: "dockCenterX", end: "dockRight", stretch: "dockStretchX" };
 var ANCHOR_NAMES_Y = { start: "dockTop", center: "dockCenterY", end: "dockBottom", stretch: "dockStretchY" };
 function AnchorGlyph({ x, y }) {
-  return /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-glyph", "data-x": x ?? "free", "data-y": y ?? "free", "aria-hidden": "true" }, /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-outline" }), /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-shape" }), x === "stretch" && /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-stretch-x" }), y === "stretch" && /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-stretch-y" }), x !== "stretch" && y !== "stretch" && /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__anchor-point" }));
+  return /* @__PURE__ */ import_react14.default.createElement("span", { className: "ap-editor__anchor-glyph", "data-x": x ?? "free", "data-y": y ?? "free", "aria-hidden": "true" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "ap-editor__anchor-outline" }), /* @__PURE__ */ import_react14.default.createElement("span", { className: "ap-editor__anchor-shape" }), x === "stretch" && /* @__PURE__ */ import_react14.default.createElement("span", { className: "ap-editor__anchor-stretch-x" }), y === "stretch" && /* @__PURE__ */ import_react14.default.createElement("span", { className: "ap-editor__anchor-stretch-y" }), x !== "stretch" && y !== "stretch" && /* @__PURE__ */ import_react14.default.createElement("span", { className: "ap-editor__anchor-point" }));
 }
 function DockPresets({ node, label, onPick }) {
   function onGridKey(event) {
@@ -5571,7 +12652,7 @@ function DockPresets({ node, label, onPick }) {
     event.stopPropagation();
     next?.focus();
   }
-  return /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__dock-grid", role: "group", "aria-label": label("dock"), onKeyDown: onGridKey }, ANCHOR_PRESET_AXES.flatMap((y, row) => ANCHOR_PRESET_AXES.map((x, column) => {
+  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__dock-grid", role: "group", "aria-label": label("dock"), onKeyDown: onGridKey }, ANCHOR_PRESET_AXES.flatMap((y, row) => ANCHOR_PRESET_AXES.map((x, column) => {
     const reset = x === "free" && y === "free";
     const combined = x !== "free" && y !== "free";
     const selected = reset ? !node.dockX && !node.dockY : (x === "free" || node.dockX === x) && (y === "free" || node.dockY === y);
@@ -5587,7 +12668,7 @@ function DockPresets({ node, label, onPick }) {
       if (y !== "free") axes.dockY = !combined && selected ? void 0 : y;
       onPick(axes);
     }
-    return /* @__PURE__ */ import_react12.default.createElement(
+    return /* @__PURE__ */ import_react14.default.createElement(
       "button",
       {
         key: `${x}:${y}`,
@@ -5602,7 +12683,7 @@ function DockPresets({ node, label, onPick }) {
         "data-axis-only": !reset && !combined,
         onClick: applyPreset
       },
-      /* @__PURE__ */ import_react12.default.createElement(AnchorGlyph, { x, y })
+      /* @__PURE__ */ import_react14.default.createElement(AnchorGlyph, { x, y })
     );
   })));
 }
@@ -5617,7 +12698,7 @@ function Dividers({ page, parentId, geometry, label, onSplit, onSplitKey }) {
     const after = geometry.containers.get(next.id);
     const style = vertical ? { top: (before.y + before.height + after.y) / 2, left: before.x, width: Math.min(before.width, after.width) } : { left: (before.x + before.width + after.x) / 2, top: before.y, height: Math.min(before.height, after.height) };
     const size = vertical ? "height" : "width";
-    return /* @__PURE__ */ import_react12.default.createElement(
+    return /* @__PURE__ */ import_react14.default.createElement(
       "div",
       {
         key: `${node.id}:${next.id}`,
@@ -5645,7 +12726,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
     const candidate = drop?.parentId === node.id;
     const handles = layoutOf(page, parentId).mode === "free" ? HANDLES : ["e", "se", "s"];
     const scrollable = preview && node.scroll === true;
-    return /* @__PURE__ */ import_react12.default.createElement(
+    return /* @__PURE__ */ import_react14.default.createElement(
       "div",
       {
         key: node.id,
@@ -5655,7 +12736,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
         "data-drop": candidate,
         style: { left: box.x, top: box.y, width: box.width, height: box.height }
       },
-      /* @__PURE__ */ import_react12.default.createElement(
+      /* @__PURE__ */ import_react14.default.createElement(
         "div",
         {
           className: "ap-editor__frame-viewport",
@@ -5672,10 +12753,10 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
             onNote(event, node.id);
           }
         },
-        /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: box.scrollWidth, height: box.scrollHeight } }, /* @__PURE__ */ import_react12.default.createElement(Containers, { ...{ page, geometry, selectedId, onSelect, onGesture, onSplit, onSplitKey, onNote, preview, drop, label }, parentId: node.id }), !preview && /* @__PURE__ */ import_react12.default.createElement(Dividers, { ...{ page, geometry, label, onSplit, onSplitKey }, parentId: node.id }), candidate && /* @__PURE__ */ import_react12.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === node.id && /* @__PURE__ */ import_react12.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
+        /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: box.scrollWidth, height: box.scrollHeight } }, /* @__PURE__ */ import_react14.default.createElement(Containers, { ...{ page, geometry, selectedId, onSelect, onGesture, onSplit, onSplitKey, onNote, preview, drop, label }, parentId: node.id }), !preview && /* @__PURE__ */ import_react14.default.createElement(Dividers, { ...{ page, geometry, label, onSplit, onSplitKey }, parentId: node.id }), candidate && /* @__PURE__ */ import_react14.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === node.id && /* @__PURE__ */ import_react14.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
       ),
-      node.note.trim() && /* @__PURE__ */ import_react12.default.createElement("span", { className: "ap-editor__frame-note", title: node.note }, node.note),
-      !preview && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement(
+      node.note.trim() && /* @__PURE__ */ import_react14.default.createElement("span", { className: "ap-editor__frame-note", title: node.note }, node.note),
+      !preview && /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement(
         "button",
         {
           type: "button",
@@ -5693,7 +12774,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
           onPointerDown: (event) => onGesture(event, node)
         },
         "\u283F"
-      ), selected && node.sizing === "fixed" && handles.map((handle) => /* @__PURE__ */ import_react12.default.createElement(
+      ), selected && node.sizing === "fixed" && handles.map((handle) => /* @__PURE__ */ import_react14.default.createElement(
         "span",
         {
           key: handle,
@@ -5708,7 +12789,7 @@ function Containers({ page, parentId, geometry, selectedId, onSelect, onGesture,
   });
 }
 function CompactButton({ label, danger, children, ...props }) {
-  return /* @__PURE__ */ import_react12.default.createElement(
+  return /* @__PURE__ */ import_react14.default.createElement(
     "button",
     {
       type: "button",
@@ -5721,19 +12802,19 @@ function CompactButton({ label, danger, children, ...props }) {
   );
 }
 function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditState, readOnly }) {
-  const [dropdown, setDropdown] = (0, import_react12.useState)(null);
-  const trigger = (0, import_react12.useRef)(null);
+  const [dropdown, setDropdown] = (0, import_react14.useState)(null);
+  const trigger = (0, import_react14.useRef)(null);
   function close(restoreFocus = false) {
     setDropdown(null);
     if (restoreFocus) trigger.current?.focus({ preventScroll: true });
   }
   const dropdownLabel = t(`uiPrototype.editor.${toolbar.dropdownAttention ? "draftsAttention" : "drafts"}`);
-  return /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__title-row", onKeyDown: (event) => {
+  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__title-row", onKeyDown: (event) => {
     if (event.key !== "Escape" || event.defaultPrevented || !dropdown) return;
     event.preventDefault();
     event.stopPropagation();
     close(true);
-  } }, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__name-switch" }, title === void 0 ? /* @__PURE__ */ import_react12.default.createElement("strong", { className: "ap-editor__empty-title" }, t("title")) : /* @__PURE__ */ import_react12.default.createElement(
+  } }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__name-switch" }, title === void 0 ? /* @__PURE__ */ import_react14.default.createElement("strong", { className: "ap-editor__empty-title" }, t("title")) : /* @__PURE__ */ import_react14.default.createElement(
     InlineName,
     {
       label: t("uiPrototype.editor.title"),
@@ -5743,7 +12824,7 @@ function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditStat
       onEditState,
       readOnly
     }
-  ), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react12.default.createElement(
+  ), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react14.default.createElement(
     "button",
     {
       type: "button",
@@ -5764,13 +12845,13 @@ function WorkspaceToolbar({ t, toolbar, editor, title, onTitleCommit, onEditStat
       }
     },
     dropdownLabel
-  ))), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react12.default.createElement(CompactButton, { label: t("sharedNew"), onClick: toolbar.onNew, disabled: toolbar.newDisabled }, "+"), /* @__PURE__ */ import_react12.default.createElement(CompactButton, { label: t("sharedReference"), onClick: toolbar.onReference, disabled: toolbar.referenceDisabled }, "@"), /* @__PURE__ */ import_react12.default.createElement(CompactButton, { label: t("sharedDelete"), onClick: toolbar.onDelete, disabled: toolbar.deleteDisabled, danger: true }, "\xD7")), dropdown && /* @__PURE__ */ import_react12.default.createElement(CanvasPopup, { popup: dropdown, editor, onClose: close, title: t("uiPrototype.editor.drafts") }, /* @__PURE__ */ import_react12.default.createElement("div", { onClick: (event) => {
+  ))), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react14.default.createElement(CompactButton, { label: t("sharedNew"), onClick: toolbar.onNew, disabled: toolbar.newDisabled }, "+"), /* @__PURE__ */ import_react14.default.createElement(CompactButton, { label: t("sharedReference"), onClick: toolbar.onReference, disabled: toolbar.referenceDisabled }, "@"), /* @__PURE__ */ import_react14.default.createElement(CompactButton, { label: t("sharedDelete"), onClick: toolbar.onDelete, disabled: toolbar.deleteDisabled, danger: true }, "\xD7")), dropdown && /* @__PURE__ */ import_react14.default.createElement(CanvasPopup, { popup: dropdown, editor, onClose: close, title: t("uiPrototype.editor.drafts") }, /* @__PURE__ */ import_react14.default.createElement("div", { onClick: (event) => {
     const action = event.target.closest("[data-ap-close-dropdown]");
     if (action && !action.disabled) close(action.dataset.apCloseDropdown === "focus");
   } }, toolbar.dropdown)));
 }
 function WorkspaceStatus({ t, status }) {
-  const [copyResult, setCopyResult2] = (0, import_react12.useState)(null);
+  const [copyResult, setCopyResult2] = (0, import_react14.useState)(null);
   const label = (key2) => t(`uiPrototype.editor.${key2}`);
   if (!status) return null;
   async function copyReference(mention) {
@@ -5782,11 +12863,11 @@ function WorkspaceStatus({ t, status }) {
     }
   }
   const content = status.code ?? status.mention;
-  return /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__status", "data-kind": status.kind }, /* @__PURE__ */ import_react12.default.createElement("p", { title: status.text, role: status.kind === "error" ? "alert" : "status" }, status.text), content && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", onClick: () => copyReference(content) }, label(status.code ? "copyHtml" : "copy")), copyResult?.mention === content && /* @__PURE__ */ import_react12.default.createElement("small", { role: "status" }, label(status.code ? `${copyResult.key}Html` : copyResult.key))), /* @__PURE__ */ import_react12.default.createElement("details", null, /* @__PURE__ */ import_react12.default.createElement("summary", null, label(status.code ? "showHtml" : "showReference")), status.code ? /* @__PURE__ */ import_react12.default.createElement("pre", null, /* @__PURE__ */ import_react12.default.createElement("code", null, content)) : /* @__PURE__ */ import_react12.default.createElement("code", null, content))));
+  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__status", "data-kind": status.kind }, /* @__PURE__ */ import_react14.default.createElement("p", { title: status.text, role: status.kind === "error" ? "alert" : "status" }, status.text), content && /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react14.default.createElement("button", { type: "button", onClick: () => copyReference(content) }, label(status.code ? "copyHtml" : "copy")), copyResult?.mention === content && /* @__PURE__ */ import_react14.default.createElement("small", { role: "status" }, label(status.code ? `${copyResult.key}Html` : copyResult.key))), /* @__PURE__ */ import_react14.default.createElement("details", null, /* @__PURE__ */ import_react14.default.createElement("summary", null, label(status.code ? "showHtml" : "showReference")), status.code ? /* @__PURE__ */ import_react14.default.createElement("pre", null, /* @__PURE__ */ import_react14.default.createElement("code", null, content)) : /* @__PURE__ */ import_react14.default.createElement("code", null, content))));
 }
 function EmptyWorkspace({ t, toolbar, status }) {
-  const editor = (0, import_react12.useRef)(null);
-  return /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor", ref: editor }, /* @__PURE__ */ import_react12.default.createElement("style", null, styles_default2), /* @__PURE__ */ import_react12.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react12.default.createElement(WorkspaceToolbar, { ...{ t, toolbar, editor } })), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__feedback ap-editor__section" }, toolbar.messages(), /* @__PURE__ */ import_react12.default.createElement(WorkspaceStatus, { ...{ t, status } })));
+  const editor = (0, import_react14.useRef)(null);
+  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor", ref: editor }, /* @__PURE__ */ import_react14.default.createElement("style", null, styles_default2), /* @__PURE__ */ import_react14.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react14.default.createElement(WorkspaceToolbar, { ...{ t, toolbar, editor } })), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__feedback ap-editor__section" }, toolbar.messages(), /* @__PURE__ */ import_react14.default.createElement(WorkspaceStatus, { ...{ t, status } })));
 }
 function Editor({
   t,
@@ -5805,50 +12886,50 @@ function Editor({
   initialPageId
 }) {
   const label = (key2) => t(`uiPrototype.editor.${key2}`);
-  const [pageId, setPageId] = (0, import_react12.useState)(initialPageId ?? document2.pages[0].id);
-  const [selectedId, setSelectedId] = (0, import_react12.useState)("");
-  const [previewing, setPreview] = (0, import_react12.useState)(false);
+  const [pageId, setPageId] = (0, import_react14.useState)(initialPageId ?? document2.pages[0].id);
+  const [selectedId, setSelectedId] = (0, import_react14.useState)("");
+  const [previewing, setPreview] = (0, import_react14.useState)(false);
   const preview = previewing || readOnly;
-  const [available, setAvailable] = (0, import_react12.useState)({ width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
-  const [confirmation, setConfirmation] = (0, import_react12.useState)(null);
-  const [history, setHistory] = (0, import_react12.useState)({ past: [], future: [] });
-  const [gestureDraw, setGestureDraw] = (0, import_react12.useState)(null);
-  const [editingField, setEditingField] = (0, import_react12.useState)(false);
-  const [popup, setPopup] = (0, import_react12.useState)(null);
-  const editor = (0, import_react12.useRef)(null);
-  const commandButton = (0, import_react12.useRef)(null);
-  const workspace = (0, import_react12.useRef)(null);
-  const rootViewport = (0, import_react12.useRef)(null);
-  const activeGesture = (0, import_react12.useRef)(null);
-  const swallowClick = (0, import_react12.useRef)(false);
-  const previewToggle = (0, import_react12.useRef)(null);
-  const pageSwitcher = (0, import_react12.useRef)(null);
+  const [available2, setAvailable] = (0, import_react14.useState)({ width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
+  const [confirmation, setConfirmation] = (0, import_react14.useState)(null);
+  const [history, setHistory] = (0, import_react14.useState)({ past: [], future: [] });
+  const [gestureDraw, setGestureDraw] = (0, import_react14.useState)(null);
+  const [editingField, setEditingField] = (0, import_react14.useState)(false);
+  const [popup, setPopup] = (0, import_react14.useState)(null);
+  const editor = (0, import_react14.useRef)(null);
+  const commandButton = (0, import_react14.useRef)(null);
+  const workspace = (0, import_react14.useRef)(null);
+  const rootViewport = (0, import_react14.useRef)(null);
+  const activeGesture = (0, import_react14.useRef)(null);
+  const swallowClick = (0, import_react14.useRef)(false);
+  const previewToggle = (0, import_react14.useRef)(null);
+  const pageSwitcher = (0, import_react14.useRef)(null);
   const page = document2.pages.find((item) => item.id === pageId) ?? document2.pages[0];
   const selected = page.nodes.find((node) => node.id === selectedId);
   const pageLayout = page.layout ?? DEFAULT_PAGE_LAYOUT;
-  const actualLayout = (0, import_react12.useMemo)(() => computeLayout(page), [page]);
+  const actualLayout = (0, import_react14.useMemo)(() => computeLayout(page), [page]);
   const drawnPage = gestureDraw?.page ?? page;
-  const geometry = (0, import_react12.useMemo)(() => computeLayout(drawnPage), [drawnPage]);
-  const scale = Math.max(1e-3, Math.min(available.width / geometry.width, available.height / geometry.height));
+  const geometry = (0, import_react14.useMemo)(() => computeLayout(drawnPage), [drawnPage]);
+  const scale = Math.max(1e-3, Math.min(available2.width / geometry.width, available2.height / geometry.height));
   const interacting = Boolean(gestureDraw || popup?.kind === "note" || editingField);
-  (0, import_react12.useLayoutEffect)(() => {
+  (0, import_react14.useLayoutEffect)(() => {
     setInteracting?.(interacting);
     return () => setInteracting?.(false);
   }, [setInteracting, interacting]);
-  (0, import_react12.useLayoutEffect)(() => {
+  (0, import_react14.useLayoutEffect)(() => {
     endGesture();
     setHistory({ past: [], future: [] });
     setConfirmation(null);
     setPopup(null);
     setSelectedId("");
   }, [remoteEdit, setInteracting]);
-  (0, import_react12.useLayoutEffect)(() => {
+  (0, import_react14.useLayoutEffect)(() => {
     if (!readOnly) return;
     endGesture();
     setPopup(null);
     setConfirmation(null);
   }, [readOnly]);
-  (0, import_react12.useLayoutEffect)(() => {
+  (0, import_react14.useLayoutEffect)(() => {
     const element = workspace.current;
     const measure = () => {
       const width = element.clientWidth;
@@ -5955,12 +13036,12 @@ function Editor({
     const offset = 20 + childrenOf(page, parentId).length % 12 * 14;
     const { width, height } = parentBounds(parentId);
     const w = integer(width, MIN_NODE_SIZE, 240);
-    const h14 = integer(height, MIN_NODE_SIZE, 140);
+    const h16 = integer(height, MIN_NODE_SIZE, 140);
     const node = makeContainer(id2, parentId, {
       x: integer(offset, 0, Math.max(0, width - w)),
-      y: integer(offset, 0, Math.max(0, height - h14)),
+      y: integer(offset, 0, Math.max(0, height - h16)),
       w,
-      h: h14
+      h: h16
     });
     updatePage({ ...page, nodes: [...page.nodes, node] });
     select(id2);
@@ -6074,13 +13155,13 @@ function Editor({
     }
     if (changed(node, patch)) updatePage(updateNode(page, node.id, patch));
   }
-  function snapInParent(rect, parentId, active, event, handle = "") {
+  function snapInParent(rect2, parentId, active, event, handle = "") {
     const bounds = parentBounds(parentId);
     const siblings = childrenOf(page, parentId).filter((node) => node.id !== active.node?.id).map((node) => {
       const { x, y, width, height } = actualLayout.containers.get(node.id);
       return { x: x - bounds.padding, y: y - bounds.padding, w: width, h: height };
     });
-    const result = snapBox(rect, {
+    const result = snapBox(rect2, {
       ...bounds,
       siblings,
       scale,
@@ -6107,15 +13188,15 @@ function Editor({
     const widthLimit = left && free ? Math.min(MAX_NODE_SIZE, startX + box.width) : MAX_NODE_SIZE;
     const heightLimit = top && free ? Math.min(MAX_NODE_SIZE, startY + box.height) : MAX_NODE_SIZE;
     const w = horizontal ? integer(box.width + (left ? -dx : dx), MIN_NODE_SIZE, widthLimit) : node.w;
-    const h14 = vertical ? integer(box.height + (top ? -dy : dy), MIN_NODE_SIZE, heightLimit) : node.h;
-    if (!free) return { page: changed(node, { w, h: h14 }) ? updateNode(page, node.id, { w, h: h14 }) : page };
-    const rect = {
+    const h16 = vertical ? integer(box.height + (top ? -dy : dy), MIN_NODE_SIZE, heightLimit) : node.h;
+    if (!free) return { page: changed(node, { w, h: h16 }) ? updateNode(page, node.id, { w, h: h16 }) : page };
+    const rect2 = {
       x: left ? Math.max(0, startX + box.width - w) : startX,
-      y: top ? Math.max(0, startY + box.height - h14) : startY,
+      y: top ? Math.max(0, startY + box.height - h16) : startY,
       w: horizontal ? w : box.width,
-      h: vertical ? h14 : box.height
+      h: vertical ? h16 : box.height
     };
-    const snapped = snapInParent(rect, node.parentId, active, event, handle);
+    const snapped = snapInParent(rect2, node.parentId, active, event, handle);
     const { x, y, w: width, h: height } = snapped.box;
     const patch = {};
     if (horizontal) {
@@ -6154,21 +13235,21 @@ function Editor({
     const candidate = page.nodes.find((node) => node.id === id2);
     if (!candidate) return false;
     const { mode } = layoutOf(page, candidate.parentId);
-    const rect = viewport.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    const bandX = Math.min(12, rect.width / 4);
-    const bandY = Math.min(12, rect.height / 4);
-    const nearX = x < bandX || x > rect.width - bandX;
-    const nearY = y < bandY || y > rect.height - bandY;
+    const rect2 = viewport.getBoundingClientRect();
+    const x = clientX - rect2.left;
+    const y = clientY - rect2.top;
+    const bandX = Math.min(12, rect2.width / 4);
+    const bandY = Math.min(12, rect2.height / 4);
+    const nearX = x < bandX || x > rect2.width - bandX;
+    const nearY = y < bandY || y > rect2.height - bandY;
     if (mode === "free") return nearX || nearY;
     return mode === "horizontal" ? nearX : nearY;
   }
   function computeDrop(active, event, viewport, parentId) {
     const parentLayout = layoutOf(page, parentId);
-    const rect = viewport.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / scale + viewport.scrollLeft;
-    const py = (event.clientY - rect.top) / scale + viewport.scrollTop;
+    const rect2 = viewport.getBoundingClientRect();
+    const px = (event.clientX - rect2.left) / scale + viewport.scrollLeft;
+    const py = (event.clientY - rect2.top) / scale + viewport.scrollTop;
     let options;
     let marker;
     let snapped;
@@ -6230,13 +13311,13 @@ function Editor({
       setGestureDraw({ page: next, drop: { guide, scale } });
     } else setGestureDraw({ drop: locateDrop(active, event) });
   }
-  function endGesture(event, apply15 = false) {
+  function endGesture(event, apply16 = false) {
     const active = activeGesture.current;
     if (!active || event && event.pointerId !== active.id) return;
     activeGesture.current = null;
     setGestureDraw(null);
     if (active.target.hasPointerCapture(active.id)) active.target.releasePointerCapture(active.id);
-    if (!apply15 || !active.moved) return;
+    if (!apply16 || !active.moved) return;
     swallowClick.current = true;
     if (active.kind === "split") {
       const delta = active.vertical ? event.clientY - active.clientY : event.clientX - active.clientX;
@@ -6326,7 +13407,7 @@ function Editor({
     closePopup(restoreFocus);
     action();
   };
-  return /* @__PURE__ */ import_react12.default.createElement(
+  return /* @__PURE__ */ import_react14.default.createElement(
     "div",
     {
       className: "ap-editor",
@@ -6342,8 +13423,8 @@ function Editor({
         event.preventDefault();
       }
     },
-    /* @__PURE__ */ import_react12.default.createElement("style", null, styles_default2),
-    /* @__PURE__ */ import_react12.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react12.default.createElement(
+    /* @__PURE__ */ import_react14.default.createElement("style", null, styles_default2),
+    /* @__PURE__ */ import_react14.default.createElement("header", { className: "ap-editor__header ap-editor__section" }, /* @__PURE__ */ import_react14.default.createElement(
       WorkspaceToolbar,
       {
         ...{ t, toolbar, editor },
@@ -6355,7 +13436,7 @@ function Editor({
           if (title && title !== document2.title) save({ ...document2, title });
         }
       }
-    ), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__page-row" }, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react12.default.createElement(
+    ), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__page-row" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react14.default.createElement(
       "select",
       {
         "aria-label": label("aspectRatio"),
@@ -6367,8 +13448,8 @@ function Editor({
           if (aspectRatio !== (page.aspectRatio ?? DEFAULT_PAGE_ASPECT_RATIO)) updatePage({ ...page, aspectRatio });
         }
       },
-      PAGE_ASPECT_RATIOS.map((ratio) => /* @__PURE__ */ import_react12.default.createElement("option", { key: ratio, value: ratio }, ratio))
-    )), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__name-switch" }, /* @__PURE__ */ import_react12.default.createElement(
+      PAGE_ASPECT_RATIOS.map((ratio) => /* @__PURE__ */ import_react14.default.createElement("option", { key: ratio, value: ratio }, ratio))
+    )), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__name-switch" }, /* @__PURE__ */ import_react14.default.createElement(
       InlineName,
       {
         key: page.id,
@@ -6382,7 +13463,7 @@ function Editor({
           if (name2 && name2 !== page.name) updatePage({ ...page, name: name2 });
         }
       }
-    ), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react12.default.createElement("select", { ref: pageSwitcher, "aria-label": label("switchPage"), title: label("switchPage"), value: page.id, onChange: (event) => navigate(event.target.value) }, document2.pages.map((item) => /* @__PURE__ */ import_react12.default.createElement("option", { key: item.id, value: item.id }, item.name))))), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react12.default.createElement(CompactButton, { label: label("addPage"), disabled: preview || document2.pages.length >= MAX_PAGES, onClick: addPage }, "+"), /* @__PURE__ */ import_react12.default.createElement(
+    ), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__dropdown" }, /* @__PURE__ */ import_react14.default.createElement("select", { ref: pageSwitcher, "aria-label": label("switchPage"), title: label("switchPage"), value: page.id, onChange: (event) => navigate(event.target.value) }, document2.pages.map((item) => /* @__PURE__ */ import_react14.default.createElement("option", { key: item.id, value: item.id }, item.name))))), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__toolbar-actions" }, /* @__PURE__ */ import_react14.default.createElement(CompactButton, { label: label("addPage"), disabled: preview || document2.pages.length >= MAX_PAGES, onClick: addPage }, "+"), /* @__PURE__ */ import_react14.default.createElement(
       CompactButton,
       {
         label: label("referencePage"),
@@ -6390,7 +13471,7 @@ function Editor({
         onClick: () => onReferencePage?.(page)
       },
       "@"
-    ), /* @__PURE__ */ import_react12.default.createElement(
+    ), /* @__PURE__ */ import_react14.default.createElement(
       CompactButton,
       {
         label: label("deletePage"),
@@ -6399,7 +13480,7 @@ function Editor({
         onClick: () => setConfirmation({ pageId: page.id })
       },
       "\xD7"
-    ))), confirmation?.pageId === page.id && /* @__PURE__ */ import_react12.default.createElement(
+    ))), confirmation?.pageId === page.id && /* @__PURE__ */ import_react14.default.createElement(
       Confirm,
       {
         ...{ label },
@@ -6413,11 +13494,11 @@ function Editor({
           pageSwitcher.current?.focus();
         }
       }
-    ), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__feedback" }, toolbar.messages(page.id, (id2) => {
+    ), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__feedback" }, toolbar.messages(page.id, (id2) => {
       navigate(id2);
       pageSwitcher.current?.focus({ preventScroll: true });
     }))),
-    /* @__PURE__ */ import_react12.default.createElement("section", { className: "ap-editor__section ap-editor__drawing", "aria-label": label("canvas") }, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__row" }, !preview && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", disabled: page.nodes.length >= MAX_NODES, onClick: () => addContainer() }, label("addContainer")), /* @__PURE__ */ import_react12.default.createElement(
+    /* @__PURE__ */ import_react14.default.createElement("section", { className: "ap-editor__section ap-editor__drawing", "aria-label": label("canvas") }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__row" }, !preview && /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement("button", { type: "button", disabled: page.nodes.length >= MAX_NODES, onClick: () => addContainer() }, label("addContainer")), /* @__PURE__ */ import_react14.default.createElement(
       "button",
       {
         ref: commandButton,
@@ -6427,7 +13508,7 @@ function Editor({
         onClick: (event) => openPopup("menu", selected?.id ?? "", event)
       },
       label("canvasCommands")
-    ), /* @__PURE__ */ import_react12.default.createElement(
+    ), /* @__PURE__ */ import_react14.default.createElement(
       "button",
       {
         type: "button",
@@ -6436,7 +13517,7 @@ function Editor({
         onClick: () => deleteContainer(selected)
       },
       label("deleteContainer")
-    ), /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", disabled: !history.past.length || !!gestureDraw, onClick: undo }, label("undo")), /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", disabled: !history.future.length || !!gestureDraw, onClick: redo }, label("redo")), /* @__PURE__ */ import_react12.default.createElement(
+    ), /* @__PURE__ */ import_react14.default.createElement("button", { type: "button", disabled: !history.past.length || !!gestureDraw, onClick: undo }, label("undo")), /* @__PURE__ */ import_react14.default.createElement("button", { type: "button", disabled: !history.future.length || !!gestureDraw, onClick: redo }, label("redo")), /* @__PURE__ */ import_react14.default.createElement(
       "button",
       {
         type: "button",
@@ -6445,7 +13526,7 @@ function Editor({
         onClick: (event) => openPopup("hierarchy", "", event)
       },
       label("hierarchy")
-    )), !readOnly && /* @__PURE__ */ import_react12.default.createElement("button", { ref: previewToggle, type: "button", className: "ap-editor__push", onClick: togglePreview }, label(preview ? "edit" : "preview"))), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__workspace", ref: workspace, onContextMenu: onCanvasContext }, /* @__PURE__ */ import_react12.default.createElement(
+    )), !readOnly && /* @__PURE__ */ import_react14.default.createElement("button", { ref: previewToggle, type: "button", className: "ap-editor__push", onClick: togglePreview }, label(preview ? "edit" : "preview"))), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__workspace", ref: workspace, onContextMenu: onCanvasContext }, /* @__PURE__ */ import_react14.default.createElement(
       "div",
       {
         className: "ap-editor__canvas",
@@ -6454,7 +13535,7 @@ function Editor({
         "data-preview": preview,
         "data-drop": drop?.parentId === ""
       },
-      /* @__PURE__ */ import_react12.default.createElement(
+      /* @__PURE__ */ import_react14.default.createElement(
         "div",
         {
           className: "ap-editor__frame-viewport ap-editor__page-viewport",
@@ -6469,7 +13550,7 @@ function Editor({
           onPointerCancel: (event) => endGesture(event),
           onLostPointerCapture: (event) => endGesture(event)
         },
-        /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: root.scrollWidth, height: root.scrollHeight } }, !preview && !page.nodes.length && /* @__PURE__ */ import_react12.default.createElement("p", { className: "ap-editor__empty" }, label("addHint")), /* @__PURE__ */ import_react12.default.createElement(
+        /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__frame-surface", style: { width: root.scrollWidth, height: root.scrollHeight } }, !preview && !page.nodes.length && /* @__PURE__ */ import_react14.default.createElement("p", { className: "ap-editor__empty" }, label("addHint")), /* @__PURE__ */ import_react14.default.createElement(
           Containers,
           {
             page: drawnPage,
@@ -6481,10 +13562,10 @@ function Editor({
             onGesture: startGesture,
             onNote: (event, id2) => openPopup("note", id2, event, true)
           }
-        ), !preview && /* @__PURE__ */ import_react12.default.createElement(Dividers, { page: drawnPage, parentId: "", ...{ geometry, label }, onSplit: startSplit, onSplitKey: splitKey }), drop?.parentId === "" && /* @__PURE__ */ import_react12.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === "" && /* @__PURE__ */ import_react12.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
+        ), !preview && /* @__PURE__ */ import_react14.default.createElement(Dividers, { page: drawnPage, parentId: "", ...{ geometry, label }, onSplit: startSplit, onSplitKey: splitKey }), drop?.parentId === "" && /* @__PURE__ */ import_react14.default.createElement(InsertionMarker, { drop }), drop?.guide?.parentId === "" && /* @__PURE__ */ import_react14.default.createElement(SnapGuides, { guide: drop.guide, scale: drop.scale }))
       )
     ))),
-    popup && /* @__PURE__ */ import_react12.default.createElement(
+    popup && /* @__PURE__ */ import_react14.default.createElement(
       CanvasPopup,
       {
         popup,
@@ -6492,11 +13573,11 @@ function Editor({
         onClose: closePopup,
         title: popup.kind === "menu" ? popupTitle : label({ note: "note", hierarchy: "hierarchy" }[popup.kind])
       },
-      popup.kind === "hierarchy" && (page.nodes.length ? /* @__PURE__ */ import_react12.default.createElement(Hierarchy, { ...{ page, selectedId, label }, onSelect: (id2) => {
+      popup.kind === "hierarchy" && (page.nodes.length ? /* @__PURE__ */ import_react14.default.createElement(Hierarchy, { ...{ page, selectedId, label }, onSelect: (id2) => {
         select(id2);
         closePopup(true);
-      } }) : /* @__PURE__ */ import_react12.default.createElement("p", { className: "ap-editor__popup-empty" }, label("addHint"))),
-      popup.kind === "note" && popupNode && /* @__PURE__ */ import_react12.default.createElement(
+      } }) : /* @__PURE__ */ import_react14.default.createElement("p", { className: "ap-editor__popup-empty" }, label("addHint"))),
+      popup.kind === "note" && popupNode && /* @__PURE__ */ import_react14.default.createElement(
         NoteEditor,
         {
           key: popupNode.id,
@@ -6508,18 +13589,18 @@ function Editor({
           })
         }
       ),
-      popup.kind === "menu" && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement(
+      popup.kind === "menu" && /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement(
         Command,
         {
           disabled: page.nodes.length >= MAX_NODES || depthOf(popup.id) >= MAX_DEPTH,
           onClick: () => runCommand(() => addContainer(popup.id))
         },
         label(popup.id ? "addChild" : "addContainer")
-      ), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("layout")), /* @__PURE__ */ import_react12.default.createElement("div", { role: "group", "aria-label": label("layout") }, PAGE_LAYOUT_MODES.map((mode) => /* @__PURE__ */ import_react12.default.createElement(Command, { key: mode, checked: mode === popupLayout.mode, onClick: () => runCommand(() => {
+      ), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("layout")), /* @__PURE__ */ import_react14.default.createElement("div", { role: "group", "aria-label": label("layout") }, PAGE_LAYOUT_MODES.map((mode) => /* @__PURE__ */ import_react14.default.createElement(Command, { key: mode, checked: mode === popupLayout.mode, onClick: () => runCommand(() => {
         if (mode === popupLayout.mode) return;
         const layout = { ...popupLayout, mode };
         updatePage(popupNode ? updateNode(page, popupNode.id, { layout }) : { ...page, layout });
-      }) }, label(LAYOUT_LABELS[mode])))), popupNode && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, layoutOf(page, popupNode.parentId).mode === "free" && /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("dock")), /* @__PURE__ */ import_react12.default.createElement(DockPresets, { node: popupNode, label, onPick: (axes) => runCommand(() => setDock(popupNode, axes)) })), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("sizing")), /* @__PURE__ */ import_react12.default.createElement("div", { role: "group", "aria-label": label("sizing") }, ["fixed", "content", "fill"].map((sizing) => /* @__PURE__ */ import_react12.default.createElement(
+      }) }, label(LAYOUT_LABELS[mode])))), popupNode && /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, layoutOf(page, popupNode.parentId).mode === "free" && /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("dock")), /* @__PURE__ */ import_react14.default.createElement(DockPresets, { node: popupNode, label, onPick: (axes) => runCommand(() => setDock(popupNode, axes)) })), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__menu-heading", role: "presentation" }, label("sizing")), /* @__PURE__ */ import_react14.default.createElement("div", { role: "group", "aria-label": label("sizing") }, ["fixed", "content", "fill"].map((sizing) => /* @__PURE__ */ import_react14.default.createElement(
         Command,
         {
           key: sizing,
@@ -6529,12 +13610,12 @@ function Editor({
           })
         },
         label({ fixed: "sizingProportional", content: "sizingContent", fill: "sizingFill" }[sizing])
-      ))), /* @__PURE__ */ import_react12.default.createElement(Command, { checked: popupNode.scroll !== false, checkbox: true, onClick: () => runCommand(() => updatePage(updateNode(page, popupNode.id, { scroll: popupNode.scroll === false }))) }, label("scrolling")), /* @__PURE__ */ import_react12.default.createElement(Command, { onClick: () => setPopup({ ...popup, kind: "note" }) }, label("editNotes")), /* @__PURE__ */ import_react12.default.createElement(Command, { disabled: popupIndex <= 0, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, -1))) }, label("moveUp")), /* @__PURE__ */ import_react12.default.createElement(Command, { disabled: popupIndex >= popupSiblings.length - 1, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, 1))) }, label("moveDown")), /* @__PURE__ */ import_react12.default.createElement(Command, { disabled: !popupNode.parentId, onClick: () => runCommand(() => {
+      ))), /* @__PURE__ */ import_react14.default.createElement(Command, { checked: popupNode.scroll !== false, checkbox: true, onClick: () => runCommand(() => updatePage(updateNode(page, popupNode.id, { scroll: popupNode.scroll === false }))) }, label("scrolling")), /* @__PURE__ */ import_react14.default.createElement(Command, { onClick: () => setPopup({ ...popup, kind: "note" }) }, label("editNotes")), /* @__PURE__ */ import_react14.default.createElement(Command, { disabled: popupIndex <= 0, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, -1))) }, label("moveUp")), /* @__PURE__ */ import_react14.default.createElement(Command, { disabled: popupIndex >= popupSiblings.length - 1, onClick: () => runCommand(() => updatePage(moveContainer(page, popupNode.id, 1))) }, label("moveDown")), /* @__PURE__ */ import_react14.default.createElement(Command, { disabled: !popupNode.parentId, onClick: () => runCommand(() => {
         const grandparent = page.nodes.find((node) => node.id === popupNode.parentId)?.parentId ?? "";
         updatePage(reparentContainer(page, popupNode.id, grandparent));
-      }) }, label("lift")), /* @__PURE__ */ import_react12.default.createElement(Command, { danger: true, onClick: () => deleteContainer(popupNode) }, label("deleteContainer"))))
+      }) }, label("lift")), /* @__PURE__ */ import_react14.default.createElement(Command, { danger: true, onClick: () => deleteContainer(popupNode) }, label("deleteContainer"))))
     ),
-    /* @__PURE__ */ import_react12.default.createElement("footer", { className: "ap-editor__section ap-editor__publish" }, /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react12.default.createElement(
+    /* @__PURE__ */ import_react14.default.createElement("footer", { className: "ap-editor__section ap-editor__publish" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react14.default.createElement(
       "button",
       {
         type: "button",
@@ -6543,7 +13624,7 @@ function Editor({
         onClick: () => publish(page.id)
       },
       label(publishing ? "publishing" : "publishPage")
-    ), /* @__PURE__ */ import_react12.default.createElement(
+    ), /* @__PURE__ */ import_react14.default.createElement(
       "button",
       {
         type: "button",
@@ -6551,14 +13632,14 @@ function Editor({
         onClick: () => publish()
       },
       label("publishPrototype")
-    )), /* @__PURE__ */ import_react12.default.createElement(WorkspaceStatus, { ...{ t, status } }))
+    )), /* @__PURE__ */ import_react14.default.createElement(WorkspaceStatus, { ...{ t, status } }))
   );
 }
 function CanvasPopup({ popup, editor, onClose, title, children }) {
-  const panel = (0, import_react12.useRef)(null);
-  const close = (0, import_react12.useRef)(onClose);
+  const panel = (0, import_react14.useRef)(null);
+  const close = (0, import_react14.useRef)(onClose);
   close.current = onClose;
-  (0, import_react12.useLayoutEffect)(() => {
+  (0, import_react14.useLayoutEffect)(() => {
     const surface = editor.current;
     const element = panel.current;
     const win = surface.ownerDocument.defaultView;
@@ -6589,7 +13670,7 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
       observer?.disconnect();
     };
   }, [editor, popup]);
-  (0, import_react12.useEffect)(() => {
+  (0, import_react14.useEffect)(() => {
     const element = panel.current;
     function outside(event) {
       if (!element.contains(event.target) && !(popup.kind === "drafts" && popup.anchor?.contains(event.target))) close.current();
@@ -6611,7 +13692,7 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
     const index = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (current + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
     items[index].focus();
   }
-  return /* @__PURE__ */ import_react12.default.createElement(
+  return /* @__PURE__ */ import_react14.default.createElement(
     "div",
     {
       ref: panel,
@@ -6621,23 +13702,23 @@ function CanvasPopup({ popup, editor, onClose, title, children }) {
       "aria-label": title,
       onKeyDown
     },
-    /* @__PURE__ */ import_react12.default.createElement("strong", { className: "ap-editor__popup-title" }, title),
+    /* @__PURE__ */ import_react14.default.createElement("strong", { className: "ap-editor__popup-title" }, title),
     children
   );
 }
 function Command({ checked, checkbox, danger, children, ...props }) {
   const role = checked === void 0 ? "menuitem" : checkbox ? "menuitemcheckbox" : "menuitemradio";
-  return /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", className: `ap-editor__command${danger ? " ap-editor__danger" : ""}`, role, "aria-checked": checked, tabIndex: -1, ...props }, /* @__PURE__ */ import_react12.default.createElement("span", { "aria-hidden": "true" }, checked ? "\u2713" : ""), children);
+  return /* @__PURE__ */ import_react14.default.createElement("button", { type: "button", className: `ap-editor__command${danger ? " ap-editor__danger" : ""}`, role, "aria-checked": checked, tabIndex: -1, ...props }, /* @__PURE__ */ import_react14.default.createElement("span", { "aria-hidden": "true" }, checked ? "\u2713" : ""), children);
 }
 function NoteEditor({ node, label, onCancel, onSave }) {
-  const [note, setNote] = (0, import_react12.useState)(node.note);
-  return /* @__PURE__ */ import_react12.default.createElement("form", { className: "ap-editor__note-editor", onSubmit: (event) => {
+  const [note, setNote] = (0, import_react14.useState)(node.note);
+  return /* @__PURE__ */ import_react14.default.createElement("form", { className: "ap-editor__note-editor", onSubmit: (event) => {
     event.preventDefault();
     onSave(note);
-  } }, /* @__PURE__ */ import_react12.default.createElement("textarea", { rows: 5, "aria-label": label("note"), maxLength: MAX_NOTE_LENGTH, value: note, onChange: (event) => setNote(event.target.value.replace(/\0/g, "")) }), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react12.default.createElement("button", { type: "submit" }, label("saveNote")), /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", onClick: onCancel }, label("cancel"))));
+  } }, /* @__PURE__ */ import_react14.default.createElement("textarea", { rows: 5, "aria-label": label("note"), maxLength: MAX_NOTE_LENGTH, value: note, onChange: (event) => setNote(event.target.value.replace(/\0/g, "")) }), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react14.default.createElement("button", { type: "submit" }, label("saveNote")), /* @__PURE__ */ import_react14.default.createElement("button", { type: "button", onClick: onCancel }, label("cancel"))));
 }
 function Confirm({ label, prompt, onConfirm, onCancel }) {
-  return /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__confirm", role: "group", "aria-label": label(prompt) }, /* @__PURE__ */ import_react12.default.createElement("span", null, label(prompt)), /* @__PURE__ */ import_react12.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", autoFocus: true, onClick: onCancel }, label("cancel")), /* @__PURE__ */ import_react12.default.createElement("button", { type: "button", className: "ap-editor__danger", onClick: onConfirm }, label("confirm"))));
+  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__confirm", role: "group", "aria-label": label(prompt) }, /* @__PURE__ */ import_react14.default.createElement("span", null, label(prompt)), /* @__PURE__ */ import_react14.default.createElement("div", { className: "ap-editor__row" }, /* @__PURE__ */ import_react14.default.createElement("button", { type: "button", autoFocus: true, onClick: onCancel }, label("cancel")), /* @__PURE__ */ import_react14.default.createElement("button", { type: "button", className: "ap-editor__danger", onClick: onConfirm }, label("confirm"))));
 }
 
 // src/modules/ui-prototype/html.js
@@ -6665,11 +13746,11 @@ var STYLES = `
   .annotations p { white-space: pre-wrap; overflow-wrap: anywhere; }
 `;
 var relative = (value) => `${Number((100 * value / CANVAS_WIDTH).toFixed(5))}cqw`;
-function renderViewport(frame, layout, scroll, renderChildren, indent) {
+function renderViewport(frame, layout, scroll2, renderChildren, indent) {
   const { width, height, scrollWidth, scrollHeight } = frame;
-  const x = scroll && scrollWidth > width;
-  const y = scroll && scrollHeight > height;
-  const overflow = scroll ? `overflow-x:${x ? "auto" : "hidden"};overflow-y:${y ? "auto" : "hidden"}` : "overflow:clip";
+  const x = scroll2 && scrollWidth > width;
+  const y = scroll2 && scrollHeight > height;
+  const overflow = scroll2 ? `overflow-x:${x ? "auto" : "hidden"};overflow-y:${y ? "auto" : "hidden"}` : "overflow:clip";
   const viewport = x || y ? ' tabindex="0" role="region" aria-label="Scrollable content"' : "";
   const size = `width:${relative(scrollWidth)};height:${relative(scrollHeight)}`;
   const padding = layout.mode === "free" ? "" : `;padding:${relative(layout.padding)};gap:${relative(layout.gap)}`;
@@ -7134,48 +14215,48 @@ var copy = {
   ...Object.fromEntries(Object.entries(editorCopy).map(([key2, value]) => [`uiPrototype.editor.${key2}`, value]))
 };
 var dictionary = (index) => Object.fromEntries(Object.entries(copy).map(([key2, values]) => [key2, values[index]]));
-var en6 = dictionary(0);
-var zh6 = dictionary(1);
+var en8 = dictionary(0);
+var zh8 = dictionary(1);
 
 // src/modules/ui-prototype/client.js
 var SLOT3 = "sidebar.right.pane.tab";
 var TAB_ID2 = "@local/alps-dsh/ui-prototype";
 var NS = "alps-dsh.ui-prototype";
-var h8 = import_react13.default.createElement;
+var h10 = import_react15.default.createElement;
 var plainPhase2 = () => "plain";
 var emptySnapshot = () => void 0;
 var emptySubscription = () => () => {
 };
 var browserStorage = () => globalThis.localStorage;
-var inject7 = ["slots", "locale", "sidebarRight", "sidebarRightTabs", "remote", "remote.workspaceFiles"];
+var inject8 = ["slots", "locale", "sidebarRight", "sidebarRightTabs", "remote", "remote.workspaceFiles"];
 function PrototypeBody(props) {
   const cwd = props.useSessions((sessions) => sessions.byId[props.sessionId]?.cwd);
-  return h8(WorkspacePrototype, { ...props, key: JSON.stringify([props.sessionId, cwd]), cwd });
+  return h10(WorkspacePrototype, { ...props, key: JSON.stringify([props.sessionId, cwd]), cwd });
 }
 function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActions, draft, watch, isActive }) {
   const { tab } = useTabInfo();
   const phase = (useInput ?? plainPhase2)((state) => state.phase);
-  const [legacy, setLegacy] = (0, import_react13.useState)(() => readLegacyCanvas(
+  const [legacy, setLegacy] = (0, import_react15.useState)(() => readLegacyCanvas(
     browserStorage,
     sessionId,
-    [en6.title, zh6.title],
-    [en6.firstPage, zh6.firstPage]
+    [en8.title, zh8.title],
+    [en8.firstPage, zh8.firstPage]
   ));
-  const [shared, setShared] = (0, import_react13.useState)();
-  const [catalog, setCatalog] = (0, import_react13.useState)([]);
-  const [listed, setListed] = (0, import_react13.useState)(false);
-  const [pendingDelete, setPendingDelete] = (0, import_react13.useState)();
-  const [busy, setBusy] = (0, import_react13.useState)(false);
-  const [saving, setSaving] = (0, import_react13.useState)(false);
-  const [notice, setNotice] = (0, import_react13.useState)();
-  const [status, setStatus] = (0, import_react13.useState)();
-  const catalogGeneration = (0, import_react13.useRef)(0);
-  const lock = (0, import_react13.useRef)(false);
-  const autoSelected = (0, import_react13.useRef)(false);
-  const current = (0, import_react13.useSyncExternalStore)(shared?.subscribe ?? emptySubscription, shared?.getSnapshot ?? emptySnapshot);
-  const request2 = (0, import_react13.useCallback)((input, signal = tab.signal) => draft(sessionId, input, signal), [draft, sessionId, tab.signal]);
-  (0, import_react13.useEffect)(() => () => shared?.dispose(), [shared]);
-  const run = (0, import_react13.useCallback)(async (action, done) => {
+  const [shared, setShared] = (0, import_react15.useState)();
+  const [catalog, setCatalog] = (0, import_react15.useState)([]);
+  const [listed, setListed] = (0, import_react15.useState)(false);
+  const [pendingDelete, setPendingDelete] = (0, import_react15.useState)();
+  const [busy, setBusy] = (0, import_react15.useState)(false);
+  const [saving, setSaving] = (0, import_react15.useState)(false);
+  const [notice, setNotice] = (0, import_react15.useState)();
+  const [status, setStatus] = (0, import_react15.useState)();
+  const catalogGeneration = (0, import_react15.useRef)(0);
+  const lock = (0, import_react15.useRef)(false);
+  const autoSelected = (0, import_react15.useRef)(false);
+  const current = (0, import_react15.useSyncExternalStore)(shared?.subscribe ?? emptySubscription, shared?.getSnapshot ?? emptySnapshot);
+  const request2 = (0, import_react15.useCallback)((input, signal = tab.signal) => draft(sessionId, input, signal), [draft, sessionId, tab.signal]);
+  (0, import_react15.useEffect)(() => () => shared?.dispose(), [shared]);
+  const run = (0, import_react15.useCallback)(async (action, done) => {
     if (lock.current || tab.signal.aborted) return;
     lock.current = true;
     setBusy(true);
@@ -7190,7 +14271,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       if (!tab.signal.aborted) setBusy(false);
     }
   }, [t, tab.signal]);
-  const rememberDraft = (0, import_react13.useCallback)((next) => {
+  const rememberDraft = (0, import_react15.useCallback)((next) => {
     setCatalog((previous) => {
       const present = previous.find((item) => item.id === next.id);
       if (present?.revision >= next.revision) return previous;
@@ -7198,13 +14279,13 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       return present ? previous.map((item) => item.id === entry.id ? entry : item) : [entry, ...previous];
     });
   }, []);
-  const adopt = (0, import_react13.useCallback)((result) => {
+  const adopt = (0, import_react15.useCallback)((result) => {
     const next = checkedDraft(result);
     catalogGeneration.current++;
     setShared(createSharedDraft(next, request2, tab.signal));
     rememberDraft(next);
   }, [rememberDraft, request2, tab.signal]);
-  const refreshList = (0, import_react13.useCallback)(async (signal = tab.signal, report = false) => {
+  const refreshList = (0, import_react15.useCallback)(async (signal = tab.signal, report = false) => {
     if (signal.aborted) return;
     const generation = ++catalogGeneration.current;
     try {
@@ -7230,7 +14311,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       }
     }
   }, [request2, t, tab.signal]);
-  (0, import_react13.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     if (!cwd || !tab.visible) return;
     const abort = new AbortController();
     const signal = AbortSignal.any([abort.signal, tab.signal]);
@@ -7271,13 +14352,13 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       clearTimeout(retry);
     };
   }, [cwd, tab.visible, tab.signal, refreshList, sessionId, watch]);
-  (0, import_react13.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     const first = catalog.find((item) => item.round) ?? catalog.find((item) => !item.archived) ?? catalog[0];
     if (shared || !cwd || !tab.visible || autoSelected.current || lock.current || !first) return;
     autoSelected.current = true;
     void run(() => request2({ action: "read", id: first.id }), (result) => adopt(checkedDraft(result, first.id)));
   }, [catalog, cwd, tab.visible, busy, shared, adopt, request2, run]);
-  (0, import_react13.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     if (!shared || !tab.visible) return;
     const abort = new AbortController();
     const signal = AbortSignal.any([abort.signal, tab.signal]);
@@ -7293,7 +14374,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
       abort.abort();
     };
   }, [shared, sessionId, watch, tab.signal, tab.visible]);
-  (0, import_react13.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     if (!current) return;
     if (current.deleted) {
       catalogGeneration.current++;
@@ -7306,7 +14387,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
   const referenceBlocked = busy || saving || Boolean(current?.dirty && !current.round);
   const readOnly = Boolean(current?.deleted || current?.archived || current?.round || current?.failure);
   const publishDisabled = controlsLocked || readOnly || !cwd;
-  const button3 = (key2, onClick, disabled = false) => h8("button", { key: key2, type: "button", disabled, onClick }, t(key2));
+  const button3 = (key2, onClick, disabled = false) => h10("button", { key: key2, type: "button", disabled, onClick }, t(key2));
   async function publish(pageId) {
     const snapshot = shared?.getSnapshot();
     if (!snapshot || lock.current || !tab.visible || tab.signal.aborted || !isActive(sessionId) || !cwd || snapshot.dirty || snapshot.archived || snapshot.deleted || snapshot.round) return;
@@ -7431,20 +14512,20 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
     });
   }
   const draftOptions = draftOptionLabels(catalog, t("title"));
-  const dropdown = h8(
+  const dropdown = h10(
     "div",
     { className: "ap-editor__collab" },
-    catalog.length ? h8(
+    catalog.length ? h10(
       "ul",
       { className: "ap-editor__draft-list", "aria-label": t("sharedLabel") },
       catalog.map((item, index) => {
         const markers = [item.archived && t("sharedArchived"), item.round && t(item.round.status === "pending" ? "sharedRoundPending" : "sharedRoundEditing")];
         const title = [draftOptions[index], ...markers].filter(Boolean).join(" \xB7 ");
         const active = item.id === current?.id && !current.deleted;
-        return h8(
+        return h10(
           "li",
           { key: item.id, className: "ap-editor__draft-row" },
-          h8("button", {
+          h10("button", {
             type: "button",
             className: "ap-editor__draft-open",
             title,
@@ -7453,7 +14534,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
             disabled: controlsLocked || !cwd,
             onClick: () => choose(item.id)
           }, title),
-          h8("button", {
+          h10("button", {
             type: "button",
             className: "ap-editor__compact",
             title: t("sharedReference"),
@@ -7462,7 +14543,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
             disabled: referenceBlocked || !cwd,
             onClick: () => referenceDraft(item)
           }, "@"),
-          h8("button", {
+          h10("button", {
             type: "button",
             className: "ap-editor__compact ap-editor__danger",
             title: t("sharedDelete"),
@@ -7474,7 +14555,7 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
         );
       })
     ) : void 0,
-    h8(
+    h10(
       "div",
       { className: "ap-editor__row" },
       button3("sharedRefresh", reload, busy || saving || !cwd),
@@ -7484,22 +14565,22 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
   const roundBlocked = busy || saving || Boolean(current?.dirty && !current.failure);
   const roundPage = current?.document.pages.find((page) => page.id === current.round?.pageId);
   function messages(viewedPageId, reviewPage) {
-    return h8(
-      import_react13.default.Fragment,
+    return h10(
+      import_react15.default.Fragment,
       null,
-      !current && h8("p", null, t(!cwd ? "noWorkspace" : !listed && !catalog.length ? "sharedLoading" : "sharedEmpty")),
+      !current && h10("p", null, t(!cwd ? "noWorkspace" : !listed && !catalog.length ? "sharedLoading" : "sharedEmpty")),
       legacy.document && !legacy.imported && button3("sharedImport", importLegacy, controlsLocked || !cwd),
-      legacy.warning && h8("p", { role: "status", className: "ap-editor__warning" }, t(legacy.warning)),
-      current?.round && h8(
+      legacy.warning && h10("p", { role: "status", className: "ap-editor__warning" }, t(legacy.warning)),
+      current?.round && h10(
         "div",
         { className: "ap-editor__round" },
-        h8(
+        h10(
           "p",
           { role: "status" },
           t(current.round.status === "pending" ? "sharedRoundPending" : "sharedRoundEditing"),
-          roundPage?.name && h8("span", null, ` \xB7 ${roundPage.name}`)
+          roundPage?.name && h10("span", null, ` \xB7 ${roundPage.name}`)
         ),
-        h8(
+        h10(
           "div",
           { className: "ap-editor__row" },
           reviewPage && viewedPageId !== current.round.pageId && button3("sharedRoundReview", () => reviewPage(current.round.pageId)),
@@ -7511,14 +14592,14 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
           button3("sharedRoundWithdraw", () => updateDraft("withdraw"), roundBlocked)
         )
       ),
-      current?.deleted && h8("p", { role: "status" }, t("sharedDeletedRemote")),
-      current?.archived && h8("p", { role: "status" }, t("sharedArchivedRemote")),
-      current?.dirty && !current.failure && h8("small", { role: "status" }, t("sharedSaving")),
-      current?.failure && h8(
+      current?.deleted && h10("p", { role: "status" }, t("sharedDeletedRemote")),
+      current?.archived && h10("p", { role: "status" }, t("sharedArchivedRemote")),
+      current?.dirty && !current.failure && h10("small", { role: "status" }, t("sharedSaving")),
+      current?.failure && h10(
         "div",
         { role: "alert", className: "ap-editor__warning" },
         current.failure.kind === "deleted" ? t("sharedDeletedPending") : current.failure.kind === "conflict" ? t("sharedConflict") : `${t("sharedUnavailable")} ${current.failure.message}`,
-        h8(
+        h10(
           "div",
           { className: "ap-editor__row" },
           !current.archived && !current.deleted && !current.round && current.failure.kind === "error" && button3("sharedRetry", () => shared.retry(), busy || saving),
@@ -7528,19 +14609,19 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
           }, busy || saving || !cwd)
         )
       ),
-      pendingDelete && h8(
+      pendingDelete && h10(
         "div",
         { className: "ap-editor__confirm", role: "group", "aria-label": t("sharedDeleteConfirm") },
-        h8("strong", null, pendingDelete.title || t("title")),
-        h8("span", null, t("sharedDeleteConfirm")),
-        h8(
+        h10("strong", null, pendingDelete.title || t("title")),
+        h10("span", null, t("sharedDeleteConfirm")),
+        h10(
           "div",
           { className: "ap-editor__row" },
-          h8("button", { type: "button", autoFocus: true, onClick: () => setPendingDelete(void 0) }, t("uiPrototype.editor.cancel")),
-          h8("button", { type: "button", className: "ap-editor__danger", disabled: !mayDeleteDraft(pendingDelete), onClick: deleteDraft }, t("sharedDeleteSubmit"))
+          h10("button", { type: "button", autoFocus: true, onClick: () => setPendingDelete(void 0) }, t("uiPrototype.editor.cancel")),
+          h10("button", { type: "button", className: "ap-editor__danger", disabled: !mayDeleteDraft(pendingDelete), onClick: deleteDraft }, t("sharedDeleteSubmit"))
         )
       ),
-      notice && h8("small", { role: notice.error ? "alert" : "status" }, notice.text)
+      notice && h10("small", { role: notice.error ? "alert" : "status" }, notice.text)
     );
   }
   const toolbar = {
@@ -7555,8 +14636,8 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
     dropdownDisabled: !cwd,
     dropdownAttention: Boolean(current?.failure || notice?.error)
   };
-  if (!current) return h8(EmptyWorkspace, { t, toolbar, status });
-  return h8(Editor, {
+  if (!current) return h10(EmptyWorkspace, { t, toolbar, status });
+  return h10(Editor, {
     key: current.id,
     t,
     document: current.document,
@@ -7577,8 +14658,8 @@ function WorkspacePrototype({ useTabInfo, t, sessionId, cwd, useInput, inputActi
     setInteracting: shared.setInteracting
   });
 }
-function apply7(ctx) {
-  ctx.effect(() => ctx.locale.register(NS, { zh: zh6, en: en6 }), "ui-prototype: dictionary");
+function apply8(ctx) {
+  ctx.effect(() => ctx.locale.register(NS, { zh: zh8, en: en8 }), "ui-prototype: dictionary");
   const t = ctx.locale.bind(NS);
   const face = {
     draft: (sessionId, request2, signal) => draftRequest(globalThis.fetch, sessionId, request2, signal),
@@ -7601,12 +14682,12 @@ function apply7(ctx) {
 }
 
 // src/modules/work-recovery/client.js
-var client_exports7 = {};
-__export(client_exports7, {
-  apply: () => apply8,
-  inject: () => inject8
+var client_exports8 = {};
+__export(client_exports8, {
+  apply: () => apply9,
+  inject: () => inject9
 });
-var import_react14 = require("react");
+var import_react16 = require("react");
 
 // src/modules/work-recovery/client-runtime.js
 var phases = ["live", "review", "restoring", "done"];
@@ -7701,7 +14782,7 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
     const next = delay ?? (model.data?.phase === "restoring" ? 1500 : 0);
     if (next) timer = later(() => void status(), next);
   }
-  function apply15(data, action) {
+  function apply16(data, action) {
     const key2 = `${data.phase}/${data.ticket ?? ""}`;
     const fresh = data.phase !== "live" && !seen.has(key2);
     if (data.phase !== "live") seen.add(key2);
@@ -7738,7 +14819,7 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
       const value = validate(await request2(body, signal));
       if (stopped || signal.aborted || requestId !== activeRequestId) throw new Error("Interrupted request");
       failureCount = 0;
-      apply15(value, action);
+      apply16(value, action);
     } catch (error) {
       if (stopped || requestId !== activeRequestId) return;
       const conflict = error?.status === 409 || /\b409\b/.test(String(error?.message ?? ""));
@@ -7817,7 +14898,7 @@ function createRecoveryClient({ request: request2 = requestRecovery, navigate, l
 }
 
 // src/modules/work-recovery/client-locales.js
-var zh7 = {
+var zh9 = {
   review: "\u4E0A\u6B21\u6709\u672A\u5B8C\u6210\u4EFB\u52A1",
   restoring: "\u6B63\u5728\u6062\u590D\u5DE5\u4F5C",
   done: "\u5DE5\u4F5C\u5DF2\u6062\u590D",
@@ -7848,7 +14929,7 @@ var zh7 = {
   failedAction: "\u64CD\u4F5C\u672A\u5B8C\u6210\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
   navigationError: "\u4F1A\u8BDD\u6682\u65F6\u65E0\u6CD5\u6253\u5F00\u3002"
 };
-var en7 = {
+var en9 = {
   review: "Unfinished tasks from last run",
   restoring: "Resuming work",
   done: "Work resumed",
@@ -7885,7 +14966,7 @@ var client_default = ".awr-dialog,.awr-toast{pointer-events:auto;-webkit-app-reg
 
 // src/modules/work-recovery/client.js
 var locale = "alpsRecovery";
-var icon = (path) => (0, import_react14.createElement)("svg", {
+var icon = (path) => (0, import_react16.createElement)("svg", {
   "aria-hidden": true,
   viewBox: "0 0 16 16",
   fill: "none",
@@ -7895,8 +14976,8 @@ var icon = (path) => (0, import_react14.createElement)("svg", {
   strokeWidth: 1.5,
   strokeLinecap: "round",
   strokeLinejoin: "round"
-}, (0, import_react14.createElement)("path", { d: path }));
-var btn = (label, onClick, disabled, kind = "") => (0, import_react14.createElement)("button", {
+}, (0, import_react16.createElement)("path", { d: path }));
+var btn = (label, onClick, disabled, kind = "") => (0, import_react16.createElement)("button", {
   type: "button",
   onClick,
   disabled,
@@ -7929,12 +15010,12 @@ function toastMessage(data, error, t) {
   return t("doneEmpty");
 }
 function RecoveryDetails({ store, state, t }) {
-  const ref = (0, import_react14.useRef)(null);
-  const heading = (0, import_react14.useId)();
+  const ref = (0, import_react16.useRef)(null);
+  const heading = (0, import_react16.useId)();
   const { data, busy, error } = state;
   const c = counts(data.items);
   const locked = Boolean(busy && busy !== "status");
-  (0, import_react14.useLayoutEffect)(() => {
+  (0, import_react16.useLayoutEffect)(() => {
     const dialog = ref.current;
     const previous = dialog.ownerDocument.activeElement;
     dialog.showModal();
@@ -7943,7 +15024,7 @@ function RecoveryDetails({ store, state, t }) {
       if (previous?.isConnected) previous.focus?.({ preventScroll: true });
     };
   }, []);
-  return (0, import_react14.createElement)("dialog", {
+  return (0, import_react16.createElement)("dialog", {
     ref,
     className: "awr-dialog",
     "aria-labelledby": heading,
@@ -7954,28 +15035,28 @@ function RecoveryDetails({ store, state, t }) {
     onClick: (event) => {
       if (event.target === ref.current && !locked) store.close();
     }
-  }, (0, import_react14.createElement)(
+  }, (0, import_react16.createElement)(
     "section",
     { "aria-busy": Boolean(busy) },
-    (0, import_react14.createElement)(
+    (0, import_react16.createElement)(
       "header",
       null,
-      (0, import_react14.createElement)("h2", { id: heading }, t(data.phase)),
-      (0, import_react14.createElement)("button", { type: "button", disabled: locked, className: "awr-icon", onClick: store.close, "aria-label": t("close") }, icon("M4 4l8 8 M12 4 4 12"))
+      (0, import_react16.createElement)("h2", { id: heading }, t(data.phase)),
+      (0, import_react16.createElement)("button", { type: "button", disabled: locked, className: "awr-icon", onClick: store.close, "aria-label": t("close") }, icon("M4 4l8 8 M12 4 4 12"))
     ),
-    (0, import_react14.createElement)("ul", { className: "awr-list" }, orderedRows(data.items).map(({ item, level }) => {
+    (0, import_react16.createElement)("ul", { className: "awr-list" }, orderedRows(data.items).map(({ item, level }) => {
       const title = item.title || item.id;
-      return (0, import_react14.createElement)(
+      return (0, import_react16.createElement)(
         "li",
         { key: item.id, style: { "--awr-level": Math.min(3, level) } },
-        (0, import_react14.createElement)(
+        (0, import_react16.createElement)(
           "span",
           { className: "awr-meta" },
-          (0, import_react14.createElement)("span", { className: "awr-name", title }, title),
-          (0, import_react14.createElement)("span", { className: "awr-detail" }, t(item.kind), item.reason ? " \xB7 " + item.reason : "")
+          (0, import_react16.createElement)("span", { className: "awr-name", title }, title),
+          (0, import_react16.createElement)("span", { className: "awr-detail" }, t(item.kind), item.reason ? " \xB7 " + item.reason : "")
         ),
-        (0, import_react14.createElement)("span", { className: "awr-state", "data-state": item.state }, t(item.state)),
-        (0, import_react14.createElement)("button", {
+        (0, import_react16.createElement)("span", { className: "awr-state", "data-state": item.state }, t(item.state)),
+        (0, import_react16.createElement)("button", {
           type: "button",
           className: "awr-icon",
           title: t("inspect"),
@@ -7985,20 +15066,20 @@ function RecoveryDetails({ store, state, t }) {
         }, icon("M4.5 11.5 11.5 4.5 M5.5 4.5h6v6"))
       );
     })),
-    error && (0, import_react14.createElement)("p", { className: "awr-error", role: "alert" }, t(error === "navigationError" ? "navigationError" : "failedAction")),
-    (0, import_react14.createElement)(
+    error && (0, import_react16.createElement)("p", { className: "awr-error", role: "alert" }, t(error === "navigationError" ? "navigationError" : "failedAction")),
+    (0, import_react16.createElement)(
       "footer",
       null,
-      data.phase === "review" && c.eligible > 0 ? (0, import_react14.createElement)(import_react14.Fragment, null, btn(t("ignore"), store.dismiss, locked), btn(t("resumeAll"), store.resume, locked, "awr-primary")) : btn(t("gotIt"), store.dismiss, locked, "awr-primary")
+      data.phase === "review" && c.eligible > 0 ? (0, import_react16.createElement)(import_react16.Fragment, null, btn(t("ignore"), store.dismiss, locked), btn(t("resumeAll"), store.resume, locked, "awr-primary")) : btn(t("gotIt"), store.dismiss, locked, "awr-primary")
     )
   ));
 }
-var inject8 = ["slots", "locale", "sessions", "uiWorkspace"];
-function apply8(ctx) {
+var inject9 = ["slots", "locale", "sessions", "uiWorkspace"];
+function apply9(ctx) {
   const browser = globalThis.window;
   if (!browser?.document) return;
   const list = () => ctx.sessions.list.getSnapshot();
-  ctx.effect(() => ctx.locale.register(locale, { zh: zh7, en: en7 }), "work recovery: locale");
+  ctx.effect(() => ctx.locale.register(locale, { zh: zh9, en: en9 }), "work recovery: locale");
   const store = createRecoveryClient({
     navigate(id2, items) {
       const target = sessionTarget(id2, items, list());
@@ -8007,19 +15088,19 @@ function apply8(ctx) {
     }
   });
   function Overlay({ t }) {
-    const state = (0, import_react14.useSyncExternalStore)(store.subscribe, store.getSnapshot);
+    const state = (0, import_react16.useSyncExternalStore)(store.subscribe, store.getSnapshot);
     const { data, open, notice, busy, error } = state;
     if (!data || data.phase === "live" || !open && !notice) return null;
     const c = counts(data.items);
     const locked = Boolean(busy && busy !== "status");
     const showDetails = data.phase === "review" || c.attention + c.failed > 0;
-    return (0, import_react14.createElement)(import_react14.Fragment, null, (0, import_react14.createElement)("style", null, client_default), open ? (0, import_react14.createElement)(RecoveryDetails, { store, state, t, key: data.ticket ?? "details" }) : (0, import_react14.createElement)(
+    return (0, import_react16.createElement)(import_react16.Fragment, null, (0, import_react16.createElement)("style", null, client_default), open ? (0, import_react16.createElement)(RecoveryDetails, { store, state, t, key: data.ticket ?? "details" }) : (0, import_react16.createElement)(
       "aside",
       { className: "awr-toast", role: "status" },
-      (0, import_react14.createElement)("span", null, toastMessage(data, error, t)),
+      (0, import_react16.createElement)("span", null, toastMessage(data, error, t)),
       data.phase === "review" && c.eligible > 0 && btn(t("resumeAll"), store.resume, locked, "awr-primary"),
       showDetails && btn(t("details"), store.open, locked, "awr-link"),
-      (0, import_react14.createElement)("button", { type: "button", className: "awr-icon", disabled: locked, "aria-label": t("close"), onClick: store.dismiss }, icon("M4 4l8 8 M12 4 4 12"))
+      (0, import_react16.createElement)("button", { type: "button", className: "awr-icon", disabled: locked, "aria-label": t("close"), onClick: store.dismiss }, icon("M4 4l8 8 M12 4 4 12"))
     ));
   }
   ctx.effect(() => ctx.slots.inject("shell.overlay", () => ctx.slots.register({ name: "shell.overlay", id: "alps-work-recovery", locale, order: 65 }, Overlay)), "work recovery: shell.overlay");
@@ -8034,12 +15115,12 @@ function apply8(ctx) {
 }
 
 // src/modules/session-messages/client.js
-var client_exports8 = {};
-__export(client_exports8, {
-  apply: () => apply9,
-  inject: () => inject9
+var client_exports9 = {};
+__export(client_exports9, {
+  apply: () => apply10,
+  inject: () => inject10
 });
-var import_react15 = __toESM(require("react"), 1);
+var import_react17 = __toESM(require("react"), 1);
 var import_react_dom4 = require("react-dom");
 
 // src/modules/session-messages/tree-model.js
@@ -8066,13 +15147,13 @@ function branchStatus(node, { count, status }) {
   return { running, total, reminders };
 }
 function familyFrames(plan) {
-  const visible = plan.filter((part) => !part.hidden);
+  const visible3 = plan.filter((part) => !part.hidden);
   const frames = /* @__PURE__ */ new Map();
-  for (const [index, part] of visible.entries()) {
+  for (const [index, part] of visible3.entries()) {
     const root = part.node?.root;
     if (!root?.size) continue;
-    const start2 = visible[index - 1]?.node?.root !== root;
-    const end2 = visible[index + 1]?.node?.root !== root;
+    const start2 = visible3[index - 1]?.node?.root !== root;
+    const end2 = visible3[index + 1]?.node?.root !== root;
     let hash = 0;
     for (const char of root.id) hash = Math.imul(hash, 31) + char.charCodeAt(0) >>> 0;
     frames.set(part.id, { start: start2, end: end2, tone: hash % 3 });
@@ -8191,7 +15272,8 @@ function nativeRow(marker, id2) {
   if (group?.getAttribute("role") !== "tree" && !anchor(group?.firstElementChild)?.dataset?.rowKey?.startsWith("workspace:")) return;
   return row;
 }
-function clear(item) {
+function clear(item, itemStyles) {
+  itemStyles?.delete(item);
   delete item.dataset.alpsBranch;
   delete item.dataset.alpsFolded;
   delete item.dataset.alpsFamily;
@@ -8200,6 +15282,56 @@ function clear(item) {
   delete item.dataset.alpsLive;
   item.style.removeProperty("--alps-tree-index");
   item.style.removeProperty("--alps-tree-indent");
+}
+function nodeRenderSignature(node, snapshot) {
+  if (!node) return "";
+  return [
+    node.id,
+    node.size,
+    Number(Boolean(node.collapsed)),
+    Number(Boolean(node.containsSelection)),
+    node.runningBelow,
+    Number(Boolean(node.failedBelow)),
+    Number(Boolean(node.pendingBelow)),
+    Number(Boolean(node.unreadBelow)),
+    Number(Boolean(snapshot.count)),
+    Number(Boolean(snapshot.status)),
+    Number(snapshot.saveFailed === node.id)
+  ].join(":");
+}
+function extrasRenderSignature(extras, snapshot) {
+  if (extras === void 0) return "none";
+  if (!extras.length) return "empty";
+  return extras.map(({ node, index, sortable, frame }) => [
+    index,
+    Number(Boolean(sortable)),
+    frame?.tone ?? "",
+    Number(Boolean(frame?.start)),
+    Number(Boolean(frame?.end)),
+    node.id,
+    node.depth,
+    Number(Boolean(node.selected)),
+    node.session?.title ?? "",
+    Number(Boolean(node.session?.blank)),
+    Number(Boolean(node.ownRunning)),
+    Number(Boolean(node.running)),
+    Number(Boolean(node.pending)),
+    Number(Boolean(node.unread)),
+    Number(Boolean(node.failed)),
+    Number(Boolean(snapshot.failures?.has(node.id))),
+    nodeRenderSignature(node, snapshot)
+  ].join(":")).join("|");
+}
+function rowRenderSignature(active, entry, group, snapshot, extras) {
+  if (!active) return "inactive";
+  const running = Number(Boolean(snapshot.sessionActivity?.get(entry.id)?.running));
+  const unhandled = Number(Boolean(snapshot.failures?.has(entry.id)));
+  return [
+    running,
+    unhandled,
+    nodeRenderSignature(entry.node, snapshot),
+    extrasRenderSignature(extras, snapshot)
+  ].join("#");
 }
 function familyAttributes(frame, activity) {
   return {
@@ -8210,9 +15342,9 @@ function familyAttributes(frame, activity) {
   };
 }
 function styleFamily(item, frame, activity) {
-  for (const [attr, value] of Object.entries(familyAttributes(frame, activity))) {
-    if (value === void 0) item.removeAttribute?.(attr);
-    else item.setAttribute?.(attr, String(value));
+  for (const [attr3, value] of Object.entries(familyAttributes(frame, activity))) {
+    if (value === void 0) item.removeAttribute?.(attr3);
+    else item.setAttribute?.(attr3, String(value));
   }
 }
 function bindSort(group, state, store) {
@@ -8254,8 +15386,8 @@ function bindSort(group, state, store) {
     const groupIds = state.siblings.get(source);
     if (!groupIds || source === id2 || !groupIds.includes(id2)) return;
     event.preventDefault();
-    const rect = row.getBoundingClientRect();
-    const after = event.clientY > rect.top + rect.height / 2;
+    const rect2 = row.getBoundingClientRect();
+    const after = event.clientY > rect2.top + rect2.height / 2;
     if (event.type === "dragover") {
       event.dataTransfer.dropEffect = "move";
       highlight = row;
@@ -8301,8 +15433,11 @@ function createSidebarAdapter(store) {
       for (const id2 of ids) state.siblings.set(id2, ids);
     }
     const active = plan.some((item) => item.node || snapshot.peers?.has(item.id));
-    if (active) group.dataset.alpsTree = "";
-    else delete group.dataset.alpsTree;
+    if (active) {
+      if (group.dataset.alpsTree !== "") group.dataset.alpsTree = "";
+    } else if ("alpsTree" in group.dataset) {
+      delete group.dataset.alpsTree;
+    }
     const styled = /* @__PURE__ */ new Set();
     const extras = [];
     let first;
@@ -8321,32 +15456,43 @@ function createSidebarAdapter(store) {
       const { item } = entry;
       if (active) {
         styled.add(item);
-        item.dataset.alpsBranch = part.node ? "member" : "plain";
-        if (part.hidden) item.dataset.alpsFolded = "";
-        else delete item.dataset.alpsFolded;
-        item.style.setProperty("--alps-tree-index", String(index + 1));
-        item.style.setProperty("--alps-tree-indent", treeIndent(part.node?.depth ?? 0));
-        styleFamily(item, frames.get(part.id), snapshot.sessionActivity?.get(part.id) ?? part.node);
+        const branch = part.node ? "member" : "plain";
+        const folded = part.hidden ? "1" : "0";
+        const orderIndex = String(index + 1);
+        const indent = treeIndent(part.node?.depth ?? 0);
+        const frame = frames.get(part.id);
+        const live = Boolean((snapshot.sessionActivity?.get(part.id) ?? part.node)?.ownRunning);
+        const itemSig = `${branch}:${folded}:${orderIndex}:${indent}:${frame?.tone ?? ""}:${frame?.start ? 1 : 0}:${frame?.end ? 1 : 0}:${live ? 1 : 0}`;
+        if (state.itemStyles.get(item) !== itemSig) {
+          state.itemStyles.set(item, itemSig);
+          item.dataset.alpsBranch = branch;
+          if (part.hidden) item.dataset.alpsFolded = "";
+          else delete item.dataset.alpsFolded;
+          item.style.setProperty("--alps-tree-index", orderIndex);
+          item.style.setProperty("--alps-tree-indent", indent);
+          styleFamily(item, frame, snapshot.sessionActivity?.get(part.id) ?? part.node);
+        }
       }
       entry.node = part.node;
     }
-    for (const item of state.styled) if (!styled.has(item)) clear(item);
+    for (const item of state.styled) if (!styled.has(item)) clear(item, state.itemStyles);
     state.styled = styled;
     for (const entry of mounted.values()) {
-      entry.render?.(active ? {
-        ...snapshot,
-        node: entry.node,
-        row: entry.row,
-        group,
-        extras: entry === first ? extras : void 0
-      } : null);
+      if (!entry.render) continue;
+      const rowExtras = entry === first ? extras : void 0;
+      const sig = rowRenderSignature(active, entry, group, snapshot, rowExtras);
+      const prev = state.rowSignatures.get(entry.row);
+      if (prev && prev.group === group && prev.sig === sig) continue;
+      state.rowSignatures.set(entry.row, { group, sig });
+      entry.render(active ? { ...snapshot, node: entry.node, row: entry.row, group, extras: rowExtras } : null);
     }
   }
   function drop(group, state) {
     state.unbind();
     state.observer.disconnect();
     delete group.dataset.alpsTree;
-    for (const item of state.styled) clear(item);
+    for (const item of state.styled) clear(item, state.itemStyles);
+    state.rowSignatures.clear();
     groups2.delete(group);
   }
   const off = store.subscribe(() => {
@@ -8363,7 +15509,7 @@ function createSidebarAdapter(store) {
           if (records.some((record) => [...record.addedNodes, ...record.removedNodes].some((item) => state.styled.has(item) || sessionItem(item)))) refresh(group, state);
         });
         observer.observe(group, { childList: true });
-        state = { rows: /* @__PURE__ */ new Map(), styled: /* @__PURE__ */ new Set(), observer };
+        state = { rows: /* @__PURE__ */ new Map(), styled: /* @__PURE__ */ new Set(), itemStyles: /* @__PURE__ */ new WeakMap(), rowSignatures: /* @__PURE__ */ new Map(), observer };
         state.unbind = bindSort(group, state, store);
         groups2.set(group, state);
       }
@@ -8372,6 +15518,7 @@ function createSidebarAdapter(store) {
       return () => {
         if (groups2.get(group) !== state) return;
         state.rows.delete(row);
+        state.rowSignatures.delete(row);
         if (!state.rows.size) drop(group, state);
         else refresh(group, state);
       };
@@ -8410,7 +15557,7 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
   let idsKey;
   let timer;
   let current;
-  let reveal;
+  let reveal2;
   let active = false;
   let ready = false;
   let writing = Promise.resolve();
@@ -8436,10 +15583,10 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
     }
     const list = sessions.getSnapshot().byId;
     const projects = workspaces.getSnapshot();
-    const visible = Object.values(list).filter((item) => item.origin !== "subagent");
-    const selected = visible.find((item) => item.retainedBy?.mainView > 0)?.id;
-    if (selected !== current) reveal = current = selected;
-    const ids = visible.map((item) => item.id).filter((id2) => /^[a-zA-Z0-9_:-]{1,128}$/.test(id2)).sort();
+    const visible3 = Object.values(list).filter((item) => item.origin !== "subagent");
+    const selected = visible3.find((item) => item.retainedBy?.mainView > 0)?.id;
+    if (selected !== current) reveal2 = current = selected;
+    const ids = visible3.map((item) => item.id).filter((id2) => /^[a-zA-Z0-9_:-]{1,128}$/.test(id2)).sort();
     const activity = statuses.getSnapshot();
     const nextKey = JSON.stringify([
       ids,
@@ -8468,14 +15615,14 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
       views: merged,
       expand: values.sessionTreeExpandEnabled !== false
     });
-    if (reveal && nodes.has(reveal)) {
-      for (let node = nodes.get(reveal).parent; node; node = node.parent) {
+    if (reveal2 && nodes.has(reveal2)) {
+      for (let node = nodes.get(reveal2).parent; node; node = node.parent) {
         if (node.collapsed) {
           node.collapsed = false;
           local.set(node.id, { ...local.get(node.id), collapsed: false });
         }
       }
-      reveal = void 0;
+      reveal2 = void 0;
     }
     const peers = /* @__PURE__ */ new Map();
     const archived = new Set(projects.archivedSessionIds);
@@ -8619,7 +15766,7 @@ function createTreeClient(ctx, form, request2 = requestTree, notify = () => {
       if (active && snapshot.nodes.has(id2)) ctx.contextMenus.open({ kind: "session", value: { sessionId: id2, displayTitle: title } }, point);
     },
     open(id2) {
-      reveal = id2;
+      reveal2 = id2;
       update();
       ctx.uiWorkspace.openSession(id2);
     },
@@ -8656,13 +15803,13 @@ function bindTitleLoop(row, title, { native = false } = {}) {
     loop = void 0;
   }
   function sync() {
-    const text = source.textContent;
+    const text2 = source.textContent;
     const width = title.clientWidth;
-    if (!text || !title.isConnected || !width || title.scrollWidth <= width) {
+    if (!text2 || !title.isConnected || !width || title.scrollWidth <= width) {
       restore();
       return;
     }
-    if (loop?.text === text) return;
+    if (loop?.text === text2) return;
     restore();
     const overlay = doc.createElement("span");
     overlay.dataset.alpsTitleLoopOverlay = "";
@@ -8673,7 +15820,7 @@ function bindTitleLoop(row, title, { native = false } = {}) {
     track.style.direction = "ltr";
     const first = doc.createElement("span");
     const second = doc.createElement("span");
-    first.textContent = second.textContent = text;
+    first.textContent = second.textContent = text2;
     first.dir = second.dir = view.getComputedStyle(source).direction;
     track.append(first, second);
     overlay.append(track);
@@ -8689,7 +15836,7 @@ function bindTitleLoop(row, title, { native = false } = {}) {
       { transform: "translateX(0px)" },
       { transform: `translateX(${-distance}px)` }
     ], { duration: distance * 1e3 / SPEED, iterations: Infinity, easing: "linear" });
-    loop = { text, overlay, animation };
+    loop = { text: text2, overlay, animation };
     title.dataset.alpsTitleLoopActive = "";
   }
   function start2() {
@@ -8926,35 +16073,35 @@ var stop = (event) => event.stopPropagation();
 function indicator(key2, t, grouped = false, runningCount) {
   if (!key2) return null;
   const label = runningCount ? t("runningBelow", { n: runningCount }) : t(grouped && key2 === "executionError" ? "failureBelow" : grouped && key2 === "pending" ? "pendingBelow" : key2);
-  return (0, import_react15.createElement)("span", { key: key2, className: "alps-tree-dot", role: "img", title: label, "aria-label": label, "data-activity": key2 });
+  return (0, import_react17.createElement)("span", { key: key2, className: "alps-tree-dot", role: "img", title: label, "aria-label": label, "data-activity": key2 });
 }
 function orbit(t) {
   const shape = { x: 1, y: 1, width: "calc(100% - 2px)", height: "calc(100% - 2px)", pathLength: 100 };
   const trails = Array.from({ length: 12 }, (_, index) => {
     const fraction = index / 11;
     const length = 68 - 60 * fraction;
-    return (0, import_react15.createElement)("rect", { ...shape, key: index, className: "alps-tree-trail", style: {
+    return (0, import_react17.createElement)("rect", { ...shape, key: index, className: "alps-tree-trail", style: {
       "--alps-orbit-length": `${length}px`,
       "--alps-orbit-start": `${length / 2}px`,
       opacity: 0.07 + 0.13 * fraction
     } });
   });
-  return (0, import_react15.createElement)(
+  return (0, import_react17.createElement)(
     "svg",
     { className: "alps-tree-orbit", role: "img", "aria-label": t("running") },
-    (0, import_react15.createElement)("rect", { ...shape, className: "alps-tree-orbit-outline" }),
-    (0, import_react15.createElement)("g", { className: "alps-tree-orbit-halo" }, trails),
-    (0, import_react15.createElement)("g", null, trails)
+    (0, import_react17.createElement)("rect", { ...shape, className: "alps-tree-orbit-outline" }),
+    (0, import_react17.createElement)("g", { className: "alps-tree-orbit-halo" }, trails),
+    (0, import_react17.createElement)("g", null, trails)
   );
 }
 function CompanionTitle({ id: id2, title, open }) {
-  const button3 = (0, import_react15.useRef)(null);
-  const clipping = (0, import_react15.useRef)(null);
-  (0, import_react15.useLayoutEffect)(() => bindTitleLoop(button3.current?.parentElement, clipping.current), [id2]);
-  return (0, import_react15.createElement)(
+  const button3 = (0, import_react17.useRef)(null);
+  const clipping = (0, import_react17.useRef)(null);
+  (0, import_react17.useLayoutEffect)(() => bindTitleLoop(button3.current?.parentElement, clipping.current), [id2]);
+  return (0, import_react17.createElement)(
     "button",
     { ref: button3, type: "button", className: "alps-tree-open", title, onClick: open },
-    (0, import_react15.createElement)("span", { ref: clipping }, (0, import_react15.createElement)("span", null, title))
+    (0, import_react17.createElement)("span", { ref: clipping }, (0, import_react17.createElement)("span", null, title))
   );
 }
 function controls(node, state, store, t) {
@@ -8967,10 +16114,10 @@ function controls(node, state, store, t) {
     running && runningLabel,
     ...reminders.filter((key2) => key2 !== "descendantsRunning").map((key2) => t(key2))
   ].filter(Boolean).join(" \xB7 ");
-  return (0, import_react15.createElement)(
-    import_react15.default.Fragment,
+  return (0, import_react17.createElement)(
+    import_react17.default.Fragment,
     null,
-    node.size ? (0, import_react15.createElement)("button", {
+    node.size ? (0, import_react17.createElement)("button", {
       type: "button",
       className: "alps-tree-toggle",
       title: label,
@@ -8988,13 +16135,13 @@ function controls(node, state, store, t) {
         stop(event);
         void store.change(node.id, { collapsed: !node.collapsed });
       }
-    }, (0, import_react15.createElement)(
+    }, (0, import_react17.createElement)(
       "svg",
       { width: 12, height: 12, viewBox: "0 0 16 16", "aria-hidden": true },
-      (0, import_react15.createElement)("path", { d: folded ? "M6 3.5 10.5 8 6 12.5" : "M3.5 6 8 10.5 12.5 6", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" })
+      (0, import_react17.createElement)("path", { d: folded ? "M6 3.5 10.5 8 6 12.5" : "M3.5 6 8 10.5 12.5 6", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" })
     )) : null,
-    reminders.length ? (0, import_react15.createElement)("span", { className: "alps-tree-reminders" }, reminders.map((key2) => indicator(key2, t, true, key2 === "descendantsRunning" && total ? running : void 0))) : null,
-    state.saveFailed === node.id ? (0, import_react15.createElement)("span", { className: "alps-tree-error", role: "alert", title: t("failed"), "aria-label": t("failed") }, "!") : null
+    reminders.length ? (0, import_react17.createElement)("span", { className: "alps-tree-reminders" }, reminders.map((key2) => indicator(key2, t, true, key2 === "descendantsRunning" && total ? running : void 0))) : null,
+    state.saveFailed === node.id ? (0, import_react17.createElement)("span", { className: "alps-tree-error", role: "alert", title: t("failed"), "aria-label": t("failed") }, "!") : null
   );
 }
 function Companion({ extra: { node, index, sortable, frame }, state, store, t, useSessionAccess }) {
@@ -9006,7 +16153,7 @@ function Companion({ extra: { node, index, sortable, frame }, state, store, t, u
     const box = event.currentTarget.getBoundingClientRect();
     store.menu(node.id, title, event.type === "contextmenu" ? { x: event.clientX, y: event.clientY } : { x: box.right, y: box.bottom });
   };
-  return (0, import_react15.createElement)(
+  return (0, import_react17.createElement)(
     "div",
     {
       key: node.id,
@@ -9027,17 +16174,25 @@ function Companion({ extra: { node, index, sortable, frame }, state, store, t, u
       }
     },
     controls(node, state, store, t),
-    (0, import_react15.createElement)(CompanionTitle, { id: node.id, title, open: () => store.open(node.id) }),
+    (0, import_react17.createElement)(CompanionTitle, { id: node.id, title, open: () => store.open(node.id) }),
     node.running ? orbit(t) : null,
     indicator(node.pending ? "pending" : node.unread ? "unread" : void 0, t),
     node.failed && indicator(state.failures.has(node.id) ? "unhandled" : "executionError", t),
-    !node.session.blank && (0, import_react15.createElement)("button", { type: "button", className: "alps-tree-more", "aria-label": t("more"), onClick: showMenu }, "\u2026")
+    !node.session.blank && (0, import_react17.createElement)("button", { type: "button", className: "alps-tree-more", "aria-label": t("more"), onClick: showMenu }, "\u2026")
   );
 }
-var inject9 = ["slots", "configForms", "locale", "sessions", "uiSession", "uiSession.sessionStatus", "workspaces", "uiWorkspace", "contextMenus"];
-function apply9(ctx) {
+var inject10 = ["slots", "configForms", "locale", "sessions", "uiSession", "uiSession.sessionStatus", "workspaces", "uiWorkspace", "contextMenus"];
+function apply10(ctx) {
   const form = ctx.configForms.get(SETTINGS_ENTRY);
   ctx.effect(() => ctx.locale.register(locale2, dictionaries), "session tree: translations");
+  ctx.effect(() => {
+    if (typeof document === "undefined" || !document.head) return;
+    const style = document.createElement("style");
+    style.dataset.alpsSessionTree = "";
+    style.textContent = tree_default;
+    document.head.append(style);
+    return () => style.remove();
+  }, "session tree: stylesheet");
   const translate = ctx.locale.bind(locale2);
   const store = createTreeClient(ctx, form, void 0, (key2, retry) => {
     ctx.contextMenus.notify(translate(key2), false, { label: translate("retry"), run: retry, failureLabel: translate(key2) });
@@ -9048,23 +16203,22 @@ function apply9(ctx) {
     store.dispose();
   }, "session tree: rows and subscriptions");
   function Row({ sessionId, t, useSessionAccess }) {
-    const marker = (0, import_react15.useRef)(null);
-    const [state, render] = (0, import_react15.useState)(null);
-    (0, import_react15.useLayoutEffect)(() => adapter.mount(marker.current, sessionId, render), [sessionId]);
+    const marker = (0, import_react17.useRef)(null);
+    const [state, render] = (0, import_react17.useState)(null);
+    (0, import_react17.useLayoutEffect)(() => adapter.mount(marker.current, sessionId, render), [sessionId]);
     const row = state?.row;
-    (0, import_react15.useLayoutEffect)(() => {
+    (0, import_react17.useLayoutEffect)(() => {
       const title = row?.children[1];
       if (title?.localName === "span") return bindTitleLoop(row, title, { native: true });
     }, [row]);
-    return (0, import_react15.createElement)(
-      import_react15.default.Fragment,
+    return (0, import_react17.createElement)(
+      import_react17.default.Fragment,
       null,
-      (0, import_react15.createElement)("span", { hidden: true, ref: marker }),
+      (0, import_react17.createElement)("span", { hidden: true, ref: marker }),
       state?.node ? (0, import_react_dom4.createPortal)(controls(state.node, state, store, t), state.row) : null,
       state?.sessionActivity?.get(sessionId)?.running ? (0, import_react_dom4.createPortal)(orbit(t), state.row) : null,
       state?.failures.has(sessionId) ? (0, import_react_dom4.createPortal)(indicator("unhandled", t), state.row) : null,
-      state?.extras ? (0, import_react15.createElement)("style", null, tree_default) : null,
-      state?.extras?.length ? (0, import_react_dom4.createPortal)(state.extras.map((extra) => (0, import_react15.createElement)(
+      state?.extras?.length ? (0, import_react_dom4.createPortal)(state.extras.map((extra) => (0, import_react17.createElement)(
         Companion,
         { key: extra.node.id, extra, state, store, t, useSessionAccess }
       )), state.group) : null
@@ -9072,11 +16226,11 @@ function apply9(ctx) {
   }
   function Menu({ sessionId, useMenuOpenState, t }) {
     const [, setOpen] = useMenuOpenState();
-    const state = (0, import_react15.useSyncExternalStore)(store.subscribe, store.getSnapshot);
-    const node = state.nodes.get(sessionId);
-    const failure = state.failures?.get(sessionId);
-    if (!node?.creator && !failure) return null;
-    const item = (key2, action) => (0, import_react15.createElement)("button", {
+    const creator = (0, import_react17.useSyncExternalStore)(store.subscribe, () => store.getSnapshot().nodes.get(sessionId)?.creator ?? "");
+    const attached = (0, import_react17.useSyncExternalStore)(store.subscribe, () => Boolean(store.getSnapshot().nodes.get(sessionId)?.parent));
+    const failure = (0, import_react17.useSyncExternalStore)(store.subscribe, () => store.getSnapshot().failures?.get(sessionId) ?? "");
+    if (!creator && !failure) return null;
+    const item = (key2, action) => (0, import_react17.createElement)("button", {
       type: "button",
       role: "menuitem",
       className: "alps-tree-menu",
@@ -9085,13 +16239,12 @@ function apply9(ctx) {
         action();
       }
     }, t(key2));
-    return (0, import_react15.createElement)(
-      import_react15.default.Fragment,
+    return (0, import_react17.createElement)(
+      import_react17.default.Fragment,
       null,
-      (0, import_react15.createElement)("style", null, tree_default),
       failure && item("acknowledge", () => store.acknowledge(sessionId, failure)),
-      node?.creator && item("parent", () => store.open(node.creator)),
-      node?.creator && item(node.parent ? "detach" : "attach", () => store.change(sessionId, { detached: Boolean(node.parent) }))
+      creator && item("parent", () => store.open(creator)),
+      creator && item(attached ? "detach" : "attach", () => store.change(sessionId, { detached: attached }))
     );
   }
   for (const [name2, component] of [["sidebar.session.row.trailing", Row], ["sidebar.workspaces.session.menu.item", Menu]]) {
@@ -9100,28 +16253,28 @@ function apply9(ctx) {
 }
 
 // src/modules/session-prompts/client.jsx
-var client_exports9 = {};
-__export(client_exports9, {
-  apply: () => apply10,
-  inject: () => inject10
+var client_exports10 = {};
+__export(client_exports10, {
+  apply: () => apply11,
+  inject: () => inject11
 });
-var import_react17 = __toESM(require("react"), 1);
+var import_react19 = __toESM(require("react"), 1);
 
 // src/modules/session-prompts/panel.jsx
-var import_react16 = __toESM(require("react"), 1);
+var import_react18 = __toESM(require("react"), 1);
 
 // src/modules/session-prompts/contract.js
 var route = "/api/alps-dsh/session-prompts";
 var MAX_TEXT = 8192;
 var start = "<alps-message-prefix>\n";
 var end = "\n</alps-message-prefix>";
-function matchPrefix(text, from) {
-  if (from !== 0 || !text.startsWith(start)) return;
-  const cut = text.indexOf(end, start.length);
+function matchPrefix(text2, from) {
+  if (from !== 0 || !text2.startsWith(start)) return;
+  const cut = text2.indexOf(end, start.length);
   if (cut < 0) return;
   let offset = cut + end.length;
-  while (offset < cut + end.length + 3 && text[offset] === "\n") offset++;
-  return { id: "alps-message-prefix", start: 0, end: offset, data: { text: text.slice(start.length, cut) } };
+  while (offset < cut + end.length + 3 && text2[offset] === "\n") offset++;
+  return { id: "alps-message-prefix", start: 0, end: offset, data: { text: text2.slice(start.length, cut) } };
 }
 
 // src/modules/session-prompts/client/receipts.js
@@ -9255,7 +16408,7 @@ var paths = {
   edit: "M14 5l5 5M4 20l4.5-1L21 6.5 17.5 3 5 15.5z"
 };
 function Icon({ name: name2, filled }) {
-  return /* @__PURE__ */ import_react16.default.createElement(
+  return /* @__PURE__ */ import_react18.default.createElement(
     "svg",
     {
       "aria-hidden": "true",
@@ -9268,29 +16421,29 @@ function Icon({ name: name2, filled }) {
       strokeLinecap: "round",
       strokeLinejoin: "round"
     },
-    /* @__PURE__ */ import_react16.default.createElement("path", { d: paths[name2] })
+    /* @__PURE__ */ import_react18.default.createElement("path", { d: paths[name2] })
   );
 }
 function Button2({ icon: icon2, label, children, ...props }) {
-  return /* @__PURE__ */ import_react16.default.createElement("button", { type: "button", "aria-label": label, title: label, ...props }, icon2 && /* @__PURE__ */ import_react16.default.createElement(Icon, { name: icon2 }), children);
+  return /* @__PURE__ */ import_react18.default.createElement("button", { type: "button", "aria-label": label, title: label, ...props }, icon2 && /* @__PURE__ */ import_react18.default.createElement(Icon, { name: icon2 }), children);
 }
 function Rule({ rule, model, t, confirm }) {
-  const [expanded, setExpanded] = (0, import_react16.useState)(false);
-  return /* @__PURE__ */ import_react16.default.createElement(
+  const [expanded, setExpanded] = (0, import_react18.useState)(false);
+  return /* @__PURE__ */ import_react18.default.createElement(
     "div",
     {
       className: "sp-rule",
       role: "group",
       "aria-label": [t(rule.position), rule.author === "ai" && t("ai"), rule.text.slice(0, 48)].filter(Boolean).join(" \xB7 ")
     },
-    /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement("span", { className: `sp-tag sp-${rule.position}` }, t(rule.position)), rule.author === "ai" && /* @__PURE__ */ import_react16.default.createElement("span", { className: "sp-tag sp-ai", title: t("ai") }, /* @__PURE__ */ import_react16.default.createElement(Icon, { name: "spark" }), "AI"), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-actions sp-end" }, /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-muted", icon: "edit", label: t("edit"), onClick: () => model.open(rule) }), /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-muted sp-remove", icon: "trash", label: t("deleteRule"), onClick: () => confirm("deleteRule", rule) }))),
-    /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-body", dir: "auto", "aria-expanded": expanded, onClick: () => setExpanded(!expanded) }, rule.text)
+    /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: `sp-tag sp-${rule.position}` }, t(rule.position)), rule.author === "ai" && /* @__PURE__ */ import_react18.default.createElement("span", { className: "sp-tag sp-ai", title: t("ai") }, /* @__PURE__ */ import_react18.default.createElement(Icon, { name: "spark" }), "AI"), /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-actions sp-end" }, /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-muted", icon: "edit", label: t("edit"), onClick: () => model.open(rule) }), /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-muted sp-remove", icon: "trash", label: t("deleteRule"), onClick: () => confirm("deleteRule", rule) }))),
+    /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-body", dir: "auto", "aria-expanded": expanded, onClick: () => setExpanded(!expanded) }, rule.text)
   );
 }
 var actions = { add: "added", update: "updated", delete: "deleted" };
 function RuleList({ model, data, t, confirm }) {
   const auto = (data.mode ?? "auto") === "auto";
-  return /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row sp-controls" }, /* @__PURE__ */ import_react16.default.createElement(
+  return /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-row sp-controls" }, /* @__PURE__ */ import_react18.default.createElement(
     Button2,
     {
       className: "sp-auto",
@@ -9300,19 +16453,19 @@ function RuleList({ model, data, t, confirm }) {
       onClick: () => model.setMode(auto ? "off" : "auto")
     },
     t("mode"),
-    /* @__PURE__ */ import_react16.default.createElement("span", { "aria-hidden": "true" })
-  ), /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-link sp-end", icon: "plus", onClick: () => model.open() }, t("add"))), data.rules.map((rule) => /* @__PURE__ */ import_react16.default.createElement(Rule, { key: rule.id, ...{ rule, model, t, confirm } })));
+    /* @__PURE__ */ import_react18.default.createElement("span", { "aria-hidden": "true" })
+  ), /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-link sp-end", icon: "plus", onClick: () => model.open() }, t("add"))), data.rules.map((rule) => /* @__PURE__ */ import_react18.default.createElement(Rule, { key: rule.id, ...{ rule, model, t, confirm } })));
 }
 function Choice({ values, value, onSelect, t, disabled }) {
-  return /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-choice" }, values.map((key2) => /* @__PURE__ */ import_react16.default.createElement(Button2, { key: key2, disabled, "aria-pressed": value === key2, onClick: () => onSelect(key2) }, key2 === "favorites" && /* @__PURE__ */ import_react16.default.createElement(Icon, { name: "star" }), t(key2))));
+  return /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-choice" }, values.map((key2) => /* @__PURE__ */ import_react18.default.createElement(Button2, { key: key2, disabled, "aria-pressed": value === key2, onClick: () => onSelect(key2) }, key2 === "favorites" && /* @__PURE__ */ import_react18.default.createElement(Icon, { name: "star" }), t(key2))));
 }
 function Editor2({ model, data, draft, t, confirm }) {
-  const text = draft[draft.source];
-  const empty = !text.trim();
-  const tooLong = text.length > MAX_TEXT;
-  const saved = data.favorites.some((f) => f.text === text.trim());
+  const text2 = draft[draft.source];
+  const empty = !text2.trim();
+  const tooLong = text2.length > MAX_TEXT;
+  const saved = data.favorites.some((f) => f.text === text2.trim());
   const selected = data.favorites.find((f) => f.id === draft.favoriteId);
-  return /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement("strong", null, t(draft.id ? "editRule" : "addRule")), /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-end", icon: "close", label: t("close"), onClick: model.close })), /* @__PURE__ */ import_react16.default.createElement(Choice, { t, disabled: !!draft.suggestion, values: ["system", "prefix"], value: draft.position, onSelect: (position) => model.edit({ position }) }), /* @__PURE__ */ import_react16.default.createElement(Choice, { t, disabled: !!draft.suggestion, values: ["manual", "favorites"], value: draft.source, onSelect: model.chooseSource }), draft.source === "favorites" && /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row sp-gap" }, /* @__PURE__ */ import_react16.default.createElement("select", { disabled: !!draft.suggestion, "aria-label": t("favorites"), value: draft.favoriteId, onChange: (e) => model.selectFavorite(e.target.value) }, /* @__PURE__ */ import_react16.default.createElement("option", { value: "" }, t("select")), data.favorites.map((f) => /* @__PURE__ */ import_react16.default.createElement("option", { key: f.id, value: f.id }, f.text.length > 60 ? f.text.slice(0, 60) + "\u2026" : f.text))), /* @__PURE__ */ import_react16.default.createElement(
+  return /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react18.default.createElement("strong", null, t(draft.id ? "editRule" : "addRule")), /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-end", icon: "close", label: t("close"), onClick: model.close })), /* @__PURE__ */ import_react18.default.createElement(Choice, { t, disabled: !!draft.suggestion, values: ["system", "prefix"], value: draft.position, onSelect: (position) => model.edit({ position }) }), /* @__PURE__ */ import_react18.default.createElement(Choice, { t, disabled: !!draft.suggestion, values: ["manual", "favorites"], value: draft.source, onSelect: model.chooseSource }), draft.source === "favorites" && /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-row sp-gap" }, /* @__PURE__ */ import_react18.default.createElement("select", { disabled: !!draft.suggestion, "aria-label": t("favorites"), value: draft.favoriteId, onChange: (e) => model.selectFavorite(e.target.value) }, /* @__PURE__ */ import_react18.default.createElement("option", { value: "" }, t("select")), data.favorites.map((f) => /* @__PURE__ */ import_react18.default.createElement("option", { key: f.id, value: f.id }, f.text.length > 60 ? f.text.slice(0, 60) + "\u2026" : f.text))), /* @__PURE__ */ import_react18.default.createElement(
     Button2,
     {
       className: "sp-danger",
@@ -9321,18 +16474,18 @@ function Editor2({ model, data, draft, t, confirm }) {
       disabled: !selected || !!draft.suggestion,
       onClick: () => confirm("deleteFavorite", selected)
     }
-  )), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-editor sp-gap" }, /* @__PURE__ */ import_react16.default.createElement(
+  )), /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-editor sp-gap" }, /* @__PURE__ */ import_react18.default.createElement(
     "textarea",
     {
       dir: "auto",
       readOnly: !!draft.suggestion,
       "aria-label": t("placeholder"),
       placeholder: t("placeholder"),
-      value: text,
+      value: text2,
       "aria-invalid": tooLong,
       onChange: (e) => model.edit({ [draft.source]: e.target.value })
     }
-  ), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, tooLong && /* @__PURE__ */ import_react16.default.createElement("span", { className: "sp-danger", role: "alert" }, t("tooLong"), " (", MAX_TEXT, ")"), /* @__PURE__ */ import_react16.default.createElement(
+  ), /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-row" }, tooLong && /* @__PURE__ */ import_react18.default.createElement("span", { className: "sp-danger", role: "alert" }, t("tooLong"), " (", MAX_TEXT, ")"), /* @__PURE__ */ import_react18.default.createElement(
     Button2,
     {
       icon: "spark",
@@ -9342,7 +16495,7 @@ function Editor2({ model, data, draft, t, confirm }) {
       onClick: () => model.submit("suggest")
     },
     t(empty ? "generate" : "optimize")
-  ))), draft.suggestion && /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-preview sp-gap", "aria-live": "polite" }, /* @__PURE__ */ import_react16.default.createElement("p", { className: "sp-text", dir: "auto" }, draft.suggestion), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-end", onClick: model.cancelSuggestion }, t("cancel")), /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-link", onClick: model.acceptSuggestion }, t("accept")))), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row sp-gap" }, /* @__PURE__ */ import_react16.default.createElement(
+  ))), draft.suggestion && /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-preview sp-gap", "aria-live": "polite" }, /* @__PURE__ */ import_react18.default.createElement("p", { className: "sp-text", dir: "auto" }, draft.suggestion), /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-end", onClick: model.cancelSuggestion }, t("cancel")), /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-link", onClick: model.acceptSuggestion }, t("accept")))), /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-row sp-gap" }, /* @__PURE__ */ import_react18.default.createElement(
     Button2,
     {
       className: saved ? "sp-saved" : "sp-muted",
@@ -9350,9 +16503,9 @@ function Editor2({ model, data, draft, t, confirm }) {
       disabled: empty || tooLong || saved || !!draft.suggestion,
       onClick: () => model.submit("addFavorite")
     },
-    /* @__PURE__ */ import_react16.default.createElement(Icon, { name: "star", filled: saved }),
+    /* @__PURE__ */ import_react18.default.createElement(Icon, { name: "star", filled: saved }),
     t(saved ? "stored" : "favorite")
-  ), /* @__PURE__ */ import_react16.default.createElement(
+  ), /* @__PURE__ */ import_react18.default.createElement(
     Button2,
     {
       className: "sp-primary sp-end",
@@ -9363,8 +16516,8 @@ function Editor2({ model, data, draft, t, confirm }) {
   )));
 }
 function useModel(pool, sessionId) {
-  const [model, setModel] = (0, import_react16.useState)(null);
-  (0, import_react16.useEffect)(() => {
+  const [model, setModel] = (0, import_react18.useState)(null);
+  (0, import_react18.useEffect)(() => {
     const ref = pool.acquire(sessionId);
     setModel(ref.model);
     return ref.release;
@@ -9375,14 +16528,14 @@ var noTools = { getSnapshot: () => null, subscribe: () => () => {
 } };
 function RuleCount({ pool, sessionId }) {
   const model = useModel(pool, sessionId);
-  const state = (0, import_react16.useSyncExternalStore)(model?.subscribe ?? noTools.subscribe, model?.snapshot ?? noTools.getSnapshot);
+  const state = (0, import_react18.useSyncExternalStore)(model?.subscribe ?? noTools.subscribe, model?.snapshot ?? noTools.getSnapshot);
   const count = state?.data?.rules.length;
-  return count ? /* @__PURE__ */ import_react16.default.createElement("span", { style: { color: "var(--dsw-alias-label-secondary)", fontSize: "12px" } }, count) : null;
+  return count ? /* @__PURE__ */ import_react18.default.createElement("span", { style: { color: "var(--dsw-alias-label-secondary)", fontSize: "12px" } }, count) : null;
 }
 function WatchTools({ model, useChat }) {
   const source = useChat(currentToolSource) ?? noTools;
-  const rows = (0, import_react16.useSyncExternalStore)(source.subscribe, source.getSnapshot);
-  (0, import_react16.useEffect)(() => {
+  const rows = (0, import_react18.useSyncExternalStore)(source.subscribe, source.getSnapshot);
+  (0, import_react18.useEffect)(() => {
     if (rows) void model.toolChanged(latestChange(rows));
   }, [model, rows]);
   return null;
@@ -9390,28 +16543,28 @@ function WatchTools({ model, useChat }) {
 function Panel({ pool, sessionId, t, useChat }) {
   const model = useModel(pool, sessionId);
   if (!model) return null;
-  return /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, useChat && /* @__PURE__ */ import_react16.default.createElement(WatchTools, { ...{ model, useChat } }), /* @__PURE__ */ import_react16.default.createElement(PanelBody, { ...{ model, t } }));
+  return /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, useChat && /* @__PURE__ */ import_react18.default.createElement(WatchTools, { ...{ model, useChat } }), /* @__PURE__ */ import_react18.default.createElement(PanelBody, { ...{ model, t } }));
 }
 function PanelBody({ model, t }) {
-  const { data, draft, busy, error } = (0, import_react16.useSyncExternalStore)(model.subscribe, model.snapshot);
-  const [pending, setPending] = (0, import_react16.useState)(null);
+  const { data, draft, busy, error } = (0, import_react18.useSyncExternalStore)(model.subscribe, model.snapshot);
+  const [pending, setPending] = (0, import_react18.useState)(null);
   const props = { model, data, draft, t, confirm: (action, item) => setPending({ action, item, revision: data.revision }) };
-  return /* @__PURE__ */ import_react16.default.createElement("div", { className: "alps-session-prompts" }, /* @__PURE__ */ import_react16.default.createElement("style", null, css), pending ? /* @__PURE__ */ import_react16.default.createElement("div", { role: "group" }, /* @__PURE__ */ import_react16.default.createElement("strong", null, t(pending.action === "deleteRule" ? "confirmRule" : "confirmFavorite")), /* @__PURE__ */ import_react16.default.createElement("p", { className: "sp-text", dir: "auto" }, pending.item.text), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-end", onClick: () => setPending(null) }, t("cancel")), /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-danger", icon: "trash", disabled: !!busy, onClick: () => {
+  return /* @__PURE__ */ import_react18.default.createElement("div", { className: "alps-session-prompts" }, /* @__PURE__ */ import_react18.default.createElement("style", null, css), pending ? /* @__PURE__ */ import_react18.default.createElement("div", { role: "group" }, /* @__PURE__ */ import_react18.default.createElement("strong", null, t(pending.action === "deleteRule" ? "confirmRule" : "confirmFavorite")), /* @__PURE__ */ import_react18.default.createElement("p", { className: "sp-text", dir: "auto" }, pending.item.text), /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-end", onClick: () => setPending(null) }, t("cancel")), /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-danger", icon: "trash", disabled: !!busy, onClick: () => {
     setPending(null);
     void model[pending.action](pending.item.id, pending.revision);
-  } }, t(pending.action)))) : data && /* @__PURE__ */ import_react16.default.createElement("fieldset", { disabled: !!busy, "aria-busy": !!busy }, draft ? /* @__PURE__ */ import_react16.default.createElement(Editor2, { ...props }) : /* @__PURE__ */ import_react16.default.createElement(RuleList, { ...props })), busy && /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement("progress", { "aria-label": t("loading") }), busy === "suggest" && /* @__PURE__ */ import_react16.default.createElement(Button2, { onClick: model.cancelSuggestion }, t("cancel"))), error && /* @__PURE__ */ import_react16.default.createElement("div", { role: "alert", className: "sp-danger sp-gap" }, error.detail || t(error.key), (!data || error.key === "failed") && /* @__PURE__ */ import_react16.default.createElement(Button2, { disabled: !!busy, onClick: model.reload }, t("retry"))));
+  } }, t(pending.action)))) : data && /* @__PURE__ */ import_react18.default.createElement("fieldset", { disabled: !!busy, "aria-busy": !!busy }, draft ? /* @__PURE__ */ import_react18.default.createElement(Editor2, { ...props }) : /* @__PURE__ */ import_react18.default.createElement(RuleList, { ...props })), busy && /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react18.default.createElement("progress", { "aria-label": t("loading") }), busy === "suggest" && /* @__PURE__ */ import_react18.default.createElement(Button2, { onClick: model.cancelSuggestion }, t("cancel"))), error && /* @__PURE__ */ import_react18.default.createElement("div", { role: "alert", className: "sp-danger sp-gap" }, error.detail || t(error.key), (!data || error.key === "failed") && /* @__PURE__ */ import_react18.default.createElement(Button2, { disabled: !!busy, onClick: model.reload }, t("retry"))));
 }
 function ToolUndo({ pool, sessionId, t, block, change }) {
   const model = useModel(pool, sessionId);
-  (0, import_react16.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     if (model) void model.toolChanged(block.seq);
   }, [model, block.seq]);
-  return model && /* @__PURE__ */ import_react16.default.createElement(UndoButton, { model, id: change.undoId, t });
+  return model && /* @__PURE__ */ import_react18.default.createElement(UndoButton, { model, id: change.undoId, t });
 }
 function UndoButton({ model, id: id2, t }) {
-  const { data, busy, error } = (0, import_react16.useSyncExternalStore)(model.subscribe, model.snapshot);
-  const [requested, setRequested] = (0, import_react16.useState)(false);
-  if (!data && error) return /* @__PURE__ */ import_react16.default.createElement(
+  const { data, busy, error } = (0, import_react18.useSyncExternalStore)(model.subscribe, model.snapshot);
+  const [requested, setRequested] = (0, import_react18.useState)(false);
+  if (!data && error) return /* @__PURE__ */ import_react18.default.createElement(
     Button2,
     {
       className: "sp-danger",
@@ -9421,19 +16574,19 @@ function UndoButton({ model, id: id2, t }) {
     },
     t("retry")
   );
-  if (requested && error && data?.undo?.id !== id2) return /* @__PURE__ */ import_react16.default.createElement("span", { role: "alert", className: "sp-danger" }, error.detail || t(error.key));
+  if (requested && error && data?.undo?.id !== id2) return /* @__PURE__ */ import_react18.default.createElement("span", { role: "alert", className: "sp-danger" }, error.detail || t(error.key));
   if (data?.undo?.id !== id2) return null;
-  return /* @__PURE__ */ import_react16.default.createElement(import_react16.default.Fragment, null, /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-link", disabled: !!busy, onClick: () => {
+  return /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-link", disabled: !!busy, onClick: () => {
     setRequested(true);
     void model.undo(id2);
-  } }, t("undo")), requested && error && /* @__PURE__ */ import_react16.default.createElement("span", { role: "alert", className: "sp-danger" }, error.detail || t(error.key)));
+  } }, t("undo")), requested && error && /* @__PURE__ */ import_react18.default.createElement("span", { role: "alert", className: "sp-danger" }, error.detail || t(error.key)));
 }
 function RuleTool({ phase, block, useDisclosure, inspect, t, pool, sessionId }) {
   const { expanded, toggle: toggle3 } = useDisclosure();
   const result = phase === "result" ? receipt(block) : null;
   const raw = phase === "result" ? outputText(block) : block.argsRaw;
   const label = phase !== "result" ? t("loading") : block.isError ? t("failed") : result?.status === "declined" ? t("declined") : result?.undoId ? t(actions[result.action]) : result?.action === "list" ? t("list") : t("title");
-  return /* @__PURE__ */ import_react16.default.createElement("div", { className: "alps-session-prompts sp-tool" }, /* @__PURE__ */ import_react16.default.createElement("style", null, css), /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react16.default.createElement(
+  return /* @__PURE__ */ import_react18.default.createElement("div", { className: "alps-session-prompts sp-tool" }, /* @__PURE__ */ import_react18.default.createElement("style", null, css), /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-row" }, /* @__PURE__ */ import_react18.default.createElement(
     Button2,
     {
       icon: expanded ? "down" : "right",
@@ -9443,8 +16596,8 @@ function RuleTool({ phase, block, useDisclosure, inspect, t, pool, sessionId }) 
       onClick: toggle3
     },
     label,
-    /* @__PURE__ */ import_react16.default.createElement("span", null, result?.undoId ? `${t(result.position)} \xB7 ${result.text}` : phase === "result" ? "" : t("title"))
-  ), result?.undoId && sessionId && /* @__PURE__ */ import_react16.default.createElement(ToolUndo, { ...{ pool, sessionId, t, block }, change: result })), expanded && /* @__PURE__ */ import_react16.default.createElement("div", { className: "sp-preview" }, /* @__PURE__ */ import_react16.default.createElement("p", { className: "sp-text", dir: "auto" }, result?.undoId ? [result.text, result.reason].filter(Boolean).join("\n") : raw), inspect && /* @__PURE__ */ import_react16.default.createElement(Button2, { className: "sp-link", onClick: inspect }, t("inspect"))));
+    /* @__PURE__ */ import_react18.default.createElement("span", null, result?.undoId ? `${t(result.position)} \xB7 ${result.text}` : phase === "result" ? "" : t("title"))
+  ), result?.undoId && sessionId && /* @__PURE__ */ import_react18.default.createElement(ToolUndo, { ...{ pool, sessionId, t, block }, change: result })), expanded && /* @__PURE__ */ import_react18.default.createElement("div", { className: "sp-preview" }, /* @__PURE__ */ import_react18.default.createElement("p", { className: "sp-text", dir: "auto" }, result?.undoId ? [result.text, result.reason].filter(Boolean).join("\n") : raw), inspect && /* @__PURE__ */ import_react18.default.createElement(Button2, { className: "sp-link", onClick: inspect }, t("inspect"))));
 }
 
 // src/modules/session-prompts/client/model.js
@@ -9643,11 +16796,11 @@ function createPanelModel(sessionId, request2 = post) {
     submit(action) {
       const { draft } = state;
       if (!draft || draft.suggestion) return;
-      const text = draft[draft.source].trim();
-      if (text.length > MAX_TEXT || !text && action !== "suggest") return;
-      if (action === "addFavorite") return run(action, { text });
-      if (action === "suggest") return run(action, { text, position: draft.position });
-      if (action === "saveRule") return run(action, { text, position: draft.position, ...draft.id ? { id: draft.id } : {} });
+      const text2 = draft[draft.source].trim();
+      if (text2.length > MAX_TEXT || !text2 && action !== "suggest") return;
+      if (action === "addFavorite") return run(action, { text: text2 });
+      if (action === "suggest") return run(action, { text: text2, position: draft.position });
+      if (action === "saveRule") return run(action, { text: text2, position: draft.position, ...draft.id ? { id: draft.id } : {} });
     },
     setMode: (mode) => run("setMode", { mode }),
     undo: (id2) => id2 && state.data?.undo?.id === id2 ? run("undo", { id: id2 }) : void 0,
@@ -9657,7 +16810,7 @@ function createPanelModel(sessionId, request2 = post) {
 }
 
 // src/modules/session-prompts/client.jsx
-var inject10 = ["slots", "locale", "uiConversation"];
+var inject11 = ["slots", "locale", "uiConversation"];
 var slot = "conversation.session.panel.section";
 var sectionId = "alps-dsh.session-prompts";
 var ns = "alpsSessionPrompts";
@@ -9750,24 +16903,24 @@ var locales = {
   }
 };
 function Prefix({ node, interactive, t }) {
-  const [open, setOpen] = import_react17.default.useState(false);
-  const text = node.data.text;
-  if (!interactive) return /* @__PURE__ */ import_react17.default.createElement("span", { title: text }, "[", t("prefix"), "] ");
-  return /* @__PURE__ */ import_react17.default.createElement("span", null, /* @__PURE__ */ import_react17.default.createElement(
+  const [open, setOpen] = import_react19.default.useState(false);
+  const text2 = node.data.text;
+  if (!interactive) return /* @__PURE__ */ import_react19.default.createElement("span", { title: text2 }, "[", t("prefix"), "] ");
+  return /* @__PURE__ */ import_react19.default.createElement("span", null, /* @__PURE__ */ import_react19.default.createElement(
     "button",
     {
       type: "button",
       "aria-expanded": open,
-      title: text,
+      title: text2,
       onClick: () => setOpen(!open),
       style: { fontSize: "12px", color: "var(--dsw-alias-label-secondary)", cursor: "pointer", background: "none", border: 0 }
     },
     open ? "\u25BE" : "\u25B8",
     " ",
     t("prefix")
-  ), open && /* @__PURE__ */ import_react17.default.createElement("span", { style: { display: "block", whiteSpace: "pre-wrap" } }, text), " ");
+  ), open && /* @__PURE__ */ import_react19.default.createElement("span", { style: { display: "block", whiteSpace: "pre-wrap" } }, text2), " ");
 }
-function apply10(ctx) {
+function apply11(ctx) {
   const pool = createModelPool();
   ctx.effect(() => () => pool.dispose());
   ctx.effect(() => ctx.locale.register(ns, locales));
@@ -9784,32 +16937,32 @@ function apply10(ctx) {
     locale: ns,
     label: () => t("title"),
     order: 10
-  }, ({ sessionId, t: t2, useChat }) => sessionId ? /* @__PURE__ */ import_react17.default.createElement(Panel, { key: sessionId, ...{ sessionId, t: t2, useChat, pool } }) : null));
+  }, ({ sessionId, t: t2, useChat }) => sessionId ? /* @__PURE__ */ import_react19.default.createElement(Panel, { key: sessionId, ...{ sessionId, t: t2, useChat, pool } }) : null));
   ctx.slots.inject(`${slot}.actions`, () => ctx.slots.register({
     name: `${slot}.actions`,
     key: sectionId
-  }, ({ sessionId }) => sessionId ? /* @__PURE__ */ import_react17.default.createElement(RuleCount, { key: sessionId, sessionId, pool }) : null));
+  }, ({ sessionId }) => sessionId ? /* @__PURE__ */ import_react19.default.createElement(RuleCount, { key: sessionId, sessionId, pool }) : null));
   ctx.slots.inject("tool.call.toolview", () => ctx.slots.register({
     name: "tool.call.toolview",
     key: toolName,
     locale: ns
-  }, (props) => /* @__PURE__ */ import_react17.default.createElement(RuleTool, { key: props.sessionId + ":" + props.callId, ...props, pool })));
+  }, (props) => /* @__PURE__ */ import_react19.default.createElement(RuleTool, { key: props.sessionId + ":" + props.callId, ...props, pool })));
 }
 
 // src/modules/file-open/client.jsx
-var client_exports10 = {};
-__export(client_exports10, {
+var client_exports11 = {};
+__export(client_exports11, {
   FileAction: () => FileAction,
-  apply: () => apply11,
-  inject: () => inject11
+  apply: () => apply12,
+  inject: () => inject12
 });
-var import_react18 = __toESM(require("react"), 1);
+var import_react20 = __toESM(require("react"), 1);
 
 // src/modules/file-open/model.js
 var route2 = "/api/alps-dsh/file-open";
 var labels = Object.freeze({ edge: "Microsoft Edge", chrome: "Google Chrome", firefox: "Mozilla Firefox", brave: "Brave", vivaldi: "Vivaldi", opera: "Opera", chromium: "Chromium", safari: "Safari", arc: "Arc" });
 var isHtml = (path) => typeof path === "string" && !/[\x00-\x1f]/.test(path) && /\.html?$/i.test(path);
-function choices(apps, available) {
+function choices(apps, available2) {
   const found = /* @__PURE__ */ new Map();
   for (const app of apps) {
     if (!app?.id || typeof app.id !== "string" || typeof app.name !== "string") continue;
@@ -9817,7 +16970,7 @@ function choices(apps, available) {
     const key2 = Object.keys(labels).find((key3) => token === key3 || token === labels[key3].toLowerCase().replaceAll(" ", "") || key3 === "edge" && token === "msedge");
     if (key2 && (!found.has(key2) || app.default)) found.set(key2, { key: key2, application: app.id });
   }
-  for (const key2 of available) if ((Object.hasOwn(labels, key2) || key2 === "choose") && !found.has(key2)) found.set(key2, { key: key2 });
+  for (const key2 of available2) if ((Object.hasOwn(labels, key2) || key2 === "choose") && !found.has(key2)) found.set(key2, { key: key2 });
   return [...found.values()].sort((a, b) => Number(b.key === "edge") - Number(a.key === "edge"));
 }
 function createFace(desktopFiles, fetcher) {
@@ -9833,8 +16986,8 @@ function createFace(desktopFiles, fetcher) {
     },
     async list(sessionId, path, signal) {
       if (!isHtml(path)) {
-        const { available } = await fallback(sessionId, path, "list", signal);
-        return available.includes("choose") ? [{ key: "choose" }] : [];
+        const { available: available2 } = await fallback(sessionId, path, "list", signal);
+        return available2.includes("choose") ? [{ key: "choose" }] : [];
       }
       const [remote, local] = await Promise.allSettled([
         Promise.resolve().then(() => desktopFiles.applications({ path }, signal)),
@@ -9853,11 +17006,11 @@ function createFace(desktopFiles, fetcher) {
 }
 
 // src/modules/file-open/client.jsx
-var inject11 = ["slots", "locale", "remote", "remote.desktopFiles"];
+var inject12 = ["slots", "locale", "remote", "remote.desktopFiles"];
 var slot2 = "sidebar.right.tab.document.actions";
 var ns2 = "alps-dsh.file-open";
-var zh8 = { title: "\u7528\u6D4F\u89C8\u5668\u6253\u5F00", choose: "\u9009\u62E9\u5176\u4ED6\u5E94\u7528\u2026", loading: "\u6B63\u5728\u67E5\u627E\u6D4F\u89C8\u5668\u2026", empty: "\u672A\u627E\u5230\u6D4F\u89C8\u5668\uFF0C\u8BF7\u4F7F\u7528\u539F\u751F\u6253\u5F00\u83DC\u5355\u3002", failed: "\u65E0\u6CD5\u6253\u5F00\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u4E0E\u6D4F\u89C8\u5668\u3002" };
-var en8 = { title: "Open in browser", choose: "Choose another app\u2026", loading: "Finding browsers\u2026", empty: "No browser found. Use the native Open menu.", failed: "Unable to open. Check the file and browser." };
+var zh10 = { title: "\u7528\u6D4F\u89C8\u5668\u6253\u5F00", choose: "\u9009\u62E9\u5176\u4ED6\u5E94\u7528\u2026", loading: "\u6B63\u5728\u67E5\u627E\u6D4F\u89C8\u5668\u2026", empty: "\u672A\u627E\u5230\u6D4F\u89C8\u5668\uFF0C\u8BF7\u4F7F\u7528\u539F\u751F\u6253\u5F00\u83DC\u5355\u3002", failed: "\u65E0\u6CD5\u6253\u5F00\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u4E0E\u6D4F\u89C8\u5668\u3002" };
+var en10 = { title: "Open in browser", choose: "Choose another app\u2026", loading: "Finding browsers\u2026", empty: "No browser found. Use the native Open menu.", failed: "Unable to open. Check the file and browser." };
 var css2 = `
 .alps-file-open { display:inline-flex; flex:none; align-items:center }
 .alps-file-open button { color:inherit; border:0; background:transparent; padding:0; font:inherit; display:flex; align-items:center; cursor:pointer; border-radius:9px }
@@ -9871,15 +17024,15 @@ var css2 = `
 .alps-file-open>button:has(+ [popover]:popover-open) { background:color-mix(in srgb,currentColor 12%,transparent) }
 `;
 function BrowserButton({ sessionId, absolutePath, face, t }) {
-  const [enabled, enable] = (0, import_react18.useState)(false);
-  const [list, setList] = (0, import_react18.useState)(null);
-  const [busy, setBusy] = (0, import_react18.useState)(false);
-  const [error, fail] = (0, import_react18.useState)(false);
-  const button3 = (0, import_react18.useRef)(null);
-  const pending = (0, import_react18.useRef)(null);
-  const opening = (0, import_react18.useRef)(null);
-  const id2 = (0, import_react18.useId)();
-  (0, import_react18.useEffect)(() => {
+  const [enabled, enable] = (0, import_react20.useState)(false);
+  const [list, setList] = (0, import_react20.useState)(null);
+  const [busy, setBusy] = (0, import_react20.useState)(false);
+  const [error, fail] = (0, import_react20.useState)(false);
+  const button3 = (0, import_react20.useRef)(null);
+  const pending = (0, import_react20.useRef)(null);
+  const opening = (0, import_react20.useRef)(null);
+  const id2 = (0, import_react20.useId)();
+  (0, import_react20.useEffect)(() => {
     let active = true;
     face.desktop().then((ok) => {
       if (active) enable(ok);
@@ -9896,12 +17049,12 @@ function BrowserButton({ sessionId, absolutePath, face, t }) {
     pending.current?.abort();
     const menu = event.currentTarget;
     if (!menu.matches(":popover-open")) return;
-    const rect = button3.current.getBoundingClientRect();
-    const below = innerHeight - rect.bottom > rect.top;
-    menu.style.left = `${Math.max(6, Math.min(innerWidth - menu.offsetWidth - 6, rect.right - menu.offsetWidth))}px`;
-    menu.style.top = below ? `${rect.bottom + 4}px` : "auto";
-    menu.style.bottom = below ? "auto" : `${innerHeight - rect.top + 4}px`;
-    menu.style.maxHeight = `${Math.max(0, (below ? innerHeight - rect.bottom : rect.top) - 10)}px`;
+    const rect2 = button3.current.getBoundingClientRect();
+    const below = innerHeight - rect2.bottom > rect2.top;
+    menu.style.left = `${Math.max(6, Math.min(innerWidth - menu.offsetWidth - 6, rect2.right - menu.offsetWidth))}px`;
+    menu.style.top = below ? `${rect2.bottom + 4}px` : "auto";
+    menu.style.bottom = below ? "auto" : `${innerHeight - rect2.top + 4}px`;
+    menu.style.maxHeight = `${Math.max(0, (below ? innerHeight - rect2.bottom : rect2.top) - 10)}px`;
     const { signal } = pending.current = new AbortController();
     setList(null);
     fail(false);
@@ -9928,25 +17081,25 @@ function BrowserButton({ sessionId, absolutePath, face, t }) {
       if (!signal.aborted) setBusy(false);
     }
   }
-  return /* @__PURE__ */ import_react18.default.createElement("span", { className: "alps-file-open" }, /* @__PURE__ */ import_react18.default.createElement("style", null, css2), /* @__PURE__ */ import_react18.default.createElement("button", { ref: button3, type: "button", title: t(isHtml(absolutePath) ? "title" : "choose"), "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), popoverTarget: id2 }, /* @__PURE__ */ import_react18.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.25", "aria-hidden": "true" }, isHtml(absolutePath) ? /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, /* @__PURE__ */ import_react18.default.createElement("circle", { cx: "8", cy: "8", r: "6.3" }), /* @__PURE__ */ import_react18.default.createElement("ellipse", { cx: "8", cy: "8", rx: "2.9", ry: "6.3" }), /* @__PURE__ */ import_react18.default.createElement("path", { d: "M2 8h12" })) : /* @__PURE__ */ import_react18.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }))), /* @__PURE__ */ import_react18.default.createElement("div", { popover: "auto", id: id2, role: "group", "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), onToggle: toggle3 }, list?.map((item) => /* @__PURE__ */ import_react18.default.createElement("button", { key: item.key, type: "button", disabled: busy, onClick: (e) => launch(e, item) }, /* @__PURE__ */ import_react18.default.createElement("svg", { "aria-hidden": "true", width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.3", strokeLinecap: "round", strokeLinejoin: "round" }, item.key === "choose" ? /* @__PURE__ */ import_react18.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }) : /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, /* @__PURE__ */ import_react18.default.createElement("rect", { x: "1.5", y: "2", width: "13", height: "12", rx: "2" }), /* @__PURE__ */ import_react18.default.createElement("path", { d: "M2 5.5h12M4 3.8h.1M6 3.8h.1" }))), item.key === "choose" ? t("choose") : labels[item.key])), (error || !list?.length) && /* @__PURE__ */ import_react18.default.createElement("div", { role: "status" }, t(error ? "failed" : list ? "empty" : "loading"))));
+  return /* @__PURE__ */ import_react20.default.createElement("span", { className: "alps-file-open" }, /* @__PURE__ */ import_react20.default.createElement("style", null, css2), /* @__PURE__ */ import_react20.default.createElement("button", { ref: button3, type: "button", title: t(isHtml(absolutePath) ? "title" : "choose"), "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), popoverTarget: id2 }, /* @__PURE__ */ import_react20.default.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.25", "aria-hidden": "true" }, isHtml(absolutePath) ? /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, /* @__PURE__ */ import_react20.default.createElement("circle", { cx: "8", cy: "8", r: "6.3" }), /* @__PURE__ */ import_react20.default.createElement("ellipse", { cx: "8", cy: "8", rx: "2.9", ry: "6.3" }), /* @__PURE__ */ import_react20.default.createElement("path", { d: "M2 8h12" })) : /* @__PURE__ */ import_react20.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }))), /* @__PURE__ */ import_react20.default.createElement("div", { popover: "auto", id: id2, role: "group", "aria-label": t(isHtml(absolutePath) ? "title" : "choose"), onToggle: toggle3 }, list?.map((item) => /* @__PURE__ */ import_react20.default.createElement("button", { key: item.key, type: "button", disabled: busy, onClick: (e) => launch(e, item) }, /* @__PURE__ */ import_react20.default.createElement("svg", { "aria-hidden": "true", width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.3", strokeLinecap: "round", strokeLinejoin: "round" }, item.key === "choose" ? /* @__PURE__ */ import_react20.default.createElement("path", { d: "M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM9 12h6M12 9v6" }) : /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, /* @__PURE__ */ import_react20.default.createElement("rect", { x: "1.5", y: "2", width: "13", height: "12", rx: "2" }), /* @__PURE__ */ import_react20.default.createElement("path", { d: "M2 5.5h12M4 3.8h.1M6 3.8h.1" }))), item.key === "choose" ? t("choose") : labels[item.key])), (error || !list?.length) && /* @__PURE__ */ import_react20.default.createElement("div", { role: "status" }, t(error ? "failed" : list ? "empty" : "loading"))));
 }
 function FileAction(props) {
   if (!isHtml(props.absolutePath) && !/^[a-z]:[\\/]/i.test(props.absolutePath)) return null;
-  return /* @__PURE__ */ import_react18.default.createElement(BrowserButton, { key: JSON.stringify([props.sessionId, props.absolutePath]), ...props });
+  return /* @__PURE__ */ import_react20.default.createElement(BrowserButton, { key: JSON.stringify([props.sessionId, props.absolutePath]), ...props });
 }
-function apply11(ctx) {
+function apply12(ctx) {
   const face = createFace(ctx.remote.desktopFiles, globalThis.fetch);
-  ctx.effect(() => ctx.locale.register(ns2, { zh: zh8, en: en8 }), "file-open: locale");
+  ctx.effect(() => ctx.locale.register(ns2, { zh: zh10, en: en10 }), "file-open: locale");
   ctx.effect(() => ctx.slots.inject(slot2, () => ctx.slots.register({ name: slot2, id: ns2, locale: ns2, inject: () => ({ face }) }, FileAction)), "file-open: document actions");
 }
 
 // src/modules/git-sidebar/client.jsx
-var client_exports11 = {};
-__export(client_exports11, {
-  apply: () => apply12,
-  inject: () => inject12
+var client_exports12 = {};
+__export(client_exports12, {
+  apply: () => apply13,
+  inject: () => inject13
 });
-var import_react26 = __toESM(require("react"), 1);
+var import_react28 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/model.js
 var route3 = "/api/alps-dsh/git-sidebar";
@@ -10084,6 +17237,18 @@ function toggleGitSidebar(sidebarRight, sessionId, isOpen = false) {
     sidebarRight.openTab?.(gitKind);
   }
 }
+function absoluteFilePath(cwd, repo, filePath) {
+  if (!cwd || !filePath) return "";
+  const isWin = /^[A-Za-z]:[\\/]/.test(cwd) || cwd.startsWith("\\\\") || cwd.includes("\\");
+  const sep = isWin ? "\\" : "/";
+  const base = isWin ? /^[A-Za-z]:[\\/]+$/.test(cwd) ? cwd[0] + ":\\" : cwd.replace(/[\\/]+$/, "").replace(/\//g, "\\") : cwd === "/" ? "/" : cwd.replace(/\/+$/, "");
+  const segments = [
+    ...repo && repo !== "." ? repo.split(/[\\/]/) : [],
+    ...filePath.split(/[\\/]/)
+  ].filter((part) => part && part !== ".");
+  if (!segments.length) return base;
+  return (base.endsWith(sep) ? base : base + sep) + segments.join(sep);
+}
 function fileAddress(sessionId, { repo, path }) {
   if (!sessionId || !repo || !path) return null;
   const parts = (repo === "." ? path : `${repo}/${path}`).split("/");
@@ -10145,7 +17310,7 @@ function lanes(commits) {
 }
 
 // src/modules/git-sidebar/icons.jsx
-var import_react19 = __toESM(require("react"), 1);
+var import_react21 = __toESM(require("react"), 1);
 var paths2 = {
   down: "M4 6l4 4 4-4",
   right: "M6 4l4 4-4 4",
@@ -10160,6 +17325,7 @@ var paths2 = {
   diff: "M4.5 4.5V3A1.5 1.5 0 0 1 6 1.5h7A1.5 1.5 0 0 1 14.5 3v7a1.5 1.5 0 0 1-1.5 1.5h-1.5M3 4.5h7A1.5 1.5 0 0 1 11.5 6v7a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13V6A1.5 1.5 0 0 1 3 4.5ZM4.75 8h3.5M6.5 6.25v3.5M4.75 11.75h3.5",
   more: "M3 8h.1M8 8h.1M13 8h.1",
   sparkle: "M6 3c.8 4.6 1.4 5.2 6 6-4.6.8-5.2 1.4-6 6-.8-4.6-1.4-5.2-6-6 4.6-.8 5.2-1.4 6-6ZM12 1v5m-2.5-2.5h5",
+  openFile: "M6 2h5l3 3v9H4v-3M11 2v3h3M1 8.5h6.5M5.5 6.5l2 2-2 2",
   file: "M3 1.5h6l4 4v9H3zM9 2v4h4M5 9h6M5 11h4",
   code: "M5 4L1 8l4 4M11 4l4 4-4 4M9 2L7 14",
   json: "M6 2Q3 2 3 5v1q0 2-2 2 2 0 2 2v1q0 3 3 3M10 2q3 0 3 3v1q0 2 2 2-2 0-2 2v1q0 3-3 3",
@@ -10167,29 +17333,29 @@ var paths2 = {
   css: "M6 2 4 14m8-12-2 12M2 6h12M1 10h12"
 };
 function GitDiamond({ size = 36, className, style, viewBox = "0 0 36 36" }) {
-  const rawId = typeof import_react19.default.useId === "function" ? import_react19.default.useId() : "git";
+  const rawId = typeof import_react21.default.useId === "function" ? import_react21.default.useId() : "git";
   const clip = "alps_git_mark_" + String(rawId).replace(/[^\w-]/g, "");
-  return /* @__PURE__ */ import_react19.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox, fill: "none" }, /* @__PURE__ */ import_react19.default.createElement("defs", null, /* @__PURE__ */ import_react19.default.createElement("clipPath", { id: clip }, /* @__PURE__ */ import_react19.default.createElement("rect", { x: "9.6", y: "9.6", width: "16.8", height: "16.8", rx: "2.6", transform: "rotate(45 18 18)" }))), /* @__PURE__ */ import_react19.default.createElement("g", { clipPath: `url(#${clip})` }, /* @__PURE__ */ import_react19.default.createElement("rect", { x: "9.6", y: "9.6", width: "16.8", height: "16.8", rx: "2.6", transform: "rotate(45 18 18)", fill: "#F05032" }), /* @__PURE__ */ import_react19.default.createElement("path", { d: "M12.5 9.7L21.4 18.6M16.5 13.7v8", stroke: "#fff", strokeWidth: "1.95", strokeLinecap: "round" }), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "16.5", cy: "13.7", r: "2.05", fill: "#fff" }), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "21.4", cy: "18.6", r: "2.05", fill: "#fff" }), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "16.5", cy: "21.7", r: "2.05", fill: "#fff" })));
+  return /* @__PURE__ */ import_react21.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox, fill: "none" }, /* @__PURE__ */ import_react21.default.createElement("defs", null, /* @__PURE__ */ import_react21.default.createElement("clipPath", { id: clip }, /* @__PURE__ */ import_react21.default.createElement("rect", { x: "9.6", y: "9.6", width: "16.8", height: "16.8", rx: "2.6", transform: "rotate(45 18 18)" }))), /* @__PURE__ */ import_react21.default.createElement("g", { clipPath: `url(#${clip})` }, /* @__PURE__ */ import_react21.default.createElement("rect", { x: "9.6", y: "9.6", width: "16.8", height: "16.8", rx: "2.6", transform: "rotate(45 18 18)", fill: "#F05032" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M12.5 9.7L21.4 18.6M16.5 13.7v8", stroke: "#fff", strokeWidth: "1.95", strokeLinecap: "round" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "16.5", cy: "13.7", r: "2.05", fill: "#fff" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "21.4", cy: "18.6", r: "2.05", fill: "#fff" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "16.5", cy: "21.7", r: "2.05", fill: "#fff" })));
 }
 function GuideGitIcon({ size = 36, className }) {
-  return /* @__PURE__ */ import_react19.default.createElement(GitDiamond, { size, className, viewBox: "0 0 36 36" });
+  return /* @__PURE__ */ import_react21.default.createElement(GitDiamond, { size, className, viewBox: "0 0 36 36" });
 }
 function GitBranchIcon({ size = 16, className, style }) {
-  return /* @__PURE__ */ import_react19.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "4.5", cy: "3.5", r: "1.75" }), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "4.5", cy: "12.5", r: "1.75" }), /* @__PURE__ */ import_react19.default.createElement("circle", { cx: "11.5", cy: "4.75", r: "1.75" }), /* @__PURE__ */ import_react19.default.createElement("path", { d: "M4.5 5.25v5.5M11.5 6.5v.5a2.5 2.5 0 0 1-2.5 2.5H4.5" }));
+  return /* @__PURE__ */ import_react21.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "4.5", cy: "3.5", r: "1.75" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "4.5", cy: "12.5", r: "1.75" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "11.5", cy: "4.75", r: "1.75" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M4.5 5.25v5.5M11.5 6.5v.5a2.5 2.5 0 0 1-2.5 2.5H4.5" }));
 }
 function Icon2({ name: name2, size = 16, className, style }) {
-  if (name2 === "branch" || name2 === "git") return /* @__PURE__ */ import_react19.default.createElement(GitBranchIcon, { size, className, style });
-  if (name2 === "repo") return /* @__PURE__ */ import_react19.default.createElement(GitDiamond, { size, className, style, viewBox: "5.8 5.8 24.4 24.4" });
-  return /* @__PURE__ */ import_react19.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: name2 === "more" ? 2.6 : 1.3, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react19.default.createElement("path", { d: paths2[name2] }));
+  if (name2 === "branch" || name2 === "git") return /* @__PURE__ */ import_react21.default.createElement(GitBranchIcon, { size, className, style });
+  if (name2 === "repo") return /* @__PURE__ */ import_react21.default.createElement(GitDiamond, { size, className, style, viewBox: "5.8 5.8 24.4 24.4" });
+  return /* @__PURE__ */ import_react21.default.createElement("svg", { "aria-hidden": "true", width: size, height: size, className, style, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: name2 === "more" ? 2.6 : 1.3, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: paths2[name2] }));
 }
 function FileIcon({ path }) {
   const ext = path.split(".").pop().toLowerCase();
   const type = /^(tsx?|jsx?|mjs|cjs)$/.test(ext) ? ext.startsWith("t") ? "TS" : "JS" : /^(html?|vue|py|rs|go)$/.test(ext) ? "code" : ["css", "json", "md"].includes(ext) ? ext : "file";
-  return /* @__PURE__ */ import_react19.default.createElement("i", { className: "sc-type", "data-type": type }, type === "TS" || type === "JS" ? type : /* @__PURE__ */ import_react19.default.createElement(Icon2, { name: type }));
+  return /* @__PURE__ */ import_react21.default.createElement("i", { className: "sc-type", "data-type": type }, type === "TS" || type === "JS" ? type : /* @__PURE__ */ import_react21.default.createElement(Icon2, { name: type }));
 }
 
 // src/modules/git-sidebar/diff-client.js
-var import_react20 = __toESM(require("react"), 1);
+var import_react22 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/diff.css
 var diff_default = ".alps-git-diff {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  overflow: hidden;\n  font-size: 12px;\n  color: inherit;\n  --agd-shade: color-mix(in srgb, currentColor 7%, transparent);\n}\n.alps-git-diff .agd-scroll { overflow: auto; flex: 1; }\n.alps-git-diff .agd-bar {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px;\n  padding: 4px 8px;\n  border-bottom: 1px solid var(--agd-shade);\n}\n.alps-git-diff .agd-title { flex: 1; min-width: 4ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.alps-git-diff .agd-bar button {\n  cursor: pointer;\n  background: transparent;\n  border: 0;\n  color: inherit;\n  font: inherit;\n  padding: 3px 6px;\n  border-radius: 4px;\n}\n.alps-git-diff .agd-bar button:hover { background: var(--agd-shade); }\n.alps-git-diff .agd-bar button:disabled { opacity: .55; cursor: wait; }\n.alps-git-diff .agd-hunk { background: #5294df1c; }\n.alps-git-diff .agd-code, .alps-git-diff .agd-hunk .agd-title { font: 12px/1.65 ui-monospace, Consolas, monospace; }\n.alps-git-diff .agd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.alps-git-diff .agd-pair > :first-child { border-right: 1px solid var(--agd-shade); }\n.alps-git-diff .agd-cell { display: flex; min-width: 0; min-height: 1.65em; }\n.alps-git-diff .agd-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }\n.alps-git-diff .agd-num, .alps-git-diff .agd-sign, .alps-git-diff .agd-check {\n  user-select: none;\n  flex: none;\n  width: 4.5ch;\n  text-align: right;\n  opacity: .65;\n}\n.alps-git-diff .agd-sign, .alps-git-diff .agd-check { text-align: center; width: 2.5ch; opacity: 1; }\n.alps-git-diff .agd-check input { vertical-align: middle; margin: 0; cursor: pointer; }\n.alps-git-diff .agd-add { background: #39b86725; }\n.alps-git-diff .agd-del { background: #ef505025; }\n.alps-git-diff .agd-empty { background: var(--agd-shade); }\n.alps-git-diff .agd-selected { box-shadow: inset 3px 0 #549cf0, inset 0 0 0 100vmax #549cf022; }\n.alps-git-diff .agd-msg { padding: 10px; overflow-wrap: anywhere; }\n.alps-git-diff .agd-msg[role=alert] { background: #ef505025; max-height: 30%; overflow: auto; }\n.alps-git-diff .agd-eof { opacity: .7; user-select: none; }\n";
@@ -10212,22 +17378,22 @@ function paired(lines) {
   }
   return rows;
 }
-function Hunk({ hunk, split, apply: apply15, staged, busy, t }) {
-  const [selected, setSelected] = (0, import_react20.useState)([]);
+function Hunk({ hunk, split, apply: apply16, staged, busy, t }) {
+  const [selected, setSelected] = (0, import_react22.useState)([]);
   const { lines, header } = hunk;
   const selection = new Set(selected);
   const target = selected.length ? t(`\u6240\u9009 ${selected.length} \u884C`, `${selected.length} selected lines`) : t("\u6B64\u5757", "hunk");
   function cell(index, side) {
     const line = lines[index];
-    if (!line) return (0, import_react20.createElement)("div", { className: "agd-empty" });
-    const { kind, text, oldLine, newLine, noNewline } = line;
+    if (!line) return (0, import_react22.createElement)("div", { className: "agd-empty" });
+    const { kind, text: text2, oldLine, newLine, noNewline } = line;
     const changed2 = kind !== " ";
     const name2 = kind === "+" ? "add" : kind === "-" ? "del" : "same";
     const label = t("\u9009\u62E9\u884C", "Select line") + ` ${kind}${kind === "+" ? newLine : oldLine}`;
-    return (0, import_react20.createElement)(
+    return (0, import_react22.createElement)(
       "div",
       { className: `agd-cell agd-${name2}${selection.has(index) ? " agd-selected" : ""}` },
-      apply15 && (0, import_react20.createElement)("span", { className: "agd-check" }, changed2 && (0, import_react20.createElement)("input", {
+      apply16 && (0, import_react22.createElement)("span", { className: "agd-check" }, changed2 && (0, import_react22.createElement)("input", {
         type: "checkbox",
         checked: selection.has(index),
         disabled: busy,
@@ -10235,38 +17401,38 @@ function Hunk({ hunk, split, apply: apply15, staged, busy, t }) {
         "aria-label": label,
         onChange: (e) => setSelected(e.target.checked ? [...selected, index] : selected.filter((i) => i !== index))
       })),
-      side !== "right" && (0, import_react20.createElement)("span", { className: "agd-num" }, oldLine),
-      side !== "left" && (0, import_react20.createElement)("span", { className: "agd-num" }, newLine),
-      (0, import_react20.createElement)("span", { className: "agd-sign" }, kind),
-      (0, import_react20.createElement)("span", { className: "agd-text" }, text, noNewline && (0, import_react20.createElement)("span", { title: t("\u6587\u4EF6\u672B\u5C3E\u6CA1\u6709\u6362\u884C", "No newline at end of file"), className: "agd-eof" }, " \u23CE\u0338"))
+      side !== "right" && (0, import_react22.createElement)("span", { className: "agd-num" }, oldLine),
+      side !== "left" && (0, import_react22.createElement)("span", { className: "agd-num" }, newLine),
+      (0, import_react22.createElement)("span", { className: "agd-sign" }, kind),
+      (0, import_react22.createElement)("span", { className: "agd-text" }, text2, noNewline && (0, import_react22.createElement)("span", { title: t("\u6587\u4EF6\u672B\u5C3E\u6CA1\u6709\u6362\u884C", "No newline at end of file"), className: "agd-eof" }, " \u23CE\u0338"))
     );
   }
   function action(id2, label) {
-    return (0, import_react20.createElement)("button", { type: "button", disabled: busy, onClick: () => apply15(id2, selected.length ? selected : void 0) }, label + " " + target);
+    return (0, import_react22.createElement)("button", { type: "button", disabled: busy, onClick: () => apply16(id2, selected.length ? selected : void 0) }, label + " " + target);
   }
-  return (0, import_react20.createElement)(
+  return (0, import_react22.createElement)(
     "section",
     null,
-    (0, import_react20.createElement)(
+    (0, import_react22.createElement)(
       "div",
       { className: "agd-bar agd-hunk" },
-      (0, import_react20.createElement)("span", { className: "agd-title", title: header }, header),
-      selected.length > 0 && (0, import_react20.createElement)("button", { type: "button", onClick: () => setSelected([]), title: t("\u6E05\u9664\u9009\u62E9", "Clear selection") }, "\xD7"),
-      apply15 && (staged ? action("unstage", t("\u53D6\u6D88\u6682\u5B58", "Unstage")) : action("stage", t("\u6682\u5B58", "Stage"))),
-      apply15 && !staged && action("discard", t("\u653E\u5F03", "Discard"))
+      (0, import_react22.createElement)("span", { className: "agd-title", title: header }, header),
+      selected.length > 0 && (0, import_react22.createElement)("button", { type: "button", onClick: () => setSelected([]), title: t("\u6E05\u9664\u9009\u62E9", "Clear selection") }, "\xD7"),
+      apply16 && (staged ? action("unstage", t("\u53D6\u6D88\u6682\u5B58", "Unstage")) : action("stage", t("\u6682\u5B58", "Stage"))),
+      apply16 && !staged && action("discard", t("\u653E\u5F03", "Discard"))
     ),
-    (0, import_react20.createElement)("div", { className: "agd-code" }, split ? paired(lines).map(([left, right], i) => (0, import_react20.createElement)("div", { className: "agd-pair", key: i }, cell(left, "left"), cell(right, "right"))) : lines.map((_, i) => (0, import_react20.createElement)(import_react20.default.Fragment, { key: i }, cell(i))))
+    (0, import_react22.createElement)("div", { className: "agd-code" }, split ? paired(lines).map(([left, right], i) => (0, import_react22.createElement)("div", { className: "agd-pair", key: i }, cell(left, "left"), cell(right, "right"))) : lines.map((_, i) => (0, import_react22.createElement)(import_react22.default.Fragment, { key: i }, cell(i))))
   );
 }
 function DiffContent({ request: request2, call, onChange, openFile, t }) {
-  const [data, setData] = (0, import_react20.useState)(null);
-  const [error, setError] = (0, import_react20.useState)("");
-  const [busy, setBusy] = (0, import_react20.useState)(false);
-  const [revision, refresh] = (0, import_react20.useState)(0);
-  const [split, setSplit] = (0, import_react20.useState)(false);
-  const latest = (0, import_react20.useRef)();
+  const [data, setData] = (0, import_react22.useState)(null);
+  const [error, setError] = (0, import_react22.useState)("");
+  const [busy, setBusy] = (0, import_react22.useState)(false);
+  const [revision, refresh] = (0, import_react22.useState)(0);
+  const [split, setSplit] = (0, import_react22.useState)(false);
+  const latest = (0, import_react22.useRef)();
   latest.current = { call, request: request2 };
-  (0, import_react20.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     let active = true;
     const { call: call2, request: request3 } = latest.current;
     setError("");
@@ -10282,7 +17448,7 @@ function DiffContent({ request: request2, call, onChange, openFile, t }) {
       active = false;
     };
   }, [revision]);
-  async function apply15(hunk, action, lines) {
+  async function apply16(hunk, action, lines) {
     const confirmed = action === "discard";
     if (confirmed && !window.confirm(`${request2.path}
 ${lines ? t(`\u6C38\u4E45\u653E\u5F03\u6240\u9009 ${lines.length} \u884C\u66F4\u6539\uFF1F`, `Permanently discard ${lines.length} selected lines?`) : t("\u6C38\u4E45\u653E\u5F03\u6B64\u5757\u66F4\u6539\uFF1F", "Permanently discard this hunk?")}${data.added ? t(" \u653E\u5F03\u5168\u90E8\u5185\u5BB9\u5C06\u5220\u9664\u6B64\u6587\u4EF6\u3002", " Discarding all contents deletes this file.") : ""}`)) return;
@@ -10299,53 +17465,53 @@ ${lines ? t(`\u6C38\u4E45\u653E\u5F03\u6240\u9009 ${lines.length} \u884C\u66F4\u
   }
   const source = request2.commit ? [request2.baseCommit?.slice(0, 8), request2.commit.slice(0, 8)].filter(Boolean).join(" \u2192 ") : request2.staged ? t("\u5DF2\u6682\u5B58", "Staged") : t("\u5DE5\u4F5C\u6811", "Working tree");
   const title = `${request2.path} \xB7 ${source}`;
-  return (0, import_react20.createElement)(
+  return (0, import_react22.createElement)(
     "div",
     { className: "alps-git-diff", "aria-busy": busy },
-    (0, import_react20.createElement)("style", null, diff_default),
-    (0, import_react20.createElement)(
+    (0, import_react22.createElement)("style", null, diff_default),
+    (0, import_react22.createElement)(
       "div",
       { className: "agd-bar" },
-      (0, import_react20.createElement)("strong", { className: "agd-title", title }, title),
-      openFile && data && !data.deleted && (0, import_react20.createElement)("button", { type: "button", onClick: openFile }, t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file")),
-      (0, import_react20.createElement)("button", { type: "button", onClick: () => setSplit(!split) }, split ? t("\u884C\u5185", "Inline") : t("\u5E76\u6392", "Side by side")),
-      (0, import_react20.createElement)("button", { type: "button", disabled: busy, title: t("\u5237\u65B0", "Refresh"), onClick: () => refresh((n) => n + 1) }, "\u21BB")
+      (0, import_react22.createElement)("strong", { className: "agd-title", title }, title),
+      openFile && data && !data.deleted && (0, import_react22.createElement)("button", { type: "button", onClick: openFile }, t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file")),
+      (0, import_react22.createElement)("button", { type: "button", onClick: () => setSplit(!split) }, split ? t("\u884C\u5185", "Inline") : t("\u5E76\u6392", "Side by side")),
+      (0, import_react22.createElement)("button", { type: "button", disabled: busy, title: t("\u5237\u65B0", "Refresh"), onClick: () => refresh((n) => n + 1) }, "\u21BB")
     ),
-    error && (0, import_react20.createElement)("div", { className: "agd-msg", role: "alert" }, error),
-    busy && !data && (0, import_react20.createElement)("div", { className: "agd-msg", role: "status" }, t("\u6B63\u5728\u52A0\u8F7D\u5DEE\u5F02\u2026", "Loading diff\u2026")),
-    data && (0, import_react20.createElement)(
+    error && (0, import_react22.createElement)("div", { className: "agd-msg", role: "alert" }, error),
+    busy && !data && (0, import_react22.createElement)("div", { className: "agd-msg", role: "status" }, t("\u6B63\u5728\u52A0\u8F7D\u5DEE\u5F02\u2026", "Loading diff\u2026")),
+    data && (0, import_react22.createElement)(
       "div",
       { className: "agd-scroll" },
-      !data.hunks.length && (0, import_react20.createElement)("div", { className: "agd-msg" }, data.binary ? t("\u4E8C\u8FDB\u5236\u6587\u4EF6", "Binary file") : data.changed ? t("\u6B64\u66F4\u6539\u6CA1\u6709\u53EF\u663E\u793A\u7684\u6587\u672C\u5DEE\u5F02", "No displayable text diff for this change") : t("\u6CA1\u6709\u66F4\u6539", "No changes")),
-      data.hunks.map((hunk, i) => (0, import_react20.createElement)(Hunk, {
+      !data.hunks.length && (0, import_react22.createElement)("div", { className: "agd-msg" }, data.binary ? t("\u4E8C\u8FDB\u5236\u6587\u4EF6", "Binary file") : data.changed ? t("\u6B64\u66F4\u6539\u6CA1\u6709\u53EF\u663E\u793A\u7684\u6587\u672C\u5DEE\u5F02", "No displayable text diff for this change") : t("\u6CA1\u6709\u66F4\u6539", "No changes")),
+      data.hunks.map((hunk, i) => (0, import_react22.createElement)(Hunk, {
         key: `${data.version}-${i}`,
         hunk,
         t,
         busy,
         split,
         staged: request2.staged,
-        apply: data.readOnly ? null : (action, lines) => apply15(i, action, lines)
+        apply: data.readOnly ? null : (action, lines) => apply16(i, action, lines)
       }))
     )
   );
 }
 function DiffView(props) {
-  return (0, import_react20.createElement)(DiffContent, { ...props, key: JSON.stringify(props.request) });
+  return (0, import_react22.createElement)(DiffContent, { ...props, key: JSON.stringify(props.request) });
 }
 
 // src/modules/git-sidebar/panel.jsx
-var import_react25 = __toESM(require("react"), 1);
+var import_react27 = __toESM(require("react"), 1);
 
 // src/modules/git-sidebar/controls.jsx
-var import_react21 = __toESM(require("react"), 1);
+var import_react23 = __toESM(require("react"), 1);
 function Section({ title, tools, children, count, initial = true, major }) {
-  const [expanded, set] = (0, import_react21.useState)(initial);
-  return /* @__PURE__ */ import_react21.default.createElement("section", { className: major ? "major" : "" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-row sc-heading" }, /* @__PURE__ */ import_react21.default.createElement("button", { "aria-expanded": expanded, onClick: () => set(!expanded) }, /* @__PURE__ */ import_react21.default.createElement(Icon2, { name: expanded ? "down" : "right", size: 14 }), title), tools, count != null && /* @__PURE__ */ import_react21.default.createElement("small", null, count)), expanded && children);
+  const [expanded, set] = (0, import_react23.useState)(initial);
+  return /* @__PURE__ */ import_react23.default.createElement("section", { className: major ? "major" : "" }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "sc-row sc-heading" }, /* @__PURE__ */ import_react23.default.createElement("button", { "aria-expanded": expanded, onClick: () => set(!expanded) }, /* @__PURE__ */ import_react23.default.createElement(Icon2, { name: expanded ? "down" : "right", size: 14 }), title), tools, count != null && /* @__PURE__ */ import_react23.default.createElement("small", null, count)), expanded && children);
 }
 function Dialog({ spec, close, t }) {
-  const ref = (0, import_react21.useRef)(null);
-  const [filter, set] = (0, import_react21.useState)("");
-  (0, import_react21.useEffect)(() => {
+  const ref = (0, import_react23.useRef)(null);
+  const [filter, set] = (0, import_react23.useState)("");
+  (0, import_react23.useEffect)(() => {
     const el = ref.current;
     el.showModal();
     if (spec.point) {
@@ -10356,13 +17522,13 @@ function Dialog({ spec, close, t }) {
     }
     return () => el.close();
   }, []);
-  const { title, fields = [], items, submit, text } = spec;
+  const { title, fields = [], items, submit, text: text2 } = spec;
   const choices2 = items?.filter(([label]) => label.toLowerCase().includes(filter.toLowerCase()));
   function choose(action) {
     close();
     action();
   }
-  return /* @__PURE__ */ import_react21.default.createElement("dialog", { className: spec.point ? "sc-dialog sc-context" : "sc-dialog", "aria-label": title, onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react23.default.createElement("dialog", { className: spec.point ? "sc-dialog sc-context" : "sc-dialog", "aria-label": title, onKeyDown: (e) => {
     if (!items || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();
     const entries = [...ref.current.querySelectorAll(".sc-options button")];
@@ -10370,7 +17536,7 @@ function Dialog({ spec, close, t }) {
     entries[(i + (e.key === "ArrowDown" ? 1 : i < 0 ? 0 : -1) + entries.length) % entries.length]?.focus();
   }, ref, onCancel: close, onClick: (e) => {
     if (e.target === ref.current) close();
-  } }, /* @__PURE__ */ import_react21.default.createElement("form", { onSubmit: (e) => {
+  } }, /* @__PURE__ */ import_react23.default.createElement("form", { onSubmit: (e) => {
     e.preventDefault();
     if (items) {
       if (choices2.length) choose(choices2[0][1]);
@@ -10378,11 +17544,11 @@ function Dialog({ spec, close, t }) {
     }
     const values = Object.fromEntries(new FormData(e.currentTarget));
     choose(() => submit(values));
-  } }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-row" }, /* @__PURE__ */ import_react21.default.createElement("strong", null, title), /* @__PURE__ */ import_react21.default.createElement("button", { type: "button", onClick: close }, "\xD7")), text && /* @__PURE__ */ import_react21.default.createElement("pre", null, text), items && /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, /* @__PURE__ */ import_react21.default.createElement("input", { type: "search", autoFocus: true, placeholder: t("\u7B5B\u9009\u2026", "Filter\u2026"), value: filter, onChange: (e) => set(e.target.value) }), /* @__PURE__ */ import_react21.default.createElement("div", { className: "sc-options" }, choices2.map(([label, action], i) => /* @__PURE__ */ import_react21.default.createElement("button", { key: i, type: "button", onClick: () => choose(action) }, label)))), fields.map(([key2, label, value, optional], i) => /* @__PURE__ */ import_react21.default.createElement("label", { key: key2 }, label, /* @__PURE__ */ import_react21.default.createElement("input", { name: key2, defaultValue: value, required: !optional, autoFocus: i === 0 }))), !items && /* @__PURE__ */ import_react21.default.createElement("footer", null, /* @__PURE__ */ import_react21.default.createElement("button", { type: "button", onClick: close }, t("\u53D6\u6D88", "Cancel")), /* @__PURE__ */ import_react21.default.createElement("button", { className: "primary" }, title))));
+  } }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "sc-row" }, /* @__PURE__ */ import_react23.default.createElement("strong", null, title), /* @__PURE__ */ import_react23.default.createElement("button", { type: "button", onClick: close }, "\xD7")), text2 && /* @__PURE__ */ import_react23.default.createElement("pre", null, text2), items && /* @__PURE__ */ import_react23.default.createElement(import_react23.default.Fragment, null, /* @__PURE__ */ import_react23.default.createElement("input", { type: "search", autoFocus: true, placeholder: t("\u7B5B\u9009\u2026", "Filter\u2026"), value: filter, onChange: (e) => set(e.target.value) }), /* @__PURE__ */ import_react23.default.createElement("div", { className: "sc-options" }, choices2.map(([label, action], i) => /* @__PURE__ */ import_react23.default.createElement("button", { key: i, type: "button", onClick: () => choose(action) }, label)))), fields.map(([key2, label, value, optional], i) => /* @__PURE__ */ import_react23.default.createElement("label", { key: key2 }, label, /* @__PURE__ */ import_react23.default.createElement("input", { name: key2, defaultValue: value, required: !optional, autoFocus: i === 0 }))), !items && /* @__PURE__ */ import_react23.default.createElement("footer", null, /* @__PURE__ */ import_react23.default.createElement("button", { type: "button", onClick: close }, t("\u53D6\u6D88", "Cancel")), /* @__PURE__ */ import_react23.default.createElement("button", { className: "primary" }, title))));
 }
 function actions2({ t, run, show, refs, status, message, setMessage, call, report }) {
   const menu = (title, items, event) => show({ title, items, point: event && { x: event.clientX, y: event.clientY } });
-  const confirm = (title, text, submit) => show({ title, text, submit });
+  const confirm = (title, text2, submit) => show({ title, text: text2, submit });
   const ask = (title, op, fields, extra = {}) => show({ title, fields, submit: (values) => run({ op, ...extra, ...values }) });
   const action = (label, op, fields, extra) => [label, () => ask(label, op, fields, extra)];
   const select = (title, list, op, destructive = false) => [title, () => menu(title, list.map((name3) => [name3, () => {
@@ -10420,7 +17586,7 @@ function actions2({ t, run, show, refs, status, message, setMessage, call, repor
     if (!status.upstream && refs.remotes.length) menu(label, refs.remotes.map(({ name: name3 }) => [name3, () => go(name3)]));
     else go();
   }]);
-  const commit = (all = false, amend = false) => {
+  const commit = (all3 = false, amend = false) => {
     if (amend && !message.trim()) {
       call({ op: "detail", hash: status.head }).then((last) => setMessage(last.message), (e) => report(e.message));
       return;
@@ -10428,11 +17594,11 @@ function actions2({ t, run, show, refs, status, message, setMessage, call, repor
     if (!message.trim()) return report(t("\u8BF7\u8F93\u5165\u63D0\u4EA4\u6D88\u606F", "Enter a commit message"));
     if (status.files.some((f) => f.conflict)) return report(t("\u8BF7\u5148\u89E3\u51B3\u5408\u5E76\u51B2\u7A81", "Resolve merge conflicts first"));
     const tracked = status.files.filter((f) => f.x !== "?");
-    if (!amend && !all && !tracked.some((f) => f.x !== " ") && !status.merging) all = true;
-    if (all && !tracked.length) return report(t("\u6CA1\u6709\u5DF2\u8DDF\u8E2A\u7684\u66F4\u6539\uFF0C\u8BF7\u5148\u6682\u5B58\u65B0\u6587\u4EF6\u3002", "No tracked changes. Stage new files first."));
-    const submit = () => run({ op: "commit", message, all, amend }, () => setMessage(""));
+    if (!amend && !all3 && !tracked.some((f) => f.x !== " ") && !status.merging) all3 = true;
+    if (all3 && !tracked.length) return report(t("\u6CA1\u6709\u5DF2\u8DDF\u8E2A\u7684\u66F4\u6539\uFF0C\u8BF7\u5148\u6682\u5B58\u65B0\u6587\u4EF6\u3002", "No tracked changes. Stage new files first."));
+    const submit = () => run({ op: "commit", message, all: all3, amend }, () => setMessage(""));
     if (amend) confirm(t("\u4FEE\u6539\u4E0A\u6B21\u63D0\u4EA4", "Amend Commit"), message, submit);
-    else if (all) confirm(t("\u63D0\u4EA4\u5168\u90E8\u5DF2\u8DDF\u8E2A\u66F4\u6539", "Commit All Tracked Changes"), message + "\n\n" + tracked.map((f) => f.path).join("\n"), submit);
+    else if (all3) confirm(t("\u63D0\u4EA4\u5168\u90E8\u5DF2\u8DDF\u8E2A\u66F4\u6539", "Commit All Tracked Changes"), message + "\n\n" + tracked.map((f) => f.path).join("\n"), submit);
     else submit();
   };
   const commits = [
@@ -10447,34 +17613,34 @@ function actions2({ t, run, show, refs, status, message, setMessage, call, repor
 }
 
 // src/modules/git-sidebar/files.jsx
-var import_react22 = __toESM(require("react"), 1);
+var import_react24 = __toESM(require("react"), 1);
 function Directory({ node, render }) {
-  return /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, Array.from(node.dirs, ([name2, child]) => /* @__PURE__ */ import_react22.default.createElement("details", { open: true, key: name2 }, /* @__PURE__ */ import_react22.default.createElement("summary", null, name2), /* @__PURE__ */ import_react22.default.createElement(Directory, { node: child, render }))), node.files.map(render));
+  return /* @__PURE__ */ import_react24.default.createElement(import_react24.default.Fragment, null, Array.from(node.dirs, ([name2, child]) => /* @__PURE__ */ import_react24.default.createElement("details", { open: true, key: name2 }, /* @__PURE__ */ import_react24.default.createElement("summary", null, name2), /* @__PURE__ */ import_react24.default.createElement(Directory, { node: child, render }))), node.files.map(render));
 }
-function Files({ kind, title, files, asTree, open, run, menu, confirm, t }) {
-  const [selection, select] = (0, import_react22.useState)([]);
+function Files({ kind, title, files, asTree, open, run, menu, confirm, resolvePath, t }) {
+  const [selection, select] = (0, import_react24.useState)([]);
   const staged = kind === "staged", conflict = kind === "conflict";
   const stage = staged ? t("\u53D6\u6D88\u6682\u5B58", "Unstage") : t("\u6682\u5B58\u66F4\u6539", "Stage Changes");
   const discard = t("\u653E\u5F03\u66F4\u6539", "Discard Changes");
   const paths3 = files.map((f) => f.path);
   const change = (paths4) => run({ op: staged ? "unstage" : "stage", paths: paths4 }, () => select([]));
   const drop = (paths4) => confirm(discard, t("\u672A\u6682\u5B58\u7684\u5185\u5BB9\u5C06\u4E22\u5931\uFF0C\u672A\u8DDF\u8E2A\u6587\u4EF6\u5C06\u88AB\u5220\u9664\u3002", "Unstaged edits will be lost and untracked files deleted.") + "\n\n" + paths4.join("\n"), () => run({ op: "discard", paths: paths4, confirmed: true }, () => select([])));
-  const tools = (list) => /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, !staged && !conflict && /* @__PURE__ */ import_react22.default.createElement("button", { title: discard, onClick: () => drop(list) }, /* @__PURE__ */ import_react22.default.createElement(Icon2, { name: "undo" })), /* @__PURE__ */ import_react22.default.createElement("button", { title: stage, onClick: () => change(list) }, /* @__PURE__ */ import_react22.default.createElement(Icon2, { name: staged ? "minus" : "plus" })));
+  const tools = (list) => /* @__PURE__ */ import_react24.default.createElement(import_react24.default.Fragment, null, !staged && !conflict && /* @__PURE__ */ import_react24.default.createElement("button", { title: discard, onClick: () => drop(list) }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "undo" })), /* @__PURE__ */ import_react24.default.createElement("button", { title: stage, onClick: () => change(list) }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: staged ? "minus" : "plus" })));
   function render({ path, x, y, oldPath }) {
     const selected = selection.includes(path);
     const list = selected ? paths3.filter((p) => selection.includes(p)) : [path];
-    const removed = conflict ? x === "D" && y === "D" : y === "D" || x === "D";
+    const removed = conflict ? x === "D" && y === "D" : y === "D" || x === "D" && y === " ";
     const diff = () => open({ path, staged, oldPath: staged ? oldPath : void 0 }, "diff");
-    const view = removed ? diff : () => open({ path });
+    const openFile = () => open({ path }, "file");
     function context(e) {
       e.preventDefault();
-      const entries = [[t("\u67E5\u770B\u5DEE\u5F02", "View diff"), diff], [stage, () => change(list)]];
-      if (!removed) entries.unshift([t("\u6253\u5F00\u6587\u4EF6", "Open File"), view]);
+      const entries = [[t("\u67E5\u770B\u5DEE\u5F02", "View diff"), diff], ...!removed ? [[t("\u6253\u5F00\u6587\u4EF6", "Open File"), openFile]] : [], [stage, () => change(list)]];
       if (!staged && !conflict) entries.push([discard, () => drop(list)]);
       if (conflict) for (const side of ["ours", "theirs"]) {
         const label = side === "ours" ? t("\u63A5\u53D7\u5F53\u524D\u66F4\u6539", "Accept Current") : t("\u63A5\u53D7\u4F20\u5165\u66F4\u6539", "Accept Incoming");
         entries.push([label, () => confirm(label, list.join("\n"), () => run({ op: "resolve", paths: list, side, confirmed: true }))]);
       }
+      if (resolvePath) entries.push([t("\u590D\u5236\u7EDD\u5BF9\u8DEF\u5F84", "Copy Absolute Path"), () => navigator.clipboard.writeText(list.map(resolvePath).join("\n"))]);
       entries.push([t("\u590D\u5236\u76F8\u5BF9\u8DEF\u5F84", "Copy Relative Path"), () => navigator.clipboard.writeText(list.join("\n"))]);
       menu(list.length > 1 ? `${list.length} ${title}` : path, entries, e);
     }
@@ -10485,38 +17651,38 @@ function Files({ kind, title, files, asTree, open, run, menu, confirm, t }) {
         select(paths3.slice(Math.min(a, b), Math.max(a, b) + 1));
       } else {
         select([path]);
-        view();
+        diff();
       }
     }
     const mark = conflict ? "!" : staged ? x : y === "?" ? "U" : y;
-    return /* @__PURE__ */ import_react22.default.createElement("div", { key: path, className: "sc-row sc-file", "data-selected": selected, "data-mark": mark, onContextMenu: context }, /* @__PURE__ */ import_react22.default.createElement("button", { title: oldPath ? `${oldPath} \u2192 ${path}` : path, onClick: click, onKeyDown: (e) => {
+    return /* @__PURE__ */ import_react24.default.createElement("div", { key: path, className: "sc-row sc-file", "data-selected": selected, "data-mark": mark, onContextMenu: context }, /* @__PURE__ */ import_react24.default.createElement("button", { title: oldPath ? `${oldPath} \u2192 ${path}` : path, onClick: click, onKeyDown: (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "a") {
         e.preventDefault();
         select(paths3);
       }
       if (e.key === "Delete" && !staged && !conflict) drop(list);
       if (e.key === "Escape") select([]);
-    } }, /* @__PURE__ */ import_react22.default.createElement(FileIcon, { path }), /* @__PURE__ */ import_react22.default.createElement("span", null, path.split("/").pop()), !asTree && /* @__PURE__ */ import_react22.default.createElement("em", null, path.slice(0, Math.max(0, path.lastIndexOf("/"))))), /* @__PURE__ */ import_react22.default.createElement("div", { className: "sc-hover" }, !removed && /* @__PURE__ */ import_react22.default.createElement("button", { title: t("\u67E5\u770B\u5DEE\u5F02", "View diff"), onClick: diff }, /* @__PURE__ */ import_react22.default.createElement(Icon2, { name: "diff" })), tools(list), /* @__PURE__ */ import_react22.default.createElement("button", { title: t("\u66F4\u591A", "More"), onClick: context }, /* @__PURE__ */ import_react22.default.createElement(Icon2, { name: "more" }))), /* @__PURE__ */ import_react22.default.createElement("b", null, mark));
+    } }, /* @__PURE__ */ import_react24.default.createElement(FileIcon, { path }), /* @__PURE__ */ import_react24.default.createElement("span", null, path.split("/").pop()), !asTree && /* @__PURE__ */ import_react24.default.createElement("em", null, path.slice(0, Math.max(0, path.lastIndexOf("/"))))), /* @__PURE__ */ import_react24.default.createElement("div", { className: "sc-hover" }, !removed && /* @__PURE__ */ import_react24.default.createElement("button", { title: t("\u6253\u5F00\u6587\u4EF6", "Open File"), onClick: openFile }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "openFile" })), tools(list), /* @__PURE__ */ import_react24.default.createElement("button", { title: t("\u66F4\u591A", "More"), onClick: context }, /* @__PURE__ */ import_react24.default.createElement(Icon2, { name: "more" }))), /* @__PURE__ */ import_react24.default.createElement("b", null, mark));
   }
-  return /* @__PURE__ */ import_react22.default.createElement(Section, { title, count: files.length, tools: tools(paths3) }, asTree ? /* @__PURE__ */ import_react22.default.createElement(Directory, { node: tree(files), render }) : files.map(render));
+  return /* @__PURE__ */ import_react24.default.createElement(Section, { title, count: files.length, tools: tools(paths3) }, asTree ? /* @__PURE__ */ import_react24.default.createElement(Directory, { node: tree(files), render }) : files.map(render));
 }
 
 // src/modules/git-sidebar/graph.jsx
-var import_react23 = __toESM(require("react"), 1);
+var import_react25 = __toESM(require("react"), 1);
 var color = (i) => ["#429be2", "#cb83db", "#34ac90", "#e28849", "#baac44"][i % 5];
 function Trace({ row }) {
-  return /* @__PURE__ */ import_react23.default.createElement("svg", { width: row.width, height: "26", viewBox: `0 0 ${row.width} 22`, preserveAspectRatio: "none", fill: "none", strokeWidth: "1.6" }, row.edges.map(([a, y, b, z, c], i) => /* @__PURE__ */ import_react23.default.createElement("path", { key: i, stroke: color(c), d: `M${9 + a * 12} ${y} C${9 + a * 12} ${z} ${9 + b * 12} ${y} ${9 + b * 12} ${z}` })), /* @__PURE__ */ import_react23.default.createElement("circle", { cx: 9 + row.lane * 12, cy: "11", r: "4", fill: color(row.lane) }));
+  return /* @__PURE__ */ import_react25.default.createElement("svg", { width: row.width, height: "26", viewBox: `0 0 ${row.width} 22`, preserveAspectRatio: "none", fill: "none", strokeWidth: "1.6" }, row.edges.map(([a, y, b, z, c], i) => /* @__PURE__ */ import_react25.default.createElement("path", { key: i, stroke: color(c), d: `M${9 + a * 12} ${y} C${9 + a * 12} ${z} ${9 + b * 12} ${y} ${9 + b * 12} ${z}` })), /* @__PURE__ */ import_react25.default.createElement("circle", { cx: 9 + row.lane * 12, cy: "11", r: "4", fill: color(row.lane) }));
 }
-function Graph({ call, version, visible, t, report, open, menu, ask, run, confirm }) {
-  const [data, setData] = (0, import_react23.useState)({ commits: [] });
-  const [detail, setDetail] = (0, import_react23.useState)(null);
-  const [hash, pick] = (0, import_react23.useState)("");
-  const [page, setPage] = (0, import_react23.useState)(0);
-  (0, import_react23.useEffect)(() => {
+function Graph({ call, version, visible: visible3, t, report, open, menu, ask, run, confirm, resolvePath }) {
+  const [data, setData] = (0, import_react25.useState)({ commits: [] });
+  const [detail, setDetail] = (0, import_react25.useState)(null);
+  const [hash, pick] = (0, import_react25.useState)("");
+  const [page, setPage] = (0, import_react25.useState)(0);
+  (0, import_react25.useEffect)(() => {
     setPage(0);
   }, [version]);
-  (0, import_react23.useEffect)(() => {
-    if (!visible) return;
+  (0, import_react25.useEffect)(() => {
+    if (!visible3) return;
     let alive = true;
     call({ op: "graph", skip: page * 50, limit: 50 }).then((next) => {
       if (alive) setData((prev) => page ? { ...next, commits: [...prev.commits.slice(0, page * 50), ...next.commits] } : next);
@@ -10526,8 +17692,8 @@ function Graph({ call, version, visible, t, report, open, menu, ask, run, confir
     return () => {
       alive = false;
     };
-  }, [page, call, version, visible]);
-  (0, import_react23.useEffect)(() => {
+  }, [page, call, version, visible3]);
+  (0, import_react25.useEffect)(() => {
     setDetail(null);
     if (!hash) return;
     let alive = true;
@@ -10540,8 +17706,8 @@ function Graph({ call, version, visible, t, report, open, menu, ask, run, confir
       alive = false;
     };
   }, [call, hash]);
-  const rows = (0, import_react23.useMemo)(() => lanes(data.commits), [data]);
-  return /* @__PURE__ */ import_react23.default.createElement(Section, { major: true, title: t("\u6E90\u4EE3\u7801\u7BA1\u7406\u56FE", "Source Control Graph") }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "sc-log" }, rows.map((row) => {
+  const rows = (0, import_react25.useMemo)(() => lanes(data.commits), [data]);
+  return /* @__PURE__ */ import_react25.default.createElement(Section, { major: true, title: t("\u6E90\u4EE3\u7801\u7BA1\u7406\u56FE", "Source Control Graph") }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-log" }, rows.map((row) => {
     const { commit: c } = row;
     const info = `${c.subject}
 ${c.author} \xB7 ${new Date(c.date).toLocaleString()}
@@ -10555,16 +17721,25 @@ ${c.hash}`;
         [t("\u7B7E\u51FA\u6B64\u63D0\u4EA4", "Checkout Commit"), () => confirm(t("\u5206\u79BB HEAD", "Detach HEAD"), info, () => run({ op: "checkout", name: c.hash }))]
       ], e);
     }
-    return /* @__PURE__ */ import_react23.default.createElement(import_react23.default.Fragment, { key: c.hash }, /* @__PURE__ */ import_react23.default.createElement("button", { className: "sc-row sc-node", title: info, onContextMenu: context, "aria-expanded": hash === c.hash, onClick: () => pick(hash === c.hash ? "" : c.hash) }, /* @__PURE__ */ import_react23.default.createElement(Trace, { row }), /* @__PURE__ */ import_react23.default.createElement("span", null, c.subject), c.refs.length ? /* @__PURE__ */ import_react23.default.createElement("small", { title: c.refs.join(", ") }, /* @__PURE__ */ import_react23.default.createElement(Icon2, { name: "branch", size: 12 }), /* @__PURE__ */ import_react23.default.createElement("span", null, c.refs[0].replace(/^HEAD -> /, ""), c.refs.length > 1 && ` +${c.refs.length - 1}`)) : /* @__PURE__ */ import_react23.default.createElement("em", null, c.author)), detail?.hash === c.hash && /* @__PURE__ */ import_react23.default.createElement("div", { className: "sc-detail" }, /* @__PURE__ */ import_react23.default.createElement("pre", null, detail.message), /* @__PURE__ */ import_react23.default.createElement("em", null, c.author, " \xB7 ", c.hash.slice(0, 8), " \xB7 ", new Date(c.date).toLocaleString()), detail.files.map((f) => {
+    return /* @__PURE__ */ import_react25.default.createElement(import_react25.default.Fragment, { key: c.hash }, /* @__PURE__ */ import_react25.default.createElement("button", { className: "sc-row sc-node", title: info, onContextMenu: context, "aria-expanded": hash === c.hash, onClick: () => pick(hash === c.hash ? "" : c.hash) }, /* @__PURE__ */ import_react25.default.createElement(Trace, { row }), /* @__PURE__ */ import_react25.default.createElement("span", null, c.subject), c.refs.length ? /* @__PURE__ */ import_react25.default.createElement("small", { title: c.refs.join(", ") }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "branch", size: 12 }), /* @__PURE__ */ import_react25.default.createElement("span", null, c.refs[0].replace(/^HEAD -> /, ""), c.refs.length > 1 && ` +${c.refs.length - 1}`)) : /* @__PURE__ */ import_react25.default.createElement("em", null, c.author)), detail?.hash === c.hash && /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-detail" }, /* @__PURE__ */ import_react25.default.createElement("pre", null, detail.message), /* @__PURE__ */ import_react25.default.createElement("em", null, c.author, " \xB7 ", c.hash.slice(0, 8), " \xB7 ", new Date(c.date).toLocaleString()), detail.files.map((f) => {
       const diff = () => open({ path: f.path, oldPath: f.oldPath, commit: c.hash }, "diff");
+      const openFile = () => open({ path: f.path }, "file");
       const removed = f.status === "D";
-      return /* @__PURE__ */ import_react23.default.createElement("div", { className: "sc-row", key: f.path }, /* @__PURE__ */ import_react23.default.createElement("button", { title: removed ? t("\u67E5\u770B\u5220\u9664\u5DEE\u5F02", "View deletion") : t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file"), onClick: removed ? diff : () => open({ path: f.path }) }, f.status, "\u3000", f.path), !removed && /* @__PURE__ */ import_react23.default.createElement("button", { style: { width: "auto" }, onClick: diff }, t("\u67E5\u770B\u5DEE\u5F02", "View diff")));
+      function fileContext(e) {
+        e.preventDefault();
+        const items = [[t("\u67E5\u770B\u63D0\u4EA4\u5DEE\u5F02", "View commit diff"), diff]];
+        if (!removed) items.push([t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file"), openFile]);
+        if (resolvePath) items.push([t("\u590D\u5236\u7EDD\u5BF9\u8DEF\u5F84", "Copy Absolute Path"), () => navigator.clipboard.writeText(resolvePath(f.path))]);
+        items.push([t("\u590D\u5236\u76F8\u5BF9\u8DEF\u5F84", "Copy Relative Path"), () => navigator.clipboard.writeText(f.path)]);
+        menu(f.path, items, e);
+      }
+      return /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-row", key: f.path, onContextMenu: fileContext }, /* @__PURE__ */ import_react25.default.createElement("button", { title: t("\u67E5\u770B\u63D0\u4EA4\u5DEE\u5F02", "View commit diff"), onClick: diff }, f.status, "\u3000", f.path), !removed && /* @__PURE__ */ import_react25.default.createElement("button", { style: { width: "auto" }, title: t("\u6253\u5F00\u5DE5\u4F5C\u533A\u6587\u4EF6", "Open working file"), onClick: openFile }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "openFile" })));
     })));
-  }), data.hasMore && /* @__PURE__ */ import_react23.default.createElement("button", { onClick: () => setPage(page + 1) }, t("\u52A0\u8F7D\u66F4\u591A\u2026", "Load More\u2026"))));
+  }), data.hasMore && /* @__PURE__ */ import_react25.default.createElement("button", { onClick: () => setPage(page + 1) }, t("\u52A0\u8F7D\u66F4\u591A\u2026", "Load More\u2026"))));
 }
 
 // src/modules/git-sidebar/ai-client.js
-var import_react24 = require("react");
+var import_react26 = require("react");
 var key = "alps-dsh.git-sidebar.ai.v1";
 var fieldStyle = { width: "100%", boxSizing: "border-box", font: "inherit", color: "inherit", background: "Canvas", border: "1px solid GrayText", borderRadius: 4, padding: 6 };
 function preferences() {
@@ -10582,13 +17757,13 @@ function preferences() {
 }
 function AiButton({ call, onMessage, t, disabled }) {
   const title = t("\u751F\u6210\u63D0\u4EA4\u6D88\u606F", "Generate commit message");
-  const labelId = (0, import_react24.useId)();
-  const dialog = (0, import_react24.useRef)(null);
-  const pending = (0, import_react24.useRef)(null);
-  const [routes, setRoutes] = (0, import_react24.useState)([]);
-  const [options, setOptions] = (0, import_react24.useState)(preferences);
-  const [busy, setBusy] = (0, import_react24.useState)("");
-  const [error, setError] = (0, import_react24.useState)("");
+  const labelId = (0, import_react26.useId)();
+  const dialog = (0, import_react26.useRef)(null);
+  const pending = (0, import_react26.useRef)(null);
+  const [routes, setRoutes] = (0, import_react26.useState)([]);
+  const [options, setOptions] = (0, import_react26.useState)(preferences);
+  const [busy, setBusy] = (0, import_react26.useState)("");
+  const [error, setError] = (0, import_react26.useState)("");
   const selected = routes.findIndex((r) => r.provider === options.provider && r.model === options.model);
   function close() {
     pending.current = null;
@@ -10631,11 +17806,11 @@ function AiButton({ call, onMessage, t, disabled }) {
     }
     close();
   }
-  const input = (name2, label, maxLength, rows) => (0, import_react24.createElement)(
+  const input = (name2, label, maxLength, rows) => (0, import_react26.createElement)(
     "label",
     null,
     label,
-    (0, import_react24.createElement)("textarea", {
+    (0, import_react26.createElement)("textarea", {
       style: { ...fieldStyle, resize: "vertical" },
       rows,
       maxLength,
@@ -10644,10 +17819,10 @@ function AiButton({ call, onMessage, t, disabled }) {
       onChange: (e) => setOptions({ ...options, [name2]: e.target.value })
     })
   );
-  return (0, import_react24.createElement)(
-    import_react24.Fragment,
+  return (0, import_react26.createElement)(
+    import_react26.Fragment,
     null,
-    (0, import_react24.createElement)("button", {
+    (0, import_react26.createElement)("button", {
       type: "button",
       disabled,
       title,
@@ -10659,8 +17834,8 @@ function AiButton({ call, onMessage, t, disabled }) {
         dialog.current.showModal();
         void request2("models");
       }
-    }, (0, import_react24.createElement)(Icon2, { name: "sparkle" })),
-    (0, import_react24.createElement)(
+    }, (0, import_react26.createElement)(Icon2, { name: "sparkle" })),
+    (0, import_react26.createElement)(
       "dialog",
       {
         ref: dialog,
@@ -10672,15 +17847,15 @@ function AiButton({ call, onMessage, t, disabled }) {
           close();
         }
       },
-      (0, import_react24.createElement)(
+      (0, import_react26.createElement)(
         "div",
         { style: { display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)" } },
-        (0, import_react24.createElement)("strong", { id: labelId }, title),
-        (0, import_react24.createElement)(
+        (0, import_react26.createElement)("strong", { id: labelId }, title),
+        (0, import_react26.createElement)(
           "label",
           null,
           t("\u6A21\u578B", "Model"),
-          (0, import_react24.createElement)(
+          (0, import_react26.createElement)(
             "select",
             {
               value: selected,
@@ -10688,20 +17863,20 @@ function AiButton({ call, onMessage, t, disabled }) {
               style: fieldStyle,
               onChange: (e) => setOptions({ ...options, ...routes[e.target.value] })
             },
-            (0, import_react24.createElement)("option", { value: -1, disabled: true }, busy === "models" ? t("\u52A0\u8F7D\u4E2D\u2026", "Loading\u2026") : t("\u9009\u62E9\u6A21\u578B", "Select a model")),
-            routes.map((route4, i) => (0, import_react24.createElement)("option", { key: i, value: i }, `${route4.provider} / ${route4.model}`))
+            (0, import_react26.createElement)("option", { value: -1, disabled: true }, busy === "models" ? t("\u52A0\u8F7D\u4E2D\u2026", "Loading\u2026") : t("\u9009\u62E9\u6A21\u578B", "Select a model")),
+            routes.map((route4, i) => (0, import_react26.createElement)("option", { key: i, value: i }, `${route4.provider} / ${route4.model}`))
           )
         ),
         input("convention", t("\u63D0\u4EA4\u89C4\u8303", "Commit convention"), 1024, 2),
         input("prompt", t("\u81EA\u5B9A\u4E49\u63D0\u793A\u8BCD", "Custom prompt"), 4096, 4),
-        (0, import_react24.createElement)("small", null, t("\u751F\u6210\u4F1A\u5C06\u6682\u5B58\u5DEE\u5F02\u548C\u63D0\u793A\u8BCD\u5199\u5165\u4F1A\u8BDD\u65E5\u5FD7\uFF0C\u5E76\u53D1\u9001\u7ED9\u6240\u9009\u6A21\u578B\uFF0C\u53EF\u80FD\u4EA7\u751F\u8D39\u7528\u3002\u8BF7\u5148\u68C0\u67E5\u654F\u611F\u5185\u5BB9\u3002", "Generation logs the staged diff and instructions in the session and sends them to the selected model. Check for secrets. Charges may apply.")),
-        error && (0, import_react24.createElement)("div", { role: "alert", style: { overflowWrap: "anywhere" } }, error),
-        (0, import_react24.createElement)(
+        (0, import_react26.createElement)("small", null, t("\u751F\u6210\u4F1A\u5C06\u6682\u5B58\u5DEE\u5F02\u548C\u63D0\u793A\u8BCD\u5199\u5165\u4F1A\u8BDD\u65E5\u5FD7\uFF0C\u5E76\u53D1\u9001\u7ED9\u6240\u9009\u6A21\u578B\uFF0C\u53EF\u80FD\u4EA7\u751F\u8D39\u7528\u3002\u8BF7\u5148\u68C0\u67E5\u654F\u611F\u5185\u5BB9\u3002", "Generation logs the staged diff and instructions in the session and sends them to the selected model. Check for secrets. Charges may apply.")),
+        error && (0, import_react26.createElement)("div", { role: "alert", style: { overflowWrap: "anywhere" } }, error),
+        (0, import_react26.createElement)(
           "div",
           { style: { display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" } },
-          (0, import_react24.createElement)("button", { type: "button", onClick: close }, t("\u5173\u95ED", "Close")),
-          (0, import_react24.createElement)("button", { type: "button", disabled: !!busy, onClick: save }, t("\u4FDD\u5B58\u8BBE\u7F6E", "Save settings")),
-          (0, import_react24.createElement)(
+          (0, import_react26.createElement)("button", { type: "button", onClick: close }, t("\u5173\u95ED", "Close")),
+          (0, import_react26.createElement)("button", { type: "button", disabled: !!busy, onClick: save }, t("\u4FDD\u5B58\u8BBE\u7F6E", "Save settings")),
+          (0, import_react26.createElement)(
             "button",
             { type: "button", disabled: disabled || !!busy || selected < 0, onClick: () => request2("message") },
             busy === "message" ? t("\u751F\u6210\u4E2D\u2026", "Generating\u2026") : t("\u751F\u6210", "Generate")
@@ -10718,18 +17893,18 @@ var panel_default = ".alps-scm { --hover:color-mix(in srgb,currentColor 8%,trans
 // src/modules/git-sidebar/panel.jsx
 var defaultTreeView = createTreeViewStore();
 function Panel2({ sessionId, cwd, tab, call, changes, t, open, treeView = defaultTreeView }) {
-  const [repos, setRepos] = (0, import_react25.useState)(null);
-  const [repo, choose] = (0, import_react25.useState)("");
-  const [error, report] = (0, import_react25.useState)("");
-  const [dialog, show] = (0, import_react25.useState)(null);
-  const [busy, setBusy] = (0, import_react25.useState)(false);
-  const [version, update] = (0, import_react25.useState)(0);
-  const [messages, setMessages] = (0, import_react25.useState)(/* @__PURE__ */ new Map());
-  const asTree = (0, import_react25.useSyncExternalStore)(treeView.subscribe, treeView.get, () => false);
-  const toggleTree = (0, import_react25.useCallback)(() => treeView.set(!treeView.get()), [treeView]);
-  const refresh = (0, import_react25.useCallback)(() => update((n) => n + 1), []);
-  const scanId = (0, import_react25.useRef)(0);
-  const scan = (0, import_react25.useCallback)(async (preferred) => {
+  const [repos, setRepos] = (0, import_react27.useState)(null);
+  const [repo, choose] = (0, import_react27.useState)("");
+  const [error, report] = (0, import_react27.useState)("");
+  const [dialog, show] = (0, import_react27.useState)(null);
+  const [busy, setBusy] = (0, import_react27.useState)(false);
+  const [version, update] = (0, import_react27.useState)(0);
+  const [messages, setMessages] = (0, import_react27.useState)(/* @__PURE__ */ new Map());
+  const asTree = (0, import_react27.useSyncExternalStore)(treeView.subscribe, treeView.get, () => false);
+  const toggleTree = (0, import_react27.useCallback)(() => treeView.set(!treeView.get()), [treeView]);
+  const refresh = (0, import_react27.useCallback)(() => update((n) => n + 1), []);
+  const scanId = (0, import_react27.useRef)(0);
+  const scan = (0, import_react27.useCallback)(async (preferred) => {
     const id2 = ++scanId.current;
     try {
       const data = await call({ op: "discover" });
@@ -10740,19 +17915,20 @@ function Panel2({ sessionId, cwd, tab, call, changes, t, open, treeView = defaul
       report(e.message);
     }
   }, [call]);
-  (0, import_react25.useEffect)(() => tab.actions.bindCommands?.({ refresh: () => {
+  (0, import_react27.useEffect)(() => tab.actions.bindCommands?.({ refresh: () => {
     refresh();
     scan();
   } }), [tab.actions, refresh, scan]);
-  (0, import_react25.useEffect)(() => {
+  (0, import_react27.useEffect)(() => {
     if (tab.visible) scan();
     else show(null);
   }, [tab.visible, scan]);
-  (0, import_react25.useEffect)(() => {
+  (0, import_react27.useEffect)(() => {
     changes.addEventListener(sessionId, refresh);
     return () => changes.removeEventListener(sessionId, refresh);
   }, [changes, sessionId, refresh]);
-  const local = (0, import_react25.useCallback)((request2) => call({ ...request2, repo }), [call, repo]);
+  const local = (0, import_react27.useCallback)((request2) => call({ ...request2, repo }), [call, repo]);
+  const resolvePath = (0, import_react27.useCallback)((filePath) => absoluteFilePath(cwd, repo, filePath), [cwd, repo]);
   async function run(operation, done) {
     if (busy) return;
     report("");
@@ -10776,38 +17952,38 @@ function Panel2({ sessionId, cwd, tab, call, changes, t, open, treeView = defaul
   }
   const add = () => show({ title: t("\u4ED3\u5E93", "Repositories"), items: [[init, () => create(false)], [clone, () => create(true)]] });
   const display = (p) => p === "." ? cwd.split(/[\\/]/).filter(Boolean).pop() || cwd : p;
-  return /* @__PURE__ */ import_react25.default.createElement("div", { className: "alps-scm", "aria-busy": busy, onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react27.default.createElement("div", { className: "alps-scm", "aria-busy": busy, onKeyDown: (e) => {
     if (e.key === "F5") {
       e.preventDefault();
       refresh();
       scan();
     }
-  } }, /* @__PURE__ */ import_react25.default.createElement("style", null, panel_default), error && /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-error", role: "alert" }, /* @__PURE__ */ import_react25.default.createElement("button", { onClick: () => report("") }, "\xD7"), error), busy && /* @__PURE__ */ import_react25.default.createElement("progress", null), /* @__PURE__ */ import_react25.default.createElement("div", { inert: busy ? true : void 0 }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-top sc-row" }, /* @__PURE__ */ import_react25.default.createElement("button", { className: "sc-repo", title: repo || t("\u4ED3\u5E93", "Repositories"), onClick: () => show({ title: t("\u4ED3\u5E93", "Repositories"), items: [...(repos?.repos || []).map((p) => [display(p), () => {
+  } }, /* @__PURE__ */ import_react27.default.createElement("style", null, panel_default), error && /* @__PURE__ */ import_react27.default.createElement("div", { className: "sc-error", role: "alert" }, /* @__PURE__ */ import_react27.default.createElement("button", { onClick: () => report("") }, "\xD7"), error), busy && /* @__PURE__ */ import_react27.default.createElement("progress", null), /* @__PURE__ */ import_react27.default.createElement("div", { inert: busy ? true : void 0 }, /* @__PURE__ */ import_react27.default.createElement("div", { className: "sc-top sc-row" }, /* @__PURE__ */ import_react27.default.createElement("button", { className: "sc-repo", title: repo || t("\u4ED3\u5E93", "Repositories"), onClick: () => show({ title: t("\u4ED3\u5E93", "Repositories"), items: [...(repos?.repos || []).map((p) => [display(p), () => {
     report("");
     choose(p);
-  }]), [init, () => create(false)], [clone, () => create(true)]] }) }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "repo" }), /* @__PURE__ */ import_react25.default.createElement("span", null, repo ? display(repo) : t("\u4ED3\u5E93", "Repositories")), /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "down", size: 12 })), /* @__PURE__ */ import_react25.default.createElement("button", { title: t("\u5237\u65B0", "Refresh"), onClick: () => {
+  }]), [init, () => create(false)], [clone, () => create(true)]] }) }, /* @__PURE__ */ import_react27.default.createElement(Icon2, { name: "repo" }), /* @__PURE__ */ import_react27.default.createElement("span", null, repo ? display(repo) : t("\u4ED3\u5E93", "Repositories")), /* @__PURE__ */ import_react27.default.createElement(Icon2, { name: "down", size: 12 })), /* @__PURE__ */ import_react27.default.createElement("button", { title: t("\u5237\u65B0", "Refresh"), onClick: () => {
     report("");
     refresh();
     scan();
-  } }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "refresh" })), /* @__PURE__ */ import_react25.default.createElement("button", { onClick: add, title: t("\u6DFB\u52A0\u4ED3\u5E93", "Add Repository") }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "plus" }))), !repos && !error && /* @__PURE__ */ import_react25.default.createElement("p", null, t("\u6B63\u5728\u67E5\u627E\u4ED3\u5E93\u2026", "Searching for repositories\u2026")), repos?.truncated && /* @__PURE__ */ import_react25.default.createElement("p", null, t("\u90E8\u5206\u76EE\u5F55\u672A\u626B\u63CF\u6216\u4ED3\u5E93\u4E0D\u53EF\u7528\u3002", "Some folders or repositories were skipped.")), repos && !repo && /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-empty" }, /* @__PURE__ */ import_react25.default.createElement("p", null, t("\u6B64\u5DE5\u4F5C\u533A\u4E2D\u6CA1\u6709\u53EF\u7528\u7684 Git \u4ED3\u5E93\u3002", "No Git repositories found in this workspace.")), /* @__PURE__ */ import_react25.default.createElement("button", { className: "primary", onClick: () => create(false) }, init), /* @__PURE__ */ import_react25.default.createElement("button", { onClick: () => create(true) }, clone)), repo && /* @__PURE__ */ import_react25.default.createElement(
+  } }, /* @__PURE__ */ import_react27.default.createElement(Icon2, { name: "refresh" })), /* @__PURE__ */ import_react27.default.createElement("button", { onClick: add, title: t("\u6DFB\u52A0\u4ED3\u5E93", "Add Repository") }, /* @__PURE__ */ import_react27.default.createElement(Icon2, { name: "plus" }))), !repos && !error && /* @__PURE__ */ import_react27.default.createElement("p", null, t("\u6B63\u5728\u67E5\u627E\u4ED3\u5E93\u2026", "Searching for repositories\u2026")), repos?.truncated && /* @__PURE__ */ import_react27.default.createElement("p", null, t("\u90E8\u5206\u76EE\u5F55\u672A\u626B\u63CF\u6216\u4ED3\u5E93\u4E0D\u53EF\u7528\u3002", "Some folders or repositories were skipped.")), repos && !repo && /* @__PURE__ */ import_react27.default.createElement("div", { className: "sc-empty" }, /* @__PURE__ */ import_react27.default.createElement("p", null, t("\u6B64\u5DE5\u4F5C\u533A\u4E2D\u6CA1\u6709\u53EF\u7528\u7684 Git \u4ED3\u5E93\u3002", "No Git repositories found in this workspace.")), /* @__PURE__ */ import_react27.default.createElement("button", { className: "primary", onClick: () => create(false) }, init), /* @__PURE__ */ import_react27.default.createElement("button", { onClick: () => create(true) }, clone)), repo && /* @__PURE__ */ import_react27.default.createElement(
     Repository,
     {
       key: repo,
-      ...{ t, version, run, show, report, busy, refresh, asTree, toggleTree },
+      ...{ t, version, run, show, report, busy, refresh, asTree, toggleTree, resolvePath },
       visible: tab.visible,
       call: local,
       open: (data, mode) => open({ ...data, repo }, mode),
       message: messages.get(repo) || "",
-      setMessage: (text) => setMessages((old) => new Map(old).set(repo, text))
+      setMessage: (text2) => setMessages((old) => new Map(old).set(repo, text2))
     }
-  )), dialog && /* @__PURE__ */ import_react25.default.createElement(Dialog, { key: dialog.title, spec: dialog, close: () => show(null), t }));
+  )), dialog && /* @__PURE__ */ import_react27.default.createElement(Dialog, { key: dialog.title, spec: dialog, close: () => show(null), t }));
 }
 function Repository(props) {
-  const { t, call, version, visible, open, run, report, message, setMessage, busy, asTree, toggleTree } = props;
-  const [status, setStatus] = (0, import_react25.useState)(null);
-  const [refs, setRefs] = (0, import_react25.useState)(null);
-  (0, import_react25.useEffect)(() => {
-    if (!visible || busy) return;
+  const { t, call, version, visible: visible3, open, run, report, message, setMessage, busy, asTree, toggleTree, resolvePath } = props;
+  const [status, setStatus] = (0, import_react27.useState)(null);
+  const [refs, setRefs] = (0, import_react27.useState)(null);
+  (0, import_react27.useEffect)(() => {
+    if (!visible3 || busy) return;
     let active = true, timer;
     async function poll() {
       try {
@@ -10828,9 +18004,9 @@ function Repository(props) {
       active = false;
       clearTimeout(timer);
     };
-  }, [visible, call, version, busy]);
-  (0, import_react25.useEffect)(() => {
-    if (!visible || !status) return;
+  }, [visible3, call, version, busy]);
+  (0, import_react27.useEffect)(() => {
+    if (!visible3 || !status) return;
     let active = true;
     call({ op: "refs" }).then((result) => {
       if (active) setRefs(result);
@@ -10840,7 +18016,7 @@ function Repository(props) {
     return () => {
       active = false;
     };
-  }, [visible, call, version, status?.head, status?.branch]);
+  }, [visible3, call, version, status?.head, status?.branch]);
   if (!status || !refs) return null;
   const { more, menu, confirm, branch, commits, commit, network, ask } = actions2({ ...props, refs, status });
   const grouped = groups(status.files);
@@ -10848,17 +18024,17 @@ function Repository(props) {
   const branchTitle = status.branch || status.head.slice(0, 8) || "HEAD";
   const commitTitle = t("\u63D0\u4EA4", "Commit");
   const sync = network.at(-1);
-  return /* @__PURE__ */ import_react25.default.createElement(import_react25.default.Fragment, null, /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-row sc-toolbar" }, /* @__PURE__ */ import_react25.default.createElement("button", { title: branchTitle, onClick: () => menu(t("\u5206\u652F", "Branch"), branch) }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "branch" }), /* @__PURE__ */ import_react25.default.createElement("span", null, branchTitle)), /* @__PURE__ */ import_react25.default.createElement("button", { title: sync[0], onClick: sync[1] }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "sync" }), !!(status.behind || status.ahead) && `${status.behind}\u2193 ${status.ahead}\u2191`), /* @__PURE__ */ import_react25.default.createElement("button", { title: asTree ? t("\u5217\u8868", "List") : t("\u76EE\u5F55\u6811", "Tree"), "aria-pressed": asTree, onClick: toggleTree }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: asTree ? "list" : "tree" })), /* @__PURE__ */ import_react25.default.createElement("button", { title: t("\u66F4\u591A\u64CD\u4F5C", "More Actions"), onClick: () => menu("Git", more) }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "more" }))), /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-changes" }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "sc-commit" }, /* @__PURE__ */ import_react25.default.createElement("div", null, /* @__PURE__ */ import_react25.default.createElement("textarea", { rows: "2", value: message, "aria-label": t("\u63D0\u4EA4\u6D88\u606F", "Commit message"), placeholder: t("\u6D88\u606F (Ctrl+Enter \u63D0\u4EA4)", "Message (Ctrl+Enter to commit)"), onChange: (e) => setMessage(e.target.value), onKeyDown: (e) => {
+  return /* @__PURE__ */ import_react27.default.createElement(import_react27.default.Fragment, null, /* @__PURE__ */ import_react27.default.createElement("div", { className: "sc-row sc-toolbar" }, /* @__PURE__ */ import_react27.default.createElement("button", { title: branchTitle, onClick: () => menu(t("\u5206\u652F", "Branch"), branch) }, /* @__PURE__ */ import_react27.default.createElement(Icon2, { name: "branch" }), /* @__PURE__ */ import_react27.default.createElement("span", null, branchTitle)), /* @__PURE__ */ import_react27.default.createElement("button", { title: sync[0], onClick: sync[1] }, /* @__PURE__ */ import_react27.default.createElement(Icon2, { name: "sync" }), !!(status.behind || status.ahead) && `${status.behind}\u2193 ${status.ahead}\u2191`), /* @__PURE__ */ import_react27.default.createElement("button", { title: asTree ? t("\u5217\u8868", "List") : t("\u76EE\u5F55\u6811", "Tree"), "aria-pressed": asTree, onClick: toggleTree }, /* @__PURE__ */ import_react27.default.createElement(Icon2, { name: asTree ? "list" : "tree" })), /* @__PURE__ */ import_react27.default.createElement("button", { title: t("\u66F4\u591A\u64CD\u4F5C", "More Actions"), onClick: () => menu("Git", more) }, /* @__PURE__ */ import_react27.default.createElement(Icon2, { name: "more" }))), /* @__PURE__ */ import_react27.default.createElement("div", { className: "sc-changes" }, /* @__PURE__ */ import_react27.default.createElement("div", { className: "sc-commit" }, /* @__PURE__ */ import_react27.default.createElement("div", null, /* @__PURE__ */ import_react27.default.createElement("textarea", { rows: "2", value: message, "aria-label": t("\u63D0\u4EA4\u6D88\u606F", "Commit message"), placeholder: t("\u6D88\u606F (Ctrl+Enter \u63D0\u4EA4)", "Message (Ctrl+Enter to commit)"), onChange: (e) => setMessage(e.target.value), onKeyDown: (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
       e.stopPropagation();
       commit();
     }
-  } }), /* @__PURE__ */ import_react25.default.createElement(AiButton, { call, t, disabled: busy || !grouped.staged.length, onMessage: setMessage })), /* @__PURE__ */ import_react25.default.createElement("div", { className: "primary" }, /* @__PURE__ */ import_react25.default.createElement("button", { disabled: !!grouped.conflict.length, onClick: () => commit() }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "check" }), commitTitle), /* @__PURE__ */ import_react25.default.createElement("button", { onClick: () => menu(commitTitle, commits), "aria-label": t("\u63D0\u4EA4\u9009\u9879", "Commit options") }, /* @__PURE__ */ import_react25.default.createElement(Icon2, { name: "down" })))), Object.entries(grouped).map(([kind, files]) => files.length > 0 && /* @__PURE__ */ import_react25.default.createElement(Files, { key: kind, title: titles[kind], ...{ kind, files, asTree, open, run, menu, confirm, t } })), !status.files.length && /* @__PURE__ */ import_react25.default.createElement("p", null, t("\u6CA1\u6709\u5F85\u63D0\u4EA4\u7684\u66F4\u6539", "No pending changes"))), /* @__PURE__ */ import_react25.default.createElement(Graph, { ...{ call, visible, t, report, open, menu, ask, run, confirm }, version: status.head + ":" + version }));
+  } }), /* @__PURE__ */ import_react27.default.createElement(AiButton, { call, t, disabled: busy || !grouped.staged.length, onMessage: setMessage })), /* @__PURE__ */ import_react27.default.createElement("div", { className: "primary" }, /* @__PURE__ */ import_react27.default.createElement("button", { disabled: !!grouped.conflict.length, onClick: () => commit() }, /* @__PURE__ */ import_react27.default.createElement(Icon2, { name: "check" }), commitTitle), /* @__PURE__ */ import_react27.default.createElement("button", { onClick: () => menu(commitTitle, commits), "aria-label": t("\u63D0\u4EA4\u9009\u9879", "Commit options") }, /* @__PURE__ */ import_react27.default.createElement(Icon2, { name: "down" })))), Object.entries(grouped).map(([kind, files]) => files.length > 0 && /* @__PURE__ */ import_react27.default.createElement(Files, { key: kind, title: titles[kind], ...{ kind, files, asTree, open, run, menu, confirm, resolvePath, t } })), !status.files.length && /* @__PURE__ */ import_react27.default.createElement("p", null, t("\u6CA1\u6709\u5F85\u63D0\u4EA4\u7684\u66F4\u6539", "No pending changes"))), /* @__PURE__ */ import_react27.default.createElement(Graph, { ...{ call, visible: visible3, t, report, open, menu, ask, run, confirm, resolvePath }, version: status.head + ":" + version }));
 }
 
 // src/modules/git-sidebar/client.jsx
-var inject12 = ["slots", "locale", "sidebarRight", "sidebarRightTabs"];
+var inject13 = ["slots", "locale", "sidebarRight", "sidebarRightTabs"];
 var slot3 = "sidebar.right.pane.tab";
 var titleSlot = "sidebar.right.pane.tab.title";
 var headerSlot = "conversation.session.header.utilities";
@@ -10902,12 +18078,12 @@ var headerCss = `
 function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sidebarRight, visibility }) {
   const cwd = useSessions((state) => state.byId[sessionId]?.cwd);
   const { tab, panel } = useTabInfo();
-  const t = (0, import_react26.useCallback)((zh9, en9) => translate("language") === "zh" ? zh9 : en9, [translate]);
-  (0, import_react26.useEffect)(() => {
+  const t = (0, import_react28.useCallback)((zh11, en11) => translate("language") === "zh" ? zh11 : en11, [translate]);
+  (0, import_react28.useEffect)(() => {
     if (tab.kind !== gitKind || !tab.visible) return void 0;
     return visibility.mark(sessionId, tab.id);
   }, [tab.kind, tab.visible, sessionId, tab.id, visibility]);
-  const call = (0, import_react26.useCallback)(async (operation) => {
+  const call = (0, import_react28.useCallback)(async (operation) => {
     const response = await fetch(route3.slice(1), {
       method: "POST",
       signal: tab.signal,
@@ -10918,31 +18094,34 @@ function Body({ sessionId, useSessions, useTabInfo, t: translate, changes, sideb
     if (!response.ok) throw Error(result.error || response.statusText);
     return result;
   }, [sessionId, cwd, tab.signal]);
-  const request2 = (0, import_react26.useMemo)(() => decode(tab.contentId) || decode(tab.address), [tab.contentId, tab.address]);
-  const diffCall = (0, import_react26.useCallback)((op) => call({ ...op, repo: request2.repo }), [call, request2]);
-  const notify = (0, import_react26.useCallback)(() => changes.dispatchEvent(new Event(sessionId)), [changes, sessionId]);
+  const request2 = (0, import_react28.useMemo)(() => decode(tab.contentId) || decode(tab.address), [tab.contentId, tab.address]);
+  const diffCall = (0, import_react28.useCallback)((op) => call({ ...op, repo: request2.repo }), [call, request2]);
+  const notify = (0, import_react28.useCallback)(() => changes.dispatchEvent(new Event(sessionId)), [changes, sessionId]);
   if (!cwd) return null;
-  function open(data, mode) {
+  function open(data, mode = "diff") {
     const placement = previewPlacement({ sidebarRight, sessionId, panel, fromDiff: tab.kind === diffKind });
-    if (mode === "diff") return tab.actions.openResource(address(data), { kind: diffKind, ...placement });
-    const native = fileAddress(sessionId, data);
-    if (native) tab.actions.openResource(native, placement);
+    if (mode === "file") {
+      const native = fileAddress(sessionId, data);
+      if (native) tab.actions.openResource(native, placement);
+      return;
+    }
+    return tab.actions.openResource(address(data), { kind: diffKind, ...placement });
   }
-  if (tab.kind === diffKind) return request2 ? /* @__PURE__ */ import_react26.default.createElement(DiffView, { key: cwd, request: request2, call: diffCall, onChange: notify, openFile: () => open(request2), t }) : /* @__PURE__ */ import_react26.default.createElement("p", null, t("\u65E0\u6CD5\u6253\u5F00\u5DEE\u5F02", "Invalid diff address"));
-  return /* @__PURE__ */ import_react26.default.createElement(Panel2, { key: cwd, ...{ sessionId, cwd, tab, call, changes, t, open } });
+  if (tab.kind === diffKind) return request2 ? /* @__PURE__ */ import_react28.default.createElement(DiffView, { key: cwd, request: request2, call: diffCall, onChange: notify, openFile: () => open(request2, "file"), t }) : /* @__PURE__ */ import_react28.default.createElement("p", null, t("\u65E0\u6CD5\u6253\u5F00\u5DEE\u5F02", "Invalid diff address"));
+  return /* @__PURE__ */ import_react28.default.createElement(Panel2, { key: cwd, ...{ sessionId, cwd, tab, call, changes, t, open } });
 }
 function TabTitle({ useTabInfo, t }) {
   const { tab } = useTabInfo();
-  return tab.kind === gitKind ? /* @__PURE__ */ import_react26.default.createElement(import_react26.default.Fragment, null, /* @__PURE__ */ import_react26.default.createElement(GitBranchIcon, { size: 16, style: titleIconStyle }), t("title")) : /* @__PURE__ */ import_react26.default.createElement(import_react26.default.Fragment, null, /* @__PURE__ */ import_react26.default.createElement(Icon2, { name: "diff", size: 16, style: titleIconStyle }), tab.title);
+  return tab.kind === gitKind ? /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, null, /* @__PURE__ */ import_react28.default.createElement(GitBranchIcon, { size: 16, style: titleIconStyle }), t("title")) : /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, null, /* @__PURE__ */ import_react28.default.createElement(Icon2, { name: "diff", size: 16, style: titleIconStyle }), tab.title);
 }
 function HeaderButton({ sessionId, useSessions, t, sidebarRight, visibility, shortcutBinding }) {
   const cwd = useSessions ? useSessions((state) => state.byId[sessionId]?.cwd) : true;
-  const open = (0, import_react26.useSyncExternalStore)(visibility.subscribe, () => visibility.isOpen(sessionId), () => false);
-  const shortcut = (0, import_react26.useSyncExternalStore)(shortcutBinding.subscribe, shortcutBinding.get, shortcutBinding.get);
+  const open = (0, import_react28.useSyncExternalStore)(visibility.subscribe, () => visibility.isOpen(sessionId), () => false);
+  const shortcut = (0, import_react28.useSyncExternalStore)(shortcutBinding.subscribe, shortcutBinding.get, shortcutBinding.get);
   if (!cwd) return null;
   const label = t(open ? "hideTitle" : "title");
   const hint = shortcut.display ? `${label} (${shortcut.display})` : label;
-  return /* @__PURE__ */ import_react26.default.createElement(
+  return /* @__PURE__ */ import_react28.default.createElement(
     "button",
     {
       type: "button",
@@ -10954,7 +18133,7 @@ function HeaderButton({ sessionId, useSessions, t, sidebarRight, visibility, sho
       "aria-expanded": open,
       onClick: () => toggleGitSidebar(sidebarRight, sessionId, open)
     },
-    /* @__PURE__ */ import_react26.default.createElement(GitBranchIcon, { size: 16 })
+    /* @__PURE__ */ import_react28.default.createElement(GitBranchIcon, { size: 16 })
   );
 }
 function createShortcutBinding() {
@@ -10996,7 +18175,7 @@ function createShortcutBinding() {
     }
   };
 }
-function apply12(ctx) {
+function apply13(ctx) {
   const changes = new EventTarget();
   const visibility = createGitVisibility();
   const shortcutBinding = createShortcutBinding();
@@ -11064,18 +18243,20 @@ function apply12(ctx) {
 }
 
 // src/modules/project-plugins/client.js
-var client_exports12 = {};
-__export(client_exports12, {
-  apply: () => apply13,
+var client_exports13 = {};
+__export(client_exports13, {
+  apply: () => apply14,
   createSessionClientServices: () => createSessionClientServices,
-  inject: () => inject13
+  inject: () => inject14
 });
-var import_react27 = require("react");
+var import_react29 = require("react");
+var import_react_dom5 = require("react-dom");
 
 // src/modules/project-plugins/client-runtime.js
 var ROUTE = "api/alps-dsh/project-plugins";
 var PACKAGE_ID = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 var MAX_SOURCE_LENGTH = 8 * 1024 * 1024;
+var MAX_CACHED_SOURCES = 32;
 function clientModuleId(id2) {
   return `alps-dsh/project-client/${id2}`;
 }
@@ -11088,7 +18269,8 @@ function descriptorList(payload) {
   }
   const seen = /* @__PURE__ */ new Set();
   const clients = [];
-  if (payload.status === "ready") for (const { id: bundleId, revision: bundleRevision, client } of payload.bundles) {
+  const bundles = payload.bundles.map((bundle) => ({ ...bundle, enabled: bundle?.enabled !== false }));
+  if (payload.status === "ready") for (const { id: bundleId, revision: bundleRevision, enabled, client } of bundles) {
     if (client === void 0) continue;
     if (typeof bundleId !== "string" || !bundleId || typeof bundleRevision !== "string" || !bundleRevision || typeof client?.id !== "string" || !PACKAGE_ID.test(client.id) || typeof client.revision !== "string" || !client.revision || client.platform !== "web" || seen.has(client.id)) throw new Error("Invalid or duplicate project client declaration.");
     for (const field3 of ["inject", "external"]) {
@@ -11097,9 +18279,9 @@ function descriptorList(payload) {
       }
     }
     seen.add(client.id);
-    clients.push({ ...client, bundleId, bundleRevision });
+    if (enabled) clients.push({ ...client, bundleId, bundleRevision });
   }
-  return { ...payload, clients };
+  return { ...payload, bundles, clients };
 }
 function requestProjectClient(fetch2, base, payload, signal) {
   return fetch2(new URL(ROUTE, base), {
@@ -11158,15 +18340,15 @@ function nativePlugin(exports, name2) {
 function orderedClients(clients, errors) {
   const byId = new Map(clients.map((client) => [client.id, client]));
   const visiting = /* @__PURE__ */ new Set();
-  const available = /* @__PURE__ */ new Map();
+  const available2 = /* @__PURE__ */ new Map();
   const ordered = [];
   function visit(client) {
-    if (available.has(client.id)) return available.get(client.id);
+    if (available2.has(client.id)) return available2.get(client.id);
     if (visiting.has(client.id)) {
       const cycle = [...visiting].slice([...visiting].indexOf(client.id));
       const message = `Project client dependency cycle: ${[...cycle, client.id].join(" -> ")}.`;
       for (const id2 of cycle) {
-        available.set(id2, false);
+        available2.set(id2, false);
         errors.push({ id: id2, message });
       }
       return false;
@@ -11177,13 +18359,13 @@ function orderedClients(clients, errors) {
       return dependency && !visit(dependency);
     });
     visiting.delete(client.id);
-    if (available.has(client.id)) return false;
+    if (available2.has(client.id)) return false;
     if (unavailable) {
-      available.set(client.id, false);
+      available2.set(client.id, false);
       errors.push({ id: client.id, message: `Project client dependency ${unavailable} is unavailable.` });
       return false;
     }
-    available.set(client.id, true);
+    available2.set(client.id, true);
     ordered.push(client);
     return true;
   }
@@ -11217,12 +18399,43 @@ function retainStyles(document2, id2, packageId, before) {
     }
   }
 }
-function createProjectClientRuntime({ request: request2, modules, browserWindow, mount, selected, logger }) {
+function sleepAbortable(ms, signal) {
+  if (signal.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+function createProjectClientRuntime({ request: request2, modules, browserWindow, mount, selected, logger, autoWatch = false }) {
   let snapshot = { status: "unavailable" };
   let operation;
   let queue = Promise.resolve();
   let disposed = false;
   const listeners = /* @__PURE__ */ new Set();
+  const sourceCache = /* @__PURE__ */ new Map();
+  function sourceCacheKey(workspaceId, client) {
+    return `${workspaceId}\0${client.bundleId}\0${client.bundleRevision}\0${client.id}\0${client.revision}`;
+  }
+  function readCachedSource(key2) {
+    if (!sourceCache.has(key2)) return void 0;
+    const value = sourceCache.get(key2);
+    sourceCache.delete(key2);
+    sourceCache.set(key2, value);
+    return value;
+  }
+  function writeCachedSource(key2, source) {
+    if (typeof source !== "string" || !source) return;
+    if (sourceCache.has(key2)) sourceCache.delete(key2);
+    else if (sourceCache.size >= MAX_CACHED_SOURCES) sourceCache.delete(sourceCache.keys().next().value);
+    sourceCache.set(key2, source);
+  }
   function publish(next) {
     snapshot = next;
     for (const listener of listeners) void containCleanup(listener, logger);
@@ -11239,9 +18452,38 @@ function createProjectClientRuntime({ request: request2, modules, browserWindow,
     await containCleanup(() => removeStyles(browserWindow.document, record.id, logger), logger);
     await containCleanup(() => modules.invalidate(record.id), logger);
   }
+  function subscribeEvent(owner, bundleId, event, listener) {
+    const key2 = `${bundleId}\0${event}`;
+    let set = owner.listeners.get(key2);
+    if (!set) {
+      set = /* @__PURE__ */ new Set();
+      owner.listeners.set(key2, set);
+    }
+    set.add(listener);
+    let removed = false;
+    return () => {
+      if (removed) return;
+      removed = true;
+      set.delete(listener);
+      if (!set.size && owner.listeners.get(key2) === set) owner.listeners.delete(key2);
+    };
+  }
+  function dispatchEvents(owner, events) {
+    for (const item of events) {
+      if (!item || typeof item.bundleId !== "string" || typeof item.event !== "string") continue;
+      for (const key2 of [`${item.bundleId}\0${item.event}`, `${item.bundleId}\0*`]) {
+        const set = owner.listeners.get(key2);
+        if (!set) continue;
+        for (const fn of [...set]) {
+          void containCleanup(() => fn(item.data, item.event), logger);
+        }
+      }
+    }
+  }
   function retire(owner) {
     if (!owner) return;
     owner.controller.abort();
+    owner.listeners?.clear();
     for (const record of owner.records) void withdraw(record);
     const cleanup = async () => {
       for (const record of [...owner.records].reverse()) await disposeRecord(record);
@@ -11258,7 +18500,7 @@ function createProjectClientRuntime({ request: request2, modules, browserWindow,
       return queue;
     }
     const controller = new AbortController();
-    const owner = { sessionId, controller, signal: controller.signal, records: [] };
+    const owner = { sessionId, controller, signal: controller.signal, records: [], listeners: /* @__PURE__ */ new Map() };
     operation = owner;
     const active = () => current(owner);
     publish({ status: "loading", sessionId });
@@ -11268,14 +18510,24 @@ function createProjectClientRuntime({ request: request2, modules, browserWindow,
       if (!active()) return;
       const errors = [];
       const clients = orderedClients(list.clients, errors);
-      const sources = await Promise.allSettled(clients.map((client) => Promise.resolve().then(() => request2({
-        action: "source",
-        sessionId,
-        bundleId: client.bundleId,
-        revision: client.bundleRevision,
-        clientId: client.id,
-        clientRevision: client.revision
-      }, signal))));
+      const sources = await Promise.allSettled(clients.map((client) => {
+        const cacheKey = sourceCacheKey(list.workspaceId, client);
+        if (action !== "reload") {
+          const cached = readCachedSource(cacheKey);
+          if (cached !== void 0) return Promise.resolve({ source: cached });
+        }
+        return Promise.resolve().then(() => request2({
+          action: "source",
+          sessionId,
+          bundleId: client.bundleId,
+          revision: client.bundleRevision,
+          clientId: client.id,
+          clientRevision: client.revision
+        }, signal)).then((response) => {
+          writeCachedSource(cacheKey, response?.source);
+          return response;
+        });
+      }));
       if (!active()) return;
       const requestedIds = new Map(list.clients.map((client) => [client.id, clientModuleId(client.id)]));
       const valid = /* @__PURE__ */ new Set();
@@ -11328,7 +18580,13 @@ function createProjectClientRuntime({ request: request2, modules, browserWindow,
             }
             const exports = await modules.import(id2);
             if (!active()) return;
-            record.lease = mount(nativePlugin(exports, client.id), { active, sessionId, client });
+            record.lease = mount(nativePlugin(exports, client.id), {
+              active,
+              sessionId,
+              client,
+              signal,
+              onEvent: (event, fn) => subscribeEvent(owner, client.bundleId, event, fn)
+            });
             await record.lease.ready;
             if (!active()) return;
           } catch (error) {
@@ -11337,7 +18595,12 @@ function createProjectClientRuntime({ request: request2, modules, browserWindow,
             errors.push({ id: client.id, message: errorMessage(error) });
           }
         }
-        if (active()) publish({ ...list, sessionId, errors });
+        if (active()) {
+          publish({ ...list, sessionId, errors });
+          if (autoWatch && typeof list.stateRev === "string") {
+            void watchLoop(owner, sessionId, list.stateRev, list.eventSeq ?? 0);
+          }
+        }
       };
       const run = queue.then(result);
       queue = run.catch(() => {
@@ -11346,6 +18609,31 @@ function createProjectClientRuntime({ request: request2, modules, browserWindow,
     })().catch((error) => {
       if (active()) publish({ status: "error", sessionId, message: errorMessage(error) });
     });
+  }
+  async function watchLoop(owner, sessionId, watchedRev, initialEventSeq = 0) {
+    const active = () => current(owner);
+    let eventSeq = typeof initialEventSeq === "number" ? initialEventSeq : 0;
+    while (active()) {
+      try {
+        const update = await request2({ action: "watch", sessionId, since: watchedRev, eventSeq }, owner.signal);
+        if (!active()) return;
+        if (Array.isArray(update?.events) && update.events.length) {
+          eventSeq = typeof update.eventSeq === "number" ? update.eventSeq : Math.max(eventSeq, ...update.events.map((item) => item?.seq ?? 0));
+          if (!update.changed || update.stateRev === watchedRev) {
+            dispatchEvents(owner, update.events);
+          }
+        } else if (typeof update?.eventSeq === "number" && update.eventSeq > eventSeq) {
+          eventSeq = update.eventSeq;
+        }
+        if (update?.changed && update.stateRev !== watchedRev) {
+          void start2(sessionId, "list");
+          return;
+        }
+      } catch {
+        if (!active()) return;
+        await sleepAbortable(1500, owner.signal);
+      }
+    }
   }
   function syncSelection() {
     const sessionId = selected.getSnapshot();
@@ -11362,6 +18650,14 @@ function createProjectClientRuntime({ request: request2, modules, browserWindow,
     refresh(observed) {
       if (snapshot === observed) return start2(observed.sessionId, "reload");
     },
+    async toggle(bundleId, enabled) {
+      const sessionId = selected.getSnapshot();
+      if (!sessionId || disposed) return;
+      await request2({ action: "toggle", sessionId, bundleId, enabled: Boolean(enabled) });
+      if (!disposed && selected.getSnapshot() === sessionId) {
+        return start2(sessionId, "list");
+      }
+    },
     dispose() {
       if (disposed) return queue;
       disposed = true;
@@ -11369,6 +18665,7 @@ function createProjectClientRuntime({ request: request2, modules, browserWindow,
       retire(operation);
       operation = void 0;
       listeners.clear();
+      sourceCache.clear();
       return queue;
     }
   };
@@ -11376,15 +18673,128 @@ function createProjectClientRuntime({ request: request2, modules, browserWindow,
 
 // src/modules/project-plugins/client.js
 var GUIDE_ACTIONS = "sidebar.right.tab.guide.actions";
+var HEADER_ACTIONS2 = "conversation.session.header.actions";
 var LOCALE = "alpsProjectPlugins";
-var SCOPED_SERVICES = ["sidebarRightTabs", "sidebarRight", "slots"];
-var SESSION_SLOTS = /* @__PURE__ */ new Set([
+var SESSION_SCOPED_SLOTS = /* @__PURE__ */ new Set([
+  // Right sidebar & deliverables
   "sidebar.right.pane.tab",
   "sidebar.right.pane.tab.title",
   "sidebar.right.tab.guide.entry",
-  "sidebar.right.tab.menu.item"
+  "sidebar.right.tab.menu.item",
+  "sidebar.right.tab.files.actions",
+  "sidebar.right.tab.document",
+  "sidebar.right.tab.document.actions",
+  "sidebar.right.tab.document.action",
+  "deliverables.file.actions",
+  "deliverables.review.file.actions",
+  // Session header & panel
+  "conversation.session.header.actions",
+  "conversation.session.header.utilities",
+  "conversation.session.panel.activity.icon",
+  "conversation.session.panel.section",
+  "conversation.session.panel.section.actions",
+  "conversation.session.panel.environment.row",
+  "conversation.session.panel.activity.item.content",
+  "conversation.session.panel.activity.item.details",
+  "conversation.session.panel.activity.item.actions",
+  "conversation.session.panel.activity.item.status",
+  // Composer & input
+  "conversation.input.left",
+  "conversation.input.right",
+  "conversation.input.overlay",
+  "conversation.input.dock",
+  "conversation.composer.dock",
+  "conversation.input.model.options",
+  "conversation.input.model.pane",
+  "conversation.input.placeholder",
+  "conversation.hero.options",
+  "conversation.plan-review.actions",
+  // Chat & toolviews
+  "tool.call.toolview",
+  "conversation.chat.node",
+  "conversation.chat.commandview",
+  "conversation.chat.turnTail",
+  "conversation.chat.assistant-actions",
+  "conversation.chat.user-actions",
+  "conversation.chat.selection-actions",
+  "conversation.chat.markdown.fence"
 ]);
-var inject13 = ["modules", "slots", "sidebarRight", "sidebarRightTabs", "locale"];
+var FOREGROUND_ROOT_SLOTS = /* @__PURE__ */ new Set([
+  "shell.overlay",
+  "sidebar.right.tab.guide.actions",
+  "conversation.session.header.views.actions",
+  "contextMenu.icon"
+]);
+var BUILTIN_TOOLVIEW_KEYS = /* @__PURE__ */ new Set([
+  "apply_patch",
+  "ask_user_question",
+  "bash",
+  "pwsh",
+  "edit",
+  "write",
+  "read",
+  "read_image",
+  "glob",
+  "grep",
+  "skill",
+  "subagent",
+  "subagent_fork",
+  "wait_agent",
+  "list_agents",
+  "list_subagent_models",
+  "interrupt_agent",
+  "send_message",
+  "session_send_message",
+  "session_search",
+  "session_trace",
+  "session_event_read",
+  "session_event_search",
+  "session_event_trace",
+  "todo_write",
+  "web_search",
+  "web_fetch",
+  "workflow",
+  "ralph",
+  "present",
+  "cua",
+  "cua_run_code",
+  "run_code",
+  "cordis_inspect",
+  "cordis_inspect_list",
+  "cordis_inspect_query",
+  "cordis_inspect_self",
+  "cordis_run",
+  "cordis_define",
+  "cordis_stop",
+  "cordis_undefine",
+  "lsp",
+  "terminal_open",
+  "terminal_read",
+  "terminal_list",
+  "terminal_signal",
+  "terminal_close",
+  "job_list",
+  "job_output",
+  "job_kill",
+  "create_goal",
+  "get_goal",
+  "update_goal",
+  "spawn_teammate",
+  "team_task_create",
+  "team_task_get",
+  "team_task_update",
+  "team_task_list",
+  "generate_image",
+  "generate_images",
+  "edit_image",
+  "document_render",
+  "document_convert",
+  "document_recalculate",
+  "office_render",
+  "office_convert",
+  "office_recalculate"
+]);
+var inject14 = ["modules", "slots", "sidebarRight", "sidebarRightTabs", "locale"];
 function withMethods(service, overrides) {
   return new Proxy(service, {
     get(target, key2) {
@@ -11394,7 +18804,23 @@ function withMethods(service, overrides) {
     }
   });
 }
-function createSessionClientServices({ sidebarRightTabs, sidebarRight, slots }, owner) {
+function mergeSignals(ownerSignal, callerSignal) {
+  if (!ownerSignal) return callerSignal;
+  if (!callerSignal) return ownerSignal;
+  if (typeof AbortSignal?.any === "function") return AbortSignal.any([ownerSignal, callerSignal]);
+  const controller = new AbortController();
+  const onAbort = () => controller.abort();
+  if (ownerSignal.aborted || callerSignal.aborted) controller.abort();
+  else {
+    ownerSignal.addEventListener("abort", onAbort, { once: true });
+    callerSignal.addEventListener("abort", onAbort, { once: true });
+  }
+  return controller.signal;
+}
+function isAllowedSlot(slot4) {
+  return SESSION_SCOPED_SLOTS.has(slot4) || FOREGROUND_ROOT_SLOTS.has(slot4);
+}
+function createSessionClientServices({ sidebarRightTabs, sidebarRight, slots, locale: locale3, shortcuts, contextMenus, theme, layout, uiConversation }, owner, transport) {
   const registrations = /* @__PURE__ */ new Set();
   function own(dispose) {
     const remove = () => {
@@ -11413,7 +18839,53 @@ function createSessionClientServices({ sidebarRightTabs, sidebarRight, slots }, 
   const checkKind = (kind) => {
     if (sidebarRightTabs.get(kind)) throw new Error(`A tab kind named ${kind} is already active in this page.`);
   };
-  return {
+  const readAsset = guard((path, options = {}) => {
+    if (!transport?.request) throw new Error("Project plug-in transport is unavailable.");
+    if (!owner.client?.bundleId || !owner.client?.bundleRevision) {
+      throw new Error("Project plug-in bundle identity is unavailable.");
+    }
+    return transport.request({
+      action: "asset",
+      sessionId: owner.sessionId,
+      bundleId: owner.client.bundleId,
+      revision: owner.client.bundleRevision,
+      path
+    }, mergeSignals(owner.signal, options?.signal));
+  });
+  const projectPlugin = Object.freeze({
+    sessionId: owner.sessionId,
+    bundleId: owner.client?.bundleId,
+    packageName: owner.client?.id,
+    revision: owner.client?.bundleRevision,
+    call: guard(async (method, params, options = {}) => {
+      if (!transport?.request) throw new Error("Project plug-in transport is unavailable.");
+      if (!owner.client?.bundleId) throw new Error("Project plug-in bundle identity is unavailable.");
+      const payload = {
+        action: "call",
+        sessionId: owner.sessionId,
+        bundleId: owner.client.bundleId,
+        method,
+        ...params !== void 0 ? { params } : {}
+      };
+      const response = await transport.request(payload, mergeSignals(owner.signal, options?.signal));
+      return response?.result;
+    }),
+    readAsset,
+    assetUrl: guard(async (path, options = {}) => {
+      const asset = await readAsset(path, options);
+      if (asset?.encoding === "base64") return `data:${asset.mimeType};base64,${asset.data}`;
+      return `data:${asset.mimeType};charset=utf-8,${encodeURIComponent(asset?.data ?? "")}`;
+    }),
+    on: guard((event, listener) => {
+      if (typeof event !== "string" || !event || typeof listener !== "function") {
+        throw new Error("Expected an event name and listener function.");
+      }
+      if (typeof owner.onEvent !== "function") return () => {
+      };
+      return own(owner.onEvent(event, listener));
+    })
+  });
+  const services = {
     sidebarRightTabs: withMethods(sidebarRightTabs, {
       register: guard((definition) => {
         checkKind(definition.kind);
@@ -11457,7 +18929,7 @@ function createSessionClientServices({ sidebarRightTabs, sidebarRight, slots }, 
     )),
     slots: withMethods(slots, {
       inject: guard((slot4, install2) => {
-        if (!SESSION_SLOTS.has(slot4)) throw new Error(`Project plug-ins cannot inject ${slot4} in this Client version.`);
+        if (!isAllowedSlot(slot4)) throw new Error(`Project plug-ins cannot inject ${slot4} in this Client version.`);
         const guarded = Object.prototype.toString.call(install2) === "[object GeneratorFunction]" ? function* () {
           if (owner.active()) yield* install2();
         } : () => owner.active() ? install2() : () => {
@@ -11465,27 +18937,111 @@ function createSessionClientServices({ sidebarRightTabs, sidebarRight, slots }, 
         return own(slots.inject(slot4, guarded));
       }),
       register: guard((options, Component) => {
-        if (!SESSION_SLOTS.has(options.name)) throw new Error(`Project plug-ins cannot register ${options.name} in this Client version.`);
-        function SessionOwnedComponent(props) {
-          return owner.active() && props.sessionId === owner.sessionId ? (0, import_react27.createElement)(Component, props) : null;
+        if (!isAllowedSlot(options?.name)) throw new Error(`Project plug-ins cannot register ${options?.name} in this Client version.`);
+        if (options.name === "tool.call.toolview" && BUILTIN_TOOLVIEW_KEYS.has(options.key)) {
+          throw new Error(`Project plug-ins cannot override built-in tool view "${options.key}".`);
         }
-        return own(slots.register(options, SessionOwnedComponent));
+        const wrappedOptions = typeof options.select === "function" ? {
+          ...options,
+          select: (ownerProps, ...rest) => owner.active() && (!ownerProps?.sessionId || ownerProps.sessionId === owner.sessionId) ? options.select(ownerProps, ...rest) : null
+        } : options;
+        if (Component === void 0) return own(slots.register(wrappedOptions));
+        if (FOREGROUND_ROOT_SLOTS.has(options.name)) {
+          let ForegroundOwnedComponent = function(props) {
+            return owner.active() ? (0, import_react29.createElement)(Component, props?.sessionId ? props : { ...props, sessionId: owner.sessionId }) : null;
+          };
+          return own(slots.register(wrappedOptions, ForegroundOwnedComponent));
+        }
+        function SessionOwnedComponent(props) {
+          return owner.active() && props.sessionId === owner.sessionId ? (0, import_react29.createElement)(Component, props) : null;
+        }
+        return own(slots.register(wrappedOptions, SessionOwnedComponent));
       })
     }),
+    projectPlugin,
+    ...locale3 ? {
+      locale: withMethods(locale3, {
+        register: guard((...args) => own(locale3.register(...args)))
+      })
+    } : {},
+    ...shortcuts ? {
+      shortcuts: withMethods(shortcuts, {
+        register: guard((command) => own(shortcuts.register({
+          ...command,
+          resolve: (contextArg) => owner.active() ? command.resolve(contextArg) : { status: "blocked", reason: "This project plug-in session is not active." }
+        })))
+      })
+    } : {},
+    ...contextMenus ? {
+      contextMenus: withMethods(contextMenus, {
+        register: guard((contribution) => own(contextMenus.register({
+          ...contribution,
+          resolve: (target, ...rest) => {
+            if (!owner.active()) return [];
+            if (target?.sessionId && target.sessionId !== owner.sessionId) return [];
+            return contribution.resolve(target, ...rest);
+          }
+        }))),
+        notify: guard((...args) => contextMenus.notify(...args))
+      })
+    } : {},
+    ...theme ? {
+      theme: withMethods(theme, {
+        overrideTokens: guard((source, tokens) => own(theme.overrideTokens(
+          `alps-project:${owner.client?.id ?? "plugin"}:${source}`,
+          tokens
+        ))),
+        register: guard((definition) => own(theme.register(definition))),
+        setTheme: () => {
+          throw new Error("Project plug-ins cannot change global theme preferences; use theme.overrideTokens().");
+        },
+        setFontSize: () => {
+          throw new Error("Project plug-ins cannot change global font preferences.");
+        }
+      })
+    } : {},
+    ...layout ? {
+      layout: withMethods(layout, {
+        openRightbar: guard((...args) => layout.openRightbar(...args)),
+        closeRightbar: guard((...args) => layout.closeRightbar(...args)),
+        toggleSidebar: guard((...args) => layout.toggleSidebar(...args)),
+        selectPanel: guard((...args) => layout.selectPanel(...args))
+      })
+    } : {},
+    ...uiConversation ? {
+      uiConversation: withMethods(uiConversation, Object.fromEntries(
+        ["events", "views", "groups", "userText", "interactions"].filter((key2) => uiConversation[key2] && typeof uiConversation[key2].register === "function").map((key2) => [key2, withMethods(uiConversation[key2], {
+          register: guard((...args) => own(uiConversation[key2].register(...args)))
+        })])
+      ))
+    } : {},
     withdraw() {
       return Promise.all([...registrations].reverse().map((dispose) => containCleanup(dispose, (error) => console.error("Project plug-in registration cleanup failed", error))));
     }
   };
+  return services;
 }
-function mountWithNativeContext(ctx, plugin, owner) {
-  const services = createSessionClientServices(ctx, owner);
-  const isolated = SCOPED_SERVICES.reduce((scope2, name2) => scope2.isolate(name2), ctx);
+function mountWithNativeContext(ctx, plugin, owner, transport) {
+  const optService = (name2) => typeof ctx.get === "function" ? ctx.get(name2) : ctx[name2];
+  const services = createSessionClientServices({
+    sidebarRightTabs: ctx.sidebarRightTabs,
+    sidebarRight: ctx.sidebarRight,
+    slots: ctx.slots,
+    locale: optService("locale"),
+    shortcuts: optService("shortcuts"),
+    contextMenus: optService("contextMenus"),
+    theme: optService("theme"),
+    layout: optService("layout"),
+    uiConversation: optService("uiConversation")
+  }, owner, transport);
+  const provideNames = Object.keys(services).filter((name2) => name2 !== "withdraw");
+  const isolated = provideNames.reduce((scope2, name2) => scope2.isolate(name2), ctx);
   const { withdraw } = services;
   let child;
   const scope = isolated.plugin({
     name: `alps-dsh/project-client-scope/${owner.client.id}`,
     apply(scoped) {
-      for (const name2 of SCOPED_SERVICES) scoped.provide(name2, services[name2]);
+      for (const name2 of provideNames) scoped.provide(name2, services[name2]);
       child = scoped.plugin(plugin);
     }
   });
@@ -11503,38 +19059,105 @@ function mountWithNativeContext(ctx, plugin, owner) {
 }
 var dictionaries2 = {
   zh: {
+    title: "\u9879\u76EE\u7EA7\u63D2\u4EF6",
     refresh: "\u91CD\u65B0\u52A0\u8F7D\u9879\u76EE\u63D2\u4EF6",
+    reload: "\u91CD\u65B0\u52A0\u8F7D",
+    hotReload: "\u81EA\u52A8\u70ED\u91CD\u8F7D",
     loading: "\u6B63\u5728\u52A0\u8F7D\u9879\u76EE\u63D2\u4EF6\u2026",
-    error: "\u9879\u76EE\u63D2\u4EF6\u52A0\u8F7D\u5931\u8D25"
+    error: "\u9879\u76EE\u63D2\u4EF6\u52A0\u8F7D\u5931\u8D25",
+    toggleOn: "\u542F\u7528\u9879\u76EE\u63D2\u4EF6",
+    toggleOff: "\u505C\u7528\u9879\u76EE\u63D2\u4EF6",
+    empty: "\u5F53\u524D\u5DE5\u4F5C\u533A\u6CA1\u6709\u68C0\u6D4B\u5230\u9879\u76EE\u63D2\u4EF6",
+    hostBadge: "Host",
+    clientBadge: "Client"
   },
   en: {
+    title: "Project plug-ins",
     refresh: "Reload project plug-ins",
+    reload: "Reload",
+    hotReload: "Hot reload",
     loading: "Loading project plug-ins\u2026",
-    error: "Could not load project plug-ins"
+    error: "Could not load project plug-ins",
+    toggleOn: "Enable project plug-in",
+    toggleOff: "Disable project plug-in",
+    empty: "No project plug-ins detected in this workspace",
+    hostBadge: "Host",
+    clientBadge: "Client"
   }
 };
-function apply13(ctx) {
+function resolveLang(localeService) {
+  const raw = localeService?.getSnapshot?.()?.locale ?? localeService?.getLocale?.()?.locale ?? "";
+  return String(raw).toLowerCase().startsWith("zh") ? "zh" : "en";
+}
+function localizedText(bundle, field3, lang) {
+  const primary = bundle.locales?.[lang]?.[field3];
+  if (primary) return primary;
+  const fallback = bundle.locales?.[lang === "zh" ? "en" : "zh"]?.[field3];
+  if (fallback) return fallback;
+  return bundle[field3];
+}
+function PlugIcon() {
+  return (0, import_react29.createElement)(
+    "svg",
+    {
+      width: 14,
+      height: 14,
+      viewBox: "0 0 16 16",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: 1.4,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": true
+    },
+    (0, import_react29.createElement)("path", { d: "M6 2.5v3M10 2.5v3" }),
+    (0, import_react29.createElement)("path", { d: "M4.5 5.5h7v2a3.5 3.5 0 0 1-7 0v-2Z" }),
+    (0, import_react29.createElement)("path", { d: "M8 11v2.5" })
+  );
+}
+function badgeStyle(accent = false) {
+  return {
+    fontSize: 10,
+    lineHeight: "14px",
+    padding: "1px 5px",
+    borderRadius: 4,
+    border: `1px solid ${accent ? "var(--dsw-alias-brand-primary, var(--dsw-alias-border-l2))" : "var(--dsw-alias-border-l2)"}`,
+    color: accent ? "var(--dsw-alias-brand-primary, var(--dsw-alias-label-secondary))" : "var(--dsw-alias-label-secondary)",
+    background: "transparent",
+    whiteSpace: "nowrap"
+  };
+}
+function apply14(ctx) {
   const browserWindow = globalThis.window;
   if (!browserWindow?.document || !browserWindow.__ModuleLoader__) return;
   const selected = ctx.sidebarRight.mounted;
+  const transport = {
+    request: (payload, signal) => requestProjectClient(
+      browserWindow.fetch.bind(browserWindow),
+      browserWindow.document.baseURI,
+      payload,
+      signal
+    )
+  };
   const runtime = createProjectClientRuntime({
-    request: (payload, signal) => requestProjectClient(browserWindow.fetch.bind(browserWindow), browserWindow.document.baseURI, payload, signal),
+    request: transport.request,
     modules: ctx.modules,
     browserWindow,
     selected,
-    mount: (plugin, owner) => mountWithNativeContext(ctx, plugin, owner),
+    autoWatch: true,
+    mount: (plugin, owner) => mountWithNativeContext(ctx, plugin, owner, transport),
     logger: (error) => console.error("Project plug-in client:", error)
   });
   ctx.effect(() => () => runtime.dispose(), "project plug-ins: native Client lifecycle");
   ctx.effect(() => ctx.locale.register(LOCALE, dictionaries2), "project plug-ins: locale");
   function ProjectPlugInActions({ onDismiss, t }) {
-    const snapshot = (0, import_react27.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
+    const snapshot = (0, import_react29.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
     if (!snapshot.sessionId || snapshot.sessionId !== selected.getSnapshot()) return null;
     const reload = () => {
       void runtime.refresh(snapshot);
       onDismiss();
     };
-    const button3 = (0, import_react27.createElement)("button", {
+    const button3 = (0, import_react29.createElement)("button", {
       type: "button",
       role: "menuitem",
       onClick: reload,
@@ -11549,16 +19172,312 @@ function apply13(ctx) {
         font: "inherit"
       }
     }, t("refresh"));
-    if (snapshot.status === "loading") return (0, import_react27.createElement)("span", { role: "status" }, t("loading"));
+    if (snapshot.status === "loading") return (0, import_react29.createElement)("span", { role: "status" }, t("loading"));
     const errors = snapshot.errors ?? [];
     if (snapshot.status === "unavailable") return null;
-    return (0, import_react27.createElement)(
+    return (0, import_react29.createElement)(
       "div",
       null,
-      snapshot.message && (0, import_react27.createElement)("div", { role: "status" }, snapshot.message),
-      snapshot.status === "error" && !snapshot.message && (0, import_react27.createElement)("div", { role: "status" }, t("error")),
-      ...errors.map((error) => (0, import_react27.createElement)("div", { key: error.id, role: "status" }, `${error.id} \xB7 ${error.message}`)),
+      snapshot.message && (0, import_react29.createElement)("div", { role: "status" }, snapshot.message),
+      snapshot.status === "error" && !snapshot.message && (0, import_react29.createElement)("div", { role: "status" }, t("error")),
+      ...errors.map((error) => (0, import_react29.createElement)("div", { key: error.id, role: "status" }, `${error.id} \xB7 ${error.message}`)),
       button3
+    );
+  }
+  function ProjectPluginsHeaderAction({ sessionId, t }) {
+    const snapshot = (0, import_react29.useSyncExternalStore)(runtime.subscribe, runtime.getSnapshot);
+    const [open, setOpen] = (0, import_react29.useState)(false);
+    const [position, setPosition] = (0, import_react29.useState)(null);
+    const [busyId, setBusyId] = (0, import_react29.useState)(null);
+    const [toggleError, setToggleError] = (0, import_react29.useState)(null);
+    const buttonRef = (0, import_react29.useRef)(null);
+    const popoverRef = (0, import_react29.useRef)(null);
+    (0, import_react29.useEffect)(() => {
+      setOpen(false);
+      setToggleError(null);
+    }, [sessionId]);
+    (0, import_react29.useEffect)(() => {
+      if (!open) return;
+      const updatePosition = () => {
+        const rect2 = buttonRef.current?.getBoundingClientRect();
+        if (!rect2) return;
+        const vw = browserWindow.innerWidth || 1024;
+        const vh = browserWindow.innerHeight || 768;
+        const width = Math.min(360, Math.max(240, vw - 16));
+        const left = Math.max(8, Math.min(rect2.right - width, vw - width - 8));
+        const top = Math.min(rect2.bottom + 6, Math.max(8, vh - 120));
+        const maxHeight = Math.max(160, vh - top - 12);
+        setPosition({ left, top, width, maxHeight });
+      };
+      updatePosition();
+      const onKeyDown = (event) => {
+        if (event.key === "Escape") setOpen(false);
+      };
+      const onMouseDown = (event) => {
+        const target = event.target;
+        if (popoverRef.current?.contains(target) || buttonRef.current?.contains(target)) return;
+        setOpen(false);
+      };
+      browserWindow.addEventListener("keydown", onKeyDown);
+      browserWindow.addEventListener("mousedown", onMouseDown);
+      browserWindow.addEventListener("resize", updatePosition);
+      return () => {
+        browserWindow.removeEventListener("keydown", onKeyDown);
+        browserWindow.removeEventListener("mousedown", onMouseDown);
+        browserWindow.removeEventListener("resize", updatePosition);
+      };
+    }, [open]);
+    if (!sessionId || sessionId !== selected.getSnapshot()) return null;
+    const bundles = snapshot.bundles ?? [];
+    const errors = snapshot.errors ?? [];
+    const hasError = snapshot.status === "error" || Boolean(snapshot.message) || errors.length > 0;
+    if (snapshot.status === "unavailable") return null;
+    if (snapshot.status === "ready" && bundles.length === 0 && !hasError) return null;
+    if (snapshot.status === "loading" && bundles.length === 0 && !hasError) return null;
+    const enabledCount = bundles.filter((bundle) => bundle.enabled !== false).length;
+    const countLabel = enabledCount === bundles.length ? String(enabledCount) : `${enabledCount}/${bundles.length}`;
+    const lang = resolveLang(ctx.locale);
+    const errorById = new Map(errors.map((error) => [error.id, error.message]));
+    const handleToggle = async (bundle) => {
+      if (busyId) return;
+      setBusyId(bundle.id);
+      setToggleError(null);
+      try {
+        await runtime.toggle(bundle.id, bundle.enabled === false);
+      } catch (error) {
+        setToggleError(error instanceof Error ? error.message : String(error));
+      } finally {
+        setBusyId(null);
+      }
+    };
+    const popover = open && position && (0, import_react_dom5.createPortal)(
+      (0, import_react29.createElement)(
+        "div",
+        {
+          ref: popoverRef,
+          role: "dialog",
+          "aria-label": t("title"),
+          style: {
+            position: "fixed",
+            top: position.top,
+            left: position.left,
+            width: position.width,
+            maxHeight: position.maxHeight,
+            overflowY: "auto",
+            zIndex: 1e3,
+            borderRadius: 10,
+            border: "1px solid var(--dsw-alias-border-l2)",
+            background: "var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-base))",
+            boxShadow: "0 8px 28px rgba(0, 0, 0, 0.24)",
+            color: "var(--dsw-alias-label-primary)",
+            padding: 12,
+            fontSize: 12,
+            lineHeight: "18px"
+          }
+        },
+        (0, import_react29.createElement)(
+          "div",
+          {
+            style: {
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              paddingBottom: 10,
+              marginBottom: 10,
+              borderBottom: "1px solid var(--dsw-alias-border-l1, var(--dsw-alias-border-l2))"
+            }
+          },
+          (0, import_react29.createElement)(
+            "div",
+            { style: { display: "flex", alignItems: "center", gap: 6, minWidth: 0 } },
+            (0, import_react29.createElement)(PlugIcon),
+            (0, import_react29.createElement)("span", { style: { fontWeight: 600, fontSize: 13 } }, t("title")),
+            (0, import_react29.createElement)("span", { style: badgeStyle(true) }, t("hotReload"))
+          ),
+          (0, import_react29.createElement)("button", {
+            type: "button",
+            onClick: () => {
+              setToggleError(null);
+              void runtime.refresh(snapshot);
+            },
+            style: {
+              border: "1px solid var(--dsw-alias-border-l2)",
+              background: "var(--dsw-alias-bg-layer-1, transparent)",
+              color: "var(--dsw-alias-label-primary)",
+              borderRadius: 6,
+              padding: "3px 8px",
+              font: "inherit",
+              fontSize: 11,
+              cursor: "pointer",
+              whiteSpace: "nowrap"
+            }
+          }, t("reload"))
+        ),
+        (snapshot.message || snapshot.status === "error") && (0, import_react29.createElement)("div", {
+          role: "alert",
+          style: {
+            padding: "8px 10px",
+            marginBottom: 10,
+            borderRadius: 6,
+            border: "1px solid var(--dsw-alias-state-error-primary, var(--dsw-alias-border-l2))",
+            background: "var(--dsw-alias-bg-layer-1, transparent)",
+            color: "var(--dsw-alias-state-error-primary, var(--dsw-alias-label-primary))",
+            whiteSpace: "pre-wrap",
+            wordBreak: "break-word",
+            fontSize: 11
+          }
+        }, snapshot.message || t("error")),
+        toggleError && (0, import_react29.createElement)("div", {
+          role: "alert",
+          style: {
+            padding: "6px 10px",
+            marginBottom: 10,
+            borderRadius: 6,
+            border: "1px solid var(--dsw-alias-state-error-primary, var(--dsw-alias-border-l2))",
+            color: "var(--dsw-alias-state-error-primary, var(--dsw-alias-label-primary))",
+            fontSize: 11
+          }
+        }, toggleError),
+        bundles.length === 0 ? (0, import_react29.createElement)("div", { style: { color: "var(--dsw-alias-label-secondary)", padding: "6px 2px" } }, t("empty")) : (0, import_react29.createElement)(
+          "div",
+          { style: { display: "flex", flexDirection: "column", gap: 8 } },
+          ...bundles.map((bundle) => {
+            const enabled = bundle.enabled !== false;
+            const title = localizedText(bundle, "title", lang) || bundle.name;
+            const description = localizedText(bundle, "description", lang);
+            const clientError = errorById.get(bundle.client?.id ?? bundle.name);
+            const hasHost = bundle.hasHost ?? false;
+            const hasClient = bundle.hasClient ?? Boolean(bundle.client);
+            return (0, import_react29.createElement)(
+              "div",
+              {
+                key: bundle.id,
+                style: {
+                  display: "flex",
+                  alignItems: "flex-start",
+                  justifyContent: "space-between",
+                  gap: 10,
+                  padding: "8px 10px",
+                  borderRadius: 8,
+                  border: "1px solid var(--dsw-alias-border-l2)",
+                  background: "var(--dsw-alias-bg-layer-1, transparent)",
+                  opacity: enabled ? 1 : 0.72
+                }
+              },
+              (0, import_react29.createElement)(
+                "div",
+                { style: { minWidth: 0, flex: 1 } },
+                (0, import_react29.createElement)(
+                  "div",
+                  { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6 } },
+                  (0, import_react29.createElement)("span", { style: { fontWeight: 600, color: "var(--dsw-alias-label-primary)", wordBreak: "break-word" } }, title),
+                  bundle.version && (0, import_react29.createElement)("span", { style: { fontSize: 11, color: "var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary))" } }, `v${bundle.version}`),
+                  hasHost && (0, import_react29.createElement)("span", { style: badgeStyle(false) }, t("hostBadge")),
+                  hasClient && (0, import_react29.createElement)("span", { style: badgeStyle(false) }, t("clientBadge"))
+                ),
+                title !== bundle.name && (0, import_react29.createElement)("div", {
+                  style: { fontSize: 11, color: "var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary))", marginTop: 1 }
+                }, bundle.name),
+                description && (0, import_react29.createElement)("div", {
+                  style: { fontSize: 11, color: "var(--dsw-alias-label-secondary)", marginTop: 4, wordBreak: "break-word" }
+                }, description),
+                clientError && (0, import_react29.createElement)("div", {
+                  role: "status",
+                  style: {
+                    fontSize: 11,
+                    color: "var(--dsw-alias-state-error-primary, var(--dsw-alias-label-primary))",
+                    marginTop: 4,
+                    wordBreak: "break-word"
+                  }
+                }, clientError)
+              ),
+              (0, import_react29.createElement)(
+                "button",
+                {
+                  type: "button",
+                  role: "switch",
+                  "aria-checked": enabled,
+                  "aria-label": `${enabled ? t("toggleOff") : t("toggleOn")}: ${title}`,
+                  disabled: busyId === bundle.id,
+                  onClick: () => {
+                    void handleToggle(bundle);
+                  },
+                  style: {
+                    position: "relative",
+                    flexShrink: 0,
+                    width: 32,
+                    height: 18,
+                    padding: 2,
+                    marginTop: 2,
+                    borderRadius: 9,
+                    border: "1px solid var(--dsw-alias-border-l2)",
+                    background: enabled ? "var(--dsw-alias-brand-primary, var(--dsw-alias-label-primary))" : "var(--dsw-alias-bg-layer-2, transparent)",
+                    cursor: busyId === bundle.id ? "wait" : "pointer",
+                    transition: "background 120ms ease"
+                  }
+                },
+                (0, import_react29.createElement)("span", {
+                  style: {
+                    display: "block",
+                    width: 12,
+                    height: 12,
+                    borderRadius: "50%",
+                    background: "var(--dsw-alias-bg-base, #fff)",
+                    transform: enabled ? "translateX(14px)" : "translateX(0)",
+                    transition: "transform 120ms ease"
+                  }
+                })
+              )
+            );
+          })
+        )
+      ),
+      browserWindow.document.body
+    );
+    return (0, import_react29.createElement)(
+      "div",
+      { style: { display: "inline-flex", alignItems: "center" } },
+      (0, import_react29.createElement)(
+        "button",
+        {
+          ref: buttonRef,
+          type: "button",
+          "aria-haspopup": "dialog",
+          "aria-expanded": open,
+          "aria-label": t("title"),
+          title: t("title"),
+          onClick: () => setOpen((value) => !value),
+          style: {
+            position: "relative",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 5,
+            height: 26,
+            padding: "0 8px",
+            borderRadius: 6,
+            border: "1px solid var(--dsw-alias-border-l2)",
+            background: open ? "var(--dsw-alias-bg-layer-2, transparent)" : "transparent",
+            color: "var(--dsw-alias-label-primary)",
+            font: "inherit",
+            fontSize: 12,
+            cursor: "pointer",
+            whiteSpace: "nowrap"
+          }
+        },
+        (0, import_react29.createElement)(PlugIcon),
+        (0, import_react29.createElement)("span", null, countLabel),
+        hasError && (0, import_react29.createElement)("span", {
+          "aria-hidden": true,
+          style: {
+            width: 6,
+            height: 6,
+            borderRadius: "50%",
+            background: "var(--dsw-alias-state-error-primary, #e5484d)"
+          }
+        })
+      ),
+      popover
     );
   }
   ctx.effect(() => ctx.slots.inject(GUIDE_ACTIONS, () => ctx.slots.register({
@@ -11566,15 +19485,21 @@ function apply13(ctx) {
     id: "alps-dsh-project-plugin-actions",
     locale: LOCALE
   }, ProjectPlugInActions)), "project plug-ins: guide actions");
+  ctx.effect(() => ctx.slots.inject(HEADER_ACTIONS2, () => ctx.slots.register({
+    name: HEADER_ACTIONS2,
+    id: "alps-dsh-project-plugins-header",
+    order: 90,
+    locale: LOCALE
+  }, ProjectPluginsHeaderAction)), "project plug-ins: header action");
 }
 
 // src/client/index.js
-var inject14 = ["slots", "locale", "configForms"];
-function apply14(ctx) {
-  ctx.effect(() => ctx.locale.register(SETTINGS_NS, { zh: zh4, en: en4 }), "my-dsh: dictionary");
+var inject15 = ["slots", "locale", "configForms"];
+function apply15(ctx) {
+  ctx.effect(() => ctx.locale.register(SETTINGS_NS, { zh: zh6, en: en6 }), "my-dsh: dictionary");
   const form = ctx.configForms.get(SETTINGS_ENTRY);
   registerSettings(ctx, form);
-  const implementations = { fileOpen: client_exports10, gitSidebar: client_exports11, geminiWeb: client_exports, dshMcp: client_exports2, wecomBot: client_exports3, workRecovery: client_exports7, sessionMessages: client_exports8, sessionPrompts: client_exports9, rewind: client_exports4, godotWeb: godot_web_exports, inputHistory: client_exports5, uiPrototype: client_exports6, projectPlugins: client_exports12 };
+  const implementations = { fileOpen: client_exports11, gitSidebar: client_exports12, geminiWeb: client_exports, dshMcp: client_exports2, wecomBot: client_exports3, tvRemote: client_exports4, workRecovery: client_exports8, sessionMessages: client_exports9, sessionPrompts: client_exports10, rewind: client_exports5, godotWeb: godot_web_exports, inputHistory: client_exports6, uiPrototype: client_exports7, projectPlugins: client_exports13 };
   const runtime = createModuleManager(ctx, form, MODULES.filter((definition) => definition.runtime === "client" || definition.runtime === "both").map((definition) => ({
     ...definition,
     plugin: { name: "my-dsh/" + definition.id, ...implementations[definition.id] }

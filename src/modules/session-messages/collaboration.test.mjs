@@ -288,9 +288,114 @@ test('wait any/all tracks exact RPC and turn, accepts only the recipient report 
   f.end()
   const result = await all
   assert.deepEqual(result.tasks.map(task => task.status), ['completed', 'turn_ended'])
-  assert.equal(f.prompts.length, 4)
-  assert.equal(f.prompts[2].sessionId, 'root')
-  assert.match(f.prompts[2].content[0].text, /tested/)
+  // Both task completions were synchronously consumed by active session_wait calls, so no duplicate wakeup prompts were sent.
+  assert.equal(f.prompts.length, 2)
+})
+
+test('unwaited task reports queue by default, coalesce with pending pure notices, and retract if later consumed by session_wait', async () => {
+  const f = fixture()
+  const peer = f.add('peer', 'danger-full-access')
+  let msgSeq = 0
+  for (const a of f.agents.values()) {
+    const queue = []
+    a.inbox = {
+      get nextTurn() { return queue },
+      replace(id, nextMsg) {
+        const idx = queue.findIndex(m => m.id === id)
+        if (idx < 0) return false
+        queue[idx] = nextMsg
+        return true
+      },
+      remove(id) {
+        const idx = queue.findIndex(m => m.id === id)
+        if (idx < 0) return false
+        queue.splice(idx, 1)
+        return true
+      },
+    }
+  }
+  f.ctx.sessionController.prompt = async request => {
+    f.events.push(['prompt'])
+    f.prompts.push(request)
+    const targetAgent = f.agents.get(request.sessionId)
+    if (request.mode === 'queue' && targetAgent?.status === 'running') {
+      targetAgent.inbox.nextTurn.push({
+        id: `msg-${++msgSeq}`,
+        role: 'user',
+        content: request.content,
+        source: { kind: 'user', rpcId: request.requestId },
+      })
+    }
+    return { accepted: true }
+  }
+  f.ctx.sessionController.updateQueue = async ({ sessionId, itemId, action }) => {
+    const targetAgent = f.agents.get(sessionId)
+    const ok = action.kind === 'edit'
+      ? targetAgent.inbox.replace(itemId, {
+        ...targetAgent.inbox.nextTurn.find(m => m.id === itemId),
+        content: action.content,
+      })
+      : targetAgent.inbox.remove(itemId)
+    if (!ok) throw Object.assign(new Error('queued item is no longer pending'), { code: 'session/queue-item-not-found' })
+    return { accepted: true }
+  }
+
+  // Simulate root being busy in an active turn while receiving pure notices and unwaited task reports.
+  f.root.status = 'running'
+
+  // 1. Default untracked notes use mode='queue' and coalesce in root's pending nextTurn queue.
+  const [n1, n2, n2Retry] = await Promise.all([
+    f.run('send_message', { session_id: 'root', message: 'Build finished, no reload.' }, peer, 'peer-n1'),
+    f.run('send_message', { session_id: 'root', message: 'Released build lock.' }, peer, 'peer-n2'),
+    f.run('send_message', { session_id: 'root', message: 'Released build lock.' }, peer, 'peer-n2'),
+  ])
+  assert.equal(n1.tracked, false)
+  assert.equal(n2.tracked, false)
+  assert.equal(n2Retry.message_id, n2.message_id)
+  assert.equal(f.root.inbox.nextTurn.length, 1)
+  assert.match(f.root.inbox.nextTurn[0].content[0].text, /Build finished, no reload\.[\s\S]*---[\s\S]*Released build lock\./)
+  assert.equal((f.root.inbox.nextTurn[0].content[0].text.match(/Released build lock\./g) ?? []).length, 1)
+
+  // 2. Explicit mode='steer' bypasses queue coalescing and steers immediately.
+  await f.run('send_message', { session_id: 'root', message: 'STOP NOW!', mode: 'steer' }, peer, 'peer-urgent')
+  assert.equal(f.prompts.at(-1).mode, 'steer')
+  assert.equal(f.root.inbox.nextTurn.length, 1)
+
+  // 3. Unwaited tracked task completion report defaults to mode='queue' and coalesces into the same pending notice item!
+  const taskA = await f.send({ message: 'task A' })
+  const taskB = await f.send({ message: 'task B' })
+  f.claim(taskA.message_id)
+  await f.run('send_message', { session_id: 'root', reply_to: taskA.message_id, outcome: 'completed', message: 'A done' }, f.target)
+  f.end()
+  f.target.session.turn++
+  f.claim(taskB.message_id)
+  await f.run('send_message', { session_id: 'root', reply_to: taskB.message_id, outcome: 'completed', message: 'B done' }, f.target)
+  f.end()
+  await new Promise(resolve => setImmediate(resolve))
+
+  assert.equal(f.root.inbox.nextTurn.length, 1)
+  assert.match(f.root.inbox.nextTurn[0].content[0].text, /A done[\s\S]*---[\s\S]*B done/)
+
+  // 4. If root calls session_wait for taskA before its turn ends, taskA's report is retracted from the merged notice while peer's notes & taskB remain!
+  const waitedA = await f.run('wait', { message_ids: [taskA.message_id], timeout_ms: 0 })
+  assert.equal(waitedA.tasks[0].result, 'A done')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(f.root.inbox.nextTurn.length, 1)
+  assert.doesNotMatch(f.root.inbox.nextTurn[0].content[0].text, /A done/)
+  assert.match(f.root.inbox.nextTurn[0].content[0].text, /Build finished[\s\S]*B done/)
+
+  // 5. If a standalone queued report is the only item in another session's queue and session_wait consumes it, the queue item is removed completely.
+  peer.status = 'running'
+  const peerTask = await f.run('send_message', { session_id: 'target', message: 'for peer', track: true }, peer, 'peer-task')
+  f.target.session.turn++
+  f.claim(peerTask.message_id)
+  await f.run('send_message', { session_id: 'peer', reply_to: peerTask.message_id, outcome: 'completed', message: 'peer result' }, f.target)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(peer.inbox.nextTurn.length, 1)
+  const peerWaited = await f.run('wait', { message_ids: [peerTask.message_id], timeout_ms: 0 }, peer)
+  assert.equal(peerWaited.tasks[0].result, 'peer result')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(peer.inbox.nextTurn.length, 0)
 })
 
 test('immediate claim inside prompt and the matching turn end are observed before acknowledgement', async () => {

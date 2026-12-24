@@ -252,7 +252,7 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
   const stage = ['opening', 'uploading', 'submitting', 'generating', 'downloading', 'verifying'].includes(image.stage)
     ? text(image.stage) : ''
   const onToggle = event => { if (!event.currentTarget.open) reset() }
-  const check = () => { reset(); return run({ action: 'status' }, { onFailure: setError }) }
+  const check = () => { reset(); return run({ action: 'image-check' }, { onFailure: setError }) }
   const status = image.running ? text('running') : image.enabled ? text('stopped') : t('geminiWeb.off')
   return h('details', { className: 'gw-account gw-options', onToggle },
     h('summary', null, text('title'), ' · ', status),
@@ -260,7 +260,7 @@ function ImageSettings({ t, image = imageDefaults, accounts, run, busy, disabled
       h('span', { className: 'gw-grow', role: 'status' }, t('geminiWeb.image.queue', { count: image.queue }), stage && ` · ${stage}`),
       button(text('check'), check, busy),
     ),
-    problem(t, error || image.error),
+    problem(t, error || accounts.find(a => a.profile === image.profile)?.error || image.error),
     image.enabled && image.generationReady === false && h('div', { className: 'gw-error' },
       t('geminiWeb.image.generationPaused', { model: image.generation === 'task' ? '4 Neon' : '4 Hydrogen' })),
     image.enabled && image.editingReady === false && h('div', { className: 'gw-error' }, text('editingPaused')),

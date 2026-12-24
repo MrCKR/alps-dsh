@@ -10,7 +10,7 @@ function Trace({ row }) {
     <circle cx={9+row.lane*12} cy="11" r="4" fill={color(row.lane)}/>
   </svg>
 }
-export function Graph({ call, version, visible, t, report, open, menu, ask, run, confirm }) {
+export function Graph({ call, version, visible, t, report, open, menu, ask, run, confirm, resolvePath }) {
   const [data,setData] = useState({ commits: [] })
   const [detail,setDetail] = useState(null)
   const [hash,pick] = useState('')
@@ -49,10 +49,19 @@ export function Graph({ call, version, visible, t, report, open, menu, ask, run,
         {detail?.hash === c.hash && <div className="sc-detail"><pre>{detail.message}</pre><em>{c.author} · {c.hash.slice(0,8)} · {new Date(c.date).toLocaleString()}</em>
           {detail.files.map(f => {
             const diff = () => open({ path:f.path, oldPath:f.oldPath, commit:c.hash }, 'diff')
+            const openFile = () => open({ path:f.path }, 'file')
             const removed = f.status === 'D'
-            return <div className="sc-row" key={f.path}>
-              <button title={removed ? t('查看删除差异','View deletion') : t('打开工作区文件','Open working file')} onClick={removed ? diff : () => open({path:f.path})}>{f.status}　{f.path}</button>
-              {!removed && <button style={{width:'auto'}} onClick={diff}>{t('查看差异','View diff')}</button>}
+            function fileContext(e) {
+              e.preventDefault()
+              const items = [[t('查看提交差异','View commit diff'), diff]]
+              if (!removed) items.push([t('打开工作区文件','Open working file'), openFile])
+              if (resolvePath) items.push([t('复制绝对路径','Copy Absolute Path'), () => navigator.clipboard.writeText(resolvePath(f.path))])
+              items.push([t('复制相对路径','Copy Relative Path'), () => navigator.clipboard.writeText(f.path)])
+              menu(f.path, items, e)
+            }
+            return <div className="sc-row" key={f.path} onContextMenu={fileContext}>
+              <button title={t('查看提交差异','View commit diff')} onClick={diff}>{f.status}　{f.path}</button>
+              {!removed && <button style={{width:'auto'}} title={t('打开工作区文件','Open working file')} onClick={openFile}><Icon name="openFile"/></button>}
             </div>
           })}
         </div>}

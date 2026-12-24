@@ -375,3 +375,60 @@ test('a mounted blank child is not backfilled and folding/disposal preserves nat
   assert.deepEqual(rows[1].dataset, { rowKey: 'session:a' })
   assert.equal(rows[1].style['--alps-tree-indent'], undefined)
 })
+
+test('sidebar adapter skips unchanged rows across selection switches and updates changed rows', t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver')
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'MutationObserver', previous)
+    else delete globalThis.MutationObserver
+  })
+  globalThis.MutationObserver = class {
+    observe() {}
+    disconnect() {}
+  }
+  const model = fixture()
+  model.selected = 'other'
+  const group = { getAttribute: () => 'tree', dataset: {} }
+  const rows = Object.fromEntries(ids.map(id => [id, {
+    parentElement: group,
+    closest: () => group,
+    getAttribute: () => 'treeitem',
+    dataset: { rowKey: 'session:' + id },
+    style: { setProperty(k, v) { this[k] = v }, removeProperty(k) { delete this[k] } },
+  }]))
+  group.children = ids.map(id => rows[id])
+  const makeSnapshot = () => ({ nodes: forest(model), failures: new Map(), sessionActivity: new Map() })
+  let snapshot = makeSnapshot()
+  const listeners = new Set()
+  const store = {
+    getSnapshot: () => snapshot,
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
+    emit() { snapshot = makeSnapshot(); for (const fn of listeners) fn() },
+  }
+  const adapter = createSidebarAdapter(store)
+  const counts = Object.fromEntries(ids.map(id => [id, 0]))
+  const latest = {}
+  for (const id of ids) {
+    adapter.mount({ closest: () => rows[id] }, id, value => { counts[id]++; latest[id] = value })
+  }
+  const afterMount = { ...counts }
+
+  // Switching selection to 'nested' changes containsSelection on 'root' and 'a', leaving 'other' and 'b' unaffected.
+  model.selected = 'nested'
+  store.emit()
+  assert.equal(counts.other, afterMount.other)
+  assert.equal(counts.b, afterMount.b)
+  assert.equal(counts.root, afterMount.root + 1)
+  assert.equal(counts.a, afterMount.a + 1)
+  assert.equal(latest.root.node.containsSelection, true)
+  assert.equal(latest.a.node.containsSelection, true)
+
+  // Updating collapsed state on 'root' re-renders 'root', while 'other' stays untouched.
+  const beforeCollapse = { ...counts }
+  model.views.set('root', { collapsed: true })
+  store.emit()
+  assert.equal(counts.root, beforeCollapse.root + 1)
+  assert.equal(counts.other, beforeCollapse.other)
+
+  adapter.dispose()
+})

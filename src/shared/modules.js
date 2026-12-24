@@ -58,6 +58,10 @@ export const MODULES = Object.freeze([
     id: 'wecomBot', runtime: 'both', configKey: 'wecomBotEnabled', defaultEnabled: false,
     titleKey: 'module.wecomBot.title', descriptionKey: 'module.wecomBot.description',
   }),
+  Object.freeze({
+    id: 'tvRemote', runtime: 'both', configKey: 'tvRemoteEnabled', defaultEnabled: false,
+    titleKey: 'module.tvRemote.title', descriptionKey: 'module.tvRemote.description',
+  }),
 ])
 
 /** Retired preference keys kept accepted in Host Config so existing profiles and rollbacks preserve saved values. */

@@ -19,10 +19,10 @@ const definitions = [
   {
     name: 'session_send_message',
     host: 'independent',
-    description: 'Message another unarchived ordinary session across workspaces. Acceptance means queued. Use track for a task and session_wait for its report. A reply_to records one final report.',
+    description: 'Message another unarchived ordinary session across workspaces. Acceptance means queued (pending non-tracked notices auto-coalesce). Use track for a task and session_wait for its report. Pass mode="steer" only to urgently stop or redirect the target session\'s active turn.',
     parameters: {
       session_id: requiredText, message: requiredText,
-      mode: { ...choices(DELIVERY_MODES), description: 'Default steer for notes, queue for tracked tasks.' },
+      mode: { ...choices(DELIVERY_MODES), description: 'Default queue (waits for active turn end; pending non-tracked notices coalesce). Use steer only for urgent mid-turn stop/redirection.' },
       track: { ...bool, description: 'Request one report and a waitable message_id.' },
       notify_on_complete: notify, reply_to: { ...text, description: 'Task message_id from the sender. Report up to 4000 characters.' },
       outcome: choices(['completed', 'failed', 'blocked']),

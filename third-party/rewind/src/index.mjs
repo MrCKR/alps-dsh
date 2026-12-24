@@ -55,7 +55,9 @@ export async function install(ctx,config={}) {
     if(admission.rejection!==undefined){res.writeHead(admission.rejection);res.end();return;}
     if(admission.peer?.principal?.kind!==undefined&&admission.peer.principal.kind!=='owner'){res.writeHead(403);res.end();return;}
     if(req.method!=='POST'){send(res,405,{error:'POST required'});return;}
-    try{await maintenance.run(async()=>{
+    try{
+      const readOnly=operation==='state'||operation==='candidates'||operation==='attachment';
+      const handleOperation=async()=>{
       const data=await body(req),id=data.sessionId;
       if(typeof id!=='string'||id.length>256)throw Error('无效会话');
       let value;
@@ -77,7 +79,8 @@ export async function install(ctx,config={}) {
         return;
       }
       send(res,200,value);
-    });
+      };
+      await (readOnly?handleOperation():maintenance.run(handleOperation));
     }catch(e){if(res.headersSent)res.destroy();else send(res,409,{error:e.message||String(e)});}
   }}));
 

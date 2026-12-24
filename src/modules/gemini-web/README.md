@@ -33,6 +33,8 @@
 | `gemini_video_generate` | 制作视频（Veo） | `prompt`（必填）、`duration`（`10s` / `15s`）、`aspectRatio`（`16:9` 横向 / `9:16` 纵向）、`format`（`video` 原生音画 MP4 / `gif`）、`imagePaths`（1–4 张本地首帧/参考图用于图生视频）、`outputPath`、`profile` |
 | `gemini_music_generate` | 制作音乐（Lyria 4） | `prompt`（必填）、`duration`（`auto` / `short` 短版 / `standard` 标准）、`vocals`（`auto` / `custom` 自定义 / `vocals` 开启人声 / `instrumental` 纯音乐）、`genre`（`auto` / `custom` 及 17 种流派，支持中英文名称如 `电影配乐`/`cinematic`、`民谣`/`folk` 等）、`format`（`auto` / `audio` / `video`）、`imagePaths`（1–4 张本地参考图）、`outputPath`、`profile` |
 
+生图工具和本机图片接口在提交前发现缺少所需的 Hydrogen 或 Neon 时，会自动刷新同一个账号的模型列表一次，再按原路线判断是否可用。不启用已关闭的模型，不换账号或路线，也不重试已提交的生图。设置里的「重新检测生图状态」也会刷新已保存的生图账号，但不会提交生成。
+
 4. 本机 HTTP 接口同时提供 `GET /v1/models`、`POST /v1/images/generations`、`POST /v1/images/edits`、`POST /v1/videos/generations` 与 `POST /v1/music/generations`（别名 `POST /v1/audio/generations`）：
 
 | 模型别名 | 用途 |

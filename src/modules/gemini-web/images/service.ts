@@ -13,6 +13,7 @@ export type ImageRoute = { profile: string, binding: string, mode: 'task'|'chat'
 export type ImageOwner = {
   binding(profile: string): string | undefined
   ready(profile: string, mode: 'task'|'chat'): boolean
+  refresh(profile: string, binding: string, signal: AbortSignal): Promise<void>
   run(route: ImageRoute, input: ImageRequest, progress: (stage:Stage)=>void): Promise<Uint8Array>
   runVideo?(route: ImageRoute, input: VideoRequest, progress: (stage:Stage)=>void): Promise<Uint8Array>
   runMusic?(route: ImageRoute, input: MusicRequest, progress: (stage:Stage)=>void): Promise<Uint8Array>
@@ -168,6 +169,15 @@ export function createImages(owner:ImageOwner, {store,key,listen=listenImages}:D
   }
   const start=exclusive(async()=>{ if(!failedRead) await launch() })
   async function handle(input:any,signal:AbortSignal) {
+    if (input.action==='image-check') {
+      signal.throwIfAborted()
+      requireValid(Object.keys(input).length===1)
+      requireValid(!stopped,'ABORTED')
+      requireValid(!failedRead,'STORAGE')
+      const current=settings
+      if (bound(current)) await owner.refresh(current.profile,current.binding,signal)
+      return snapshot()
+    }
     return exclusive(async()=>{
       signal.throwIfAborted()
       requireValid(!stopped,'ABORTED')

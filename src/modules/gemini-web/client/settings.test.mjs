@@ -388,7 +388,7 @@ test('the collapsed image panel works with legacy snapshots and saves independen
   assert.ok(!JSON.stringify(f.panel()).includes('Test generation'))
 })
 
-test('status refresh updates the local endpoint, queue, stage and safe errors without submitting an image', async ctx => {
+test('image recheck updates the local endpoint, queue, stage and safe errors without submitting an image', async ctx => {
   const f = fixture(ctx, () => Response.json({ ...snapshot, accounts: [], image: f.calls.length === 1 ? imageDefaults : {
     ...service, baseURL: 'http://127.0.0.1:19876/v1', port: 19876, queue: 3, stage: 'downloading',
     outputDir: 'Chrome Downloads', error: 'DOWNLOAD', editing: 'chat',
@@ -397,7 +397,7 @@ test('status refresh updates the local endpoint, queue, stage and safe errors wi
   await settled()
   assert.ok(f.find('Enable local image service').disabled)
   await f.click('Check image service')
-  assert.deepEqual(f.calls.map(c => c.body), [{ action: 'status' }, { action: 'status' }])
+  assert.deepEqual(f.calls.map(c => c.body), [{ action: 'status' }, { action: 'image-check' }])
   assert.ok(f.find(en[errorKey('DOWNLOAD')]))
   assert.ok(f.find('http://127.0.0.1:19876/v1'))
   assert.equal(f.imageField('editing').props.value, 'auto')

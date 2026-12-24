@@ -36,6 +36,12 @@ const fields = {
 function displayModel(name: string, mode: Account['mode']) {
   return mode === 'stream' ? name : `${name} · ${mode === 'chat' ? 'Web Chat' : 'Spark'}`
 }
+function imageModelName(mode: 'chat' | 'task') {
+  return mode === 'task' ? '4 Neon' : '4 Hydrogen'
+}
+function enabledImageModel(a: Live, name: string) {
+  return a.models.find(m => m.name === name && !a.account.disabled.includes(m.id))
+}
 function validate(input: any) {
   requireValid(input && typeof input === 'object' && typeof input.action === 'string' && Object.hasOwn(fields, input.action))
   const allowed: string[] = fields[input.action]
@@ -156,6 +162,17 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO,video
     refreshing.set(a,work)
     return work
   }
+  // Cancelling one caller stops its wait, not a catalog discovery shared with other callers.
+  async function waitForRefresh(a: Live, signal: AbortSignal) {
+    signal.throwIfAborted()
+    const cancelled = Promise.withResolvers<never>()
+    const abort = () => cancelled.reject(signal.reason)
+    signal.addEventListener('abort', abort, { once: true })
+    try {
+      await Promise.race([refresh(a), cancelled.promise])
+      signal.throwIfAborted()
+    } finally { signal.removeEventListener('abort', abort) }
+  }
   async function* generate(route:Route, input:Generation) {
     const a = accounts.get(route.profile)
     requireValid(a && active(a) && route.identity === a.account.identity,'STALE')
@@ -189,11 +206,15 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO,video
     const signal = AbortSignal.any([lifetime.signal, a.lifetime.signal, callerSignal, AbortSignal.timeout(timeoutSec * 1000)])
     let release: (() => void) | undefined
     try {
+      const name = imageModelName(mode)
+      // Discovery itself uses the same browser queue; do not wait for it while holding the queue.
+      // A known disabled model is a preference, not a cache miss.
+      if (active(a) && !a.models.some(m => m.name === name)) await waitForRefresh(a, signal)
       release = await acquire(a.account.profile, signal)
       signal.throwIfAborted()
-      const name = mode === 'task' ? '4 Neon' : '4 Hydrogen'
-      const model = a.models.find(m => m.name === name && !a.account.disabled.includes(m.id))
-      requireValid(model && active(a), 'UNAVAILABLE')
+      requireValid(active(a), 'UNAVAILABLE')
+      const model = enabledImageModel(a, name)
+      requireValid(model, a.error ?? 'UNAVAILABLE')
       progress?.('opening')
       await (imageIO?.check ?? checkReferences)(request.images)
       signal.throwIfAborted()
@@ -217,7 +238,7 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO,video
       return { result, bytes }
     } catch (err) {
       const code = codeOf(signal.aborted ? signal.reason : err)
-      if (code === 'AUTH' || code === 'STALE') invalidate(a, code)
+      if ((code === 'AUTH' || code === 'STALE') && a.error !== code) invalidate(a, code)
       throw failure(code)
     } finally { release?.() }
   }
@@ -308,7 +329,12 @@ export function createRuntime({bridge,store,headers,changed,images,imageIO,video
     },
     ready(profile, mode) {
       const row = accounts.get(profile)
-      return !!row && active(row) && row.models.some(m => m.name === (mode==='task' ? '4 Neon' : '4 Hydrogen') && !row.account.disabled.includes(m.id))
+      return !!row && active(row) && !!enabledImageModel(row, imageModelName(mode))
+    },
+    async refresh(profile, binding, caller) {
+      const a = accounts.get(profile)
+      requireValid(a && active(a) && a.account.binding === binding, 'STALE')
+      await waitForRefresh(a, AbortSignal.any([lifetime.signal, a.lifetime.signal, caller]))
     },
     async run(route, request, progress) {
       const a = accounts.get(route.profile)

@@ -1,4 +1,4 @@
-export const MANAGEMENT_ROUTE = '/alps-dsh/wecom-bot/manage'
+export const MANAGEMENT_ROUTE = '/api/alps-dsh/wecom-bot'
 export const DEFAULT_WS_URL = 'wss://openws.work.weixin.qq.com'
 
 export const PERMISSIONS = Object.freeze(['default', 'read-only', 'workspace-write', 'danger-full-access'])
@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   wsUrl: DEFAULT_WS_URL,
   defaultCwd: '',
   permission: 'default',
+  guestPermission: 'read-only',
   deliveryMode: 'steer',
   accessMode: 'owner',
   ownerUserId: '',

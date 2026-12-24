@@ -30,6 +30,7 @@
     "README.md",
     "src/modules/gemini-web/README.md",
     "src/modules/wecom-bot/README.md",
+    "src/modules/tv-remote/README.md",
     "THIRD_PARTY_NOTICES.md",
     "third-party/rewind/LICENSE",
     "third-party/rewind/LICENSE.DSH",

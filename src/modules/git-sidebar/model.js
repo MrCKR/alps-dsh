@@ -116,6 +116,20 @@ export function toggleGitSidebar(sidebarRight, sessionId, isOpen = false) {
 }
 // DSH 0.2.2-rc.5 sessionFileAddress grammar. Keep native file identity
 // independent of Git's index, worktree and history views of the same path.
+export function absoluteFilePath(cwd, repo, filePath) {
+  if (!cwd || !filePath) return ''
+  const isWin = /^[A-Za-z]:[\\/]/.test(cwd) || cwd.startsWith('\\\\') || cwd.includes('\\')
+  const sep = isWin ? '\\' : '/'
+  const base = isWin
+    ? (/^[A-Za-z]:[\\/]+$/.test(cwd) ? cwd[0] + ':\\' : cwd.replace(/[\\/]+$/, '').replace(/\//g, '\\'))
+    : (cwd === '/' ? '/' : cwd.replace(/\/+$/, ''))
+  const segments = [
+    ...(repo && repo !== '.' ? repo.split(/[\\/]/) : []),
+    ...filePath.split(/[\\/]/),
+  ].filter(part => part && part !== '.')
+  if (!segments.length) return base
+  return (base.endsWith(sep) ? base : base + sep) + segments.join(sep)
+}
 export function fileAddress(sessionId, { repo, path }) {
   if (!sessionId || !repo || !path) return null
   const parts = (repo === '.' ? path : `${repo}/${path}`).split('/')

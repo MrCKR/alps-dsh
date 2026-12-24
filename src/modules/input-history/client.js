@@ -8,10 +8,9 @@ const EDITOR = '[data-composer-input][contenteditable="true"][data-phase="plain"
 
 function HistoryKeys({ useChat, useInput, inputActions, cursors }) {
   const marker = useRef(null)
-  const latest = useRef(null)
-  const chat = useChat(snapshot => snapshot)
-  const input = useInput(snapshot => snapshot)
-  useLayoutEffect(() => { latest.current = { chat, input } }, [chat, input])
+  const latest = useRef({ chat: undefined, input: undefined })
+  useChat(snapshot => { latest.current.chat = snapshot; return 0 })
+  useInput(snapshot => { latest.current.input = snapshot; return 0 })
 
   useLayoutEffect(() => {
     const seat = marker.current?.closest(COMPOSER)

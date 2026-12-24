@@ -101,3 +101,22 @@ test('Host routes use WebServer auth: required and owner peer without removed co
  assert.equal(ok.status,200,ok.body);
  assert.equal(typeof JSON.parse(ok.body).revision,'number');
 });
+test('cold getState skips observeSession when no rewind ranges exist and reads once ranges exist',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'rewind-cold-state-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ let calls=0;
+ const ctx={
+  sessions:{get:()=>undefined,flush:async()=>true,messageProjections:[]},
+  agents:{get:()=>undefined,list:()=>[]},
+  sessionQuery:{observeSession:async()=>{calls++;return {header:buildSessionHeader('cold-rewound'),events:[{seq:0,type:'turn/start',data:{turn:1}}],inheritedEventCount:0,[Symbol.dispose](){}};}}
+ };
+ const engine=new RewindEngine(ctx,join(dir,'store'));
+ const clean=await engine.getState('cold-unrewound');
+ assert.equal(calls,0);
+ assert.deepEqual(clean.hiddenRanges,[]);
+ const st=await engine.store.load('cold-rewound');
+ st.hiddenRanges=[{start:0,end:0}];
+ await engine.store.save(st);
+ const rewound=await engine.getState('cold-rewound');
+ assert.equal(calls,1);
+ assert.deepEqual(rewound.hiddenTurns,[1]);
+});

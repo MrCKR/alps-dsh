@@ -26,7 +26,8 @@ export function nativeRow(marker, id) {
   return row
 }
 
-function clear(item) {
+function clear(item, itemStyles) {
+  itemStyles?.delete(item)
   delete item.dataset.alpsBranch
   delete item.dataset.alpsFolded
   delete item.dataset.alpsFamily
@@ -35,6 +36,38 @@ function clear(item) {
   delete item.dataset.alpsLive
   item.style.removeProperty('--alps-tree-index')
   item.style.removeProperty('--alps-tree-indent')
+}
+
+function nodeRenderSignature(node, snapshot) {
+  if (!node) return ''
+  return [
+    node.id, node.size, Number(Boolean(node.collapsed)), Number(Boolean(node.containsSelection)),
+    node.runningBelow, Number(Boolean(node.failedBelow)), Number(Boolean(node.pendingBelow)), Number(Boolean(node.unreadBelow)),
+    Number(Boolean(snapshot.count)), Number(Boolean(snapshot.status)), Number(snapshot.saveFailed === node.id),
+  ].join(':')
+}
+
+function extrasRenderSignature(extras, snapshot) {
+  if (extras === undefined) return 'none'
+  if (!extras.length) return 'empty'
+  return extras.map(({ node, index, sortable, frame }) => [
+    index, Number(Boolean(sortable)), frame?.tone ?? '', Number(Boolean(frame?.start)), Number(Boolean(frame?.end)),
+    node.id, node.depth, Number(Boolean(node.selected)), node.session?.title ?? '', Number(Boolean(node.session?.blank)),
+    Number(Boolean(node.ownRunning)), Number(Boolean(node.running)), Number(Boolean(node.pending)),
+    Number(Boolean(node.unread)), Number(Boolean(node.failed)), Number(Boolean(snapshot.failures?.has(node.id))),
+    nodeRenderSignature(node, snapshot),
+  ].join(':')).join('|')
+}
+
+function rowRenderSignature(active, entry, group, snapshot, extras) {
+  if (!active) return 'inactive'
+  const running = Number(Boolean(snapshot.sessionActivity?.get(entry.id)?.running))
+  const unhandled = Number(Boolean(snapshot.failures?.has(entry.id)))
+  return [
+    running, unhandled,
+    nodeRenderSignature(entry.node, snapshot),
+    extrasRenderSignature(extras, snapshot),
+  ].join('#')
 }
 
 export function familyAttributes(frame, activity) {
@@ -140,8 +173,11 @@ export function createSidebarAdapter(store) {
       for (const id of ids) state.siblings.set(id, ids)
     }
     const active = plan.some(item => item.node || snapshot.peers?.has(item.id))
-    if (active) group.dataset.alpsTree = ''
-    else delete group.dataset.alpsTree
+    if (active) {
+      if (group.dataset.alpsTree !== '') group.dataset.alpsTree = ''
+    } else if ('alpsTree' in group.dataset) {
+      delete group.dataset.alpsTree
+    }
     const styled = new Set()
     const extras = []
     let first
@@ -156,27 +192,43 @@ export function createSidebarAdapter(store) {
       const { item } = entry
       if (active) {
         styled.add(item)
-        item.dataset.alpsBranch = part.node ? 'member' : 'plain'
-        if (part.hidden) item.dataset.alpsFolded = ''
-        else delete item.dataset.alpsFolded
-        item.style.setProperty('--alps-tree-index', String(index + 1))
-        item.style.setProperty('--alps-tree-indent', treeIndent(part.node?.depth ?? 0))
-        styleFamily(item, frames.get(part.id), snapshot.sessionActivity?.get(part.id) ?? part.node)
+        const branch = part.node ? 'member' : 'plain'
+        const folded = part.hidden ? '1' : '0'
+        const orderIndex = String(index + 1)
+        const indent = treeIndent(part.node?.depth ?? 0)
+        const frame = frames.get(part.id)
+        const live = Boolean((snapshot.sessionActivity?.get(part.id) ?? part.node)?.ownRunning)
+        const itemSig = `${branch}:${folded}:${orderIndex}:${indent}:${frame?.tone ?? ''}:${frame?.start ? 1 : 0}:${frame?.end ? 1 : 0}:${live ? 1 : 0}`
+        if (state.itemStyles.get(item) !== itemSig) {
+          state.itemStyles.set(item, itemSig)
+          item.dataset.alpsBranch = branch
+          if (part.hidden) item.dataset.alpsFolded = ''
+          else delete item.dataset.alpsFolded
+          item.style.setProperty('--alps-tree-index', orderIndex)
+          item.style.setProperty('--alps-tree-indent', indent)
+          styleFamily(item, frame, snapshot.sessionActivity?.get(part.id) ?? part.node)
+        }
       }
       entry.node = part.node
     }
-    for (const item of state.styled) if (!styled.has(item)) clear(item)
+    for (const item of state.styled) if (!styled.has(item)) clear(item, state.itemStyles)
     state.styled = styled
     for (const entry of mounted.values()) {
-      entry.render?.(active ? { ...snapshot, node: entry.node, row: entry.row, group,
-        extras: entry === first ? extras : undefined } : null)
+      if (!entry.render) continue
+      const rowExtras = entry === first ? extras : undefined
+      const sig = rowRenderSignature(active, entry, group, snapshot, rowExtras)
+      const prev = state.rowSignatures.get(entry.row)
+      if (prev && prev.group === group && prev.sig === sig) continue
+      state.rowSignatures.set(entry.row, { group, sig })
+      entry.render(active ? { ...snapshot, node: entry.node, row: entry.row, group, extras: rowExtras } : null)
     }
   }
   function drop(group, state) {
     state.unbind()
     state.observer.disconnect()
     delete group.dataset.alpsTree
-    for (const item of state.styled) clear(item)
+    for (const item of state.styled) clear(item, state.itemStyles)
+    state.rowSignatures.clear()
     groups.delete(group)
   }
   const off = store.subscribe(() => { for (const [group, state] of groups) refresh(group, state) })
@@ -192,7 +244,7 @@ export function createSidebarAdapter(store) {
           if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(item => state.styled.has(item) || sessionItem(item)))) refresh(group, state)
         })
         observer.observe(group, { childList: true })
-        state = { rows: new Map(), styled: new Set(), observer }
+        state = { rows: new Map(), styled: new Set(), itemStyles: new WeakMap(), rowSignatures: new Map(), observer }
         state.unbind = bindSort(group, state, store)
         groups.set(group, state)
       }
@@ -201,6 +253,7 @@ export function createSidebarAdapter(store) {
       return () => {
         if (groups.get(group) !== state) return
         state.rows.delete(row)
+        state.rowSignatures.delete(row)
         if (!state.rows.size) drop(group, state)
         else refresh(group, state)
       }

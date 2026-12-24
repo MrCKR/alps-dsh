@@ -1,12 +1,17 @@
 import { randomBytes } from 'node:crypto'
 import { mkdir, realpath, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { MAX_WECOM_STREAM_BYTES, splitUtf8Chunks, truncateUtf8 } from './contract.js'
-import { downloadAndDecryptMedia, generateReqId } from './ws-client.js'
+import { detectVideoExtension, downloadAndDecryptMedia, generateReqId } from './ws-client.js'
 
 const STREAM_THROTTLE_MS = 600
 const STREAM_KEEPALIVE_MS = 15000
 const MAX_SEEN_MSG_IDS = 500
+
+export function defaultFallbackCwd() {
+  return join(tmpdir(), 'dsh')
+}
 
 export function getService(ctx, key) {
   if (!ctx) return undefined
@@ -48,26 +53,14 @@ function extensionForMediaType(mediaType) {
 export function stripGroupLeadingMention(text, chatType) {
   const raw = String(text ?? '')
   if (chatType !== 'group') return raw.trim()
-  return raw.replace(/^(?:@\S+\s+)+/u, '').trim()
+  // WeCom inserts ASCII space or \u2005 (Four-Per-Em Space) after @nickname, or nothing when bare @bot is sent.
+  return raw.replace(/^(?:[\s\u2005]*@[^\s\u2005]+(?:[\s\u2005]+|$))+/u, '').trim()
 }
 
-function formatQuoteSummary(quote) {
-  if (!quote || typeof quote !== 'object') return ''
-  if (quote.msgtype === 'text' && quote.text?.content) {
-    return quote.text.content.trim()
-  }
-  if (quote.msgtype === 'voice' && quote.voice?.content) {
-    return `[语音] ${quote.voice.content.trim()}`
-  }
-  if (quote.msgtype === 'mixed' && Array.isArray(quote.mixed?.msg_item)) {
-    const parts = quote.mixed.msg_item
-      .map(item => (item.msgtype === 'text' ? item.text?.content : item.msgtype === 'image' ? '[图片]' : ''))
-      .filter(Boolean)
-    return parts.join(' ').trim()
-  }
-  if (quote.msgtype === 'image') return '[引用了一张图片]'
-  if (quote.msgtype === 'file') return '[引用了一个文件]'
-  return ''
+function isBareGroupMention(body, chatType) {
+  if (chatType !== 'group' || body?.msgtype !== 'text') return false
+  const raw = String(body.text?.content ?? '').trim()
+  return raw.startsWith('@') && stripGroupLeadingMention(raw, 'group') === ''
 }
 
 function extractAssistantText(message) {
@@ -424,9 +417,12 @@ export function createWecomBridge({
   }
 
   async function resolveWorkspaceTarget(preferredCwd) {
-    const workspaces = listAvailableWorkspaces(ctx)
-    const configured = preferredCwd || store.getSettings().defaultCwd || workspaces[0]?.path || process.cwd()
-    const raw = String(configured).trim()
+    const explicit = String(preferredCwd || store.getSettings().defaultCwd || '').trim()
+    const fallbackDir = defaultFallbackCwd()
+    const raw = explicit || fallbackDir
+    if (!explicit) {
+      await mkdir(fallbackDir, { recursive: true })
+    }
     const canonical = await realpath(raw).catch(() => raw)
     const registry = getService(ctx, 'workspaceRegistry')
     let matched = registry?.list?.()?.find?.(ws => samePath(ws.path, raw) || samePath(ws.path, canonical))
@@ -444,31 +440,50 @@ export function createWecomBridge({
     }
   }
 
-  function applySessionPermission(session) {
+  function resolveDesiredPermission(isOwner = true) {
+    const settings = store.getSettings()
+    return isOwner
+      ? (settings.permission || 'default')
+      : (settings.guestPermission || 'read-only')
+  }
+
+  function applySessionPermission(session, { isOwner = true } = {}) {
+    const desired = resolveDesiredPermission(isOwner)
     const presets = getService(ctx, 'permissionPresets')
-    if (!presets || !session) return
-    const desired = store.getSettings().permission
+    if (!presets || !session) return desired
     const targetName = desired === 'default' ? presets.defaultPreset : desired
-    if (!targetName || targetName === 'auto' || targetName === 'custom') return
+    if (!targetName || targetName === 'auto' || targetName === 'custom') return targetName
     try {
       if (presets.current?.(session) !== targetName) {
         presets.set?.(session, targetName)
       }
-    } catch {}
+    } catch (err) {
+      if (!isOwner) {
+        throw new Error(`无法为非管理员会话启用权限预设 (${targetName})：${err instanceof Error ? err.message : String(err)}`)
+      }
+    }
+    if (!isOwner && typeof presets.current === 'function' && typeof presets.set === 'function') {
+      const actual = presets.current(session)
+      if (actual !== targetName) {
+        throw new Error(`非管理员会话权限校验未通过（期望 ${targetName}，实际 ${actual}）`)
+      }
+    }
+    return targetName
   }
 
-  async function ensureChatSession(chatInfo, { forceNew = false, customCwd = '' } = {}) {
+  async function ensureChatSession(chatInfo, { forceNew = false, customCwd = '', useDefaultCwd = false } = {}) {
     const controller = getService(ctx, 'sessionController')
     if (!controller) throw new Error('DSH sessionController 服务尚未就绪。')
     const registry = getService(ctx, 'workspaceRegistry')
     const archivedIds = new Set(registry?.archivedSessionIds ?? [])
+    const isOwner = chatInfo.isOwner !== false
 
     const existing = store.getBinding(chatInfo.chatKey)
     if (!forceNew && existing?.sessionId && !archivedIds.has(existing.sessionId)) {
       const resolved = await controller.resolveAgent(existing.sessionId).catch(() => null)
       if (resolved?.agent) {
-        if (resolved.agent.status === 'idle') {
-          applySessionPermission(resolved.agent.session)
+        if (!isOwner || resolved.agent.status === 'idle') {
+          applySessionPermission(resolved.agent.session, { isOwner })
         }
         return {
           sessionId: existing.sessionId,
@@ -480,17 +495,18 @@ export function createWecomBridge({
       }
     }
 
-    const { workspace, cwd } = await resolveWorkspaceTarget(customCwd || existing?.cwd || '')
+    const preferredCwd = (!isOwner || useDefaultCwd) ? '' : (customCwd || existing?.cwd || '')
+    const { workspace, cwd } = await resolveWorkspaceTarget(preferredCwd)
     const created = await controller.create(workspace?.id ? { workspaceId: workspace.id } : { cwd })
     const sessionId = created.sessionId
     const resolved = await controller.resolveAgent(sessionId)
     if (!resolved?.agent) {
       throw new Error(resolved?.error?.message || '无法激活新建的 DSH 会话。')
     }
-    applySessionPermission(resolved.agent.session)
-    const title = chatInfo.chatType === 'group'
-      ? `[企微群聊] ${chatInfo.userId}`
-      : `[企微] ${chatInfo.userId}`
+    applySessionPermission(resolved.agent.session, { isOwner })
+    const title = isOwner
+      ? (chatInfo.chatType === 'group' ? `[企微群聊] ${chatInfo.userId}` : `[企微] ${chatInfo.userId}`)
+      : (chatInfo.chatType === 'group' ? `[企微群聊·访客] ${chatInfo.userId}` : `[企微访客] ${chatInfo.userId}`)
     await controller.rename?.({ sessionId, title }).catch(() => {})
     await store.setBinding(chatInfo.chatKey, {
       chatType: chatInfo.chatType,
@@ -511,7 +527,11 @@ export function createWecomBridge({
     const day = new Date().toISOString().slice(0, 10)
     const dir = join(store.inboxDir, day)
     await mkdir(dir, { recursive: true })
-    const ext = downloaded.mediaType ? extensionForMediaType(downloaded.mediaType) : ''
+    const videoExt = downloaded.videoExt || detectVideoExtension(downloaded.buffer)
+    const isVideoKind = kind.includes('video')
+    const ext = downloaded.mediaType
+      ? extensionForMediaType(downloaded.mediaType)
+      : (videoExt || (isVideoKind ? '.mp4' : ''))
     const rawName = downloaded.filename || `${kind}-${Date.now()}-${index + 1}${ext || '.bin'}`
     const safeName = sanitizeFilename(rawName, `${kind}${ext || '.bin'}`)
     const savedPath = join(dir, `${Date.now()}-${randomBytes(3).toString('hex')}-${safeName}`)
@@ -545,55 +565,164 @@ export function createWecomBridge({
     }
   }
 
-  async function buildPromptParts(body, chatType) {
+  async function extractQuoteParts(quote) {
+    const quoteLines = []
+    const imageBlocks = []
+    let hasMedia = false
+    if (!quote || typeof quote !== 'object') {
+      return { quoteText: '', imageBlocks, hasMedia }
+    }
+
+    if (quote.msgtype === 'text' && quote.text?.content) {
+      const text = quote.text.content.trim()
+      if (text) quoteLines.push(text)
+    } else if (quote.msgtype === 'voice' && quote.voice?.content) {
+      const transcript = quote.voice.content.trim()
+      if (transcript) quoteLines.push(`[语音转文字] ${transcript}`)
+    } else if (quote.msgtype === 'image') {
+      if (quote.image?.url) {
+        hasMedia = true
+        const saved = await saveIncomingMedia(quote.image, 'quoted-image', 0)
+        if (saved) {
+          if (saved.imageBlock) imageBlocks.push(saved.imageBlock)
+          quoteLines.push(`[引用图片: ${saved.filename}，已解密保存至本地路径: ${saved.savedPath}]`)
+        }
+      } else {
+        quoteLines.push('[引用了一张图片]')
+      }
+    } else if (quote.msgtype === 'file') {
+      if (quote.file?.url) {
+        hasMedia = true
+        const saved = await saveIncomingMedia(quote.file, 'quoted-file', 0)
+        if (saved) {
+          quoteLines.push(`[引用文件: ${saved.filename} (${saved.bytes} bytes)，已解密保存至本地路径: ${saved.savedPath}]`)
+        }
+      } else {
+        quoteLines.push('[引用了一个文件]')
+      }
+    } else if (quote.msgtype === 'video') {
+      if (quote.video?.url) {
+        hasMedia = true
+        const saved = await saveIncomingMedia(quote.video, 'quoted-video', 0)
+        if (saved) {
+          quoteLines.push(`[引用视频: ${saved.filename} (${saved.bytes} bytes)，已解密保存至本地路径: ${saved.savedPath}]`)
+        }
+      } else {
+        quoteLines.push('[引用了一条视频消息（企业微信接口未附带被引用视频的数据，如需分析视频请直接将视频转发给机器人单聊或以文件发送）]')
+      }
+    } else if (quote.msgtype === 'mixed' && Array.isArray(quote.mixed?.msg_item)) {
+      let imgIdx = 0
+      for (const item of quote.mixed.msg_item) {
+        if (item.msgtype === 'text' && item.text?.content) {
+          const piece = item.text.content.trim()
+          if (piece) quoteLines.push(piece)
+        } else if (item.msgtype === 'image' && item.image?.url) {
+          hasMedia = true
+          const saved = await saveIncomingMedia(item.image, 'quoted-image', imgIdx++)
+          if (saved) {
+            if (saved.imageBlock) imageBlocks.push(saved.imageBlock)
+            quoteLines.push(`[引用附图 ${imgIdx}: ${saved.savedPath}]`)
+          }
+        } else if (item.msgtype === 'image') {
+          quoteLines.push('[引用附图]')
+        }
+      }
+    } else if (quote.msgtype) {
+      quoteLines.push(`[引用了一条 ${quote.msgtype} 消息]`)
+    }
+
+    const combined = quoteLines.join('\n').trim()
+    return {
+      quoteText: combined ? `> 引用消息：\n> ${combined.replace(/\n/g, '\n> ')}` : '',
+      imageBlocks,
+      hasMedia,
+    }
+  }
+
+  async function buildPromptParts(body, chatInfoOrType) {
+    const chatType = typeof chatInfoOrType === 'string' ? chatInfoOrType : (chatInfoOrType?.chatType || 'single')
+    const isOwner = typeof chatInfoOrType === 'object' && chatInfoOrType !== null ? chatInfoOrType.isOwner !== false : true
+    const senderId = typeof chatInfoOrType === 'object' && chatInfoOrType !== null ? String(chatInfoOrType.userId || '').trim() : ''
     const textSegments = []
+    const userSegments = []
     const imageBlocks = []
     let hasMedia = false
 
-    const quoteText = formatQuoteSummary(body.quote)
-    if (quoteText) {
-      textSegments.push(`> 引用消息：${quoteText.replace(/\n/g, '\n> ')}`)
+    const extractedQuote = await extractQuoteParts(body.quote)
+    if (extractedQuote.quoteText) {
+      textSegments.push(extractedQuote.quoteText)
+    }
+    if (extractedQuote.imageBlocks.length) {
+      imageBlocks.push(...extractedQuote.imageBlocks)
+    }
+    if (extractedQuote.hasMedia) {
+      hasMedia = true
     }
 
     if (body.msgtype === 'text') {
       const cleaned = stripGroupLeadingMention(body.text?.content || '', chatType)
-      if (cleaned) textSegments.push(cleaned)
+      if (cleaned) userSegments.push(cleaned)
     } else if (body.msgtype === 'voice') {
       const transcript = String(body.voice?.content || '').trim()
-      textSegments.push(transcript ? `[企业微信语音转文字]\n${transcript}` : '[企业微信收到一段空白语音消息]')
+      userSegments.push(transcript ? `[企业微信语音转文字]\n${transcript}` : '[企业微信收到一段空白语音消息]')
     } else if (body.msgtype === 'image') {
       hasMedia = true
       const saved = await saveIncomingMedia(body.image, 'image', 0)
       if (saved) {
         if (saved.imageBlock) imageBlocks.push(saved.imageBlock)
-        textSegments.push(`[企业微信收到图片: ${saved.filename}，本地路径: ${saved.savedPath}]`)
+        userSegments.push(`[企业微信收到图片: ${saved.filename}，本地路径: ${saved.savedPath}]`)
       }
     } else if (body.msgtype === 'file') {
       hasMedia = true
       const saved = await saveIncomingMedia(body.file, 'file', 0)
       if (saved) {
-        textSegments.push(`[企业微信收到文件: ${saved.filename} (${saved.bytes} bytes)，已解密保存至本地路径: ${saved.savedPath}]`)
+        userSegments.push(`[企业微信收到文件: ${saved.filename} (${saved.bytes} bytes)，已解密保存至本地路径: ${saved.savedPath}]`)
       }
     } else if (body.msgtype === 'mixed' && Array.isArray(body.mixed?.msg_item)) {
       let imgIdx = 0
       for (const item of body.mixed.msg_item) {
         if (item.msgtype === 'text' && item.text?.content) {
-          const piece = imgIdx === 0 && textSegments.length === 0
+          const piece = imgIdx === 0 && userSegments.length === 0
             ? stripGroupLeadingMention(item.text.content, chatType)
             : item.text.content.trim()
-          if (piece) textSegments.push(piece)
+          if (piece) userSegments.push(piece)
         } else if (item.msgtype === 'image' && item.image?.url) {
           hasMedia = true
           const saved = await saveIncomingMedia(item.image, 'image', imgIdx++)
           if (saved) {
             if (saved.imageBlock) imageBlocks.push(saved.imageBlock)
-            textSegments.push(`[附图 ${imgIdx}: ${saved.savedPath}]`)
+            userSegments.push(`[附图 ${imgIdx}: ${saved.savedPath}]`)
           }
         }
       }
     } else if (body.msgtype === 'video') {
       hasMedia = true
-      textSegments.push('[企业微信收到视频消息；当前暂不直接内联解析视频流，请发送文字、图片或文件]')
+      if (body.video?.url) {
+        const saved = await saveIncomingMedia(body.video, 'video', 0)
+        if (saved) {
+          userSegments.push(`[企业微信收到视频: ${saved.filename} (${saved.bytes} bytes)，已解密保存至本地路径: ${saved.savedPath}。如需分析画面可使用 ffmpeg 或 Python 抽帧查看]`)
+        }
+      } else {
+        userSegments.push('[企业微信收到视频消息，但接口未返回视频下载链接]')
+      }
+    }
+
+    // If user quoted a message/image/file in group chat and only typed `@机器人` without extra words, supply a natural default instruction.
+    if (userSegments.length === 0 && (extractedQuote.quoteText || extractedQuote.imageBlocks.length > 0)) {
+      userSegments.push('请查看并分析上述引用的内容。')
+    }
+    textSegments.push(...userSegments)
+
+    if (textSegments.length === 0 && imageBlocks.length === 0) {
+      return { parts: [], plainText: '', hasMedia: false }
+    }
+
+    if (!isOwner) {
+      const guestPerm = resolveDesiredPermission(false)
+      const boundaryRule = guestPerm === 'read-only'
+        ? '当前提问者不是本机管理员，会话已锁定为只读权限（read-only）。请仅提供只读查询、检索分析与问答协助；严禁创建、修改或删除文件，严禁修改系统或插件配置，严禁调用跨会话写/控制工具，也不要使用 sandbox_permissions 申请提权。'
+        : `当前提问者不是本机管理员，会话权限已限制为 ${guestPerm}。请严格在该权限范围内协助，严禁修改系统或插件配置，也不要使用 sandbox_permissions 申请提权。`
+      textSegments.unshift(`[企业微信访客消息 | 发送者: ${senderId || 'unknown'} | 角色: 非管理员 | 权限预设: ${guestPerm}]\n${boundaryRule}`)
     }
 
     const combinedText = textSegments.join('\n\n').trim()
@@ -610,48 +739,66 @@ export function createWecomBridge({
     if (!match) return false
     const cmd = match[1].toLowerCase()
     const arg = (match[2] || '').trim()
+    const isOwner = chatInfo.isOwner !== false
 
     if (cmd === 'help') {
-      await replyImmediate(frame, chatInfo.chatTargetId, [
+      const lines = [
         '### DSH 企业微信机器人命令',
         '- `/new`（或 `/reset`）：为当前聊天开启一个新的 DSH 会话',
         '- `/stop`：停止当前正在运行的任务轮次',
-        '- `/status`：查看当前绑定的 DSH 会话、工作区、模型与状态',
-        '- `/cwd`：列出可用工作区；`/cwd <绝对路径>` 切换工作区并新建会话',
-        '- `/help`：显示本帮助说明',
-      ].join('\n'))
+        '- `/status`：查看当前绑定的 DSH 会话、模型与状态',
+      ]
+      if (isOwner) {
+        lines.push('- `/cwd`：列出可用工作区；`/cwd <绝对路径>` 切换工作区并新建会话')
+      } else {
+        lines.push(`- 当前身份：**非管理员访客**（权限预设：\`${resolveDesiredPermission(false)}\`，查看/切换工作区 \`/cwd\` 仅限管理员）`)
+      }
+      lines.push('- `/help`：显示本帮助说明')
+      await replyImmediate(frame, chatInfo.chatTargetId, lines.join('\n'))
       return true
     }
 
     if (cmd === 'status') {
       const binding = store.getBinding(chatInfo.chatKey)
       const wsSnap = wsClient.snapshot()
+      const roleLabel = isOwner ? '管理员' : '非管理员（访客）'
       if (!binding?.sessionId) {
-        const { cwd } = await resolveWorkspaceTarget('')
-        await replyImmediate(frame, chatInfo.chatTargetId, [
+        const lines = [
           '### 当前状态',
           `- **长连接**：${wsSnap.authenticated ? '已连接并认证' : wsSnap.state}`,
+          `- **当前身份**：${roleLabel}`,
+          `- **权限预设**：\`${resolveDesiredPermission(isOwner)}\``,
           '- **绑定会话**：尚未创建（发送第一条任务消息时自动创建）',
-          `- **默认工作区**：\`${cwd}\``,
-          `- **投递模式**：\`${store.getSettings().deliveryMode}\``,
-        ].join('\n'))
+        ]
+        if (isOwner) {
+          const { cwd } = await resolveWorkspaceTarget('')
+          lines.push(`- **默认工作区**：\`${cwd}\``)
+        }
+        lines.push(`- **投递模式**：\`${store.getSettings().deliveryMode}\``)
+        await replyImmediate(frame, chatInfo.chatTargetId, lines.join('\n'))
         return true
       }
       const controller = getService(ctx, 'sessionController')
       const state = await controller?.state?.({ sessionId: binding.sessionId }, lifetime.signal).catch(() => null)
       const liveAgent = getService(ctx, 'agents')?.get?.(binding.sessionId)
       const model = liveAgent?.model?.current?.()
-      const preset = liveAgent?.session ? getService(ctx, 'permissionPresets')?.current?.(liveAgent.session) : store.getSettings().permission
-      await replyImmediate(frame, chatInfo.chatTargetId, [
+      const preset = liveAgent?.session
+        ? getService(ctx, 'permissionPresets')?.current?.(liveAgent.session)
+        : resolveDesiredPermission(isOwner)
+      const lines = [
         '### 当前会话状态',
         `- **会话标题**：${binding.title || '未命名会话'}`,
+        `- **当前身份**：${roleLabel}`,
         `- **运行状态**：${state?.running ? '🟢 正在运行' : '⚪ 空闲'}`,
         ...(state?.pendingInput?.length ? [`- **等待确认**：⚠️ ${state.pendingInput.join(', ')}`] : []),
-        `- **工作区**：\`${binding.cwd || liveAgent?.session?.header?.cwd || '未知'}\``,
-        `- **权限预设**：\`${preset || 'default'}\``,
-        ...(model ? [`- **当前模型**：\`${model.provider}/${model.model}\``] : []),
-        `- **累计消息数**：${binding.messageCount || 0}`,
-      ].join('\n'))
+      ]
+      if (isOwner) {
+        lines.push(`- **工作区**：\`${binding.cwd || liveAgent?.session?.header?.cwd || '未知'}\``)
+      }
+      lines.push(`- **权限预设**：\`${preset || resolveDesiredPermission(isOwner)}\``)
+      if (model) lines.push(`- **当前模型**：\`${model.provider}/${model.model}\``)
+      lines.push(`- **累计消息数**：${binding.messageCount || 0}`)
+      await replyImmediate(frame, chatInfo.chatTargetId, lines.join('\n'))
       return true
     }
 
@@ -675,30 +822,47 @@ export function createWecomBridge({
     if (cmd === 'new' || cmd === 'reset') {
       const created = await ensureChatSession(chatInfo, { forceNew: true })
       store.recordActivity('command', `${chatInfo.chatKey} 新建会话 -> ${created.cwd}`)
-      await replyImmediate(frame, chatInfo.chatTargetId, [
+      const lines = [
         '✅ **已开启新的 DSH 会话**',
-        `- **工作区**：\`${created.cwd}\``,
+        ...(isOwner ? [`- **工作区**：\`${created.cwd}\``] : []),
         `- **会话标题**：${created.title}`,
-      ].join('\n'))
+      ]
+      await replyImmediate(frame, chatInfo.chatTargetId, lines.join('\n'))
       return true
     }
 
     if (cmd === 'cwd') {
+      if (!isOwner) {
+        store.recordActivity('denied', `已拒绝非管理员执行 /cwd (${chatInfo.chatKey})`)
+        await replyImmediate(frame, chatInfo.chatTargetId, '🔒 仅机器人管理员可查看或切换本机工作区目录。')
+        return true
+      }
       if (!arg) {
         const binding = store.getBinding(chatInfo.chatKey)
         const workspaces = listAvailableWorkspaces(ctx)
-        const currentCwd = binding?.cwd || store.getSettings().defaultCwd || workspaces[0]?.path || process.cwd()
+        const currentCwd = binding?.cwd || store.getSettings().defaultCwd || defaultFallbackCwd()
         const lines = [
           `### 当前工作区\n\`${currentCwd}\``,
+          '',
+          `### 默认临时工作区\n\`${defaultFallbackCwd()}\``,
           '',
           '### DSH 已注册工作区',
           ...(workspaces.length
             ? workspaces.map(w => `- \`${w.path}\``)
             : ['- *(暂无已注册工作区)*']),
           '',
-          '发送 `/cwd <目录绝对路径>` 可切换并开启新会话。',
+          '发送 `/cwd <目录绝对路径>` 可切换并开启新会话，发送 `/cwd default` 切回默认工作区。',
         ]
         await replyImmediate(frame, chatInfo.chatTargetId, lines.join('\n'))
+        return true
+      }
+      if (arg.toLowerCase() === 'default' || arg.toLowerCase() === 'reset') {
+        const created = await ensureChatSession(chatInfo, { forceNew: true, useDefaultCwd: true })
+        store.recordActivity('command', `${chatInfo.chatKey} 切回默认工作区 -> ${created.cwd}`)
+        await replyImmediate(frame, chatInfo.chatTargetId, [
+          '✅ **已切回默认工作区并开启新会话**',
+          `- **工作区**：\`${created.cwd}\``,
+        ].join('\n'))
         return true
       }
       if (!isAbsolute(arg) && !arg.startsWith('/')) {
@@ -732,8 +896,6 @@ export function createWecomBridge({
     const chatId = chatType === 'group' ? String(body.chatid || '').trim() : ''
     const chatTargetId = chatType === 'group' ? chatId : userId
     if (!userId || !chatTargetId) return
-    const chatKey = chatType === 'group' ? `group:${chatId}` : `single:${userId}`
-    const chatInfo = { userId, chatType, chatId, chatTargetId, chatKey }
 
     const access = store.checkSenderAccess(userId)
     if (!access.allowed) {
@@ -741,6 +903,12 @@ export function createWecomBridge({
       await replyImmediate(frame, chatTargetId, `🔒 ${access.reason || '无权访问此本地 DSH 机器人。'}`).catch(() => {})
       return
     }
+
+    const isOwner = Boolean(access.isOwner)
+    const chatKey = chatType === 'group'
+      ? (isOwner ? `group:${chatId}` : `group:${chatId}:guest`)
+      : (isOwner ? `single:${userId}` : `single:guest:${userId}`)
+    const chatInfo = { userId, chatType, chatId, chatTargetId, chatKey, isOwner }
 
     // Fast path for plain-text slash commands without media downloads.
     if (body.msgtype === 'text' && !body.quote) {
@@ -756,9 +924,18 @@ export function createWecomBridge({
     await wsClient.replyStream(frame, streamId, '⏳ 正在思考…', false).catch(() => {})
 
     try {
-      const { parts } = await buildPromptParts(body, chatType)
+      const { parts } = await buildPromptParts(body, chatInfo)
       if (parts.length === 0) {
-        await deliverFinalMarkdown(frame, streamId, chatTargetId, '未识别到有效消息内容，请发送文字、语音、图片或文件。')
+        const emptyHint = isBareGroupMention(body, chatType)
+          ? [
+            '收到呼叫！如果你刚才引用了「视频」或「合并转发聊天记录」，企业微信机器人接口不会把被引用视频的数据推给机器人（引用文字、图片、语音、文件则可直接识别）。',
+            '',
+            '你可以：',
+            '1. 直接把该视频**转发到与我的单聊**（或作为**文件**发到群里再引用 `@` 我）；',
+            '2. 在 `@` 我时顺带附上问题描述。',
+          ].join('\n')
+          : '未识别到有效消息内容，请发送文字、语音、图片、视频或文件。'
+        await deliverFinalMarkdown(frame, streamId, chatTargetId, emptyHint)
         return
       }
 
@@ -782,7 +959,7 @@ export function createWecomBridge({
         })
       }
 
-      store.recordActivity('message', `收到 ${chatType === 'group' ? '群聊' : '单聊'}消息 -> ${title || sessionId.slice(0, 8)}`)
+      store.recordActivity('message', `收到${isOwner ? '' : '访客'}${chatType === 'group' ? '群聊' : '单聊'}消息 -> ${title || sessionId.slice(0, 8)}`)
       await store.touchBinding(chatKey, { lastUserId: userId, title })
 
       try {

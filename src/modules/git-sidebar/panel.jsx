@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Icon } from './icons.jsx'
-import { createTreeViewStore, groups } from './model.js'
+import { absoluteFilePath, createTreeViewStore, groups } from './model.js'
 import { Section, Dialog, actions } from './controls.jsx'
 import { Files } from './files.jsx'
 import { Graph } from './graph.jsx'
@@ -37,6 +37,7 @@ export function Panel({ sessionId, cwd, tab, call, changes, t, open, treeView = 
     return () => changes.removeEventListener(sessionId,refresh)
   },[changes,sessionId,refresh])
   const local = useCallback(request => call({ ...request, repo }),[call,repo])
+  const resolvePath = useCallback(filePath => absoluteFilePath(cwd, repo, filePath), [cwd, repo])
   async function run(operation, done) {
     if (busy) return
     report(''); setBusy(true)
@@ -71,7 +72,7 @@ export function Panel({ sessionId, cwd, tab, call, changes, t, open, treeView = 
         {!repos && !error && <p>{t('正在查找仓库…','Searching for repositories…')}</p>}
         {repos?.truncated && <p>{t('部分目录未扫描或仓库不可用。','Some folders or repositories were skipped.')}</p>}
         {repos && !repo && <div className="sc-empty"><p>{t('此工作区中没有可用的 Git 仓库。','No Git repositories found in this workspace.')}</p><button className="primary" onClick={() => create(false)}>{init}</button><button onClick={() => create(true)}>{clone}</button></div>}
-      {repo && <Repository key={repo} {...{t,version,run,show,report,busy,refresh,asTree,toggleTree}} visible={tab.visible} call={local} open={(data, mode) => open({...data,repo}, mode)}
+      {repo && <Repository key={repo} {...{t,version,run,show,report,busy,refresh,asTree,toggleTree,resolvePath}} visible={tab.visible} call={local} open={(data, mode) => open({...data,repo}, mode)}
         message={messages.get(repo) || ''} setMessage={text => setMessages(old => new Map(old).set(repo,text))}/>}
     </div>
     {dialog && <Dialog key={dialog.title} spec={dialog} close={() => show(null)} t={t}/>}
@@ -79,7 +80,7 @@ export function Panel({ sessionId, cwd, tab, call, changes, t, open, treeView = 
 }
 
 function Repository(props) {
-  const { t, call, version, visible, open, run, report, message, setMessage, busy, asTree, toggleTree } = props
+  const { t, call, version, visible, open, run, report, message, setMessage, busy, asTree, toggleTree, resolvePath } = props
   const [status,setStatus] = useState(null)
   const [refs,setRefs] = useState(null)
   useEffect(() => {
@@ -122,9 +123,9 @@ function Repository(props) {
         }}/><AiButton call={call} t={t} disabled={busy || !grouped.staged.length} onMessage={setMessage}/></div>
         <div className="primary"><button disabled={!!grouped.conflict.length} onClick={() => commit()}><Icon name="check"/>{commitTitle}</button><button onClick={() => menu(commitTitle,commits)} aria-label={t('提交选项','Commit options')}><Icon name="down"/></button></div>
       </div>
-      {Object.entries(grouped).map(([kind,files]) => files.length > 0 && <Files key={kind} title={titles[kind]} {...{ kind, files, asTree, open, run, menu, confirm, t }}/>) }
+      {Object.entries(grouped).map(([kind,files]) => files.length > 0 && <Files key={kind} title={titles[kind]} {...{ kind, files, asTree, open, run, menu, confirm, resolvePath, t }}/>) }
       {!status.files.length && <p>{t('没有待提交的更改','No pending changes')}</p>}
     </div>
-    <Graph {...{call, visible, t, report, open, menu, ask, run, confirm}} version={status.head+':'+version}/>
+    <Graph {...{call, visible, t, report, open, menu, ask, run, confirm, resolvePath}} version={status.head+':'+version}/>
   </>
 }

@@ -1,5 +1,5 @@
 import { MANAGEMENT_ROUTE } from './contract.js'
-import { createWecomBridge, getService, listAvailableWorkspaces } from './bridge.js'
+import { createWecomBridge, defaultFallbackCwd, getService, listAvailableWorkspaces } from './bridge.js'
 import { openWecomBotStore } from './store.js'
 import { createWecomWsClient } from './ws-client.js'
 
@@ -103,6 +103,7 @@ export function createWecomBotRuntime(ctx, {
         messageCount: item.messageCount,
       })),
       workspaces: workspaces.map(w => w.path),
+      fallbackCwd: defaultFallbackCwd(),
       activity: store.getActivity(),
     }
   }
