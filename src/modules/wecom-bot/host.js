@@ -36,6 +36,9 @@ async function parseOwnerRequest(request) {
 export function createWecomBotRuntime(ctx, {
   WebSocketImpl,
   downloadMedia,
+  coalesceTextMs,
+  coalesceMediaMs,
+  coalesceMaxMs,
 } = {}) {
   const profileDir = getService(ctx, 'profileContext').dir
   const store = openWecomBotStore(profileDir)
@@ -74,6 +77,9 @@ export function createWecomBotRuntime(ctx, {
     store,
     wsClient,
     ...(downloadMedia ? { downloadMedia } : {}),
+    ...(typeof coalesceTextMs === 'number' ? { coalesceTextMs } : {}),
+    ...(typeof coalesceMediaMs === 'number' ? { coalesceMediaMs } : {}),
+    ...(typeof coalesceMaxMs === 'number' ? { coalesceMaxMs } : {}),
     logger: ctx.logger,
   })
 

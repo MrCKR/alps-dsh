@@ -8,6 +8,13 @@ import { detectVideoExtension, downloadAndDecryptMedia, generateReqId } from './
 const STREAM_THROTTLE_MS = 600
 const STREAM_KEEPALIVE_MS = 15000
 const MAX_SEEN_MSG_IDS = 500
+const DEFAULT_COALESCE_TEXT_MS = 350
+const DEFAULT_COALESCE_MEDIA_MS = 1200
+const DEFAULT_COALESCE_MAX_MS = 4000
+
+function isMediaOnlyMessage(body) {
+  return body?.msgtype === 'video' || body?.msgtype === 'image' || body?.msgtype === 'file'
+}
 
 export function defaultFallbackCwd() {
   return join(tmpdir(), 'dsh')
@@ -94,9 +101,14 @@ export function createWecomBridge({
   wsClient,
   downloadMedia = downloadAndDecryptMedia,
   logger,
+  coalesceTextMs = DEFAULT_COALESCE_TEXT_MS,
+  coalesceMediaMs = DEFAULT_COALESCE_MEDIA_MS,
+  coalesceMaxMs = DEFAULT_COALESCE_MAX_MS,
 }) {
   const seenMsgIds = new Set()
   const trackersBySession = new Map()
+  const pendingBatches = new Map()
+  const chatQueues = new Map()
   const disposers = new Set()
   const inflight = new Set()
   let lifetime = new AbortController()
@@ -106,6 +118,39 @@ export function createWecomBridge({
     inflight.add(promise)
     promise.finally(() => inflight.delete(promise))
     return promise
+  }
+
+  function runChatSerial(chatKey, fn) {
+    const prev = chatQueues.get(chatKey) ?? Promise.resolve()
+    const next = prev.then(fn, fn)
+    const tail = next.then(
+      () => { if (chatQueues.get(chatKey) === tail) chatQueues.delete(chatKey) },
+      () => { if (chatQueues.get(chatKey) === tail) chatQueues.delete(chatKey) },
+    )
+    chatQueues.set(chatKey, tail)
+    return next
+  }
+
+  function cancelPendingBatchesForChat(chatKey, notice = '') {
+    let cancelled = 0
+    for (const [batchKey, batch] of [...pendingBatches.entries()]) {
+      if (batch.chatInfo.chatKey !== chatKey) continue
+      cancelled++
+      batch.flushed = true
+      if (batch.timer) {
+        clearTimeout(batch.timer)
+        batch.timer = null
+      }
+      pendingBatches.delete(batchKey)
+      const lastItem = batch.items[batch.items.length - 1]
+      if (notice && lastItem && !disposed) {
+        void lastItem.openPromise
+          .then(() => deliverFinalMarkdown(lastItem.frame, lastItem.streamId, batch.chatInfo.chatTargetId, notice))
+          .catch(() => {})
+      }
+      batch.resolveDone()
+    }
+    return cancelled
   }
 
   function rememberMsgId(msgId) {
@@ -639,10 +684,8 @@ export function createWecomBridge({
     }
   }
 
-  async function buildPromptParts(body, chatInfoOrType) {
+  async function extractMessageParts(body, chatInfoOrType) {
     const chatType = typeof chatInfoOrType === 'string' ? chatInfoOrType : (chatInfoOrType?.chatType || 'single')
-    const isOwner = typeof chatInfoOrType === 'object' && chatInfoOrType !== null ? chatInfoOrType.isOwner !== false : true
-    const senderId = typeof chatInfoOrType === 'object' && chatInfoOrType !== null ? String(chatInfoOrType.userId || '').trim() : ''
     const textSegments = []
     const userSegments = []
     const imageBlocks = []
@@ -712,6 +755,22 @@ export function createWecomBridge({
       userSegments.push('请查看并分析上述引用的内容。')
     }
     textSegments.push(...userSegments)
+    return { textSegments, imageBlocks, hasMedia }
+  }
+
+  function combineBatchParts(extractedList, chatInfoOrType) {
+    const isOwner = typeof chatInfoOrType === 'object' && chatInfoOrType !== null ? chatInfoOrType.isOwner !== false : true
+    const senderId = typeof chatInfoOrType === 'object' && chatInfoOrType !== null ? String(chatInfoOrType.userId || '').trim() : ''
+    const textSegments = []
+    const imageBlocks = []
+    let hasMedia = false
+
+    for (const item of extractedList) {
+      if (!item) continue
+      if (item.hasMedia) hasMedia = true
+      if (item.imageBlocks?.length) imageBlocks.push(...item.imageBlocks)
+      if (item.textSegments?.length) textSegments.push(...item.textSegments)
+    }
 
     if (textSegments.length === 0 && imageBlocks.length === 0) {
       return { parts: [], plainText: '', hasMedia: false }
@@ -803,10 +862,15 @@ export function createWecomBridge({
     }
 
     if (cmd === 'stop') {
+      const cancelledPending = cancelPendingBatchesForChat(chatInfo.chatKey, '⏹️ 已取消待发送消息。')
       const binding = store.getBinding(chatInfo.chatKey)
       const controller = getService(ctx, 'sessionController')
       if (!binding?.sessionId || !controller?.cancel) {
-        await replyImmediate(frame, chatInfo.chatTargetId, '当前没有绑定正在运行的 DSH 会话。')
+        await replyImmediate(
+          frame,
+          chatInfo.chatTargetId,
+          cancelledPending > 0 ? '⏹️ 已取消待发送消息。' : '当前没有绑定正在运行的 DSH 会话。',
+        )
         return true
       }
       try {
@@ -820,6 +884,7 @@ export function createWecomBridge({
     }
 
     if (cmd === 'new' || cmd === 'reset') {
+      cancelPendingBatchesForChat(chatInfo.chatKey, '⏹️ 已开启新会话，待发送消息已取消。')
       const created = await ensureChatSession(chatInfo, { forceNew: true })
       store.recordActivity('command', `${chatInfo.chatKey} 新建会话 -> ${created.cwd}`)
       const lines = [
@@ -857,6 +922,7 @@ export function createWecomBridge({
         return true
       }
       if (arg.toLowerCase() === 'default' || arg.toLowerCase() === 'reset') {
+        cancelPendingBatchesForChat(chatInfo.chatKey, '⏹️ 已切换工作区，待发送消息已取消。')
         const created = await ensureChatSession(chatInfo, { forceNew: true, useDefaultCwd: true })
         store.recordActivity('command', `${chatInfo.chatKey} 切回默认工作区 -> ${created.cwd}`)
         await replyImmediate(frame, chatInfo.chatTargetId, [
@@ -874,6 +940,7 @@ export function createWecomBridge({
         await replyImmediate(frame, chatInfo.chatTargetId, `❌ 目录不存在或无法访问：\`${arg}\``)
         return true
       }
+      cancelPendingBatchesForChat(chatInfo.chatKey, '⏹️ 已切换工作区，待发送消息已取消。')
       const created = await ensureChatSession(chatInfo, { forceNew: true, customCwd: arg })
       store.recordActivity('command', `${chatInfo.chatKey} 切换工作区 -> ${created.cwd}`)
       await replyImmediate(frame, chatInfo.chatTargetId, [
@@ -886,47 +953,24 @@ export function createWecomBridge({
     return false
   }
 
-  async function handleIncomingMessage(frame) {
-    if (disposed) return
-    const body = frame?.body
-    if (!body || rememberMsgId(body.msgid)) return
-
-    const userId = String(body.from?.userid || '').trim()
-    const chatType = body.chattype === 'group' ? 'group' : 'single'
-    const chatId = chatType === 'group' ? String(body.chatid || '').trim() : ''
-    const chatTargetId = chatType === 'group' ? chatId : userId
-    if (!userId || !chatTargetId) return
-
-    const access = store.checkSenderAccess(userId)
-    if (!access.allowed) {
-      store.recordActivity('denied', `已拒绝未授权发送者消息 (${chatType})`)
-      await replyImmediate(frame, chatTargetId, `🔒 ${access.reason || '无权访问此本地 DSH 机器人。'}`).catch(() => {})
-      return
-    }
-
-    const isOwner = Boolean(access.isOwner)
-    const chatKey = chatType === 'group'
-      ? (isOwner ? `group:${chatId}` : `group:${chatId}:guest`)
-      : (isOwner ? `single:${userId}` : `single:guest:${userId}`)
-    const chatInfo = { userId, chatType, chatId, chatTargetId, chatKey, isOwner }
-
-    // Fast path for plain-text slash commands without media downloads.
-    if (body.msgtype === 'text' && !body.quote) {
-      const quickText = stripGroupLeadingMention(body.text?.content || '', chatType)
-      if (quickText.startsWith('/')) {
-        const handled = await tryHandleSlashCommand(quickText, chatInfo, frame)
-        if (handled) return
-      }
-    }
-
-    // Open the WeCom streaming bubble immediately (<5s callback requirement).
-    const streamId = generateReqId('stream')
-    await wsClient.replyStream(frame, streamId, '⏳ 正在思考…', false).catch(() => {})
+  async function dispatchBatch(batch) {
+    if (disposed || !batch.items.length) return
+    const { chatInfo, items } = batch
+    const { userId, chatType, chatTargetId, chatKey, isOwner } = chatInfo
+    const finalItem = items[items.length - 1]
+    const { frame, streamId, body } = finalItem
 
     try {
-      const { parts } = await buildPromptParts(body, chatInfo)
+      await Promise.all(items.map(item => item.openPromise))
+      if (disposed) return
+
+      const extracted = await Promise.all(items.map(item => item.extractPromise))
+      if (disposed) return
+
+      const { parts } = combineBatchParts(extracted, chatInfo)
       if (parts.length === 0) {
-        const emptyHint = isBareGroupMention(body, chatType)
+        const hasBareMention = items.some(item => isBareGroupMention(item.body, chatType))
+        const emptyHint = hasBareMention
           ? [
             '收到呼叫！如果你刚才引用了「视频」或「合并转发聊天记录」，企业微信机器人接口不会把被引用视频的数据推给机器人（引用文字、图片、语音、文件则可直接识别）。',
             '',
@@ -959,7 +1003,8 @@ export function createWecomBridge({
         })
       }
 
-      store.recordActivity('message', `收到${isOwner ? '' : '访客'}${chatType === 'group' ? '群聊' : '单聊'}消息 -> ${title || sessionId.slice(0, 8)}`)
+      const mergeSuffix = items.length > 1 ? `（合并 ${items.length} 条）` : ''
+      store.recordActivity('message', `收到${isOwner ? '' : '访客'}${chatType === 'group' ? '群聊' : '单聊'}消息${mergeSuffix} -> ${title || sessionId.slice(0, 8)}`)
       await store.touchBinding(chatKey, { lastUserId: userId, title })
 
       try {
@@ -981,6 +1026,124 @@ export function createWecomBridge({
       store.recordActivity('error', `处理消息失败：${message}`)
       await deliverFinalMarkdown(frame, streamId, chatTargetId, `❌ 处理消息失败：${message}`).catch(() => {})
     }
+  }
+
+  function flushBatch(batchKey, batch) {
+    if (batch.flushed) return
+    batch.flushed = true
+    if (batch.timer) {
+      clearTimeout(batch.timer)
+      batch.timer = null
+    }
+    if (pendingBatches.get(batchKey) === batch) {
+      pendingBatches.delete(batchKey)
+    }
+    if (disposed) {
+      batch.resolveDone()
+      return
+    }
+    void runChatSerial(batch.chatInfo.chatKey, () => dispatchBatch(batch))
+      .finally(() => batch.resolveDone())
+  }
+
+  function enqueueIncomingBatch(frame, body, chatInfo) {
+    // Open the WeCom streaming bubble immediately (<5s callback requirement) and start media download in parallel.
+    const streamId = generateReqId('stream')
+    const item = {
+      frame,
+      body,
+      streamId,
+      openPromise: wsClient.replyStream(frame, streamId, '⏳ 正在思考…', false).catch(() => {}),
+      extractPromise: extractMessageParts(body, chatInfo),
+    }
+    // Avoid unhandled rejection if disposed or cancelled before flush awaits it.
+    item.extractPromise.catch(() => {})
+
+    const batchKey = `${chatInfo.chatKey}:${chatInfo.userId}`
+    let batch = pendingBatches.get(batchKey)
+    if (!batch || batch.flushed) {
+      let resolveDone
+      const donePromise = new Promise(resolve => { resolveDone = resolve })
+      batch = {
+        chatInfo,
+        items: [],
+        createdAt: Date.now(),
+        timer: null,
+        flushed: false,
+        donePromise,
+        resolveDone,
+      }
+      pendingBatches.set(batchKey, batch)
+    }
+
+    const prevItem = batch.items[batch.items.length - 1]
+    batch.items.push(item)
+    if (prevItem) {
+      void prevItem.openPromise.then(() =>
+        wsClient.replyStream(
+          prevItem.frame,
+          prevItem.streamId,
+          '↳ 已与后续消息合并，正在下方回复中一起处理…',
+          true,
+        ).catch(() => {})
+      )
+    }
+
+    if (batch.timer) {
+      clearTimeout(batch.timer)
+      batch.timer = null
+    }
+
+    const desiredDelay = isMediaOnlyMessage(body) ? coalesceMediaMs : coalesceTextMs
+    const elapsed = Date.now() - batch.createdAt
+    const maxCap = Math.max(0, coalesceMaxMs)
+    const remaining = maxCap > 0 ? Math.max(0, maxCap - elapsed) : 0
+    const delay = desiredDelay > 0 && remaining > 0 ? Math.min(desiredDelay, remaining) : 0
+
+    if (delay <= 0) {
+      queueMicrotask(() => flushBatch(batchKey, batch))
+    } else {
+      batch.timer = setTimeout(() => flushBatch(batchKey, batch), delay)
+      batch.timer.unref?.()
+    }
+
+    return batch.donePromise
+  }
+
+  async function handleIncomingMessage(frame) {
+    if (disposed) return
+    const body = frame?.body
+    if (!body || rememberMsgId(body.msgid)) return
+
+    const userId = String(body.from?.userid || '').trim()
+    const chatType = body.chattype === 'group' ? 'group' : 'single'
+    const chatId = chatType === 'group' ? String(body.chatid || '').trim() : ''
+    const chatTargetId = chatType === 'group' ? chatId : userId
+    if (!userId || !chatTargetId) return
+
+    const access = store.checkSenderAccess(userId)
+    if (!access.allowed) {
+      store.recordActivity('denied', `已拒绝未授权发送者消息 (${chatType})`)
+      await replyImmediate(frame, chatTargetId, `🔒 ${access.reason || '无权访问此本地 DSH 机器人。'}`).catch(() => {})
+      return
+    }
+
+    const isOwner = Boolean(access.isOwner)
+    const chatKey = chatType === 'group'
+      ? (isOwner ? `group:${chatId}` : `group:${chatId}:guest`)
+      : (isOwner ? `single:${userId}` : `single:guest:${userId}`)
+    const chatInfo = { userId, chatType, chatId, chatTargetId, chatKey, isOwner }
+
+    // Fast path for plain-text slash commands without media downloads or coalescing delay.
+    if (body.msgtype === 'text' && !body.quote) {
+      const quickText = stripGroupLeadingMention(body.text?.content || '', chatType)
+      if (quickText.startsWith('/')) {
+        const handled = await tryHandleSlashCommand(quickText, chatInfo, frame)
+        if (handled) return
+      }
+    }
+
+    await enqueueIncomingBatch(frame, body, chatInfo)
   }
 
   async function handleIncomingEvent(frame) {
@@ -1021,9 +1184,29 @@ export function createWecomBridge({
     return count
   }
 
+  async function whenIdle() {
+    while (inflight.size > 0 || pendingBatches.size > 0) {
+      const tasks = [
+        ...inflight,
+        ...[...pendingBatches.values()].map(b => b.donePromise),
+      ]
+      if (!tasks.length) break
+      await Promise.allSettled(tasks)
+    }
+  }
+
   async function dispose() {
     disposed = true
     lifetime.abort(new Error('wecom-bot module disposed'))
+    for (const batch of pendingBatches.values()) {
+      batch.flushed = true
+      if (batch.timer) {
+        clearTimeout(batch.timer)
+        batch.timer = null
+      }
+      batch.resolveDone()
+    }
+    pendingBatches.clear()
     for (const off of disposers) {
       try { off() } catch {}
     }
@@ -1045,7 +1228,7 @@ export function createWecomBridge({
     handleIncomingEvent: frame => trackTask(handleIncomingEvent(frame)),
     ensureChatSession,
     activeTurnCount,
-    whenIdle: () => Promise.allSettled([...inflight]),
+    whenIdle,
     dispose,
   }
 }

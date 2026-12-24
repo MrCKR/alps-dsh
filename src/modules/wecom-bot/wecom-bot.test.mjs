@@ -999,3 +999,420 @@ test('Non-owner group/single @mentions isolate into read-only guest sessions, bl
     await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
   }
 })
+
+test('Forwarded video (slow download) + attached text coalesce into one ordered prompt, and per-chat serialization prevents overtaking', async () => {
+  FakeWebSocket.instances = []
+  const dir = await mkdtemp(join(tmpdir(), 'alps-wecom-coalesce-'))
+  try {
+    const eventHandlers = new Map()
+    const prompts = []
+    const liveAgents = new Map()
+    let sessionSeq = 0
+    const mp4Bytes = Buffer.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, 0, 0])
+
+    const ctx = {
+      profileContext: { dir },
+      workspaceRegistry: {
+        archivedSessionIds: [],
+        list: () => [{ id: 'ws-1', path: dir, title: 'Demo', sessionIds: [...liveAgents.keys()] }],
+      },
+      permissionPresets: {
+        defaultPreset: 'danger-full-access',
+        current: session => session.preset || 'danger-full-access',
+        set: (session, preset) => { session.preset = preset },
+      },
+      agents: {
+        get: id => liveAgents.get(id),
+        turnBoundaryOf: () => ({ lastTurn: 1 }),
+      },
+      sessionController: {
+        async create({ cwd }) {
+          const sessionId = `sess-coal-${++sessionSeq}`
+          const agent = {
+            id: sessionId,
+            status: 'idle',
+            session: { id: sessionId, header: { cwd: cwd || dir }, preset: 'danger-full-access' },
+            model: { current: () => ({ provider: 'antigravity', model: 'gemini-4-neon' }) },
+          }
+          liveAgents.set(sessionId, agent)
+          return { sessionId }
+        },
+        async resolveAgent(sessionId) {
+          const agent = liveAgents.get(sessionId)
+          return agent ? { agent } : { error: new Error('not found') }
+        },
+        async rename({ sessionId, title }) { return { sessionId, title, seq: 1 } },
+        async state({ sessionId }) {
+          const agent = liveAgents.get(sessionId)
+          return { cursor: 1, active: Boolean(agent), running: agent?.status === 'running', queue: [], pendingInput: [] }
+        },
+        cancel() { return { accepted: true } },
+        async prompt(req) {
+          prompts.push(req)
+          const agent = liveAgents.get(req.sessionId)
+          agent.status = 'running'
+          emitHost('session/event', agent.session, {
+            type: 'user/message',
+            data: { role: 'user', source: { kind: 'user', rpcId: req.requestId } },
+          })
+          emitHost('session/event', agent.session, { type: 'turn/start', data: { turn: 1 } })
+          return { accepted: true }
+        },
+      },
+      on(event, fn) {
+        const set = eventHandlers.get(event) ?? new Set()
+        set.add(fn)
+        eventHandlers.set(event, set)
+        return () => set.delete(fn)
+      },
+    }
+
+    function emitHost(event, ...args) {
+      for (const fn of [...(eventHandlers.get(event) ?? [])]) {
+        fn(...args)
+      }
+    }
+
+    // Controlled slow download gate to reproduce slow video download vs instant text arrival
+    let releaseSlowVideo
+    const slowVideoGate = new Promise(resolve => { releaseSlowVideo = resolve })
+
+    const runtime = createWecomBotRuntime(ctx, {
+      WebSocketImpl: FakeWebSocket,
+      coalesceTextMs: 40,
+      coalesceMediaMs: 120,
+      coalesceMaxMs: 500,
+      downloadMedia: async url => {
+        if (url.includes('slow-video')) {
+          await slowVideoGate
+          return { buffer: mp4Bytes, filename: 'QQ20270109-050748.mp4', mediaType: null, videoExt: '.mp4' }
+        }
+        return { buffer: mp4Bytes, filename: 'clip2.mp4', mediaType: null, videoExt: '.mp4' }
+      },
+    })
+    runtime.start()
+    await runtime.handleAction({
+      action: 'save',
+      secret: 'secret_coal_1234',
+      settings: {
+        botId: 'bot_coal',
+        defaultCwd: dir,
+        accessMode: 'all',
+        ownerUserId: 'chenkerui',
+        deliveryMode: 'steer',
+      },
+    })
+
+    const ws = FakeWebSocket.instances[0]
+    ws.serverOpen()
+    const origSend = ws.send.bind(ws)
+    ws.send = raw => {
+      origSend(raw)
+      const frame = JSON.parse(raw)
+      queueMicrotask(() => ws.serverSend({ headers: frame.headers, errcode: 0, errmsg: 'ok' }))
+    }
+    ws.serverSend({ headers: ws.sent[0].headers, errcode: 0, errmsg: 'ok' })
+
+    // 1) Forwarded video (slow download) + attached note arriving 15ms later -> merged into ONE single prompt!
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_fwd_video' },
+      body: {
+        msgid: 'm_fwd_video',
+        msgtype: 'video',
+        chattype: 'single',
+        from: { userid: 'chenkerui' },
+        video: { url: 'https://example.com/slow-video', aeskey: 'k' },
+      },
+    })
+    await new Promise(resolve => setTimeout(resolve, 15))
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_fwd_text' },
+      body: {
+        msgid: 'm_fwd_text',
+        msgtype: 'text',
+        chattype: 'single',
+        from: { userid: 'chenkerui' },
+        text: { content: '发送给session-a86b652b-cb4f-423c-945f-d28d4f1da4fb' },
+      },
+    })
+
+    // Wait longer than coalesceTextMs while video is STILL downloading: text MUST NOT overtake video!
+    await new Promise(resolve => setTimeout(resolve, 80))
+    assert.equal(prompts.length, 0, 'text must wait for slow video download in the same merged batch')
+
+    // First bubble should already be closed with merged notice
+    const mergedNotice = ws.sent.find(f => f.headers?.req_id === 'req_fwd_video' && f.body?.stream?.finish)
+    assert.ok(mergedNotice)
+    assert.match(mergedNotice.body.stream.content, /已与后续消息合并/)
+
+    // Release slow video download -> exactly ONE prompt containing BOTH video path AND target session instruction
+    releaseSlowVideo()
+    await runtime.bridge.whenIdle()
+    assert.equal(prompts.length, 1, 'video + attached text must produce a single DSH prompt')
+    const mergedPromptText = prompts[0].content[0].text
+    assert.match(mergedPromptText, /QQ20270109-050748\.mp4/)
+    assert.match(mergedPromptText, /发送给session-a86b652b-cb4f-423c-945f-d28d4f1da4fb/)
+    assert.ok(
+      mergedPromptText.indexOf('QQ20270109-050748.mp4') < mergedPromptText.indexOf('发送给session-a86b652b'),
+      'merged prompt must preserve arrival order (video before attached text)',
+    )
+
+    // Complete turn -> final reply must land on the second (latest) bubble
+    const ownerAgent = liveAgents.get(prompts[0].sessionId)
+    emitHost('session/event', ownerAgent.session, {
+      type: 'assistant/message',
+      data: { turn: 1, step: 1, message: { role: 'assistant', content: [{ type: 'text', text: '已转发视频给目标会话！' }] } },
+    })
+    ownerAgent.status = 'idle'
+    emitHost('session/event', ownerAgent.session, {
+      type: 'turn/end',
+      data: { turn: 1, reason: { kind: 'completed' } },
+    })
+    await runtime.bridge.whenIdle()
+    const finalReply = ws.sent.find(f => f.headers?.req_id === 'req_fwd_text' && f.body?.stream?.finish)
+    assert.ok(finalReply)
+    assert.equal(finalReply.body.stream.content, '已转发视频给目标会话！')
+
+    // 2) Reversed WeCom callback order (attached text arrives 15ms before video) -> still merges into ONE prompt
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_rev_text' },
+      body: {
+        msgid: 'm_rev_text',
+        msgtype: 'text',
+        chattype: 'single',
+        from: { userid: 'chenkerui' },
+        text: { content: '先到的附言' },
+      },
+    })
+    await new Promise(resolve => setTimeout(resolve, 15))
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_rev_video' },
+      body: {
+        msgid: 'm_rev_video',
+        msgtype: 'video',
+        chattype: 'single',
+        from: { userid: 'chenkerui' },
+        video: { url: 'https://example.com/clip2', aeskey: 'k' },
+      },
+    })
+    await runtime.bridge.whenIdle()
+    assert.equal(prompts.length, 2)
+    assert.match(prompts[1].content[0].text, /先到的附言/)
+    assert.match(prompts[1].content[0].text, /clip2\.mp4/)
+
+    // Finish turn 2
+    ownerAgent.status = 'idle'
+    emitHost('session/event', ownerAgent.session, {
+      type: 'turn/end',
+      data: { turn: 1, reason: { kind: 'completed' } },
+    })
+    await runtime.bridge.whenIdle()
+
+    // 3) Group chat: two different guests within coalesce window stay separate; same guest burst gets ONE guest banner
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_g_bob_1' },
+      body: {
+        msgid: 'm_g_bob_1',
+        msgtype: 'text',
+        chattype: 'group',
+        chatid: 'grp_burst',
+        from: { userid: 'bob' },
+        text: { content: '@机器人 第一句' },
+      },
+    })
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_g_bob_2' },
+      body: {
+        msgid: 'm_g_bob_2',
+        msgtype: 'text',
+        chattype: 'group',
+        chatid: 'grp_burst',
+        from: { userid: 'bob' },
+        text: { content: '@机器人 第二句' },
+      },
+    })
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_g_carol_1' },
+      body: {
+        msgid: 'm_g_carol_1',
+        msgtype: 'text',
+        chattype: 'group',
+        chatid: 'grp_burst',
+        from: { userid: 'carol' },
+        text: { content: '@机器人 卡罗尔的问题' },
+      },
+    })
+    await runtime.bridge.whenIdle()
+    assert.equal(prompts.length, 4, 'bob burst merges into 1 prompt, carol stays separate')
+    const bobPrompt = prompts.slice(2).find(p => p.content[0].text.includes('发送者: bob'))
+    const carolPrompt = prompts.slice(2).find(p => p.content[0].text.includes('发送者: carol'))
+    assert.ok(bobPrompt)
+    assert.ok(carolPrompt)
+    assert.match(bobPrompt.content[0].text, /第一句[\s\S]*第二句/)
+    assert.equal((bobPrompt.content[0].text.match(/\[企业微信访客消息/g) || []).length, 1, 'guest banner must not be duplicated')
+    assert.doesNotMatch(bobPrompt.content[0].text, /卡罗尔/)
+    assert.match(carolPrompt.content[0].text, /卡罗尔的问题/)
+
+    // 4) /stop cancels a pending unflushed batch before it reaches controller.prompt
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_cancel_vid' },
+      body: {
+        msgid: 'm_cancel_vid',
+        msgtype: 'video',
+        chattype: 'single',
+        from: { userid: 'chenkerui' },
+        video: { url: 'https://example.com/clip2', aeskey: 'k' },
+      },
+    })
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_cancel_stop' },
+      body: {
+        msgid: 'm_cancel_stop',
+        msgtype: 'text',
+        chattype: 'single',
+        from: { userid: 'chenkerui' },
+        text: { content: '/stop' },
+      },
+    })
+    await runtime.bridge.whenIdle()
+    assert.equal(prompts.length, 4, '/stop must cancel pending buffered message before prompting')
+    const cancelledNotice = ws.sent.find(f => f.headers?.req_id === 'req_cancel_vid' && f.body?.stream?.finish)
+    assert.ok(cancelledNotice)
+    assert.match(cancelledNotice.body.stream.content, /已取消待发送消息/)
+
+    await runtime.dispose()
+  } finally {
+    await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
+  }
+})
+
+test('Per-chat serialization keeps slow Batch 1 ahead of later Batch 2 after coalesce window expires', async () => {
+  FakeWebSocket.instances = []
+  const dir = await mkdtemp(join(tmpdir(), 'alps-wecom-serial-'))
+  try {
+    const eventHandlers = new Map()
+    const prompts = []
+    const liveAgents = new Map()
+    const mp4Bytes = Buffer.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, 0, 0])
+
+    const ctx = {
+      profileContext: { dir },
+      workspaceRegistry: { archivedSessionIds: [], list: () => [] },
+      agents: {
+        get: id => liveAgents.get(id),
+        turnBoundaryOf: () => ({ lastTurn: 1 }),
+      },
+      sessionController: {
+        async create({ cwd }) {
+          const sessionId = 'sess-serial-1'
+          const agent = { id: sessionId, status: 'idle', session: { id: sessionId, header: { cwd: cwd || dir } } }
+          liveAgents.set(sessionId, agent)
+          return { sessionId }
+        },
+        async resolveAgent(sessionId) {
+          const agent = liveAgents.get(sessionId)
+          return agent ? { agent } : { error: new Error('not found') }
+        },
+        async rename({ sessionId, title }) { return { sessionId, title, seq: 1 } },
+        async prompt(req) {
+          prompts.push(req)
+          const agent = liveAgents.get(req.sessionId)
+          agent.status = 'running'
+          emitHost('session/event', agent.session, {
+            type: 'user/message',
+            data: { role: 'user', source: { kind: 'user', rpcId: req.requestId } },
+          })
+          emitHost('session/event', agent.session, { type: 'turn/start', data: { turn: 1 } })
+          return { accepted: true }
+        },
+      },
+      on(event, fn) {
+        const set = eventHandlers.get(event) ?? new Set()
+        set.add(fn)
+        eventHandlers.set(event, set)
+        return () => set.delete(fn)
+      },
+    }
+
+    function emitHost(event, ...args) {
+      for (const fn of [...(eventHandlers.get(event) ?? [])]) fn(...args)
+    }
+
+    let releaseFirstDownload
+    const firstDownloadGate = new Promise(resolve => { releaseFirstDownload = resolve })
+
+    const runtime = createWecomBotRuntime(ctx, {
+      WebSocketImpl: FakeWebSocket,
+      coalesceTextMs: 20,
+      coalesceMediaMs: 30,
+      coalesceMaxMs: 60,
+      downloadMedia: async () => {
+        await firstDownloadGate
+        return { buffer: mp4Bytes, filename: 'huge.mp4', mediaType: null, videoExt: '.mp4' }
+      },
+    })
+    runtime.start()
+    await runtime.handleAction({
+      action: 'save',
+      secret: 'secret_serial_123',
+      settings: { botId: 'bot_serial', defaultCwd: dir, ownerUserId: 'chenkerui', deliveryMode: 'steer' },
+    })
+
+    const ws = FakeWebSocket.instances[0]
+    ws.serverOpen()
+    const origSend = ws.send.bind(ws)
+    ws.send = raw => {
+      origSend(raw)
+      const frame = JSON.parse(raw)
+      queueMicrotask(() => ws.serverSend({ headers: frame.headers, errcode: 0, errmsg: 'ok' }))
+    }
+    ws.serverSend({ headers: ws.sent[0].headers, errcode: 0, errmsg: 'ok' })
+
+    // Batch 1 (video) flushes after 30ms, still blocked on download
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_b1' },
+      body: {
+        msgid: 'm_b1',
+        msgtype: 'video',
+        chattype: 'single',
+        from: { userid: 'chenkerui' },
+        video: { url: 'https://example.com/huge', aeskey: 'k' },
+      },
+    })
+    // Batch 2 (text) arrives after Batch 1 already flushed (60ms later)
+    await new Promise(resolve => setTimeout(resolve, 60))
+    ws.serverSend({
+      cmd: WsCmd.CALLBACK,
+      headers: { req_id: 'req_b2' },
+      body: {
+        msgid: 'm_b2',
+        msgtype: 'text',
+        chattype: 'single',
+        from: { userid: 'chenkerui' },
+        text: { content: '后发的一句话' },
+      },
+    })
+    await new Promise(resolve => setTimeout(resolve, 50))
+    assert.equal(prompts.length, 0, 'Batch 2 must wait behind Batch 1 in per-chat queue')
+
+    releaseFirstDownload()
+    await runtime.bridge.whenIdle()
+    assert.equal(prompts.length, 2)
+    assert.match(prompts[0].content[0].text, /huge\.mp4/, 'Batch 1 video must still prompt first')
+    assert.equal(prompts[1].content[0].text, '后发的一句话', 'Batch 2 text must prompt second')
+
+    await runtime.dispose()
+  } finally {
+    await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
+  }
+})
